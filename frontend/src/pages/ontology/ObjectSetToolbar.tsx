@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Redo2, Undo2 } from 'lucide-react';
 import { ObjectSetChartAdd } from './ObjectSetChartAdd';
+import { ObjectSetSearch } from './ObjectSetSearch';
 
 export interface PivotOption {
   key: string;
@@ -89,13 +90,7 @@ export function ObjectSetToolbar({
           <Redo2 size={14} aria-hidden />
         </button>
       </div>
-      <input
-        className="ds-control object-set-toolbar__search"
-        value={search}
-        onChange={(event) => onSearch(event.target.value)}
-        placeholder={t('objectSet.searchPlaceholder')}
-        aria-label={t('objectSet.searchPlaceholder')}
-      />
+      <ObjectSetSearch search={search} onSearch={onSearch} />
       {pivots.length > 0 ? (
         <div className="object-set-pivot" ref={rootRef}>
           <button

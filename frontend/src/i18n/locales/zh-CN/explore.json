@@ -481,7 +481,11 @@
     "rangeApply": "应用区间",
     "chartWidth": "宽度",
     "widthOne": "一栏",
-    "widthTwo": "两栏"
+    "widthTwo": "两栏",
+    "searchApply": "搜索",
+    "clearSearch": "清除搜索",
+    "setEmpty": "没有匹配的对象",
+    "setEmptyHint": "放宽一个条件，或清除搜索。"
   },
   "explorerSections": {
     "explorations": "探索",

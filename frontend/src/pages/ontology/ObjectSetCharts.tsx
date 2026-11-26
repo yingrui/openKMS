@@ -429,9 +429,9 @@ export function ObjectSetCharts({
               </ResponsiveContainer>
             ) : isHistogram(chart) ? (
               <>
-              /* An interval distribution is read across a number line, so it is drawn on one: bars side by side on a
-                 category axis of intervals would look exactly like a value distribution. */
-              <ResponsiveContainer width="100%" height={PLOT_HEIGHT}>
+                {/* An interval distribution is read across a number line, so it is drawn on one: bars side by side on
+                    a category axis of intervals would look exactly like a value distribution. */}
+                <ResponsiveContainer width="100%" height={PLOT_HEIGHT}>
                 <BarChart data={data} margin={{ top: 8, right: 8, bottom: 4, left: 8 }}>
                   <XAxis
                     dataKey="label"

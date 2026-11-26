@@ -481,7 +481,11 @@
     "rangeApply": "Apply range",
     "chartWidth": "Width",
     "widthOne": "One column",
-    "widthTwo": "Two columns"
+    "widthTwo": "Two columns",
+    "searchApply": "Search",
+    "clearSearch": "Clear search",
+    "setEmpty": "No objects match",
+    "setEmptyHint": "Loosen a condition or clear the search."
   },
   "explorerSections": {
     "explorations": "Explorations",

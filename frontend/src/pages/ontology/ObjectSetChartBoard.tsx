@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { ObjectAggregateChart } from '../../data/ontologyApi';
 import type { ExplorationResponse } from '../../data/explorationsApi';
+import { EmptyState } from '../../styles/design-system/EmptyState';
 import { ObjectSetActionOutcome } from './ObjectSetActionOutcome';
 import { ObjectSetCharts } from './ObjectSetCharts';
 import { ObjectSetComparePicker } from './ObjectSetComparePicker';
@@ -15,6 +16,7 @@ import type { ActionOutcome } from './useObjectSetOutcome';
  * describe a chart board.
  */
 export function ObjectSetChartBoard({
+  total,
   compareLabel,
   explorations,
   onCompare,
@@ -36,6 +38,7 @@ export function ObjectSetChartBoard({
   onRemove,
   onMove,
 }: {
+  total: number | null;
   compareLabel: string | null;
   explorations: ExplorationResponse[];
   onCompare: (target: string) => void;
@@ -60,6 +63,9 @@ export function ObjectSetChartBoard({
   const { t } = useTranslation('explore');
   return (
     <>
+      {total === 0 ? (
+        <EmptyState title={t('objectSet.setEmpty')} description={t('objectSet.setEmptyHint')} />
+      ) : null}
       <div className="object-set-section">
         <h2 className="object-set-section__title">{t('objectSet.chartsTitle')}</h2>
         <ObjectSetComparePicker
@@ -76,6 +82,7 @@ export function ObjectSetChartBoard({
           onDismiss={onDismissOutcome}
         />
       ) : null}
+      {total === 0 ? null : (
       <ObjectSetCharts
         typeId={typeId}
         search={search}
@@ -94,6 +101,7 @@ export function ObjectSetChartBoard({
         onMove={onMove}
         canMove={chartSpecs.length > 1}
       />
+      )}
     </>
   );
 }

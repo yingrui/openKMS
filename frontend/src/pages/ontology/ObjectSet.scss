@@ -68,11 +68,12 @@
   flex: 0 1 12rem;
 }
 
-/* Two columns, as the documentation describes ("each chart can fill one or both of the two columns"). A chart that
-   asked for two spans both; the rest fill the left column first. */
+/* Columns as wide as a chart needs, not as wide as the page allows. Two fixed columns made every card ~660px and every
+   bar a metre long; 380px floored gives three on a laptop and four on a wide screen, and a "two column" chart spans two
+   of them (the documentation's "one or both of the two columns" is about relative width, not a page split). */
 .object-set-charts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
   gap: var(--space-4);
   align-items: stretch;
 }
@@ -277,11 +278,6 @@
   }
 }
 
-.object-set-toolbar__search {
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
-}
 
 /* ── Explorer home ────────────────────────────────────────────────────────────────────────────────
  * A dense index: one row per object type, three per line, grouped by the ontology's own groups. The tall
@@ -1365,4 +1361,26 @@
   input {
     width: 6.5rem;
   }
+}
+
+/* The set's search: a field with an icon, and applying on Enter rather than per keystroke. */
+.object-set-search {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.object-set-search__icon {
+  color: var(--color-text-muted);
+}
+
+.object-set-search__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.object-set-search__clear {
+  color: var(--color-text-muted);
 }

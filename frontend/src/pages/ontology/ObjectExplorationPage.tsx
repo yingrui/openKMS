@@ -348,8 +348,11 @@ export function ObjectExplorationPage() {
         setSearchParams(
           (previous) => {
             const params = new URLSearchParams(previous);
-            params.delete('f');
-            for (const text of filterTexts(row.filters)) params.append('f', text);
+            /* The row's conditions are the default this URL opens with. If the URL already carries conditions,
+               they are the reader's (a shared link, or a condition added after arriving) and they win. */
+            if (params.getAll('f').length === 0) {
+              for (const text of filterTexts(row.filters)) params.append('f', text);
+            }
             if (layoutSort) params.set('sort', `${layoutSort.desc ? '-' : ''}${layoutSort.prop}`);
             if (charts.length > 0) params.set('c', formatCharts(charts));
             else params.delete('c');
@@ -574,6 +577,7 @@ export function ObjectExplorationPage() {
       {rowsError ? <p className="object-set-refusal">{rowsError}</p> : null}
 
       <ObjectSetChartBoard
+          total={total}
           compareLabel={compareSet?.label ?? null}
           explorations={allSaved.filter(
             /* A baseline is the same set of things measured differently: another type's conditions cannot apply. */
