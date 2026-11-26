@@ -56,6 +56,7 @@ export function ObjectSetResultsTable({
   inlineActions,
   onInlineSubmit,
   labels,
+  headers,
 }: {
   instances: ObjectInstanceResponse[];
   /** The properties to show, in the order chosen — part of the layout, not of the table. */
@@ -70,6 +71,8 @@ export function ObjectSetResultsTable({
   onInlineSubmit?: (action: ActionApplicability, row: ObjectInstanceResponse, value: unknown) => void;
   /** `column → id → name`, so an id column reads as the object it points at. */
   labels?: Record<string, Record<string, string>>;
+  /** Column → the name it shows instead of the stored property name ("经销商 · name"). */
+  headers?: Record<string, string>;
 }) {
   const { t } = useTranslation('explore');
   const sortState = (name: string): 'ascending' | 'descending' | 'none' => {
@@ -103,9 +106,9 @@ export function ObjectSetResultsTable({
                     type="button"
                     className="object-set-sort"
                     onClick={() => onSort(p.name)}
-                    title={t('objectSet.sortBy', { name: p.name })}
+                    title={t('objectSet.sortBy', { name: headers?.[p.name] ?? p.name })}
                   >
-                    {p.name}
+                    {headers?.[p.name] ?? p.name}
                     {state === 'ascending' ? ' ↑' : state === 'descending' ? ' ↓' : ''}
                     {rank > 1 ? (
                       <span className="object-set-sort__rank">{rank}</span>

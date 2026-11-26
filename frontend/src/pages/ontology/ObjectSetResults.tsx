@@ -24,6 +24,7 @@ export function ObjectSetResults({
   inlineActions,
   onInlineSubmit,
   labels,
+  columnHeaders,
   baseline,
   shown,
   pageSize,
@@ -47,6 +48,7 @@ export function ObjectSetResults({
   inlineActions?: Record<string, ActionApplicability>;
   onInlineSubmit?: (action: ActionApplicability, row: ObjectInstanceResponse, value: unknown) => void;
   labels?: Record<string, Record<string, string>>;
+  columnHeaders?: Record<string, string>;
   /** How many rows are on screen, and the way to get the next page of the same set. */
   /** The comparison set's rows: the same columns, read-only, beside the current set. */
   baseline?: { label: string; rows: ObjectInstanceResponse[]; total: number } | null;
@@ -106,6 +108,7 @@ export function ObjectSetResults({
         inlineActions={inlineActions}
         onInlineSubmit={onInlineSubmit}
         labels={labels}
+        headers={columnHeaders}
           />
         </div>
         {baseline ? (
@@ -122,6 +125,7 @@ export function ObjectSetResults({
               onToggle={() => undefined}
               onToggleAll={() => undefined}
               labels={labels}
+              headers={columnHeaders}
             />
           </div>
         ) : null}

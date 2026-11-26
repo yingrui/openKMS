@@ -48,6 +48,20 @@ export function useTableActions({
     return out;
   }, [links, typeById, typeId]);
 
+  /**
+   * A reference column is *named* after what it shows: `distributor_id` displays distributor names, so its header says
+   * so. A header that names the storage while the cells name the object is the kind of small lie that makes a table
+   * unreadable — and turning resolution off restores the stored name, because that is what is then on screen.
+   */
+  const columnHeaders = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const [column, detail] of Object.entries(columnDetails)) {
+      if (rawColumns.has(column)) continue;
+      out[column] = detail.replace(/^→ /, '');
+    }
+    return out;
+  }, [columnDetails, rawColumns]);
+
   const inlineActions = useInlineActions(actions);
   const columnLabels = useLinkedColumnLabels({
     typeId,
@@ -57,5 +71,12 @@ export function useTableActions({
     rows,
     rawColumns,
   });
-  return { inlineActions, columnLabels, columnDetails, rawColumns, toggleRawColumn };
+  return {
+    inlineActions,
+    columnLabels,
+    columnDetails,
+    columnHeaders,
+    rawColumns,
+    toggleRawColumn,
+  };
 }

@@ -652,6 +652,7 @@ export function ObjectExplorationPage() {
           inlineActions={table.inlineActions}
           onInlineSubmit={submitInline}
           labels={table.columnLabels}
+          columnHeaders={table.columnHeaders}
           baseline={baseline}
           shown={instances.length}
           pageSize={pageSize}
