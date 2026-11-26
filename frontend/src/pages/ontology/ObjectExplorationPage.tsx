@@ -48,7 +48,7 @@ import { useLayoutSaving } from './useLayoutSaving';
 import { useTableActions } from './useTableActions';
 import { selectedRows, useRowSelection } from './useRowSelection';
 import { actionCount, useObjectSetAction } from './useObjectSetAction';
-import { formatCharts, formatColumns, parseCharts, parseColumns } from './objectSetUrl';
+import { formatCharts, formatColumns, parseCharts, parseColumns, seedMissing } from './objectSetUrl';
 import { useBrowserHistory } from './useBrowserHistory';
 import { useObjectSetOutcome } from './useObjectSetOutcome';
 import { ExplorationLayoutMenu } from './ExplorationLayoutMenu';
@@ -263,9 +263,12 @@ export function ObjectExplorationPage() {
   const dismissOutcome = useRef(outcome.dismiss);
   dismissOutcome.current = outcome.dismiss;
   useEffect(() => {
-    if (loadedType.current === typeId) return;
+    const previous = loadedType.current;
+    if (previous === typeId) return;
     loadedType.current = typeId;
-    seedLayout(null, []);
+    /* Only a *change* of type clears the view: on arrival the URL already says what to show, and clearing it there
+       deleted the charts a shared link carried. */
+    if (previous !== null) seedLayout(null, []);
     setSelected(new Set());
     dismissOutcome.current();
   }, [typeId]);
@@ -354,10 +357,7 @@ export function ObjectExplorationPage() {
               for (const text of filterTexts(row.filters)) params.append('f', text);
             }
             if (layoutSort) params.set('sort', `${layoutSort.desc ? '-' : ''}${layoutSort.prop}`);
-            if (charts.length > 0) params.set('c', formatCharts(charts));
-            else params.delete('c');
-            if (columns.length > 0) params.set('cols', formatColumns(columns));
-            else params.delete('cols');
+            seedMissing(params, charts, columns);
             return params;
           },
           { replace: true }

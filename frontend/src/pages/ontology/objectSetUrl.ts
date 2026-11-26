@@ -58,3 +58,16 @@ export function parseColumns(value: string | null): string[] {
   if (!value) return [];
   return value.split(',').filter(Boolean);
 }
+
+/**
+ * A layout is what a URL opens with; a `c`/`cols` already present is the reader's — a shared link, or a chart added
+ * after arriving. Re-seeding those is how an added chart used to vanish on the next render.
+ */
+export function seedMissing(
+  params: URLSearchParams,
+  charts: ChartSpec[],
+  columns: string[]
+): void {
+  if (params.get('c') === null && charts.length > 0) params.set('c', formatCharts(charts));
+  if (params.get('cols') === null && columns.length > 0) params.set('cols', formatColumns(columns));
+}
