@@ -309,14 +309,14 @@ def delete_object_node(session, label: str, columns: list[str], values: list[Any
     return int(row["c"] or 0) if row else 0
 
 
-def _search_clause(search: str | None) -> tuple[list[str], dict]:
-    trimmed = search.strip() if search else None
-    if not trimmed:
-        return [], {}
-    return (
-        ["any(k IN keys(n) WHERE toLower(toString(n[k])) CONTAINS toLower($search))"],
-        {"search": trimmed},
-    )
+def _search_clause(
+    search: str | None, link_info: dict | None = None
+) -> tuple[list[str], dict]:
+    """The documented search syntax: words OR-ed, quotes for a phrase, `NOT` to exclude."""
+    from app.services.ontology.search_query import search_clause
+
+    clause, params = search_clause(search, link_info=link_info)
+    return ([clause] if clause else []), params
 
 
 def query_object_set(
@@ -336,7 +336,7 @@ def query_object_set(
     The set is `label + search + filters`, ordered by `sort`; that is the same shape the URL carries, so the
     chart aggregation below runs over exactly the rows this returns.
     """
-    parts, params = _search_clause(search)
+    parts, params = _search_clause(search, link_info)
     from app.services.ontology.object_query import count_query, order_clause, page_query, where_clause
 
     where, filter_params = where_clause(filters or [], link_info=link_info or {})
@@ -433,7 +433,7 @@ def aggregate_object_set(
         where_clause,
     )
 
-    parts, params = _search_clause(search)
+    parts, params = _search_clause(search, link_info)
     where, filter_params = where_clause(filters or [], link_info=link_info or {})
     params.update(filter_params)
     if where:
@@ -444,7 +444,7 @@ def aggregate_object_set(
     if compare_filters is not None or compare_search is not None:
         # The baseline is a *set*, not "the rest": it is built exactly like the current one, with its own parameters,
         # and may overlap it (an object can be in both, and then it counts in both).
-        compare_parts, compare_params = _search_clause(compare_search)
+        compare_parts, compare_params = _search_clause(compare_search, link_info)
         compare_where, compare_filter_params = where_clause(
             compare_filters or [], link_info=link_info or {}, param_prefix="c"
         )

@@ -485,7 +485,9 @@
     "searchApply": "Search",
     "clearSearch": "Clear search",
     "setEmpty": "No objects match",
-    "setEmptyHint": "Loosen a condition or clear the search."
+    "setEmptyHint": "Loosen a condition or clear the search.",
+    "columnShowRaw": "Show id",
+    "columnShowName": "Show name"
   },
   "explorerSections": {
     "explorations": "Explorations",

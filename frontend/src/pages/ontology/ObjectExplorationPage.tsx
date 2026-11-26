@@ -41,6 +41,7 @@ import { ObjectSetActionMenu } from './ObjectSetActionMenu';
 import { explorationSubtitle } from './explorationSubtitle';
 import { inlineInput } from './useInlineActions';
 import { useChartOrder } from './useChartOrder';
+import { useRowPaging } from './useRowPaging';
 import { useCompareRows } from './useCompareRows';
 import { useLayoutSaving } from './useLayoutSaving';
 import { useTableActions } from './useTableActions';
@@ -77,9 +78,7 @@ export function ObjectExplorationPage() {
   const [objectType, setObjectType] = useState<ObjectTypeResponse | null>(null);
   const [instances, setInstances] = useState<ObjectInstanceResponse[]>([]);
   /* How much of the set is on screen: a page size the reader chooses, plus the pages they asked for. */
-  const [pageSize, setPageSize] = useState(50);
-  const [extraPages, setExtraPages] = useState(0);
-  const rowLimit = pageSize + extraPages;
+  const { pageSize, setPageSize, rowLimit, loadMore } = useRowPaging();
   const [total, setTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [rowsLoading, setRowsLoading] = useState(true);
@@ -255,7 +254,7 @@ export function ObjectExplorationPage() {
 
   /* A different set, or a different page size, is a different first page. */
   useEffect(() => {
-    setExtraPages(0);
+    loadMore.reset();
   }, [typeId, filters, search, sort, pageSize]);
 
   /* A chart list belongs to one type: clear it when the type changes. */
@@ -488,7 +487,7 @@ export function ObjectExplorationPage() {
   /* What the table needs beyond rows: which cells an action edits, and what an id column points at. */
   const baseline = useCompareRows({ typeId, compareSet, search, limit: rowLimit });
 
-  const { inlineActions, columnLabels } = useTableActions({
+  const table = useTableActions({
     actions,
     typeId,
     links,
@@ -584,10 +583,7 @@ export function ObjectExplorationPage() {
             (row) => row.object_type_id === typeId && row.id !== saved?.id
           )}
           onCompare={(next) =>
-            updateParams((params) => {
-              if (next) params.set('vs', next);
-              else params.delete('vs');
-            })
+            updateParams((params) => (next ? params.set('vs', next) : params.delete('vs')))
           }
           outcome={outcome.result}
           onDismissOutcome={outcome.dismiss}
@@ -648,16 +644,19 @@ export function ObjectExplorationPage() {
           selected={selected}
           onSort={toggleSort}
           onColumns={setLayoutColumns}
+          columnDetails={table.columnDetails}
+          rawColumns={table.rawColumns}
+          onToggleRawColumn={table.toggleRawColumn}
           onToggle={toggleRow}
           onToggleAll={toggleAllRows}
-          inlineActions={inlineActions}
+          inlineActions={table.inlineActions}
           onInlineSubmit={submitInline}
-          labels={columnLabels}
+          labels={table.columnLabels}
           baseline={baseline}
           shown={instances.length}
           pageSize={pageSize}
           onPageSize={setPageSize}
-          onLoadMore={() => setExtraPages((pages) => pages + 1)}
+          onLoadMore={loadMore.next}
         />
       )}
 

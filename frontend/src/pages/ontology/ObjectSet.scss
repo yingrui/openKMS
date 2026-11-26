@@ -1384,3 +1384,20 @@
 .object-set-search__clear {
   color: var(--color-text-muted);
 }
+
+/* A column's detail in the picker: why the value reads the way it does. */
+.object-set-columns__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.object-set-columns__detail {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.object-set-columns__raw {
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}

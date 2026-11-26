@@ -99,17 +99,23 @@ async def execute_run(run_id: str, *, should_abort: Callable[[], bool] | None = 
         if evaluation is None:
             await _finish_failed(db, run, "The evaluation no longer exists.")
             return
-        kb = await db.get(KnowledgeBase, evaluation.knowledge_base_id)
-        if kb is None:
-            await _finish_failed(db, run, "The knowledge base no longer exists.")
-            return
+        # A Function evaluation has no knowledge base; only the RAG kinds need one.
+        kb: KnowledgeBase | None = None
+        if evaluation.knowledge_base_id:
+            kb = await db.get(KnowledgeBase, evaluation.knowledge_base_id)
+            if kb is None:
+                await _finish_failed(db, run, "The knowledge base no longer exists.")
+                return
 
         key_id: str | None = None
         # A worker task is the case `boundary` exists for: whatever the agent, the judge or the network does, the run row
         # records it and the job does not crash the worker loop.
         with boundary("run the evaluation", logger=logger, reraise=(HTTPException,)) as failed:
             token, key_id = await _creator_token(db, evaluation)
-            judge_model_id, judge_config = await _judge_config(db, kb, params.get("judge_model_id"))
+            if evaluation_type == "function_output":
+                judge_model_id, judge_config = None, {}
+            else:
+                judge_model_id, judge_config = await _judge_config(db, kb, params.get("judge_model_id"))
             item_rows = await _execute_strategy(
                 db,
                 evaluation=evaluation,
@@ -175,7 +181,7 @@ async def _execute_strategy(
     db: AsyncSession,
     *,
     evaluation: Evaluation,
-    kb: KnowledgeBase,
+    kb: KnowledgeBase | None,
     evaluation_type: str,
     judge_config: dict[str, Any],
     access_token: str,

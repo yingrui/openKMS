@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import type { ActionApplicability } from '../../data/ontologyActionsApi';
 import type { LinkTypeResponse, ObjectTypeResponse } from '../../data/ontologyApi';
 import { useInlineActions } from './useInlineActions';
@@ -24,7 +25,37 @@ export function useTableActions({
   columns: string[];
   rows: { data?: Record<string, unknown> | null }[];
 }) {
+  /* Which id columns the reader wants as stored: resolving a link is a default, not a law. */
+  const [rawColumns, setRawColumns] = useState<Set<string>>(new Set());
+  const toggleRawColumn = (column: string) =>
+    setRawColumns((current) => {
+      const next = new Set(current);
+      if (next.has(column)) next.delete(column);
+      else next.add(column);
+      return next;
+    });
+
+  /* Why a column reads the way it does: the link that carries it, and the property shown from the other side. */
+  const columnDetails = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const link of links) {
+      if (link.source_object_type_id !== typeId || !link.source_key_property) continue;
+      const target = typeById[link.target_object_type_id];
+      if (!target) continue;
+      const label = target.display_property ?? (target.key_properties ?? ['id'])[0];
+      out[link.source_key_property] = `→ ${target.name} · ${label}`;
+    }
+    return out;
+  }, [links, typeById, typeId]);
+
   const inlineActions = useInlineActions(actions);
-  const columnLabels = useLinkedColumnLabels({ typeId, links, typeById, columns, rows });
-  return { inlineActions, columnLabels };
+  const columnLabels = useLinkedColumnLabels({
+    typeId,
+    links,
+    typeById,
+    columns,
+    rows,
+    rawColumns,
+  });
+  return { inlineActions, columnLabels, columnDetails, rawColumns, toggleRawColumn };
 }

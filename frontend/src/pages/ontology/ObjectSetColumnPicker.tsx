@@ -11,11 +11,19 @@ import { Columns3 } from 'lucide-react';
 export function ObjectSetColumnPicker({
   columns,
   properties,
+  details,
+  rawColumns,
   onChange,
+  onToggleRaw,
 }: {
   columns: string[];
   properties: string[];
+  /** Why a column reads the way it does — e.g. "→ 经销商 · name" for a foreign key resolved through a link. */
+  details?: Record<string, string>;
+  /** Columns the reader asked to see as stored (the id itself). */
+  rawColumns?: Set<string>;
   onChange: (next: string[]) => void;
+  onToggleRaw?: (column: string) => void;
 }) {
   const { t } = useTranslation('explore');
   const [open, setOpen] = useState(false);
@@ -76,8 +84,22 @@ export function ObjectSetColumnPicker({
                     onChange={() => toggle(name)}
                     aria-label={t('objectSet.columnShow', { name })}
                   />
-                  <span>{name}</span>
+                  <span className="object-set-columns__text">
+                    {name}
+                    {details?.[name] ? (
+                      <span className="object-set-columns__detail">{details[name]}</span>
+                    ) : null}
+                  </span>
                 </label>
+                {rank >= 0 && details?.[name] && onToggleRaw ? (
+                  <button
+                    type="button"
+                    className="btn-link object-set-columns__raw"
+                    onClick={() => onToggleRaw(name)}
+                  >
+                    {rawColumns?.has(name) ? t('objectSet.columnShowName') : t('objectSet.columnShowRaw')}
+                  </button>
+                ) : null}
                 {rank >= 0 ? (
                   <span className="object-set-columns__actions">
                     <button

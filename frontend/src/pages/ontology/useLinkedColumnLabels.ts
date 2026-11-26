@@ -18,12 +18,15 @@ export function useLinkedColumnLabels({
   typeById,
   columns,
   rows,
+  rawColumns,
 }: {
   typeId: string;
   links: LinkTypeResponse[];
   typeById: Record<string, ObjectTypeResponse>;
   columns: string[];
   rows: { data?: Record<string, unknown> | null }[];
+  /** Columns the reader asked to see raw — the id, not the object it points at. */
+  rawColumns?: Set<string>;
 }): Record<string, Record<string, string>> {
   const [labels, setLabels] = useState<Record<string, Record<string, string>>>({});
 
@@ -33,6 +36,7 @@ export function useLinkedColumnLabels({
     for (const link of links) {
       if (link.source_object_type_id !== typeId || !link.source_key_property) continue;
       if (!columns.includes(link.source_key_property)) continue;
+      if (rawColumns?.has(link.source_key_property)) continue;
       const target = typeById[link.target_object_type_id];
       if (!target) continue;
       out[link.source_key_property] = {
@@ -42,7 +46,7 @@ export function useLinkedColumnLabels({
       };
     }
     return out;
-  }, [columns, links, typeById, typeId]);
+  }, [columns, links, rawColumns, typeById, typeId]);
 
   useEffect(() => {
     const missing = Object.entries(byColumn).filter(([column]) => {

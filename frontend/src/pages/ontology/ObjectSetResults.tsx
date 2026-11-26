@@ -39,6 +39,9 @@ export function ObjectSetResults({
   selected: Set<string>;
   onSort: (prop: string) => void;
   onColumns: (next: string[]) => void;
+  columnDetails?: Record<string, string>;
+  rawColumns?: Set<string>;
+  onToggleRawColumn?: (column: string) => void;
   onToggle: (id: string) => void;
   onToggleAll: () => void;
   inlineActions?: Record<string, ActionApplicability>;
