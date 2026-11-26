@@ -19,12 +19,16 @@ export function useChartCatalog({
   links,
   typeById,
   chartProps,
+  hiddenProps,
 }: {
   typeId: string;
   objectType: ObjectTypeResponse | null;
   links: LinkTypeResponse[];
   typeById: Record<string, ObjectTypeResponse>;
   chartProps: string[] | null;
+  /** Columns a link resolves to another object: charting the stored id would show uuids, so the resolved form is the
+   *  only option offered (`@link/property`). */
+  hiddenProps?: Set<string>;
 }) {
   const properties: PropertyDef[] = useMemo(
     () => (objectType?.properties ?? []),
@@ -41,19 +45,21 @@ export function useChartCatalog({
     () =>
       [
         ...(objectType?.display_property ? [objectType.display_property] : []),
-        ...properties.map((p) => p.name),
+        ...properties.filter((p) => !hiddenProps?.has(p.name)).map((p) => p.name),
       ]
         .filter((name, index, all) => all.indexOf(name) === index)
         .slice(0, 6),
-    [objectType, properties]
+    [hiddenProps, objectType, properties]
   );
 
   const options = useMemo(
     () => [
-      ...properties.map((p) => ({ value: p.name, label: p.name })),
+      ...properties
+        .filter((p) => !hiddenProps?.has(p.name))
+        .map((p) => ({ value: p.name, label: p.name })),
       ...linkedOptions,
     ],
-    [linkedOptions, properties]
+    [hiddenProps, linkedOptions, properties]
   );
 
   const known = useMemo(() => new Set(options.map((option) => option.value)), [options]);

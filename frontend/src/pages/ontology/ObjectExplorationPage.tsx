@@ -41,6 +41,7 @@ import { ObjectSetActionMenu } from './ObjectSetActionMenu';
 import { explorationSubtitle } from './explorationSubtitle';
 import { inlineInput } from './useInlineActions';
 import { useChartOrder } from './useChartOrder';
+import { useResolvedColumns } from './useResolvedColumns';
 import { useRowPaging } from './useRowPaging';
 import { useCompareRows } from './useCompareRows';
 import { useLayoutSaving } from './useLayoutSaving';
@@ -252,7 +253,7 @@ export function ObjectExplorationPage() {
     setSelected(new Set());
   }, [filters, search]);
 
-  /* A different set, or a different page size, is a different first page. */
+  /* A different set, or page size, is a different first page. */
   useEffect(() => {
     loadMore.reset();
   }, [typeId, filters, search, sort, pageSize]);
@@ -368,12 +369,15 @@ export function ObjectExplorationPage() {
     };
   }, [savedId, setSearchParams, t]);
 
+  const resolvedColumns = useResolvedColumns(links, typeId);
+
   const { properties, options: chartOptions, chartProperties, addable } = useChartCatalog({
     typeId,
     objectType,
     links,
     typeById,
     chartProps: chartSpecs ? chartSpecs.map((spec) => spec.prop) : null,
+    hiddenProps: resolvedColumns,
   });
 
   /* The specs on screen, seeded by the layout and edited by the caller. */
@@ -484,7 +488,6 @@ export function ObjectExplorationPage() {
     void loadRows();
   });
 
-  /* What the table needs beyond rows: which cells an action edits, and what an id column points at. */
   const baseline = useCompareRows({ typeId, compareSet, search, limit: rowLimit });
 
   const table = useTableActions({

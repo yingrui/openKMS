@@ -22,6 +22,8 @@ export function ObjectSetColumnPicker({
   details?: Record<string, string>;
   /** Columns the reader asked to see as stored (the id itself). */
   rawColumns?: Set<string>;
+  /** The name a column shows instead of its storage name — the same label as the table header. */
+  headers?: Record<string, string>;
   onChange: (next: string[]) => void;
   onToggleRaw?: (column: string) => void;
 }) {
@@ -87,7 +89,7 @@ export function ObjectSetColumnPicker({
                   <span className="object-set-columns__text">
                     {name}
                     {details?.[name] ? (
-                      <span className="object-set-columns__detail">{details[name]}</span>
+                      <span className="object-set-columns__detail">{name}</span>
                     ) : null}
                   </span>
                 </label>
