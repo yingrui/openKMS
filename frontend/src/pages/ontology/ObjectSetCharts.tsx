@@ -106,7 +106,13 @@ export function ObjectSetCharts({
   const [failed, setFailed] = useState<string | null>(null);
 
   /* Settings are part of the request, so charts that share them travel in one call and keep their order. */
-  const groups = useMemo(() => groupBySettings(specs), [specs]);
+  /* A metric without its measure is a half-written chart: asking for it would answer "needs a measure" before the
+     reader has had the chance to pick one. */
+  const ready = useMemo(
+    () => specs.filter((spec) => !spec.metric || spec.metric === 'count' || spec.metric === 'linked' || spec.measure),
+    [specs]
+  );
+  const groups = useMemo(() => groupBySettings(ready), [ready]);
 
   const load = useCallback(async () => {
     if (!typeId || groups.length === 0) {
@@ -146,7 +152,7 @@ export function ObjectSetCharts({
       });
       /* Identifiers are kept, not dropped: the reader added that chart and needs to know why it shows nothing —
          twelve bars of height one look like a failure, but a chart that silently disappears looks like a bug. */
-      const drawn = specs
+      const drawn = ready
         .map((spec) => ({ spec, chart: byKey.get(chartKey(spec)) }))
         .filter((row): row is { spec: ChartSpec; chart: ObjectAggregateChart } => Boolean(row.chart));
       setRows(drawn);
@@ -159,7 +165,7 @@ export function ObjectSetCharts({
     } finally {
       setLoading(false);
     }
-  }, [typeId, search, filters, groups, compare, specs]);
+  }, [typeId, search, filters, groups, compare, ready]);
 
   useEffect(() => {
     if ((refreshKey ?? 0) === refresh.current) return;

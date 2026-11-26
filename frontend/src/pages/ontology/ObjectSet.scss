@@ -168,7 +168,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  margin-bottom: var(--space-2);
+  margin: var(--space-5) 0 var(--space-2);
+}
+
+/* The first section on the page does not need the gap above it. */
+.object-set-section:first-of-type {
+  margin-top: 0;
 }
 
 .object-set-section__title {
@@ -782,6 +787,7 @@
 }
 
 .object-set-chart-settings__panel {
+  font-size: var(--text-sm);
   position: absolute;
   z-index: 30;
   top: calc(100% + var(--space-1));
@@ -799,9 +805,14 @@
   label {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    font-size: var(--text-xs);
-    color: var(--color-text-muted);
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  /* The panel's own controls are the same size as its labels: a 32px select under 11px text read as two designs. */
+  .ds-control {
+    font-size: var(--text-sm);
   }
 }
 

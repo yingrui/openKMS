@@ -13,15 +13,24 @@ import { FILTER_OPS, formatFilter, parseFilterText, type FilterOp } from './obje
 export function ObjectSetFilters({
   filters,
   properties,
+  labels,
+  options,
   onChange,
 }: {
   filters: string[];
   properties: PropertyDef[];
+  /** `@link/prop` → "方案 · 周期", so a chip is not a query fragment. */
+  labels?: Record<string, string>;
+  /** Everything a condition may name, including a neighbour's properties through a link. */
+  options?: { value: string; label: string }[];
   onChange: (next: string[]) => void;
 }) {
   const { t } = useTranslation('explore');
   const [open, setOpen] = useState(false);
-  const [prop, setProp] = useState(properties[0]?.name ?? '');
+  const choices = options && options.length > 0
+    ? options
+    : properties.map((property) => ({ value: property.name, label: property.name }));
+  const [prop, setProp] = useState(choices[0]?.value ?? '');
   const [op, setOp] = useState<FilterOp>('eq');
   const [value, setValue] = useState('');
   const canAdd = prop !== '' && value.trim() !== '';
@@ -31,7 +40,7 @@ export function ObjectSetFilters({
       {filters.map((filter) => {
         const parsed = parseFilterText(filter);
         const label = parsed
-          ? `${parsed.prop} ${t(`objectSet.op.${parsed.op}`)} ${parsed.value}`
+          ? `${labels?.[parsed.prop] ?? parsed.prop} ${t(`objectSet.op.${parsed.op}`)} ${parsed.value}`
           : filter;
         return (
           <span key={filter} className="object-set-filters__chip">
@@ -75,9 +84,9 @@ export function ObjectSetFilters({
             onChange={(e) => setProp(e.target.value)}
             aria-label={t('objectSet.filterProp')}
           >
-            {properties.map((p) => (
-              <option key={p.name} value={p.name}>
-                {p.name}
+            {choices.map((choice) => (
+              <option key={choice.value} value={choice.value}>
+                {choice.label}
               </option>
             ))}
           </select>

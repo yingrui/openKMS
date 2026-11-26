@@ -51,6 +51,12 @@
   margin-bottom: var(--space-1);
 }
 
+/* Inside a 15rem panel the control's own padding leaves ~8 characters; keep it a body-size field, not a caption. */
+.explorer-menu__search input {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line);
+}
+
 .explorer-menu__label {
   margin: var(--space-2) var(--space-2) var(--space-1);
   color: var(--color-text-muted);

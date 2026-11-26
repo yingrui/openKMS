@@ -26,7 +26,6 @@ import {
 } from '../../data/explorationsApi';
 
 import { useAuth } from '../../contexts/AuthContext';
-import { ExplorerMenu } from '../../components/ontology/ExplorerMenu';
 import {
   fetchApplicableActions,
   type ActionApplicability,
@@ -36,10 +35,11 @@ import { ObjectSetChartBoard } from './ObjectSetChartBoard';
 import { ObjectSetResults } from './ObjectSetResults';
 import { ObjectSetToolbar } from './ObjectSetToolbar';
 import { useObjectSetCompare } from './useObjectSetCompare';
-import { ObjectSetActionMenu } from './ObjectSetActionMenu';
 
 import { explorationSubtitle } from './explorationSubtitle';
 import { inlineInput } from './useInlineActions';
+import { ExplorationHeaderActions } from './ExplorationHeaderActions';
+import { layoutChoiceParts } from './objectSetChartsModel';
 import { useChartOrder } from './useChartOrder';
 import { useResolvedColumns } from './useResolvedColumns';
 import { useRowPaging } from './useRowPaging';
@@ -51,7 +51,6 @@ import { actionCount, useObjectSetAction } from './useObjectSetAction';
 import { formatCharts, formatColumns, parseCharts, parseColumns, seedMissing } from './objectSetUrl';
 import { useBrowserHistory } from './useBrowserHistory';
 import { useObjectSetOutcome } from './useObjectSetOutcome';
-import { ExplorationLayoutMenu } from './ExplorationLayoutMenu';
 import { ObjectExplorationSaveDialog } from './ObjectExplorationSaveDialog';
 import { ObjectSetFilters } from './ObjectSetFilters';
 import { formatFilter } from './objectSetCondition';
@@ -392,6 +391,11 @@ export function ObjectExplorationPage() {
     return chosen.length > 0 ? chosen : properties.map((property) => property.name);
   }, [layoutColumns, properties]);
 
+  const optionLabels = useMemo(
+    () => Object.fromEntries(chartOptions.map((option) => [option.value, option.label])),
+    [chartOptions]
+  );
+
   const removeChart = (key: string) =>
     setChartSpecs(specs.filter((spec) => chartKey(spec) !== key));
   const { moveChart } = useChartOrder(specs, setChartSpecs);
@@ -513,50 +517,37 @@ export function ObjectExplorationPage() {
       title={saved ? saved.name : objectType.name}
       subtitle={explorationSubtitle(objectType, total, t)}
       actions={
-        <>
-          <ExplorerMenu />
-          <ExplorationLayoutMenu
-            open={layoutOpen}
-            choices={layoutChoices}
-            saving={layoutSaver.saving}
-            isAdmin={isAdmin}
-            onToggle={() => setLayoutOpen((value) => !value)}
-            onUse={(choice) => {
-              setLayoutOpen(false);
-              const charts = (choice.layout?.charts as ChartSpec[] | undefined) ?? [];
-              seedLayout(
-                charts.length > 0 ? charts : null,
-                (choice.layout?.columns as string[] | undefined) ?? []
-              );
-            }}
-            onSave={(scope) => {
-              setLayoutOpen(false);
-              void layoutSaver.saveAsMine(scope);
-            }}
-            onReset={() => {
-              setLayoutOpen(false);
-              void layoutSaver.reset();
-            }}
-          />
-          <ObjectSetActionMenu
-            actions={actions}
-            count={selected.size}
-            onPick={(picked) =>
-              action.openFor(picked, picked.per_object ? 'selection' : 'single')
-            }
-            onPickSet={(picked) => action.openFor(picked, 'set')}
-          />
-          <button
-            type="button"
-            className="btn btn-primary"
-          onClick={() => {
+        <ExplorationHeaderActions
+          layoutOpen={layoutOpen}
+          layoutChoices={layoutChoices}
+          layoutSaving={layoutSaver.saving}
+          isAdmin={isAdmin}
+          onToggleLayout={() => setLayoutOpen((value) => !value)}
+          onUseLayout={(choice) => {
+            setLayoutOpen(false);
+            const parts = layoutChoiceParts(choice);
+            seedLayout(parts.charts, parts.columns);
+          }}
+          onSaveLayout={(scope) => {
+            setLayoutOpen(false);
+            void layoutSaver.saveAsMine(scope);
+          }}
+          onResetLayout={() => {
+            setLayoutOpen(false);
+            void layoutSaver.reset();
+          }}
+          actions={actions}
+          selectedCount={selected.size}
+          onPickAction={(picked) =>
+            action.openFor(picked, picked.per_object ? 'selection' : 'single')
+          }
+          onPickActionSet={(picked) => action.openFor(picked, 'set')}
+          onOpenSave={() => {
             setSaveName(saved?.name ?? objectType.name);
             setSaveOpen(true);
           }}
-        >
-            {saved ? t('objectSet.saveUpdate') : t('objectSet.saveCreate')}
-          </button>
-        </>
+          savingNew={Boolean(saved)}
+        />
       }
     >
       <ObjectSetToolbar
@@ -574,7 +565,14 @@ export function ObjectExplorationPage() {
         onAddChart={(prop) => setChartSpecs(addSpec(specs, { prop }))}
       />
 
-      <ObjectSetFilters filters={filters} properties={properties} onChange={setFilters} />
+      <ObjectSetFilters
+        filters={filters}
+        properties={properties}
+        /* Linked properties are offerable too: `@link/prop` is a legal condition ("方案 · 周期 等于 …"). */
+        options={chartOptions}
+        labels={optionLabels}
+        onChange={setFilters}
+      />
 
       {rowsError ? <p className="object-set-refusal">{rowsError}</p> : null}
 

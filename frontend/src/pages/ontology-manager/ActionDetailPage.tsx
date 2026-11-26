@@ -172,7 +172,14 @@ export function ActionDetailPage() {
           writableFields.length && writableFields.length < allNames.length
             ? writableFields
             : undefined;
-        body.parameters = fields ? { fields } : {};
+        /* Keep every other declaration on the action: `exclusive`, `batch`, `inline_edit`, `submission_criteria`,
+           `submission_permissions` and `object_refs` live in the same object, and writing `{fields}` alone deleted
+           them — a save in this page silently un-configured the action. */
+        const existing =
+          action.parameters && !Array.isArray(action.parameters)
+            ? (action.parameters as Record<string, unknown>)
+            : {};
+        body.parameters = { ...existing, ...(fields ? { fields } : {}) };
       } else {
         body.function_id = selectedFn?.id ?? null;
         body.function_version = selectedFn?.published_version ?? null;

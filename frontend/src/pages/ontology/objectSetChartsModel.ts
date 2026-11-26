@@ -203,3 +203,15 @@ export function setTotal(chart: ObjectAggregateChart, metric: ChartSettings['met
   if (metric === 'max') return Math.max(...values.map((value) => value.measure ?? value.count));
   return values.reduce((sum, value) => sum + (value.measure ?? value.count), 0);
 }
+
+/** The charts and columns a stored layout carries, in the shape the page seeds from. */
+export function layoutChoiceParts(choice: { layout?: Record<string, unknown> }): {
+  charts: ChartSpec[] | null;
+  columns: string[];
+} {
+  const charts = (choice.layout?.charts as ChartSpec[] | undefined) ?? [];
+  return {
+    charts: charts.length > 0 ? charts : null,
+    columns: (choice.layout?.columns as string[] | undefined) ?? [],
+  };
+}
