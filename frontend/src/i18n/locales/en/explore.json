@@ -505,7 +505,7 @@
     "showAllColumns": "Show all",
     "hideAllColumns": "Hide all",
     "shownColumns": "Shown ({{count}})",
-    "previewTitle": "Results",
+    "previewTitle": "Results preview",
     "previewSort": "Sort by",
     "previewAll": "View all results",
     "objectView": "Object",
@@ -515,8 +515,8 @@
     "objectActions": "Actions",
     "actionRun_plural": "Run on {{count}} objects",
     "wrapText": "Don't truncate text in this table",
-    "previewCollapse": "Collapse the results",
-    "previewExpand": "Expand the results",
+    "previewCollapse": "Put the results preview away",
+    "previewExpand": "Show the results preview",
     "objectBack": "Back"
   },
   "explorerSections": {

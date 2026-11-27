@@ -36,6 +36,8 @@ export function ExplorationExploreView({
   onPreviewSort,
   onOpenObject,
   onViewAll,
+  railOpen,
+  onToggleRail,
 }: {
   typeId: string;
   search: string;
@@ -63,9 +65,12 @@ export function ExplorationExploreView({
   onPreviewSort: (next: string) => void;
   onOpenObject: (objectId: string) => void;
   onViewAll: () => void;
+  /** The results rail can be put away; the charts then take the whole width. */
+  railOpen: boolean;
+  onToggleRail: () => void;
 }) {
   return (
-    <div className="object-set-explore">
+    <div className={`object-set-explore${railOpen ? '' : ' object-set-explore--solo'}`}>
       {/* The board is a fragment (an empty-state, the section header, the grid), so the two columns of this layout
           need it wrapped: as siblings of the rail it would take the rail's column. */}
       <div className="object-set-explore__charts">
@@ -93,6 +98,7 @@ export function ExplorationExploreView({
         onMove={charts.moveChart}
       />
       </div>
+      {railOpen ? (
       <ObjectSetResultsPreview
         instances={instances}
         total={total}
@@ -106,7 +112,9 @@ export function ExplorationExploreView({
         onToggle={onToggle}
         onOpen={onOpenObject}
         onViewAll={onViewAll}
+        onCollapse={onToggleRail}
       />
+      ) : null}
     </div>
   );
 }

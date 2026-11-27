@@ -1098,6 +1098,11 @@
   min-width: 0;
 }
 
+/* Rail put away: the charts take the whole width. */
+.object-set-explore--solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .object-set-preview {
   position: sticky;
   top: var(--space-4);

@@ -33,7 +33,7 @@ import {
 import { ExplorationResultsView } from './ExplorationResultsView';
 import { ExplorationExploreView } from './ExplorationExploreView';
 import { formatObjectRef, parseObjectRef, useObjectView } from './useObjectView';
-import { ObjectSetToolbar } from './ObjectSetToolbar';
+import { ExplorationControls } from './ExplorationControls';
 import { useObjectSetCompare } from './useObjectSetCompare';
 
 import { explorationSubtitle } from './explorationSubtitle';
@@ -63,7 +63,6 @@ import {
 import { useBrowserHistory } from './useBrowserHistory';
 import { useObjectSetOutcome } from './useObjectSetOutcome';
 import { ObjectExplorationSaveDialog } from './ObjectExplorationSaveDialog';
-import { ObjectSetFilters } from './ObjectSetFilters';
 import { addSpec, type ChartSpec } from './objectSetChartsModel';
 import { parseSortList, toggleSortTerm } from './objectSetSort';
 import { useChartCatalog } from './useChartCatalog';
@@ -122,6 +121,8 @@ export function ObjectExplorationPage() {
   const perspective = parsePerspective(searchParams.get('p')) ?? defaultPerspective;
   /* Explore's rail has its own order: "which objects" is a different question from the table's. */
   const previewSort = searchParams.get('ps') ?? '';
+  /* Explore's results rail: on by default, put away while reading the shape of a set. */
+  const [railOpen, setRailOpen] = useState(true);
   /* The object a reader opened: `?o=<typeId>:<objectId>` — Back closes it. Memoised on the address, because a fresh
      object each render would re-run the read each render. */
   const objectRef = useMemo(() => parseObjectRef(searchParams.get('o')), [searchParams]);
@@ -592,33 +593,27 @@ export function ObjectExplorationPage() {
         />
       }
     >
-      <ObjectSetToolbar
+      <ExplorationControls
         search={search}
         onSearch={setSearch}
         pivots={pivots}
         canPivot={canPivot}
         pivotBlockedReason={t('objectSet.pivotNeedsPlainSet')}
         onPivot={pivotTo}
-        canUndo={undoRedo.canUndo}
-        canRedo={undoRedo.canRedo}
-        onUndo={undoRedo.undo}
-        onRedo={undoRedo.redo}
+        history={undoRedo}
         addable={addable}
         onAddChart={(prop) => setChartSpecs(addSpec(specs, { prop }))}
         perspective={perspective}
         onPerspective={setPerspective}
-      />
-
-      <ObjectSetFilters
+        railOpen={railOpen}
+        onToggleRail={() => setRailOpen((open) => !open)}
         filters={filters}
         properties={properties}
-        /* Linked properties are offerable too: `@link/prop` is a legal condition ("方案 · 周期 等于 …"). */
         options={chartOptions}
         labels={optionLabels}
-        onChange={setFilters}
+        onFilters={setFilters}
+        rowsError={rowsError}
       />
-
-      {rowsError ? <p className="object-set-refusal">{rowsError}</p> : null}
 
       {perspective === 'explore' ? (
         <ExplorationExploreView
@@ -644,6 +639,8 @@ export function ObjectExplorationPage() {
           previewSort={previewSort}
           onPreviewSort={setPreviewSort}
           onViewAll={() => setPerspective('results')}
+          railOpen={railOpen}
+          onToggleRail={() => setRailOpen((open) => !open)}
           onOpenObject={openRow}
         />
       ) : null}

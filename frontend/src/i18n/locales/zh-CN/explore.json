@@ -505,7 +505,7 @@
     "showAllColumns": "全部显示",
     "hideAllColumns": "全部隐藏",
     "shownColumns": "已显示（{{count}}）",
-    "previewTitle": "结果",
+    "previewTitle": "结果预览",
     "previewSort": "排序",
     "previewAll": "查看全部结果",
     "objectView": "对象",
@@ -514,8 +514,8 @@
     "objectMissing": "这个对象不在本体图里",
     "objectActions": "动作",
     "wrapText": "不截断表格里的文本",
-    "previewCollapse": "收起结果栏",
-    "previewExpand": "展开结果栏",
+    "previewCollapse": "收起结果预览",
+    "previewExpand": "展开结果预览",
     "objectBack": "返回上一个对象"
   },
   "explorerSections": {
