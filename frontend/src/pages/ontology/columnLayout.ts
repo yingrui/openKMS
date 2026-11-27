@@ -40,6 +40,7 @@ export function moveColumn(columns: string[], from: number, to: number): string[
 export function layoutColumnLayout(layout: Record<string, unknown> | undefined): {
   widths: ColumnWidths;
   frozen: number;
+  wrap: boolean;
 } {
   const raw = layout?.widths;
   const widths: ColumnWidths = {};
@@ -51,5 +52,6 @@ export function layoutColumnLayout(layout: Record<string, unknown> | undefined):
     }
   }
   const frozen = typeof layout?.frozen === 'number' ? layout.frozen : 0;
-  return { widths, frozen };
+  const wrap = layout?.wrap === true;
+  return { widths, frozen, wrap };
 }

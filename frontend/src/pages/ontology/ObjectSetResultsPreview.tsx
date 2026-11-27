@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
 import type { ObjectInstanceResponse, PropertyDef } from '../../data/ontologyApi';
 import { cellText } from './cellText';
 
@@ -40,6 +41,7 @@ export function ObjectSetResultsPreview({
   onViewAll: () => void;
 }) {
   const { t } = useTranslation('explore');
+  const [open, setOpen] = useState(true);
   const sorting = sort.replace(/^-/, '');
   /* The card's subject is the thing a person would name: the type's display property when it declares one, else the
      first column that reads as a name (a resolved reference like `Distributor · name`) rather than as a value. */
@@ -58,6 +60,15 @@ export function ObjectSetResultsPreview({
           {t('objectSet.previewTitle')}
           {total !== null ? <span className="object-set-preview__count">{total}</span> : null}
         </span>
+        <button
+          type="button"
+          className="object-set-preview__collapse"
+          aria-expanded={open}
+          aria-label={t(open ? 'objectSet.previewCollapse' : 'objectSet.previewExpand')}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />}
+        </button>
         <label className="object-set-preview__sort">
           <span>{t('objectSet.previewSort')}</span>
           <select
@@ -74,6 +85,7 @@ export function ObjectSetResultsPreview({
           </select>
         </label>
       </div>
+      {open ? (
       <ul className="object-set-preview__list">
         {instances.map((row) => {
           const others = properties
@@ -106,10 +118,13 @@ export function ObjectSetResultsPreview({
           );
         })}
       </ul>
+      ) : null}
+      {open ? (
       <button type="button" className="btn-link object-set-preview__all" onClick={onViewAll}>
         {t('objectSet.previewAll')}
         <ArrowRight size={14} aria-hidden />
       </button>
+      ) : null}
     </aside>
   );
 }

@@ -1087,15 +1087,10 @@
   gap: var(--space-4);
   align-items: start;
 
-  /* Narrow screens: the rail would squeeze the charts, and the Results view is one click away. */
+  /* Narrower screens: the rail moves under the charts instead of squeezing them — it is still the answer to "which
+     ones", so hiding it would take away the point of the view. */
   @include max-width(ds.$bp-wide-max) {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  @include max-width(ds.$bp-wide-max) {
-    .object-set-preview {
-      display: none;
-    }
   }
 }
 
@@ -1106,6 +1101,15 @@
 .object-set-preview {
   position: sticky;
   top: var(--space-4);
+  /* Under the charts it is a strip, not a column. */
+  @include max-width(ds.$bp-wide-max) {
+    position: static;
+    max-height: 22rem;
+  }
+
+  @include max-width(ds.$bp-md-min) {
+    display: none;
+  }
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -1138,6 +1142,25 @@
   padding: 0 var(--space-1);
   border-radius: var(--radius-sm);
   background: var(--color-bg-subtle);
+}
+
+.object-set-preview__collapse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-bg-subtle);
+    color: var(--color-text);
+  }
 }
 
 .object-set-preview__sort {
@@ -1249,6 +1272,24 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+}
+
+.object-view__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  padding: 0 var(--space-1);
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 .object-view__close {
@@ -1369,6 +1410,32 @@
   select {
     width: auto;
   }
+}
+
+/* A value read in full costs row height, which is the trade the reader is making by turning this on. */
+.object-set-table.is-wrap td,
+.object-set-table.is-wrap th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.object-set-columns-dialog__options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.object-set-columns-dialog__option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
 }
 
 /* Configure columns: what else there is on the left, what is shown on the right. */

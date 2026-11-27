@@ -37,10 +37,12 @@ export function ObjectSetResults({
   onLoadMore,
   widths,
   frozen,
+  wrap,
   onResize,
   onFreeze,
   onMoveColumn,
   onOpenRow,
+  onWrap,
 }: {
   total: number | null;
   instances: ObjectInstanceResponse[];
@@ -71,10 +73,12 @@ export function ObjectSetResults({
   /** Column widths and how many stay pinned — the same for both tables of a comparison, so they line up. */
   widths: Record<string, number>;
   frozen: number;
+  wrap: boolean;
   onResize: (name: string, width: number) => void;
   onFreeze: (count: number) => void;
   onMoveColumn: (from: number, to: number) => void;
   onOpenRow: (id: string) => void;
+  onWrap: (wrap: boolean) => void;
 }) {
   const { t } = useTranslation('explore');
   const [configuring, setConfiguring] = useState(false);
@@ -116,6 +120,10 @@ export function ObjectSetResults({
       <ObjectSetColumnsDialog
         open={configuring}
         onClose={() => setConfiguring(false)}
+        pageSize={pageSize}
+        onPageSize={onPageSize}
+        wrap={wrap}
+        onWrap={onWrap}
         columns={visible}
         properties={propertyNames}
         headers={columnHeaders}
@@ -138,6 +146,7 @@ export function ObjectSetResults({
               onOpenRow={onOpenRow}
               widths={widths}
               frozen={frozen}
+              wrap={wrap}
               onResize={onResize}
               onFreeze={onFreeze}
               /* Hiding one column is the same choice as unticking it in the panel: one write, one place. */
@@ -166,6 +175,7 @@ export function ObjectSetResults({
               onOpenRow={onOpenRow}
               widths={widths}
               frozen={frozen}
+              wrap={wrap}
               onResize={onResize}
               onFreeze={onFreeze}
               onHide={() => undefined}

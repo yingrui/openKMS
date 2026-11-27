@@ -48,8 +48,10 @@ export function ExplorationResultsView({
   columnLayout: {
     widths: Record<string, number>;
     frozen: number;
+    wrap: boolean;
     resize: (name: string, width: number) => void;
     freeze: (count: number) => void;
+    setWrap: (wrap: boolean) => void;
   };
   /** Reordering writes the column list, which is the page's business, not the layout state's. */
   onMoveColumn: (from: number, to: number) => void;
@@ -79,6 +81,8 @@ export function ExplorationResultsView({
       onColumns={onColumns}
       widths={columnLayout.widths}
       frozen={columnLayout.frozen}
+      wrap={columnLayout.wrap}
+      onWrap={columnLayout.setWrap}
       onResize={columnLayout.resize}
       onFreeze={columnLayout.freeze}
       onMoveColumn={onMoveColumn}

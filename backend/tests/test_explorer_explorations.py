@@ -51,9 +51,11 @@ def test_layout_carries_charts_columns_and_sorts():
     }
 
 
-def test_column_widths_and_frozen_columns_are_part_of_the_layout():
-    layout = normalize_layout({"widths": {"region": 220}, "frozen": 2})
-    assert layout == {"widths": {"region": 220}, "frozen": 2}
+def test_column_widths_frozen_columns_and_wrapping_are_part_of_the_layout():
+    layout = normalize_layout({"widths": {"region": 220}, "frozen": 2, "wrap": True})
+    assert layout == {"widths": {"region": 220}, "frozen": 2, "wrap": True}
+    with pytest.raises(ExplorationError):
+        normalize_layout({"wrap": "yes"})
     for bad in ({"widths": {"region": 10}}, {"widths": {"region": "220"}}, {"widths": []}, {"frozen": -1}):
         with pytest.raises(ExplorationError):
             normalize_layout(bad)

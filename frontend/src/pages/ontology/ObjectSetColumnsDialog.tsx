@@ -19,6 +19,10 @@ export function ObjectSetColumnsDialog({
   details,
   rawColumns,
   onToggleRaw,
+  pageSize,
+  onPageSize,
+  wrap,
+  onWrap,
   onChange,
 }: {
   open: boolean;
@@ -29,6 +33,10 @@ export function ObjectSetColumnsDialog({
   details?: Record<string, string>;
   rawColumns?: Set<string>;
   onToggleRaw?: (column: string) => void;
+  pageSize: number;
+  onPageSize: (size: number) => void;
+  wrap: boolean;
+  onWrap: (wrap: boolean) => void;
   onChange: (next: string[]) => void;
 }) {
   const { t } = useTranslation('explore');
@@ -52,6 +60,31 @@ export function ObjectSetColumnsDialog({
 
   return (
     <Dialog open={open} onClose={onClose} title={t('objectSet.configureColumns')} size="lg">
+      <div className="object-set-columns-dialog__options">
+        <label className="object-set-columns-dialog__option">
+          <input
+            type="checkbox"
+            className="ds-checkbox"
+            checked={wrap}
+            onChange={(event) => onWrap(event.target.checked)}
+          />
+          <span>{t('objectSet.wrapText')}</span>
+        </label>
+        <label className="object-set-columns-dialog__option">
+          <span>{t('objectSet.pageSize')}</span>
+          <select
+            className="ds-control ds-control--compact"
+            value={String(pageSize)}
+            onChange={(event) => onPageSize(Number(event.target.value))}
+          >
+            {[50, 100, 200, 500].map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <div className="object-set-columns-dialog">
         <div className="object-set-columns-dialog__pane">
           <div className="object-set-columns-dialog__head">

@@ -55,6 +55,7 @@ export function ObjectSetResultsTable({
   headers,
   widths,
   frozen,
+  wrap,
   onResize,
   onFreeze,
   onHide,
@@ -79,6 +80,8 @@ export function ObjectSetResultsTable({
   /** How wide each column is drawn, and how many stay pinned while the rest scroll. */
   widths: ColumnWidths;
   frozen: number;
+  /** Long text wraps instead of being cut — the reader's choice, saved with the layout. */
+  wrap: boolean;
   onResize: (name: string, width: number) => void;
   onFreeze: (count: number) => void;
   onHide: (name: string) => void;
@@ -135,7 +138,7 @@ export function ObjectSetResultsTable({
       {/* The declared widths are the table's width: with `table-layout: fixed` alone the browser squeezed eight
           columns into the screen and no column was ever the width the reader dragged. */}
       <table
-        className="ds-table object-set-table"
+        className={`ds-table object-set-table${wrap ? ' is-wrap' : ''}`}
         ref={tableRef}
         style={{
           width:

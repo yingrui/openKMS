@@ -16,7 +16,7 @@ from app.models.exploration import VISIBILITIES, ExplorationLayout
 from app.services.ontology.object_query import METRICS, OPS, QueryError, parse_filter
 
 #: What a layout can carry. `perspective` decides which view an exploration opens on.
-LAYOUT_KEYS = ("charts", "columns", "widths", "frozen", "tables", "sorts", "perspective")
+LAYOUT_KEYS = ("charts", "columns", "widths", "frozen", "wrap", "tables", "sorts", "perspective")
 PERSPECTIVES = ("explore", "results")
 
 
@@ -153,6 +153,11 @@ def normalize_layout(raw: dict | None) -> dict:
         if not isinstance(frozen, int) or frozen < 0:
             raise ExplorationError("layout.frozen must be a number of columns to pin")
         out["frozen"] = frozen
+    wrap = raw.get("wrap")
+    if wrap is not None:
+        if not isinstance(wrap, bool):
+            raise ExplorationError("layout.wrap must be true or false")
+        out["wrap"] = wrap
     sorts = raw.get("sorts")
     if sorts is not None:
         if not isinstance(sorts, list):

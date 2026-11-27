@@ -8,15 +8,20 @@ import { layoutColumnLayout, moveColumn } from './columnLayout';
  * layout captures it; the address still carries only *which* columns, because that is what the exploration is.
  */
 export function useColumnLayoutState() {
-  const [state, setState] = useState<{ widths: Record<string, number>; frozen: number }>({
-    widths: {},
-    frozen: 0,
-  });
+  const [state, setState] = useState<{
+    widths: Record<string, number>;
+    frozen: number;
+    wrap: boolean;
+  }>({ widths: {}, frozen: 0, wrap: false });
 
   return {
     widths: state.widths,
     frozen: state.frozen,
-    seed: (layout: Record<string, unknown> | undefined) => setState(layoutColumnLayout(layout)),
+    /** Text wraps instead of being cut with an ellipsis: a long value read in full, at the cost of taller rows. */
+    wrap: state.wrap,
+    setWrap: (wrap: boolean) => setState((current) => ({ ...current, wrap })),
+    seed: (layout: Record<string, unknown> | undefined) =>
+      setState((current) => ({ ...current, ...layoutColumnLayout(layout) })),
     resize: (name: string, width: number) =>
       setState((current) => {
         const widths = { ...current.widths };

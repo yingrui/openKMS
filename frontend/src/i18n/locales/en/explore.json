@@ -513,7 +513,11 @@
     "objectLoading": "Reading the object…",
     "objectMissing": "This object is not in the ontology graph",
     "objectActions": "Actions",
-    "actionRun_plural": "Run on {{count}} objects"
+    "actionRun_plural": "Run on {{count}} objects",
+    "wrapText": "Don't truncate text in this table",
+    "previewCollapse": "Collapse the results",
+    "previewExpand": "Expand the results",
+    "objectBack": "Back"
   },
   "explorerSections": {
     "explorations": "Explorations",

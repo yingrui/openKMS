@@ -36,13 +36,18 @@ export function formatObjectRef(state: ObjectViewState): string {
  * at objects. It walks links in place — clicking a neighbour reads that object instead — which is how an ontology is
  * read in practice.
  */
-export function useObjectView(target: ObjectViewState | null) {
+export function useObjectView(
+  target: ObjectViewState | null,
+  navigate: (next: ObjectViewState) => void
+) {
   const [object, setObject] = useState<ObjectInstanceResponse | null>(null);
   const [type, setType] = useState<ObjectTypeResponse | null>(null);
   const [links, setLinks] = useState<ObjectLinkGroup[]>([]);
   const [actions, setActions] = useState<ActionApplicability[]>([]);
   /* The object an action was chosen on, when it came from this panel rather than the exploration's selection. */
   const [actionTarget, setActionTarget] = useState<string | null>(null);
+  /* The objects walked through to reach this one. Opening from a row starts a trail; following a link extends it. */
+  const [trail, setTrail] = useState<ObjectViewState[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,6 +61,7 @@ export function useObjectView(target: ObjectViewState | null) {
       setLinks([]);
       setActions([]);
       setActionTarget(null);
+      setTrail([]);
       setError(null);
       return;
     }
@@ -88,6 +94,20 @@ export function useObjectView(target: ObjectViewState | null) {
   }, [load]);
 
   return {
+    /** Open an object: from a row (a new trail) or by following a link (the one being left is remembered). */
+    open: (next: ObjectViewState, from: 'row' | 'link' = 'row') => {
+      setTrail((current) => (from === 'link' && target ? [...current, target] : from === 'row' ? [] : current));
+      navigate(next);
+    },
+    /** Step back to the object this one was reached from. */
+    back: () => {
+      setTrail((current) => {
+        const previous = current[current.length - 1];
+        if (previous) navigate(previous);
+        return current.slice(0, -1);
+      });
+    },
+    trail,
     object,
     type,
     links,

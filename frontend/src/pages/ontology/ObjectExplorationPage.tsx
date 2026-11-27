@@ -122,13 +122,15 @@ export function ObjectExplorationPage() {
   const perspective = parsePerspective(searchParams.get('p')) ?? defaultPerspective;
   /* Explore's rail has its own order: "which objects" is a different question from the table's. */
   const previewSort = searchParams.get('ps') ?? '';
-  /* The object a reader opened: `?o=<typeId>:<objectId>` — Back closes it like any other step. */
-  /* Memoised on the address: a fresh object each render would re-run the read each render. */
+  /* The object a reader opened: `?o=<typeId>:<objectId>` — Back closes it. Memoised on the address, because a fresh
+     object each render would re-run the read each render. */
   const objectRef = useMemo(() => parseObjectRef(searchParams.get('o')), [searchParams]);
-  const objectView = useObjectView(objectRef);
-  const openObject = (objectTypeId: string, objectId: string) =>
-    updateParams((params) => params.set('o', formatObjectRef({ typeId: objectTypeId, objectId })));
-  /* A row of this set is an object of this type: both entries into the object panel are the same call. */
+  const objectView = useObjectView(objectRef, (next) =>
+    updateParams((params) => params.set('o', formatObjectRef(next)))
+  );
+  /* A row is an object of this type; following a link extends the trail the panel steps back along. */
+  const openObject = (objectTypeId: string, objectId: string, from: 'row' | 'link' = 'row') =>
+    objectView.open({ typeId: objectTypeId, objectId }, from);
   const openRow = (objectId: string) => openObject(typeId, objectId);
   const storedColumns = useMemo(() => parseColumns(searchParams.get('cols')), [searchParams]);
   /* How the table is drawn — widths, pinned columns, order — is a preference about a screen, so it lives in the layout
@@ -421,8 +423,7 @@ export function ObjectExplorationPage() {
     [chartProperties, chartSpecs]
   );
 
-  /* The chosen order is the order: filtering by membership quietly re-sorted the columns by declaration.
-     `cols` absent is "not chosen yet", which is what makes the type's own properties the default. */
+  /* The chosen order is the order. `cols` absent is "not chosen yet", which makes the type's properties the default. */
   const visibleColumns = useMemo(() => {
     if (storedColumns === null) return properties.map((property) => property.name);
     const known = new Set(properties.map((property) => property.name));
@@ -671,11 +672,13 @@ export function ObjectExplorationPage() {
         filters={filters}
         instances={instances}
         selected={selected}
-        onOpenObject={(next) => openObject(next.typeId, next.objectId)}
+        onOpenObject={(next) => openObject(next.typeId, next.objectId, 'link')}
         objectRef={objectRef}
         objectView={objectView}
         onCloseObject={() => updateParams((params) => params.delete('o'))}
         target={objectView.actionTarget}
+        trail={objectView.trail}
+        onBack={objectView.back}
         onRunOnObject={(picked) => {
           objectView.setActionTarget(objectRef?.objectId ?? null);
           action.openFor(picked, 'single');

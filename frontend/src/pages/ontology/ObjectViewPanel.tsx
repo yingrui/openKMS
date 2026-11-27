@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Link2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Link2, X } from 'lucide-react';
 import type { ObjectLinksResponse, ObjectTypeResponse } from '../../data/ontologyApi';
 import type { ActionApplicability } from '../../data/ontologyActionsApi';
 import { EmptyState } from '../../styles/design-system/EmptyState';
@@ -37,6 +37,8 @@ export function ObjectViewPanel({
   error,
   onClose,
   onOpen,
+  onBack,
+  canGoBack,
   onRunAction,
 }: {
   state: ObjectViewState | null;
@@ -49,6 +51,9 @@ export function ObjectViewPanel({
   error: string | null;
   onClose: () => void;
   onOpen: (next: ObjectViewState) => void;
+  /** Walking is not a one-way trip: the panel keeps the objects it came through. */
+  onBack: () => void;
+  canGoBack: boolean;
   /** An action is the dialog the exploration already has, aimed at this one object. */
   onRunAction?: (action: ActionApplicability) => void;
 }) {
@@ -72,6 +77,12 @@ export function ObjectViewPanel({
     <aside className="object-view" aria-label={t('objectSet.objectView')}>
       <div className="object-view__head">
         <span className="ds-eyebrow">{type?.name ?? '…'}</span>
+        {canGoBack ? (
+          <button type="button" className="object-view__back" onClick={onBack}>
+            <ArrowLeft size={14} aria-hidden />
+            {t('objectSet.objectBack')}
+          </button>
+        ) : null}
         <button
           type="button"
           className="object-view__close"

@@ -24,11 +24,12 @@ describe('column widths', () => {
   });
 
   it('reads widths and the pinned count from a saved layout', () => {
-    expect(layoutColumnLayout({ widths: { region: 240, tier: 10 }, frozen: 2 })).toEqual({
+    expect(layoutColumnLayout({ widths: { region: 240, tier: 10 }, frozen: 2, wrap: true })).toEqual({
       widths: { region: 240 },
       frozen: 2,
+      wrap: true,
     });
-    expect(layoutColumnLayout(undefined)).toEqual({ widths: {}, frozen: 0 });
+    expect(layoutColumnLayout(undefined)).toEqual({ widths: {}, frozen: 0, wrap: false });
   });
 });
 

@@ -25,6 +25,8 @@ export function ExplorationActionDialog({
   onCloseObject,
   onRunOnObject,
   target,
+  trail,
+  onBack,
 }: {
   action: ReturnType<typeof useObjectSetAction>;
   typeId: string;
@@ -40,6 +42,9 @@ export function ExplorationActionDialog({
   onRunOnObject: (picked: ActionApplicability) => void;
   /** The object an action is aimed at, when it was chosen from the object panel rather than the selection. */
   target: string | null;
+  /** The objects walked through to reach this one; the panel can step back along it. */
+  trail: ObjectViewState[];
+  onBack: () => void;
 }) {
   return (
     <>
@@ -75,6 +80,8 @@ export function ExplorationActionDialog({
         error={objectView.error}
         onClose={onCloseObject}
         onOpen={onOpenObject}
+        canGoBack={trail.length > 0}
+        onBack={onBack}
       />
     </>
   );
