@@ -144,6 +144,19 @@ Agent 工作指南（原 `.cursor/rules/` 合并版）。
 - CI 跑同一条命令：`.github/workflows/frontend.yml`
 - 具体规则、棘轮基线、允许清单见 `docs/developer/design-system.md` 与 `frontend/scripts/`
 
+**看界面（没有屏幕，只有截图 + DOM）：**
+
+| 手段 | 用法 | 能回答什么 |
+|---|---|---|
+| 截图 | `npm run screenshot -- --cookie "openkms_session=…" --path /workforce --viewport desktop --wait 8000` | 布局、间距、对齐（`1440×900` / `390×844@2x`，输出 `tmp/visual/`） |
+| `--eval` | `--eval "document.querySelector('.x').getBoundingClientRect()"` | 具体数值、`getComputedStyle`、元素个数 |
+| 直接调 API | 造数据 / 读落库结果 | 行为是否正确（不经过 UI） |
+
+- cookie 不靠登录：`auth_sessions` 取一条 `revoked_at is null` 的记录，payload `{"auth_sid": …}` **先 base64** 再 `TimestampSigner(settings.secret_key).sign()`。漏掉 base64 不会报错，只会得到登录页。会话会过期，看到「Authentication Required」就是 cookie 老了，重签一次再判断页面。
+- 行数据常在 6–8 秒后才到：等表格/卡片出现再断言，`--wait 6000` 会拍到一个还在加载的页面（并据此得出错误结论）。`ENOTEMPTY` 是临时目录竞争，PNG 已经写出。
+- **无头 Chrome 报 `(hover: none)`**：hover 才出现的元素一律读 CSS/JS 判断，不要用截图证明它"没出来"。
+- 也看不到：点击/拖拽/滚动加载的过程、动画中间帧、真实字体渲染。判断交互走读代码。
+
 ## 后端验证
 
 - 动 `backend/**` → **`cd backend && ./check.sh`**（ruff → noqa 检查 → pytest）。脚本内部用 `uv run`，所以一定用项目 `.venv`
