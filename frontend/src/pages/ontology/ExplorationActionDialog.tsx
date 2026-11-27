@@ -1,4 +1,5 @@
 import type { ObjectInstanceResponse } from '../../data/ontologyApi';
+import type { ActionApplicability } from '../../data/ontologyActionsApi';
 import { ObjectSetActionDialog } from './ObjectSetActionDialog';
 import { ObjectViewPanel } from './ObjectViewPanel';
 import { actionCount, type useObjectSetAction } from './useObjectSetAction';
@@ -22,6 +23,8 @@ export function ExplorationActionDialog({
   objectView,
   onOpenObject,
   onCloseObject,
+  onRunOnObject,
+  target,
 }: {
   action: ReturnType<typeof useObjectSetAction>;
   typeId: string;
@@ -33,24 +36,30 @@ export function ExplorationActionDialog({
   /** Walking to a neighbour keeps the neighbour's own type: it is usually a different one. */
   onOpenObject: (next: ObjectViewState) => void;
   onCloseObject: () => void;
+  /** An action was chosen in the object panel: it runs on that one object, whatever the selection is. */
+  onRunOnObject: (picked: ActionApplicability) => void;
+  /** The object an action is aimed at, when it was chosen from the object panel rather than the selection. */
+  target: string | null;
 }) {
   return (
     <>
       <ObjectSetActionDialog
         key={action.openAction?.id ?? 'none'}
         action={action.openAction}
-        count={actionCount(action.scope, action.openAction, selected.size)}
+        count={target ? 1 : actionCount(action.scope, action.openAction, selected.size)}
         selectionTypeId={typeId}
-        selection={selectedRows(instances, selected)}
+        selection={target ? (instances.filter((row) => row.id === target) ?? []) : selectedRows(instances, selected)}
         busy={action.busy}
         onClose={() => action.setOpenAction(null)}
         onSubmit={(input) =>
           void action.run(
-            action.scope === 'set'
-              ? { conditions: filters }
-              : action.scope === 'single'
-                ? { single: true }
-                : { ids: [...selected] },
+            target
+              ? { ids: [target] }
+              : action.scope === 'set'
+                ? { conditions: filters }
+                : action.scope === 'single'
+                  ? { single: true }
+                  : { ids: [...selected] },
             input
           )
         }
@@ -60,6 +69,8 @@ export function ExplorationActionDialog({
         object={objectView.object}
         type={objectView.type}
         links={objectView.links}
+        actions={objectView.actions}
+        onRunAction={onRunOnObject}
         loading={objectView.loading}
         error={objectView.error}
         onClose={onCloseObject}

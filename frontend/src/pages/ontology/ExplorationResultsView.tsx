@@ -23,6 +23,7 @@ export function ExplorationResultsView({
   columns,
   onColumns,
   columnLayout,
+  onMoveColumn,
   onOpenRow,
 }: {
   loading: boolean;
@@ -43,14 +44,15 @@ export function ExplorationResultsView({
   columns: string[];
   onColumns: (next: string[]) => void;
   onOpenRow: (id: string) => void;
-  /** Widths, the frozen count, and the handlers that move them. */
+  /** Widths and the frozen count, with the handlers that change them. */
   columnLayout: {
     widths: Record<string, number>;
     frozen: number;
-    onResize: (name: string, width: number) => void;
-    onFreeze: (count: number) => void;
-    onMove: (from: number, to: number) => void;
+    resize: (name: string, width: number) => void;
+    freeze: (count: number) => void;
   };
+  /** Reordering writes the column list, which is the page's business, not the layout state's. */
+  onMoveColumn: (from: number, to: number) => void;
 }) {
   const { t } = useTranslation('explore');
   if (loading) return <Loading label={t('objectSet.rowsLoading')} />;
@@ -77,9 +79,9 @@ export function ExplorationResultsView({
       onColumns={onColumns}
       widths={columnLayout.widths}
       frozen={columnLayout.frozen}
-      onResize={columnLayout.onResize}
-      onFreeze={columnLayout.onFreeze}
-      onMoveColumn={columnLayout.onMove}
+      onResize={columnLayout.resize}
+      onFreeze={columnLayout.freeze}
+      onMoveColumn={onMoveColumn}
       onOpenRow={onOpenRow}
       shown={instances.length}
       pageSize={paging.pageSize}

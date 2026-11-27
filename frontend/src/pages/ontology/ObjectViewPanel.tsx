@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Link2, X } from 'lucide-react';
 import type { ObjectLinksResponse, ObjectTypeResponse } from '../../data/ontologyApi';
+import type { ActionApplicability } from '../../data/ontologyActionsApi';
 import { EmptyState } from '../../styles/design-system/EmptyState';
 import { Loading } from '../../styles/design-system/Loading';
 import { cellText } from './cellText';
@@ -13,24 +14,43 @@ import type { ObjectViewState } from './useObjectView';
  * it is the part of "looking at objects" a table of rows cannot give: the properties in full, and the neighbours to
  * walk to. Read-only on purpose — acting on an object is what Actions are for, and they already work on a selection.
  */
+/** Declared properties in the order the type declares them; whatever the graph holds beyond them follows. */
+function orderedProps(
+  data: Record<string, unknown>,
+  type: ObjectTypeResponse | null
+): [string, unknown][] {
+  const declared = (type?.properties ?? []).map((property) => property.name);
+  const rank = (name: string) => {
+    const at = declared.indexOf(name);
+    return at === -1 ? declared.length : at;
+  };
+  return Object.entries(data).sort(([a], [b]) => rank(a) - rank(b));
+}
+
 export function ObjectViewPanel({
   state,
   object,
   type,
   links,
+  actions,
   loading,
   error,
   onClose,
   onOpen,
+  onRunAction,
 }: {
   state: ObjectViewState | null;
   object: { id: string; data: Record<string, unknown> } | null;
   type: ObjectTypeResponse | null;
   links: ObjectLinksResponse['items'];
+  /** What may be done to this object, as the backend judges it — never inferred from the type. */
+  actions: ActionApplicability[];
   loading: boolean;
   error: string | null;
   onClose: () => void;
   onOpen: (next: ObjectViewState) => void;
+  /** An action is the dialog the exploration already has, aimed at this one object. */
+  onRunAction?: (action: ActionApplicability) => void;
 }) {
   const { t } = useTranslation('explore');
   if (!state) return null;
@@ -68,8 +88,28 @@ export function ObjectViewPanel({
       ) : (
         <>
           <h2 className="object-view__title">{title}</h2>
+          {actions.length > 0 && onRunAction ? (
+            <section className="object-view__link">
+              <h3 className="object-view__linkTitle">{t('objectSet.objectActions')}</h3>
+              <ul className="object-view__objects">
+                {actions.map((action) => (
+                  <li key={action.id}>
+                    <button
+                      type="button"
+                      className="object-view__object"
+                      onClick={() => onRunAction(action)}
+                    >
+                      {action.display_name}
+                      <ArrowRight size={12} aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
           <dl className="object-view__props">
-            {Object.entries(object.data).map(([name, value]) => (
+            {orderedProps(object.data, type).map(([name, value]) => (
               <div key={name} className="object-view__prop">
                 <dt>{name}</dt>
                 <dd>{cellText(value)}</dd>

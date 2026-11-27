@@ -120,14 +120,16 @@ export function ObjectExplorationPage() {
   /* Which view of the set is on screen. The address wins; a saved layout or the type's layout supplies the default. */
   const [defaultPerspective, setDefaultPerspective] = useState<Perspective>('explore');
   const perspective = parsePerspective(searchParams.get('p')) ?? defaultPerspective;
-  /* Explore's rail has its own order: it answers "which objects", which is a different question from the table's. */
+  /* Explore's rail has its own order: "which objects" is a different question from the table's. */
   const previewSort = searchParams.get('ps') ?? '';
-  /* The object a reader opened: `?o=<typeId>:<objectId>`, so Back closes it like any other step. */
-  /* Memoised on the address: a fresh object every render would re-run the read every render. */
+  /* The object a reader opened: `?o=<typeId>:<objectId>` — Back closes it like any other step. */
+  /* Memoised on the address: a fresh object each render would re-run the read each render. */
   const objectRef = useMemo(() => parseObjectRef(searchParams.get('o')), [searchParams]);
   const objectView = useObjectView(objectRef);
-  const openObject = (typeId: string, objectId: string) =>
-    updateParams((params) => params.set('o', formatObjectRef({ typeId, objectId })));
+  const openObject = (objectTypeId: string, objectId: string) =>
+    updateParams((params) => params.set('o', formatObjectRef({ typeId: objectTypeId, objectId })));
+  /* A row of this set is an object of this type: both entries into the object panel are the same call. */
+  const openRow = (objectId: string) => openObject(typeId, objectId);
   const storedColumns = useMemo(() => parseColumns(searchParams.get('cols')), [searchParams]);
   /* How the table is drawn — widths, pinned columns, order — is a preference about a screen, so it lives in the layout
      a type opens with rather than in the address that says what the exploration is. */
@@ -641,12 +643,11 @@ export function ObjectExplorationPage() {
           previewSort={previewSort}
           onPreviewSort={setPreviewSort}
           onViewAll={() => setPerspective('results')}
-          onOpenObject={(objectId) => openObject(typeId, objectId)}
+          onOpenObject={openRow}
         />
       ) : null}
 
-      {/* Explore shapes the set; Results is where its rows are read and acted on. One at a time, each with the whole
-          screen — a table sharing a screen with a chart grid is a table with eight rows in it. */}
+      {/* Explore shapes the set; Results reads and acts on its rows. One at a time, each with the whole screen. */}
       {perspective !== 'results' ? null : (
         <ExplorationResultsView
           loading={rowsLoading}
@@ -658,14 +659,9 @@ export function ObjectExplorationPage() {
           paging={{ pageSize, onPageSize: setPageSize, onLoadMore: loadMore.next }}
           columns={visibleColumns}
           onColumns={setColumns}
-          onOpenRow={(objectId) => openObject(typeId, objectId)}
-          columnLayout={{
-            widths: columnLayout.widths,
-            frozen: columnLayout.frozen,
-            onResize: columnLayout.resize,
-            onFreeze: columnLayout.freeze,
-            onMove: (from, to) => setColumns(columnLayout.move(visibleColumns, from, to)),
-          }}
+          onOpenRow={openRow}
+          columnLayout={columnLayout}
+          onMoveColumn={(from, to) => setColumns(columnLayout.move(visibleColumns, from, to))}
         />
       )}
 
@@ -679,6 +675,11 @@ export function ObjectExplorationPage() {
         objectRef={objectRef}
         objectView={objectView}
         onCloseObject={() => updateParams((params) => params.delete('o'))}
+        target={objectView.actionTarget}
+        onRunOnObject={(picked) => {
+          objectView.setActionTarget(objectRef?.objectId ?? null);
+          action.openFor(picked, 'single');
+        }}
       />
 
       <ObjectExplorationSaveDialog

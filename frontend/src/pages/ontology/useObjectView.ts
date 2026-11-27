@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  fetchApplicableActions,
+  type ActionApplicability,
+} from '../../data/ontologyActionsApi';
+import {
   fetchObject,
   fetchObjectLinks,
   fetchObjectType,
@@ -36,6 +40,9 @@ export function useObjectView(target: ObjectViewState | null) {
   const [object, setObject] = useState<ObjectInstanceResponse | null>(null);
   const [type, setType] = useState<ObjectTypeResponse | null>(null);
   const [links, setLinks] = useState<ObjectLinkGroup[]>([]);
+  const [actions, setActions] = useState<ActionApplicability[]>([]);
+  /* The object an action was chosen on, when it came from this panel rather than the exploration's selection. */
+  const [actionTarget, setActionTarget] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,20 +54,28 @@ export function useObjectView(target: ObjectViewState | null) {
       setObject(null);
       setType(null);
       setLinks([]);
+      setActions([]);
+      setActionTarget(null);
       setError(null);
       return;
     }
     setLoading(true);
     setError(null);
     try {
-      const [row, objectType, linkGroups] = await Promise.all([
+      const [row, objectType, linkGroups, applicable] = await Promise.all([
         fetchObject(typeId, objectId),
         fetchObjectType(typeId),
         fetchObjectLinks(typeId, objectId, { perLink: 8 }).catch(() => ({ items: [] })),
+        /* The same question the menu asks of a selection, asked of one object: which actions apply to *this* one. */
+        fetchApplicableActions({ object_type_id: typeId, conditions: [], object_ids: [objectId] }).catch(
+          () => []
+        ),
       ]);
       setObject(row);
       setType(objectType);
       setLinks(linkGroups.items);
+      /* A once-only action is not about this object, so it does not belong on it. */
+      setActions(applicable.filter((item) => item.per_object && item.selected_eligible > 0));
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'failed');
     } finally {
@@ -76,6 +91,9 @@ export function useObjectView(target: ObjectViewState | null) {
     object,
     type,
     links,
+    actions,
+    actionTarget,
+    setActionTarget,
     loading,
     error,
   };
