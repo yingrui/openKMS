@@ -1250,7 +1250,20 @@
     "webhookLastAt": "时间",
     "webhookNeverDelivered": "尚未投递",
     "webhookEndpoint": "请求地址",
-    "webhookManageServices": "管理外部接口"
+    "webhookManageServices": "管理外部接口",
+    "behaviour": "在探索里",
+    "behaviourHint": "决定 Explorer 能提供什么。这里不做推断：没有声明的动作不会被批量执行或就地编辑。",
+    "criteria": "提交条件",
+    "criteriaHint": "对象必须满足的条件，逗号分隔（status:eq:proposed）",
+    "permissions": "需要的权限",
+    "permissionsHint": "调用者必须持有的权限键，逗号分隔",
+    "inlineEdit": "可在结果表里直接修改",
+    "inlineEditHint": "这个动作就地修改的属性",
+    "exclusive": "在一组里挑一个（不可批量）",
+    "batch": "允许对全部对象执行",
+    "criteriaExample": "status:eq:proposed",
+    "permissionsExample": "ontology:write",
+    "inlineEditExample": "is_selected"
   },
   "editor": {
     "title": "函数",

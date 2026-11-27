@@ -1257,7 +1257,20 @@
     "webhookLastAt": "When",
     "webhookNeverDelivered": "never delivered",
     "webhookEndpoint": "Endpoint",
-    "webhookManageServices": "Manage services"
+    "webhookManageServices": "Manage services",
+    "behaviour": "In an exploration",
+    "behaviourHint": "What the Explorer may offer. Nothing here is inferred: an action without a declaration is never batched or edited in place.",
+    "criteria": "Submission criteria",
+    "criteriaHint": "Conditions an object must satisfy, comma separated (status:eq:proposed)",
+    "permissions": "Required permissions",
+    "permissionsHint": "Keys a caller must hold, comma separated",
+    "inlineEdit": "Editable in the results table",
+    "inlineEditHint": "The property this action edits in place",
+    "exclusive": "Picks one object of a set (never a batch)",
+    "batch": "May run over a whole set",
+    "criteriaExample": "status:eq:proposed",
+    "permissionsExample": "ontology:write",
+    "inlineEditExample": "is_selected"
   },
   "editor": {
     "title": "Functions",

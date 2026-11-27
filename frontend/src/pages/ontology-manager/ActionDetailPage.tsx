@@ -14,6 +14,7 @@ import {
   type OntologyActionTypeResponse,
   type OntologyFunctionResponse,
 } from '../../data/ontologyFunctionsApi';
+import { ActionBehaviourFields } from './ActionBehaviourFields';
 import {
   EntityViewField,
   EntityViewHeader,
@@ -45,6 +46,8 @@ type ActionDetailContext = {
   setFunctionId: (v: string) => void;
   writableFields: string[];
   setWritableFields: Dispatch<SetStateAction<string[]>>;
+  behaviour: Record<string, unknown>;
+  setBehaviour: Dispatch<SetStateAction<Record<string, unknown>>>;
   saving: boolean;
   webhookServiceId: string;
   setWebhookServiceId: (v: string) => void;
@@ -99,6 +102,7 @@ export function ActionDetailPage() {
   const [status, setStatus] = useState('active');
   const [functionId, setFunctionId] = useState('');
   const [writableFields, setWritableFields] = useState<string[]>([]);
+  const [behaviour, setBehaviour] = useState<Record<string, unknown>>({});
 
   const publishedFunctions = useMemo(
     () => functions.filter((fn) => fn.published_version != null),
@@ -135,6 +139,11 @@ export function ActionDetailPage() {
       setWebhookMethod(at.webhook_method ?? 'POST');
       setFunctionId(at.function_id ?? '');
       const ot = typesRes.items.find((row) => row.id === at.object_type_id) ?? null;
+      setBehaviour(
+        at.parameters && !Array.isArray(at.parameters)
+          ? (at.parameters as Record<string, unknown>)
+          : {}
+      );
       const savedFields = writableFieldsFromParameters(at.parameters);
       setWritableFields(savedFields.length ? savedFields : allPropertyNames(ot));
     } catch (e: unknown) {
@@ -175,11 +184,7 @@ export function ActionDetailPage() {
         /* Keep every other declaration on the action: `exclusive`, `batch`, `inline_edit`, `submission_criteria`,
            `submission_permissions` and `object_refs` live in the same object, and writing `{fields}` alone deleted
            them — a save in this page silently un-configured the action. */
-        const existing =
-          action.parameters && !Array.isArray(action.parameters)
-            ? (action.parameters as Record<string, unknown>)
-            : {};
-        body.parameters = { ...existing, ...(fields ? { fields } : {}) };
+        body.parameters = { ...behaviour, ...(fields ? { fields } : {}) };
       } else {
         body.function_id = selectedFn?.id ?? null;
         body.function_version = selectedFn?.published_version ?? null;
@@ -224,6 +229,8 @@ export function ActionDetailPage() {
             setFunctionId,
             writableFields,
             setWritableFields,
+            behaviour,
+            setBehaviour,
             webhookServiceId,
             setWebhookServiceId,
             webhookPath,
@@ -247,6 +254,7 @@ export function ActionDetailPage() {
       status,
       functionId,
       writableFields,
+      behaviour,
       webhookServiceId,
       webhookPath,
       webhookBody,
@@ -325,9 +333,7 @@ export function ActionOverviewTab() {
                 </code>
               </Link>
             ) : (action.function_external_services?.length ?? 0) > 0 ? (
-              t('actions.webhookViaFunctionShort', {
-                services: action.function_external_services?.join(', '),
-              })
+              t('actions.webhookViaFunctionShort', { services: action.function_external_services?.join(', ') })
             ) : (
               '—'
             )
@@ -507,6 +513,8 @@ export function ActionRulesTab() {
     setFunctionId,
     writableFields,
     setWritableFields,
+    behaviour,
+    setBehaviour,
     saving,
     onSave,
   } = useActionDetail();
@@ -550,9 +558,7 @@ export function ActionRulesTab() {
                 </code>
               </Link>
             ) : (action.function_external_services?.length ?? 0) > 0 ? (
-              t('actions.webhookViaFunctionShort', {
-                services: action.function_external_services?.join(', '),
-              })
+              t('actions.webhookViaFunctionShort', { services: action.function_external_services?.join(', ') })
             ) : (
               '—'
             )
@@ -560,6 +566,7 @@ export function ActionRulesTab() {
         />
       </EntityViewStats>
       <EntityViewPanel>
+        {action ? <ActionBehaviourFields parameters={behaviour} onChange={setBehaviour} /> : null}
         {isBuiltin ? (
           <div className="entity-view__form">
             <p className="ds-dialog__hint">
