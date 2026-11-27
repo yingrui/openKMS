@@ -504,7 +504,10 @@
     "hideColumnNamed": "Hide {{name}}",
     "showAllColumns": "Show all",
     "hideAllColumns": "Hide all",
-    "shownColumns": "Shown ({{count}})"
+    "shownColumns": "Shown ({{count}})",
+    "previewTitle": "Results",
+    "previewSort": "Sort by",
+    "previewAll": "View all results"
   },
   "explorerSections": {
     "explorations": "Explorations",

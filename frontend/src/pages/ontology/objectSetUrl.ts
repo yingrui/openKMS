@@ -101,7 +101,8 @@ export function seedMissing(
 export function rowsQueryKey(params: URLSearchParams): string {
   const query = new URLSearchParams();
   for (const value of params.getAll('f')) query.append('f', value);
-  for (const key of ['q', 'sort'] as const) {
+  /* `p` decides how many rows are asked for and `ps` orders them: both change the request, so both are part of it. */
+  for (const key of ['q', 'sort', 'p', 'ps'] as const) {
     const value = params.get(key);
     if (value) query.set(key, value);
   }

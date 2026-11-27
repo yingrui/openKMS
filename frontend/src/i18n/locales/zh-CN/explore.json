@@ -504,7 +504,10 @@
     "hideColumnNamed": "隐藏 {{name}}",
     "showAllColumns": "全部显示",
     "hideAllColumns": "全部隐藏",
-    "shownColumns": "已显示（{{count}}）"
+    "shownColumns": "已显示（{{count}}）",
+    "previewTitle": "结果",
+    "previewSort": "排序",
+    "previewAll": "查看全部结果"
   },
   "explorerSections": {
     "explorations": "探索",

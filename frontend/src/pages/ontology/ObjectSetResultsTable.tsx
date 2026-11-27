@@ -4,6 +4,7 @@ import { Pencil } from 'lucide-react';
 import type { ObjectInstanceResponse, PropertyDef } from '../../data/ontologyApi';
 import type { ActionApplicability } from '../../data/ontologyActionsApi';
 import { ObjectSetTableHead } from './ObjectSetTableHead';
+import { cellText } from './cellText';
 import { columnWidth, SELECT_COLUMN_WIDTH, type ColumnWidths } from './columnLayout';
 import { rowSatisfies } from './inlineEditCriteria';
 
@@ -32,12 +33,6 @@ const coerce = (draft: string, previous: unknown): unknown => {
     return Number.isFinite(number) ? number : previous;
   }
   return draft;
-};
-
-const cellText = (value: unknown): string => {
-  if (value === null || value === undefined || value === '') return '—';
-  if (typeof value === 'object') return JSON.stringify(value);
-  return String(value);
 };
 
 /**

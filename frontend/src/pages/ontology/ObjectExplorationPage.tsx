@@ -31,8 +31,8 @@ import {
   type ActionApplicability,
 } from '../../data/ontologyActionsApi';
 import { ObjectSetActionDialog } from './ObjectSetActionDialog';
-import { ObjectSetChartBoard } from './ObjectSetChartBoard';
 import { ExplorationResultsView } from './ExplorationResultsView';
+import { ExplorationExploreView } from './ExplorationExploreView';
 import { ObjectSetToolbar } from './ObjectSetToolbar';
 import { useObjectSetCompare } from './useObjectSetCompare';
 
@@ -43,7 +43,7 @@ import { layoutChoiceParts, layoutColumns, layoutPerspective } from './objectSet
 import { useColumnLayoutState } from './useColumnLayoutState';
 import { useChartBoardActions } from './useChartBoardActions';
 import { useResolvedColumns } from './useResolvedColumns';
-import { useRowPaging } from './useRowPaging';
+import { PREVIEW_ROWS, useRowPaging } from './useRowPaging';
 import { useCompareRows } from './useCompareRows';
 import { useLayoutSaving } from './useLayoutSaving';
 import { useTableActions } from './useTableActions';
@@ -119,6 +119,8 @@ export function ObjectExplorationPage() {
   /* Which view of the set is on screen. The address wins; a saved layout or the type's layout supplies the default. */
   const [defaultPerspective, setDefaultPerspective] = useState<Perspective>('explore');
   const perspective = parsePerspective(searchParams.get('p')) ?? defaultPerspective;
+  /* Explore's rail has its own order: it answers "which objects", which is a different question from the table's. */
+  const previewSort = searchParams.get('ps') ?? '';
   const storedColumns = useMemo(() => parseColumns(searchParams.get('cols')), [searchParams]);
   /* How the table is drawn — widths, pinned columns, order — is a preference about a screen, so it lives in the layout
      a type opens with rather than in the address that says what the exploration is. */
@@ -186,6 +188,8 @@ export function ObjectExplorationPage() {
   const seedLayout = (charts: ChartSpec[] | null, columns: string[], view: Perspective | null) =>
     writeLayout(charts, columns, true, view);
   const setPerspective = (next: Perspective) => writeLayout(null, null, false, next);
+  const setPreviewSort = (next: string) =>
+    updateParams((params) => (next ? params.set('ps', next) : params.delete('ps')));
 
   const { toggleRow, toggleAllRows } = useRowSelection(instances, setSelected);
 
@@ -326,11 +330,12 @@ export function ObjectExplorationPage() {
     setRowsLoading(true);
     setRowsError(null);
     try {
+      /* One request answers both views: Explore needs twenty rows for its rail, Results a page of the table. */
       const res = await fetchObjectInstances(typeId, {
         search: search.trim() || undefined,
         filters,
-        sort: sort || undefined,
-        limit: rowLimit,
+        sort: (perspective === 'results' ? sort : previewSort) || undefined,
+        limit: perspective === 'results' ? rowLimit : PREVIEW_ROWS,
       });
       setInstances(res.items);
       setTotal(res.total);
@@ -342,7 +347,7 @@ export function ObjectExplorationPage() {
     } finally {
       setRowsLoading(false);
     }
-  }, [typeId, search, filters, sort, rowLimit, t]);
+  }, [typeId, search, filters, perspective, previewSort, sort, rowLimit, t]);
 
   useEffect(() => {
     void loadRows();
@@ -606,30 +611,29 @@ export function ObjectExplorationPage() {
       {rowsError ? <p className="object-set-refusal">{rowsError}</p> : null}
 
       {perspective === 'explore' ? (
-        <ObjectSetChartBoard
-          total={total}
-          compareLabel={compareSet?.label ?? null}
-          explorations={charts.explorations}
-          onCompare={(next) =>
-            updateParams((params) => (next ? params.set('vs', next) : params.delete('vs')))
-          }
-          outcome={outcome.result}
-          onDismissOutcome={outcome.dismiss}
+        <ExplorationExploreView
           typeId={typeId}
           search={search}
           filters={filters}
-          chartSpecs={specs}
+          total={total}
+          specs={specs}
           chartOptions={chartOptions}
-          chartLabels={Object.fromEntries(chartOptions.map((option) => [option.value, option.label]))}
-          compare={compareSet ?? undefined}
-          refreshKey={outcome.refreshKey}
-          onLoaded={outcome.onLoaded}
-          onSettings={charts.settings}
-          onPick={charts.pick}
-          onPickPair={charts.pickPair}
-          onPickRange={charts.pickRange}
-          onRemove={charts.removeChart}
-          onMove={charts.moveChart}
+          compareSet={compareSet}
+          onCompare={(next) =>
+            updateParams((params) => (next ? params.set('vs', next) : params.delete('vs')))
+          }
+          outcome={outcome}
+          charts={charts}
+          instances={instances}
+          properties={properties.filter((property) => visibleColumns.includes(property.name))}
+          displayProperty={objectType.display_property ?? null}
+          columnHeaders={table.columnHeaders}
+          columnLabels={table.columnLabels}
+          selected={selected}
+          onToggle={toggleRow}
+          previewSort={previewSort}
+          onPreviewSort={setPreviewSort}
+          onViewAll={() => setPerspective('results')}
         />
       ) : null}
 
