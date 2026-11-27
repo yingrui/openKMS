@@ -77,6 +77,23 @@ def may_run_over_a_set(parameters: object | None) -> bool:
     return action_parameters_dict(parameters).get("batch") is True
 
 
+def exclusive_spec(parameters: object | None) -> dict[str, Any] | None:
+    """`{"prop": "is_selected", "within": ["cycle"]}`: at most one object per group holds this flag.
+
+    The boolean form this used to be said "picks one of a set" and nothing enforced it — two plans could be adopted at
+    once. An action now names the property and the group it is exclusive within, and the executor clears the others as
+    part of the same write.
+    """
+    raw = action_parameters_dict(parameters).get("exclusive")
+    if not isinstance(raw, dict):
+        return None
+    prop = str(raw.get("prop") or "").strip()
+    if not prop:
+        return None
+    within = [str(entry).strip() for entry in raw.get("within") or [] if str(entry).strip()]
+    return {"prop": prop, "within": within}
+
+
 def selects_one_of_a_set(parameters: object | None) -> bool:
     """The action picks one member of a set (adopting a plan, choosing a default), so it cannot run over many.
 

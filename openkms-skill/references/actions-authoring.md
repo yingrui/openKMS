@@ -40,6 +40,28 @@ python scripts/cli.py ontology action-types create \
 
 Do **not** pass `--function-id` for these three.
 
+## Behaviour in an exploration (`parameters`)
+
+Declared on the Action, never inferred by the UI — the Explorer offers exactly what the Action says:
+
+| Key | Meaning |
+|---|---|
+| `submission_criteria` | conditions an object must satisfy (`status:eq:proposed`, the filter grammar); asked by the menu, the form and the executor |
+| `submission_permissions` | permission keys the caller must hold for the action to be offered at all |
+| `inline_edit: {prop}` | the property this Action is the way to change, so the results table can edit it in place |
+| `batch: true` | may run over a whole set ("apply to all 1,620") |
+| `exclusive: {prop, within}` | **at most one object per group holds this flag.** Selecting another clears the previous holder in the same `within` combination, in the same write |
+| `object_refs` / `object_params` | reference parameters (a picker) and object-key injection |
+| `fields` | the writable properties of a built-in modify/create |
+
+`exclusive` must be the object form: the boolean it used to be promised "picks one of a set" and nothing
+cleared the previous holder, so two plans could be adopted at once. Writing `true` is refused with the shape
+it wants.
+
+```bash
+ontology action-types update --id AT --parameters-json '{"exclusive": {"prop": "is_selected", "within": ["cycle"]}}'
+```
+
 ## Execute
 
 - Target instance: prefer top-level `--object-id OI` (App host maps A2UI `objectId` the same way). `input.object_id` also works for modify/delete.

@@ -29,7 +29,17 @@ export function ActionBehaviourFields({
       ? String((params.inline_edit as Record<string, unknown>).prop ?? '')
       : ''
   );
-  const [exclusive, setExclusive] = useState(params.exclusive === true);
+  /* `exclusive` names the property and the group it is exclusive within: the executor clears the previous holder. */
+  const [exclusiveProp, setExclusiveProp] = useState(
+    typeof params.exclusive === 'object' && params.exclusive
+      ? String((params.exclusive as Record<string, unknown>).prop ?? '')
+      : ''
+  );
+  const [exclusiveWithin, setExclusiveWithin] = useState(
+    typeof params.exclusive === 'object' && params.exclusive && Array.isArray((params.exclusive as Record<string, unknown>).within)
+      ? ((params.exclusive as Record<string, unknown>).within as unknown[]).join(', ')
+      : ''
+  );
   const [batch, setBatch] = useState(params.batch === true);
 
   const emit = (patch: Partial<Record<string, unknown>>) => {
@@ -39,7 +49,7 @@ export function ActionBehaviourFields({
       ['submission_criteria', criteria.trim() !== ''],
       ['submission_permissions', permissions.trim() !== ''],
       ['inline_edit', inlineProp.trim() !== ''],
-      ['exclusive', exclusive],
+      ['exclusive', exclusiveProp.trim() !== ''],
       ['batch', batch],
     ] as const) {
       if (!present && key in next && !(key in patch)) delete next[key];
@@ -94,19 +104,36 @@ export function ActionBehaviourFields({
           }}
         />
       </EntityViewField>
-      <label className="object-type-create-wizard__checkbox">
-        <input
-          type="checkbox"
-          className="ds-checkbox"
-          checked={exclusive}
-          onChange={() => {
-            const next = !exclusive;
-            setExclusive(next);
-            emit({ exclusive: next });
-          }}
-        />
-        <span>{t('actions.exclusive')}</span>
-      </label>
+      <EntityViewField label={t('actions.exclusive')} hint={t('actions.exclusiveHint')}>
+        <div className="object-type-create-wizard__pair">
+          <input
+            className="ds-control"
+            value={exclusiveProp}
+            placeholder={t('actions.exclusivePropExample')}
+            onChange={(event) => {
+              setExclusiveProp(event.target.value);
+              emit({
+                exclusive: event.target.value.trim()
+                  ? { prop: event.target.value.trim(), within: splitList(exclusiveWithin) }
+                  : undefined,
+              });
+            }}
+          />
+          <input
+            className="ds-control"
+            value={exclusiveWithin}
+            placeholder={t('actions.exclusiveWithinExample')}
+            onChange={(event) => {
+              setExclusiveWithin(event.target.value);
+              emit({
+                exclusive: exclusiveProp.trim()
+                  ? { prop: exclusiveProp.trim(), within: splitList(event.target.value) }
+                  : undefined,
+              });
+            }}
+          />
+        </div>
+      </EntityViewField>
       <label className="object-type-create-wizard__checkbox">
         <input
           type="checkbox"
@@ -126,4 +153,11 @@ export function ActionBehaviourFields({
 
 function listOf(value: unknown): string[] {
   return Array.isArray(value) ? value.map((entry) => String(entry)) : [];
+}
+
+function splitList(value: string): string[] {
+  return value
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
 }

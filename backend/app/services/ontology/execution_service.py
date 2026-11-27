@@ -41,9 +41,21 @@ from app.services.ontology.function_service import get_function, get_function_by
 from app.services.ontology.input_schema import validate_input_against_schema
 from app.models.object_type import ObjectType
 from app.services.ontology import action_webhook
-from app.services.ontology.builtin_action_service import build_edits_for_builtin_action
+from app.services.ontology.builtin_action_service import (
+    build_edits_for_builtin_action,
+    exclusive_spec,
+)
 from app.services.ontology.edit_apply_service import apply_edit_batch_to_objects, extract_edits
-from app.services.ontology.object_neo4j_store import sync_edit_apply_result_to_neo4j
+from app.services.ontology.neo4j_async import run_with_neo4j_driver
+from app.services.ontology.object_neo4j_store import (
+    clear_exclusive_flag,
+    decode_object_id,
+    fetch_object_from_neo4j,
+    get_first_neo4j_datasource,
+    object_label,
+    resolve_write_id_columns,
+    sync_edit_apply_result_to_neo4j,
+)
 
 
 def new_execution_id() -> str:
@@ -641,6 +653,9 @@ async def _apply_edits_and_audit(
             if ot:
                 try:
                     await sync_edit_apply_result_to_neo4j(db, ot, applied)
+                    cleared = await _clear_exclusive_siblings(db, at, ot, applied)
+                    if cleared:
+                        output = {**(output or {}), "exclusive_cleared": cleared}
                 except (SQLAlchemyError, *NEO4J_ERRORS) as e:
                     await db.rollback()
                     status = "error"
@@ -719,6 +734,48 @@ async def _apply_edits_and_audit(
         log_id=log_id,
         applied=applied,
         webhook=webhook,
+    )
+
+
+async def _clear_exclusive_siblings(
+    db: AsyncSession,
+    at: OntologyActionType,
+    ot: ObjectType,
+    applied: dict,
+) -> int:
+    """An exclusive action gives its flag to one object and takes it from the others in the same group.
+
+    Read after the write: the group is a property of the object (`cycle`), not of the request, so the object itself has
+    to say which group it is in. A group property the object does not hold is a refusal, not a silent "whole type".
+    """
+    spec = exclusive_spec(getattr(at, "parameters", None))
+    modified = applied.get("modified_ids") or []
+    if not spec or at.rule_type != "object_modify" or len(modified) != 1:
+        return 0
+    object_id = str(modified[0])
+    props = await fetch_object_from_neo4j(db, ot, object_id)
+    if props is None:
+        return 0
+    within: dict[str, object] = {}
+    for name in spec["within"]:
+        if name not in props:
+            raise FlowError(
+                f"exclusive action '{at.api_name}' groups by `{name}`, and object {object_id} does not hold it"
+            )
+        within[name] = props[name]
+    columns = resolve_write_id_columns(ot)
+    try:
+        values = decode_object_id(object_id, columns)
+    except ValueError:
+        return 0
+    ds = await get_first_neo4j_datasource(db)
+    if not ds:
+        return 0
+    return await run_with_neo4j_driver(
+        ds,
+        lambda driver: clear_exclusive_flag(
+            driver, object_label(ot), columns, values, spec["prop"], within
+        ),
     )
 
 

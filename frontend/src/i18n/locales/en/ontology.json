@@ -1266,11 +1266,14 @@
     "permissionsHint": "Keys a caller must hold, comma separated",
     "inlineEdit": "Editable in the results table",
     "inlineEditHint": "The property this action edits in place",
-    "exclusive": "Picks one object of a set (never a batch)",
+    "exclusive": "Exclusive within a group",
     "batch": "May run over a whole set",
     "criteriaExample": "status:eq:proposed",
     "permissionsExample": "ontology:write",
-    "inlineEditExample": "is_selected"
+    "inlineEditExample": "is_selected",
+    "exclusiveHint": "The property that only one object per group may hold, and the properties that make the group. Selecting another object clears the previous one.",
+    "exclusivePropExample": "is_selected",
+    "exclusiveWithinExample": "cycle"
   },
   "editor": {
     "title": "Functions",

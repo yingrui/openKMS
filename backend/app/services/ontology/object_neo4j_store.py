@@ -665,6 +665,35 @@ async def get_first_neo4j_datasource(db: AsyncSession) -> DataSource | None:
     return result.scalar_one_or_none()
 
 
+def clear_exclusive_flag(
+    driver,
+    label: str,
+    columns: list[str],
+    values: list[Any],
+    prop: str,
+    within: dict[str, Any],
+) -> int:
+    """Give the flag to one object: clear it on the others in the same group.
+
+    An exclusive action ("adopt this plan") is not a write of one property — it is a statement that at most one object
+    per group holds it. Writing `is_selected = true` without clearing the previous holder leaves two adopted plans,
+    which is exactly what the action's author said cannot happen. `within` is that group: the properties whose values
+    must match (none means "the whole type").
+    """
+    identity = " AND ".join(f"n.`{column}` = $k{i}" for i, column in enumerate(columns))
+    scope = "".join(f" AND n.`{name}` = $w{i}" for i, name in enumerate(within))
+    params: dict[str, Any] = {f"k{i}": value for i, value in enumerate(values)}
+    params.update({f"w{i}": value for i, value in enumerate(within.values())})
+    with driver.session() as session:
+        result = session.run(
+            f"MATCH (n:{label}) WHERE n.`{prop}` = true AND NOT ({identity}){scope} "
+            f"SET n.`{prop}` = false RETURN count(n) AS cleared",
+            **params,
+        )
+        record = result.single()
+        return int(record["cleared"]) if record and record["cleared"] is not None else 0
+
+
 def neighbours_of_object(
     driver,
     label: str,

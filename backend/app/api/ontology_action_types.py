@@ -92,6 +92,48 @@ def _validate_webhook_method(method: str | None) -> None:
         )
 
 
+def _validate_exclusive(parameters: object | None, properties: set[str] | None) -> None:
+    """`exclusive` must say which property and which group, because the executor enforces exactly that.
+
+    The boolean it used to be read as "picks one of a set" and nothing cleared the previous holder — two plans could be
+    adopted at once. A declaration the system cannot enforce is a lie, so it is refused with the shape it wants.
+    """
+    raw = parameters.get("exclusive") if isinstance(parameters, dict) else None
+    if raw is None:
+        return
+    if not isinstance(raw, dict):
+        raise HTTPException(
+            status_code=400,
+            detail='parameters.exclusive must be {"prop": "<property>", "within": ["<property>", …]}',
+        )
+    prop = str(raw.get("prop") or "").strip()
+    if not prop:
+        raise HTTPException(status_code=400, detail="parameters.exclusive.prop is required")
+    within = raw.get("within") or []
+    if not isinstance(within, list):
+        raise HTTPException(status_code=400, detail="parameters.exclusive.within must be a list")
+    unknown = [name for name in [prop, *within] if properties and str(name) not in properties]
+    if unknown:
+        raise HTTPException(
+            status_code=400,
+            detail=f"parameters.exclusive names undeclared properties: {', '.join(unknown)}",
+        )
+
+
+async def _declared_properties(db: AsyncSession, object_type_id: str | None) -> set[str] | None:
+    """The properties a type declares, or None when the type is unknown (nothing to check against)."""
+    if not object_type_id:
+        return None
+    ot = await db.get(ObjectType, object_type_id)
+    if ot is None:
+        return None
+    return {
+        str(prop.get("name"))
+        for prop in (ot.properties or [])
+        if isinstance(prop, dict) and prop.get("name")
+    }
+
+
 def _validate_webhook_body(mode: str | None) -> None:
     if mode is None:
         return
@@ -265,6 +307,7 @@ async def create_action_type(
         raise HTTPException(status_code=409, detail="api_name already exists")
     _validate_webhook_body(body.webhook_body)
     _validate_webhook_method(body.webhook_method)
+    _validate_exclusive(body.parameters, await _declared_properties(db, body.object_type_id))
     await _validate_webhook(
         db, service_id=body.webhook_service_id, path=body.webhook_path
     )
@@ -311,6 +354,8 @@ async def update_action_type(
         next_function_id = at.function_id
     if "rule_type" in data or "function_id" in data:
         _validate_action_type_fields(rule_type=next_rule_type, function_id=next_function_id)
+    if "parameters" in data:
+        _validate_exclusive(data["parameters"], await _declared_properties(db, at.object_type_id))
     if "webhook_body" in data:
         _validate_webhook_body(data["webhook_body"])
     if "webhook_method" in data and data["webhook_method"]:

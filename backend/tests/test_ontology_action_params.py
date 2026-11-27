@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import pytest
+from fastapi import HTTPException
+
+from app.api.ontology_action_types import _validate_exclusive
 from app.services.ontology.builtin_action_service import object_param_map
 
 
@@ -99,3 +103,14 @@ def test_running_over_a_whole_set_is_opt_in():
     assert may_run_over_a_set({"fields": ["x"]}) is False
     assert may_run_over_a_set({"batch": "yes"}) is False
     assert may_run_over_a_set(None) is False
+
+
+def test_exclusive_must_name_a_property_and_a_group():
+    """`exclusive: true` promised "one of a set" and nothing enforced it; the shape now says what to enforce."""
+    _validate_exclusive({"exclusive": {"prop": "is_selected", "within": ["cycle"]}}, {"is_selected", "cycle"})
+    _validate_exclusive({}, None)
+    for bad in (True, {"prop": ""}, {"prop": "is_selected", "within": "cycle"}):
+        with pytest.raises(HTTPException):
+            _validate_exclusive({"exclusive": bad}, None)
+    with pytest.raises(HTTPException):
+        _validate_exclusive({"exclusive": {"prop": "nope"}}, {"is_selected"})
