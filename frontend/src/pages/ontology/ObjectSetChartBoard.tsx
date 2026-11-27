@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { PanelRight } from 'lucide-react';
 import type { ObjectAggregateChart } from '../../data/ontologyApi';
 import type { ExplorationResponse } from '../../data/explorationsApi';
 import { EmptyState } from '../../styles/design-system/EmptyState';
@@ -37,6 +38,8 @@ export function ObjectSetChartBoard({
   onPickRange,
   onRemove,
   onMove,
+  railOpen,
+  onToggleRail,
 }: {
   total: number | null;
   compareLabel: string | null;
@@ -59,6 +62,9 @@ export function ObjectSetChartBoard({
   onPickRange: (prop: string, from: number, to: number) => void;
   onRemove: (prop: string) => void;
   onMove: (prop: string, directionOrKey: -1 | 1 | string) => void;
+  /** The results rail: shown/hidden from the charts it sits beside. */
+  railOpen: boolean;
+  onToggleRail: () => void;
 }) {
   const { t } = useTranslation('explore');
   return (
@@ -68,11 +74,23 @@ export function ObjectSetChartBoard({
       ) : null}
       <div className="object-set-section">
         <h2 className="object-set-section__title">{t('objectSet.chartsTitle')}</h2>
-        <ObjectSetComparePicker
-          label={compareLabel}
-          explorations={explorations}
-          onChange={onCompare}
-        />
+        {/* The rail belongs to what it describes: the way to it sits with the charts, next to Compare. */}
+        <div className="object-set-section__controls">
+          <ObjectSetComparePicker
+            label={compareLabel}
+            explorations={explorations}
+            onChange={onCompare}
+          />
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            aria-pressed={railOpen}
+            onClick={onToggleRail}
+          >
+            <PanelRight size={14} aria-hidden />
+            {t('objectSet.previewTitle')}
+          </button>
+        </div>
       </div>
       {outcome ? (
         <ObjectSetActionOutcome

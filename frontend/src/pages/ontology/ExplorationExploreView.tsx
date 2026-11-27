@@ -96,6 +96,8 @@ export function ExplorationExploreView({
         onPickRange={charts.pickRange}
         onRemove={charts.removeChart}
         onMove={charts.moveChart}
+        railOpen={railOpen}
+        onToggleRail={onToggleRail}
       />
       </div>
       {railOpen ? (
@@ -112,7 +114,6 @@ export function ExplorationExploreView({
         onToggle={onToggle}
         onOpen={onOpenObject}
         onViewAll={onViewAll}
-        onCollapse={onToggleRail}
       />
       ) : null}
     </div>

@@ -21,8 +21,6 @@ export function ExplorationControls({
   onAddChart,
   perspective,
   onPerspective,
-  railOpen,
-  onToggleRail,
   filters,
   properties,
   options,
@@ -41,9 +39,6 @@ export function ExplorationControls({
   onAddChart: (prop: string) => void;
   perspective: Perspective;
   onPerspective: (next: Perspective) => void;
-  /** The results rail: its collapse button lives on the rail, and this is the way back once it is gone. */
-  railOpen: boolean;
-  onToggleRail: () => void;
   filters: string[];
   properties: PropertyDef[];
   options: { value: string; label: string }[];
@@ -68,8 +63,6 @@ export function ExplorationControls({
         onAddChart={onAddChart}
         perspective={perspective}
         onPerspective={onPerspective}
-        railOpen={railOpen}
-        onToggleRail={onToggleRail}
       />
       <ObjectSetFilters
         filters={filters}

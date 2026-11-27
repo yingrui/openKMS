@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { ObjectInstanceResponse, PropertyDef } from '../../data/ontologyApi';
 import { cellText } from './cellText';
 
@@ -23,7 +23,6 @@ export function ObjectSetResultsPreview({
   onToggle,
   onOpen,
   onViewAll,
-  onCollapse,
 }: {
   instances: ObjectInstanceResponse[];
   total: number | null;
@@ -39,8 +38,6 @@ export function ObjectSetResultsPreview({
   /** Read one object on its own: the rail selects for actions, and opens for looking. */
   onOpen: (id: string) => void;
   onViewAll: () => void;
-  /** Put the rail away: the charts get the width, and the toolbar keeps the way back. */
-  onCollapse: () => void;
 }) {
   const { t } = useTranslation('explore');
   const sorting = sort.replace(/^-/, '');
@@ -61,31 +58,22 @@ export function ObjectSetResultsPreview({
           {t('objectSet.previewTitle')}
           {total !== null ? <span className="object-set-preview__count">{total}</span> : null}
         </span>
-        <button
-          type="button"
-          className="object-set-preview__collapse"
-          aria-expanded
-          aria-label={t('objectSet.previewCollapse')}
-          onClick={onCollapse}
-        >
-          <ChevronRight size={14} aria-hidden />
-        </button>
-        <label className="object-set-preview__sort">
-          <span>{t('objectSet.previewSort')}</span>
-          <select
-            className="ds-control ds-control--compact"
-            value={sorting}
-            onChange={(event) => onSort(event.target.value)}
-          >
-            <option value="">—</option>
-            {properties.map((property) => (
-              <option key={property.name} value={property.name}>
-                {headers?.[property.name] ?? property.name}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
+      <label className="object-set-preview__sort">
+        <span>{t('objectSet.previewSort')}</span>
+        <select
+          className="ds-control ds-control--compact"
+          value={sorting}
+          onChange={(event) => onSort(event.target.value)}
+        >
+          <option value="">—</option>
+          {properties.map((property) => (
+            <option key={property.name} value={property.name}>
+              {headers?.[property.name] ?? property.name}
+            </option>
+          ))}
+        </select>
+      </label>
       <ul className="object-set-preview__list">
         {instances.map((row) => {
           const others = properties

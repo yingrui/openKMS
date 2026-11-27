@@ -41,6 +41,7 @@ import { inlineInput } from './useInlineActions';
 import { ExplorationHeaderActions } from './ExplorationHeaderActions';
 import { layoutChoiceParts, layoutColumns, layoutPerspective } from './objectSetChartsModel';
 import { useColumnLayoutState } from './useColumnLayoutState';
+import { usePreviewRailOpen } from './usePreviewRailOpen';
 import { useChartBoardActions } from './useChartBoardActions';
 import { ExplorationActionDialog } from './ExplorationActionDialog';
 import { useResolvedColumns } from './useResolvedColumns';
@@ -121,8 +122,8 @@ export function ObjectExplorationPage() {
   const perspective = parsePerspective(searchParams.get('p')) ?? defaultPerspective;
   /* Explore's rail has its own order: "which objects" is a different question from the table's. */
   const previewSort = searchParams.get('ps') ?? '';
-  /* Explore's results rail: on by default, put away while reading the shape of a set. */
-  const [railOpen, setRailOpen] = useState(true);
+  /* Explore's results rail: put away while reading the shape of a set, remembered next time. */
+  const [railOpen, setRailOpen] = usePreviewRailOpen();
   /* The object a reader opened: `?o=<typeId>:<objectId>` — Back closes it. Memoised on the address, because a fresh
      object each render would re-run the read each render. */
   const objectRef = useMemo(() => parseObjectRef(searchParams.get('o')), [searchParams]);
@@ -605,8 +606,6 @@ export function ObjectExplorationPage() {
         onAddChart={(prop) => setChartSpecs(addSpec(specs, { prop }))}
         perspective={perspective}
         onPerspective={setPerspective}
-        railOpen={railOpen}
-        onToggleRail={() => setRailOpen((open) => !open)}
         filters={filters}
         properties={properties}
         options={chartOptions}
@@ -640,7 +639,7 @@ export function ObjectExplorationPage() {
           onPreviewSort={setPreviewSort}
           onViewAll={() => setPerspective('results')}
           railOpen={railOpen}
-          onToggleRail={() => setRailOpen((open) => !open)}
+          onToggleRail={() => setRailOpen(!railOpen)}
           onOpenObject={openRow}
         />
       ) : null}

@@ -34,8 +34,6 @@ describe('adding a chart', () => {
         onAddChart={() => undefined}
         perspective="explore"
         onPerspective={() => undefined}
-        railOpen
-        onToggleRail={() => undefined}
       />
     );
     const toolbar = container.querySelector('.object-set-toolbar');

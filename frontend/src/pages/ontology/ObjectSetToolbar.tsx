@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PanelRight, Redo2, Undo2 } from 'lucide-react';
+import { Redo2, Undo2 } from 'lucide-react';
 import { ObjectSetChartAdd } from './ObjectSetChartAdd';
 import { ObjectSetSearch } from './ObjectSetSearch';
 import { ResourceViewToggle } from '../../styles/design-system/ResourceViewToggle';
@@ -35,8 +35,6 @@ export function ObjectSetToolbar({
   onAddChart,
   perspective,
   onPerspective,
-  railOpen,
-  onToggleRail,
 }: {
   search: string;
   onSearch: (next: string) => void;
@@ -53,9 +51,6 @@ export function ObjectSetToolbar({
   onAddChart: (prop: string) => void;
   perspective: Perspective;
   onPerspective: (next: Perspective) => void;
-  /** The Results rail is on screen, or was put away — one control for it is visible at a time. */
-  railOpen: boolean;
-  onToggleRail: () => void;
 }) {
   const { t } = useTranslation('explore');
   const [open, setOpen] = useState(false);
@@ -112,17 +107,6 @@ export function ObjectSetToolbar({
           results: t('objectSet.perspectiveResults'),
         }}
       />
-      {perspective === 'explore' && !railOpen ? (
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          onClick={onToggleRail}
-          title={t('objectSet.previewExpand')}
-        >
-          <PanelRight size={14} aria-hidden />
-          {t('objectSet.previewTitle')}
-        </button>
-      ) : null}
       {pivots.length > 0 ? (
         <div className="object-set-pivot" ref={rootRef}>
           <button
