@@ -1091,8 +1091,8 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 14rem;
-  max-height: 20rem;
+  width: 19rem;
+  max-height: 22rem;
   overflow-y: auto;
   padding: var(--space-2);
   border: 1px solid var(--color-border);
@@ -1103,17 +1103,30 @@
 }
 
 .object-set-columns__row {
-  display: flex;
+  display: grid;
+  /* checkbox+label | "Show id" | ‹ › — three children, three columns, or the arrows fall to a line of their own. */
+  grid-template-columns: 1fr auto auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
+  padding: 1px 0;
 }
 
 .object-set-columns__check {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
   cursor: pointer;
+}
+
+/* `Distributor · name` over `distributor_id`: the row never wraps into the actions beside it. */
+.object-set-columns__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .object-set-columns__actions {

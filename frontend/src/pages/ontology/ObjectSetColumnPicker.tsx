@@ -11,6 +11,7 @@ import { Columns3 } from 'lucide-react';
 export function ObjectSetColumnPicker({
   columns,
   properties,
+  headers,
   details,
   rawColumns,
   onChange,
@@ -108,8 +109,10 @@ export function ObjectSetColumnPicker({
                     aria-label={t('objectSet.columnShow', { name })}
                   />
                   <span className="object-set-columns__text">
-                    {name}
-                    {details?.[name] ? (
+                    {/* The same label as the table header, with the stored name beneath it — `distributor_id` is what
+                        the query asks for, `Distributor · name` is what the cell shows. */}
+                    {headers?.[name] ?? name}
+                    {headers?.[name] && headers[name] !== name ? (
                       <span className="object-set-columns__detail">{name}</span>
                     ) : null}
                   </span>

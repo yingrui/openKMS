@@ -92,19 +92,23 @@ export function ObjectSetResults({
               {t('objectSet.compareCurrent', { count: total ?? instances.length })}
             </p>
           ) : null}
-          <ObjectSetResultsTable
-            instances={instances}
-        columns={columns}
-        sort={sort}
-        onSort={onSort}
-        selected={selected}
-        onToggle={onToggle}
-        onToggleAll={onToggleAll}
-        inlineActions={inlineActions}
-        onInlineSubmit={onInlineSubmit}
-        labels={labels}
-        headers={columnHeaders}
-          />
+          {visible.length === 0 ? (
+            <p className="ds-dialog__hint">{t('objectSet.noColumns')}</p>
+          ) : (
+            <ObjectSetResultsTable
+              instances={instances}
+              columns={columns}
+              sort={sort}
+              onSort={onSort}
+              selected={selected}
+              onToggle={onToggle}
+              onToggleAll={onToggleAll}
+              inlineActions={inlineActions}
+              onInlineSubmit={onInlineSubmit}
+              labels={labels}
+              headers={columnHeaders}
+            />
+          )}
         </div>
         {baseline ? (
           <div>

@@ -48,7 +48,7 @@ import { useLayoutSaving } from './useLayoutSaving';
 import { useTableActions } from './useTableActions';
 import { selectedRows, useRowSelection } from './useRowSelection';
 import { actionCount, useObjectSetAction } from './useObjectSetAction';
-import { formatCharts, formatColumns, parseCharts, parseColumns, seedMissing } from './objectSetUrl';
+import { formatCharts, formatColumns, parseCharts, parseColumns, rowsQueryKey, seedMissing } from './objectSetUrl';
 import { useBrowserHistory } from './useBrowserHistory';
 import { useObjectSetOutcome } from './useObjectSetOutcome';
 import { ObjectExplorationSaveDialog } from './ObjectExplorationSaveDialog';
@@ -72,7 +72,9 @@ export function ObjectExplorationPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const filters = useMemo(() => searchParams.getAll('f'), [searchParams]);
+  /* Keyed by the query alone: a column or chart edit must not re-run the rows request. */
+  const rowsKey = rowsQueryKey(searchParams);
+  const filters = useMemo(() => new URLSearchParams(rowsKey).getAll('f'), [rowsKey]);
   const sort = searchParams.get('sort') ?? '';
 
   const [objectType, setObjectType] = useState<ObjectTypeResponse | null>(null);
@@ -106,6 +108,7 @@ export function ObjectExplorationPage() {
      second copy in component state is a second history that the back button cannot see. */
   const chartSpecs = useMemo(() => parseCharts(searchParams.get('c')), [searchParams]);
   const layoutColumns = useMemo(() => parseColumns(searchParams.get('cols')), [searchParams]);
+  const columnsChosen = searchParams.get('cols') !== null;
   const [links, setLinks] = useState<LinkTypeResponse[]>([]);
   /* What the menu may offer: asked of the backend, because only it can evaluate an action's submission criteria
      against this set. */
@@ -142,16 +145,13 @@ export function ObjectExplorationPage() {
    * A reader's edit is a history entry; a seed that comes with the page (a layout, a saved exploration) replaces it,
    * because arriving somewhere is not a step the reader took.
    */
-  const writeLayout = (
-    charts: ChartSpec[] | null,
-    columns: string[],
-    replace: boolean
-  ) =>
+  /** `columns === null` leaves the table's column choice alone — an empty list is a choice, "not chosen" is not. */
+  const writeLayout = (charts: ChartSpec[] | null, columns: string[] | null, replace: boolean) =>
     updateParams((params) => {
       if (charts && charts.length > 0) params.set('c', formatCharts(charts));
       else params.delete('c');
-      if (columns.length > 0) params.set('cols', formatColumns(columns));
-      else params.delete('cols');
+      if (columns === null) return;
+      params.set('cols', formatColumns(columns));
     }, { replace });
 
   const setFilters = (next: string[]) =>
@@ -162,7 +162,7 @@ export function ObjectExplorationPage() {
 
   const undoRedo = useBrowserHistory();
 
-  const setChartSpecs = (next: ChartSpec[] | null) => writeLayout(next, layoutColumns, false);
+  const setChartSpecs = (next: ChartSpec[] | null) => writeLayout(next, columnsChosen ? layoutColumns : null, false);
   const setLayoutColumns = (next: string[]) => writeLayout(chartSpecs, next, false);
   const seedLayout = (charts: ChartSpec[] | null, columns: string[]) =>
     writeLayout(charts, columns, true);
@@ -386,10 +386,12 @@ export function ObjectExplorationPage() {
   );
 
   const visibleColumns = useMemo(() => {
+    /* Unticking every column used to fall back to all of them, so the last untick looked like nothing happened and
+       "取消" was impossible. Absent `cols` is the only case that means "not chosen yet". */
+    if (!columnsChosen) return properties.map((property) => property.name);
     const known = new Set(properties.map((property) => property.name));
-    const chosen = layoutColumns.filter((name) => known.has(name));
-    return chosen.length > 0 ? chosen : properties.map((property) => property.name);
-  }, [layoutColumns, properties]);
+    return layoutColumns.filter((name) => known.has(name));
+  }, [layoutColumns, properties, columnsChosen]);
 
   const optionLabels = useMemo(
     () => Object.fromEntries(chartOptions.map((option) => [option.value, option.label])),

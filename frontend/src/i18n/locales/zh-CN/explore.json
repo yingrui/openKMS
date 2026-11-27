@@ -488,7 +488,8 @@
     "setEmptyHint": "放宽一个条件，或清除搜索。",
     "columnShowRaw": "显示 id",
     "columnShowName": "显示名称",
-    "tableSettings": "表格设置（{{count}} 列）"
+    "tableSettings": "表格设置（{{count}} 列）",
+    "noColumns": "当前没有显示任何属性列，在「表格设置」里选择。"
   },
   "explorerSections": {
     "explorations": "探索",

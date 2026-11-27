@@ -50,6 +50,10 @@ export function parseCharts(value: string | null): ChartSpec[] | null {
   return specs.length > 0 ? specs : null;
 }
 
+/**
+ * `cols` present but empty means "show no property columns"; absent means "the reader has not chosen yet", which is
+ * what lets the type's own property list be the default without making "none" unrepresentable.
+ */
 export function formatColumns(columns: string[]): string {
   return columns.join(',');
 }
@@ -69,5 +73,24 @@ export function seedMissing(
   columns: string[]
 ): void {
   if (params.get('c') === null && charts.length > 0) params.set('c', formatCharts(charts));
+  /* Only a layout that names columns seeds them: `cols` absent means "show every property", and a layout that
+     declares none is not asking for a table with no columns. */
   if (params.get('cols') === null && columns.length > 0) params.set('cols', formatColumns(columns));
+}
+
+/**
+ * The part of the URL the rows request depends on.
+ *
+ * Charts and columns live in the same URL, so reading `params.getAll('f')` directly makes a new array on every edit and
+ * re-runs the rows request when the reader only unticked a column — which unmounted the table, closed its settings
+ * panel, and made "hide this column" look like it had done nothing.
+ */
+export function rowsQueryKey(params: URLSearchParams): string {
+  const query = new URLSearchParams();
+  for (const value of params.getAll('f')) query.append('f', value);
+  for (const key of ['q', 'sort'] as const) {
+    const value = params.get(key);
+    if (value) query.set(key, value);
+  }
+  return query.toString();
 }

@@ -488,7 +488,8 @@
     "setEmptyHint": "Loosen a condition or clear the search.",
     "columnShowRaw": "Show id",
     "columnShowName": "Show name",
-    "tableSettings": "Table settings ({{count}} columns)"
+    "tableSettings": "Table settings ({{count}} columns)",
+    "noColumns": "No property columns are shown. Pick some in 表格设置."
   },
   "explorerSections": {
     "explorations": "Explorations",
