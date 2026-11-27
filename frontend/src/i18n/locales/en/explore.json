@@ -493,7 +493,9 @@
     "addTable": "Add table",
     "table": "Table",
     "removeTable": "Remove this table",
-    "lastTable": "The object set is shown as a table — a second one can be removed"
+    "lastTable": "The object set is shown as a table — a second one can be removed",
+    "perspectiveExplore": "Explore",
+    "perspectiveResults": "Results"
   },
   "explorerSections": {
     "explorations": "Explorations",

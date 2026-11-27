@@ -493,7 +493,9 @@
     "addTable": "添加表格",
     "table": "表格",
     "removeTable": "移除这个表格",
-    "lastTable": "对象集本身就靠这个表格显示——添加第二个后才可以移除"
+    "lastTable": "对象集本身就靠这个表格显示——添加第二个后才可以移除",
+    "perspectiveExplore": "探索",
+    "perspectiveResults": "结果"
   },
   "explorerSections": {
     "explorations": "探索",

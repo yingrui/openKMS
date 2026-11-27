@@ -50,6 +50,15 @@ export function parseCharts(value: string | null): ChartSpec[] | null {
   return specs.length > 0 ? specs : null;
 }
 
+export type Perspective = 'explore' | 'results';
+
+export const PERSPECTIVES: Perspective[] = ['explore', 'results'];
+
+/** Which view of the same object set is on screen. Absent means "whatever the type's layout says, else Explore". */
+export function parsePerspective(value: string | null): Perspective | null {
+  return value === 'explore' || value === 'results' ? value : null;
+}
+
 /**
  * `cols` names the tables on screen: tables separated by `;`, each table's columns by `,`.
  *
@@ -73,9 +82,11 @@ export function parseTables(value: string | null): string[][] | null {
 export function seedMissing(
   params: URLSearchParams,
   charts: ChartSpec[],
-  tables: string[][]
+  tables: string[][],
+  perspective?: Perspective | null
 ): void {
   if (params.get('c') === null && charts.length > 0) params.set('c', formatCharts(charts));
+  if (params.get('p') === null && perspective) params.set('p', perspective);
   /* Only a layout that names columns seeds them: `cols` absent means "show every property", and a layout that
      declares no table is not asking for a table with no columns. */
   if (params.get('cols') === null && tables.length > 0) params.set('cols', formatTables(tables));

@@ -1,4 +1,5 @@
 import type { ObjectAggregateChart } from '../../data/ontologyApi';
+import type { Perspective } from './objectSetUrl';
 
 /**
  * Which aggregate results are worth drawing.
@@ -208,9 +209,20 @@ export function setTotal(chart: ObjectAggregateChart, metric: ChartSettings['met
 export function layoutChoiceParts(choice: { layout?: Record<string, unknown> }): {
   charts: ChartSpec[] | null;
   tables: string[][];
+  perspective: Perspective | null;
 } {
   const charts = (choice.layout?.charts as ChartSpec[] | undefined) ?? [];
-  return { charts: charts.length > 0 ? charts : null, tables: layoutTables(choice.layout) };
+  return {
+    charts: charts.length > 0 ? charts : null,
+    tables: layoutTables(choice.layout),
+    perspective: layoutPerspective(choice.layout),
+  };
+}
+
+/** The view a layout opens on, when it names a renderable one. */
+export function layoutPerspective(layout: Record<string, unknown> | undefined): Perspective | null {
+  const perspective = layout?.perspective;
+  return perspective === 'explore' || perspective === 'results' ? perspective : null;
 }
 
 /**

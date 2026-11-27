@@ -32,6 +32,8 @@ describe('adding a chart', () => {
         onRedo={() => undefined}
         addable={OPTIONS}
         onAddChart={() => undefined}
+        perspective="explore"
+        onPerspective={() => undefined}
       />
     );
     const toolbar = container.querySelector('.object-set-toolbar');

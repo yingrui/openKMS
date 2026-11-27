@@ -39,7 +39,7 @@ def test_layout_carries_charts_tables_and_sorts():
             "charts": [{"prop": "region"}, "rating"],
             "tables": [["distributor_id"], ["region", "tier"]],
             "sorts": [{"prop": "exposure", "desc": True}],
-            # Charts and the table are on screen together, so a "which one first" setting would do nothing.
+            # A queue is opened to work through rows; a decision board to read distributions.
             "perspective": "results",
         }
     )
@@ -47,7 +47,13 @@ def test_layout_carries_charts_tables_and_sorts():
         "charts": [{"prop": "region"}, {"prop": "rating"}],
         "tables": [["distributor_id"], ["region", "tier"]],
         "sorts": [{"prop": "exposure", "desc": True}],
+        "perspective": "results",
     }
+
+
+def test_a_perspective_we_do_not_render_is_a_400():
+    with pytest.raises(ExplorationError):
+        normalize_layout({"perspective": "table"})
 
 
 def test_an_unknown_layout_key_or_perspective_is_a_400_not_a_silent_drop():

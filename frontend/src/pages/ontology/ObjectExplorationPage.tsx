@@ -32,15 +32,15 @@ import {
 } from '../../data/ontologyActionsApi';
 import { ObjectSetActionDialog } from './ObjectSetActionDialog';
 import { ObjectSetChartBoard } from './ObjectSetChartBoard';
-import { ObjectSetResults } from './ObjectSetResults';
+import { ExplorationResultsView } from './ExplorationResultsView';
 import { ObjectSetToolbar } from './ObjectSetToolbar';
 import { useObjectSetCompare } from './useObjectSetCompare';
 
 import { explorationSubtitle } from './explorationSubtitle';
 import { inlineInput } from './useInlineActions';
 import { ExplorationHeaderActions } from './ExplorationHeaderActions';
-import { layoutChoiceParts, layoutTables } from './objectSetChartsModel';
-import { useChartOrder } from './useChartOrder';
+import { layoutChoiceParts, layoutPerspective, layoutTables } from './objectSetChartsModel';
+import { useChartBoardActions } from './useChartBoardActions';
 import { useResolvedColumns } from './useResolvedColumns';
 import { useRowPaging } from './useRowPaging';
 import { useCompareRows } from './useCompareRows';
@@ -48,13 +48,21 @@ import { useLayoutSaving } from './useLayoutSaving';
 import { useTableActions } from './useTableActions';
 import { selectedRows, useRowSelection } from './useRowSelection';
 import { actionCount, useObjectSetAction } from './useObjectSetAction';
-import { formatCharts, formatTables, parseCharts, parseTables, rowsQueryKey, seedMissing } from './objectSetUrl';
+import {
+  formatCharts,
+  formatTables,
+  parseCharts,
+  parsePerspective,
+  parseTables,
+  rowsQueryKey,
+  seedMissing,
+  type Perspective,
+} from './objectSetUrl';
 import { useBrowserHistory } from './useBrowserHistory';
 import { useObjectSetOutcome } from './useObjectSetOutcome';
 import { ObjectExplorationSaveDialog } from './ObjectExplorationSaveDialog';
 import { ObjectSetFilters } from './ObjectSetFilters';
-import { formatFilter } from './objectSetCondition';
-import { addSpec, chartKey, type ChartSpec } from './objectSetChartsModel';
+import { addSpec, type ChartSpec } from './objectSetChartsModel';
 import { parseSortList, toggleSortTerm } from './objectSetSort';
 import { useChartCatalog } from './useChartCatalog';
 import './ObjectSet.scss';
@@ -107,6 +115,9 @@ export function ObjectExplorationPage() {
   /* Charts and columns are in the URL, like conditions and sort: an exploration is an addressable state, and a
      second copy in component state is a second history that the back button cannot see. */
   const chartSpecs = useMemo(() => parseCharts(searchParams.get('c')), [searchParams]);
+  /* Which view of the set is on screen. The address wins; a saved layout or the type's layout supplies the default. */
+  const [defaultPerspective, setDefaultPerspective] = useState<Perspective>('explore');
+  const perspective = parsePerspective(searchParams.get('p')) ?? defaultPerspective;
   const storedTables = useMemo(() => parseTables(searchParams.get('cols')), [searchParams]);
   const [links, setLinks] = useState<LinkTypeResponse[]>([]);
   /* What the menu may offer: asked of the backend, because only it can evaluate an action's submission criteria
@@ -145,11 +156,17 @@ export function ObjectExplorationPage() {
    * because arriving somewhere is not a step the reader took.
    */
   /** `tables === null` leaves the tables alone — a chart edit must not decide how many tables there are. */
-  const writeLayout = (charts: ChartSpec[] | null, tables: string[][] | null, replace: boolean) =>
+  const writeLayout = (
+    charts: ChartSpec[] | null,
+    tables: string[][] | null,
+    replace: boolean,
+    view: Perspective | null = null
+  ) =>
     updateParams((params) => {
       if (charts && charts.length > 0) params.set('c', formatCharts(charts));
       else params.delete('c');
       if (tables !== null) params.set('cols', formatTables(tables));
+      if (view) params.set('p', view);
     }, { replace });
 
   const setFilters = (next: string[]) =>
@@ -162,7 +179,9 @@ export function ObjectExplorationPage() {
 
   const setChartSpecs = (next: ChartSpec[] | null) => writeLayout(next, null, false);
   const setTables = (next: string[][]) => writeLayout(chartSpecs, next, false);
-  const seedLayout = (charts: ChartSpec[] | null, tables: string[][]) => writeLayout(charts, tables, true);
+  const seedLayout = (charts: ChartSpec[] | null, tables: string[][], view: Perspective | null) =>
+    writeLayout(charts, tables, true, view);
+  const setPerspective = (next: Perspective) => writeLayout(null, null, false, next);
 
   const { toggleRow, toggleAllRows } = useRowSelection(instances, setSelected);
 
@@ -264,7 +283,7 @@ export function ObjectExplorationPage() {
     loadedType.current = typeId;
     /* Only a *change* of type clears the view: on arrival the URL already says what to show, and clearing it there
        deleted the charts a shared link carried. */
-    if (previous !== null) seedLayout(null, []);
+    if (previous !== null) seedLayout(null, [], null);
     setSelected(new Set());
     dismissOutcome.current();
   }, [typeId]);
@@ -281,10 +300,13 @@ export function ObjectExplorationPage() {
         const charts = ((res.layout?.charts as ChartSpec[] | undefined) ?? []).filter(
           (chart) => chart.prop
         );
+        setDefaultPerspective(layoutPerspective(res.layout) ?? 'explore');
         if (!savedId) {
-          updateParams((params) => seedMissing(params, charts, layoutTables(res.layout)), {
-            replace: true,
-          });
+          updateParams(
+            (params) =>
+              seedMissing(params, charts, layoutTables(res.layout), layoutPerspective(res.layout)),
+            { replace: true }
+          );
         }
         setLayoutChoices(res.available ?? []);
       })
@@ -338,6 +360,8 @@ export function ObjectExplorationPage() {
            built-in charts and every column. */
         const charts = (row.layout?.charts as ChartSpec[] | undefined) ?? [];
         const tables = layoutTables(row.layout);
+        const view = layoutPerspective(row.layout);
+        if (view) setDefaultPerspective(view);
         const layoutSort = (row.layout?.sorts as { prop: string; desc?: boolean }[] | undefined)?.[0];
         setSearchParams(
           (previous) => {
@@ -348,7 +372,7 @@ export function ObjectExplorationPage() {
               for (const text of filterTexts(row.filters)) params.append('f', text);
             }
             if (layoutSort) params.set('sort', `${layoutSort.desc ? '-' : ''}${layoutSort.prop}`);
-            seedMissing(params, charts, tables);
+            seedMissing(params, charts, tables, view);
             return params;
           },
           { replace: true }
@@ -395,9 +419,9 @@ export function ObjectExplorationPage() {
     [chartOptions]
   );
 
-  const removeChart = (key: string) =>
-    setChartSpecs(specs.filter((spec) => chartKey(spec) !== key));
-  const { moveChart } = useChartOrder(specs, setChartSpecs);
+  const charts = useChartBoardActions({
+    specs, setSpecs: setChartSpecs, filters, setFilters, allSaved, saved,
+  });
 
   /* Pivot targets: every link touching this type, pointing at the object on the other side. */
   const pivots = useMemo(
@@ -441,8 +465,9 @@ export function ObjectExplorationPage() {
   const currentLayout = useCallback(() => ({
     charts: specs,
     tables,
+    perspective,
     sorts: parseSortList(sort).map((term) => ({ prop: term.prop, desc: term.desc })),
-  }), [specs, sort, tables]);
+  }), [perspective, specs, sort, tables]);
 
   const layoutSaver = useLayoutSaving({
     typeId,
@@ -525,7 +550,7 @@ export function ObjectExplorationPage() {
           onUseLayout={(choice) => {
             setLayoutOpen(false);
             const parts = layoutChoiceParts(choice);
-            seedLayout(parts.charts, parts.tables);
+            seedLayout(parts.charts, parts.tables, parts.perspective);
           }}
           onSaveLayout={(scope) => {
             setLayoutOpen(false);
@@ -562,6 +587,8 @@ export function ObjectExplorationPage() {
         onRedo={undoRedo.redo}
         addable={addable}
         onAddChart={(prop) => setChartSpecs(addSpec(specs, { prop }))}
+        perspective={perspective}
+        onPerspective={setPerspective}
       />
 
       <ObjectSetFilters
@@ -575,13 +602,11 @@ export function ObjectExplorationPage() {
 
       {rowsError ? <p className="object-set-refusal">{rowsError}</p> : null}
 
-      <ObjectSetChartBoard
+      {perspective === 'explore' ? (
+        <ObjectSetChartBoard
           total={total}
           compareLabel={compareSet?.label ?? null}
-          explorations={allSaved.filter(
-            /* A baseline is the same set of things measured differently: another type's conditions cannot apply. */
-            (row) => row.object_type_id === typeId && row.id !== saved?.id
-          )}
+          explorations={charts.explorations}
           onCompare={(next) =>
             updateParams((params) => (next ? params.set('vs', next) : params.delete('vs')))
           }
@@ -596,68 +621,28 @@ export function ObjectExplorationPage() {
           compare={compareSet ?? undefined}
           refreshKey={outcome.refreshKey}
           onLoaded={outcome.onLoaded}
-          onSettings={(key, next) => {
-            /* A setting that says nothing is not a setting: keep only the keys that were chosen. */
-            const current = specs.find((spec) => chartKey(spec) === key);
-            const cleaned: ChartSpec = { prop: current?.prop ?? key };
-            if (next.metric && next.metric !== 'count') {
-              cleaned.metric = next.metric;
-              if (next.measure) cleaned.measure = next.measure;
-            }
-            if (next.split) cleaned.split = next.split;
-            setChartSpecs(specs.map((spec) => (chartKey(spec) === key ? cleaned : spec)));
-          }}
-          onPick={(prop, value) => setFilters([...filters, formatFilter(prop, 'eq', value)])}
-          onPickPair={(prop, value, splitProp, splitValue) =>
-            /* One cell, two conditions — the cell means "this row *and* this column". */
-            setFilters([
-              ...filters,
-              formatFilter(prop, 'eq', value),
-              formatFilter(splitProp, 'eq', splitValue),
-            ])
-          }
-          onPickRange={(prop, from, to) =>
-            /* An interval is two conditions: `>= from` and `< to`. One bar, one readable pair of chips. */
-            setFilters([
-              ...filters,
-              formatFilter(prop, 'ge', String(from)),
-              formatFilter(prop, 'lt', String(to)),
-            ])
-          }
-          onRemove={removeChart}
-          onMove={moveChart}
+          onSettings={charts.settings}
+          onPick={charts.pick}
+          onPickPair={charts.pickPair}
+          onPickRange={charts.pickRange}
+          onRemove={charts.removeChart}
+          onMove={charts.moveChart}
         />
+      ) : null}
 
-      {/* The objects the charts describe, on the same screen: a chart tells you where they are, the table tells you
-          which ones — and a mode you have to switch into is a table half the readers never find. */}
-      {rowsLoading ? (
-        <Loading label={t('objectSet.rowsLoading')} />
-      ) : instances.length === 0 ? (
-        <EmptyState title={t('objectSet.rowsEmpty')} />
-      ) : (
-        <ObjectSetResults
-          total={total}
+      {/* Explore shapes the set; Results is where its rows are read and acted on. One at a time, each with the whole
+          screen — a table sharing a screen with a chart grid is a table with eight rows in it. */}
+      {perspective !== 'results' ? null : (
+        <ExplorationResultsView
+          loading={rowsLoading}
           instances={instances}
-          properties={properties}
-          sort={sort}
-          selected={selected}
-          onSort={toggleSort}
+          rowsEmpty={t('objectSet.rowsEmpty')}
+          header={{ total, properties, sort, onSort: toggleSort, baseline }}
+          selection={{ ids: selected, onToggle: toggleRow, onToggleAll: toggleAllRows }}
+          table={{ ...table, onInlineSubmit: submitInline }}
+          paging={{ pageSize, onPageSize: setPageSize, onLoadMore: loadMore.next }}
           tables={tables}
           onTables={setTables}
-          columnDetails={table.columnDetails}
-          rawColumns={table.rawColumns}
-          onToggleRawColumn={table.toggleRawColumn}
-          onToggle={toggleRow}
-          onToggleAll={toggleAllRows}
-          inlineActions={table.inlineActions}
-          onInlineSubmit={submitInline}
-          labels={table.columnLabels}
-          columnHeaders={table.columnHeaders}
-          baseline={baseline}
-          shown={instances.length}
-          pageSize={pageSize}
-          onPageSize={setPageSize}
-          onLoadMore={loadMore.next}
         />
       )}
 

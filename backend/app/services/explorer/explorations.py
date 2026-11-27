@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.exploration import VISIBILITIES, ExplorationLayout
 from app.services.ontology.object_query import METRICS, OPS, QueryError, parse_filter
 
-#: The four things a layout can carry. `perspective` decides which rendering an exploration opens with.
+#: What a layout can carry. `perspective` decides which view an exploration opens on.
 LAYOUT_KEYS = ("charts", "tables", "columns", "sorts", "perspective")
 PERSPECTIVES = ("explore", "results")
 
@@ -150,12 +150,14 @@ def normalize_layout(raw: dict | None) -> dict:
         if not isinstance(sorts, list):
             raise ExplorationError("layout.sorts must be a list")
         out["sorts"] = sorts
-    # `perspective` used to decide whether an exploration opened on charts or on the table. Both are on screen now,
-    # so the field is accepted and dropped rather than stored and ignored — a saved setting that does nothing is
-    # worse than none. Old rows keep theirs; nothing reads it.
+    # Which view the exploration opens on: the charts that filter, or the rows the reader works with. Part of the
+    # layout because it is a decision about the type — a queue is opened to work through rows, a decision board to
+    # read distributions.
     perspective = raw.get("perspective")
-    if perspective is not None and perspective not in PERSPECTIVES:
-        raise ExplorationError(f"layout.perspective must be one of: {', '.join(PERSPECTIVES)}")
+    if perspective is not None:
+        if perspective not in PERSPECTIVES:
+            raise ExplorationError(f"layout.perspective must be one of: {', '.join(PERSPECTIVES)}")
+        out["perspective"] = perspective
     return out
 
 

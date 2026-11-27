@@ -1,12 +1,15 @@
-import { LayoutGrid, List, Network } from 'lucide-react';
+import { BarChart3, LayoutGrid, List, Network, Table2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-export type ResourceViewToggleMode = 'card' | 'list' | 'graph';
+export type ResourceViewToggleMode = 'card' | 'list' | 'graph' | 'explore' | 'results';
 
 const ICONS = {
   card: LayoutGrid,
   list: List,
   graph: Network,
+  /* An object set is read two ways: its distributions, or its rows. */
+  explore: BarChart3,
+  results: Table2,
 } as const;
 
 export type ResourceViewToggleProps<M extends ResourceViewToggleMode = ResourceViewToggleMode> = {

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Redo2, Undo2 } from 'lucide-react';
 import { ObjectSetChartAdd } from './ObjectSetChartAdd';
 import { ObjectSetSearch } from './ObjectSetSearch';
+import { ResourceViewToggle } from '../../styles/design-system/ResourceViewToggle';
+import type { Perspective } from './objectSetUrl';
 
 export interface PivotOption {
   key: string;
@@ -31,6 +33,8 @@ export function ObjectSetToolbar({
   onRedo,
   addable,
   onAddChart,
+  perspective,
+  onPerspective,
 }: {
   search: string;
   onSearch: (next: string) => void;
@@ -45,6 +49,8 @@ export function ObjectSetToolbar({
   /** Properties a chart can be added for, and the handler. The action lives here, not inside the chart grid. */
   addable: { value: string; label: string }[];
   onAddChart: (prop: string) => void;
+  perspective: Perspective;
+  onPerspective: (next: Perspective) => void;
 }) {
   const { t } = useTranslation('explore');
   const [open, setOpen] = useState(false);
@@ -91,6 +97,16 @@ export function ObjectSetToolbar({
         </button>
       </div>
       <ObjectSetSearch search={search} onSearch={onSearch} />
+      {/* Always in the same place: a view nobody can find is a view that does not exist. */}
+      <ResourceViewToggle
+        modes={['explore', 'results'] as const}
+        value={perspective}
+        onChange={onPerspective}
+        labels={{
+          explore: t('objectSet.perspectiveExplore'),
+          results: t('objectSet.perspectiveResults'),
+        }}
+      />
       {pivots.length > 0 ? (
         <div className="object-set-pivot" ref={rootRef}>
           <button

@@ -48,6 +48,8 @@ def _layout_body(ns: argparse.Namespace) -> dict[str, Any]:
         for spec in getattr(ns, "table", None) or []:
             tables.append([name.strip() for name in spec.split(",") if name.strip()])
         layout["tables"] = tables
+    if getattr(ns, "perspective", None):
+        layout["perspective"] = ns.perspective
     if getattr(ns, "sort", None):
         layout["sorts"] = [
             {"prop": entry.lstrip("-"), "desc": entry.startswith("-")} for entry in ns.sort
@@ -193,6 +195,11 @@ def add_subparser(sub) -> None:
         help="repeatable: a property the results table shows, in order (the first table's whole column set)",
     )
     a.add_argument(
+        "--perspective",
+        choices=("explore", "results"),
+        help="which view the exploration opens on (default: explore)",
+    )
+    a.add_argument(
         "--table",
         action="append",
         default=[],
@@ -244,6 +251,11 @@ def add_layout_subparser(sub) -> None:
         action="append",
         default=[],
         help="repeatable: the first table's columns, in order",
+    )
+    s_.add_argument(
+        "--perspective",
+        choices=("explore", "results"),
+        help="which view the exploration opens on (default: explore)",
     )
     s_.add_argument(
         "--table",
