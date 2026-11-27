@@ -42,12 +42,8 @@ def _layout_body(ns: argparse.Namespace) -> dict[str, Any]:
     layout: dict[str, Any] = {}
     if getattr(ns, "chart", None):
         layout["charts"] = [_chart_entry(name) for name in ns.chart]
-    if getattr(ns, "column", None) or getattr(ns, "table", None):
-        tables = [list(ns.column)] if getattr(ns, "column", None) else []
-        # `--table a,b` adds whole tables: the same set shown twice is a real view, and the reader removes one alone.
-        for spec in getattr(ns, "table", None) or []:
-            tables.append([name.strip() for name in spec.split(",") if name.strip()])
-        layout["tables"] = tables
+    if getattr(ns, "column", None):
+        layout["columns"] = list(ns.column)
     if getattr(ns, "perspective", None):
         layout["perspective"] = ns.perspective
     if getattr(ns, "sort", None):
@@ -192,18 +188,12 @@ def add_subparser(sub) -> None:
         "--column",
         action="append",
         default=[],
-        help="repeatable: a property the results table shows, in order (the first table's whole column set)",
+        help="repeatable: a property the Results table shows, in order",
     )
     a.add_argument(
         "--perspective",
         choices=("explore", "results"),
         help="which view the exploration opens on (default: explore)",
-    )
-    a.add_argument(
-        "--table",
-        action="append",
-        default=[],
-        help='repeatable: a whole table as "a,b,c" — a second view of the same set; `--column` fills the first',
     )
     a.add_argument("--visibility", default="private", choices=VISIBILITIES)
     add_write_flags(a)
@@ -250,18 +240,12 @@ def add_layout_subparser(sub) -> None:
         "--column",
         action="append",
         default=[],
-        help="repeatable: the first table's columns, in order",
+        help="repeatable: the Results table's columns, in order",
     )
     s_.add_argument(
         "--perspective",
         choices=("explore", "results"),
         help="which view the exploration opens on (default: explore)",
-    )
-    s_.add_argument(
-        "--table",
-        action="append",
-        default=[],
-        help='repeatable: a whole table as "a,b,c" (with `--column`, the first)',
     )
     add_write_flags(s_)
     s_.set_defaults(fn=cmd_layout_set)

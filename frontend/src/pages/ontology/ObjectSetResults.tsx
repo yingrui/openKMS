@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { Plus, X } from 'lucide-react';
 import type { ObjectInstanceResponse, PropertyDef } from '../../data/ontologyApi';
 import type { ActionApplicability } from '../../data/ontologyActionsApi';
 import { ObjectSetColumnPicker } from './ObjectSetColumnPicker';
@@ -15,11 +14,11 @@ export function ObjectSetResults({
   total,
   instances,
   properties,
-  tables,
+  visible,
   sort,
   selected,
   onSort,
-  onTables,
+  onColumns,
   onToggle,
   onToggleAll,
   inlineActions,
@@ -38,12 +37,12 @@ export function ObjectSetResults({
   total: number | null;
   instances: ObjectInstanceResponse[];
   properties: PropertyDef[];
-  /** One entry per table on screen: that table's property names, in order. */
-  tables: string[][];
+  /** The properties to show, in order. */
+  visible: string[];
   sort: string;
   selected: Set<string>;
   onSort: (prop: string) => void;
-  onTables: (next: string[][]) => void;
+  onColumns: (next: string[]) => void;
   columnDetails?: Record<string, string>;
   rawColumns?: Set<string>;
   onToggleRawColumn?: (column: string) => void;
@@ -65,24 +64,26 @@ export function ObjectSetResults({
   const { t } = useTranslation('explore');
   const propertyNames = properties.map((property) => property.name);
   /* The chosen order is the order: filtering properties by membership quietly re-sorted them by declaration. */
-  const columnsOf = (visible: string[]) =>
-    visible
-      .map((name) => properties.find((property) => property.name === name))
-      .filter((property): property is PropertyDef => property !== undefined);
-  const replace = (index: number, next: string[]) =>
-    onTables(tables.map((table, position) => (position === index ? next : table)));
-  /* A second table starts as the first one does — the reader narrows it from there. Two tables of the same set share
-     their rows, so the second is a different view of the same objects, not a different query. */
-  const addTable = () => onTables([...tables, tables[0] ?? propertyNames]);
+  const columns = visible
+    .map((name) => properties.find((property) => property.name === name))
+    .filter((property): property is PropertyDef => property !== undefined);
   return (
     <>
+      {/* The table's own header: what it is, and the one control that configures it. */}
       <div className="object-set-section">
         <h2 className="object-set-section__title">{t('objectSet.objectsTitle')}</h2>
         <div className="object-set-section__controls">
-          <button type="button" className="btn btn-secondary btn-sm" onClick={addTable}>
-            <Plus size={14} aria-hidden />
-            {t('objectSet.addTable')}
-          </button>
+          <ObjectSetColumnPicker
+            columns={visible}
+            properties={propertyNames}
+            onChange={onColumns}
+            details={columnDetails}
+            headers={columnHeaders}
+            rawColumns={rawColumns}
+            onToggleRaw={onToggleRawColumn}
+            pageSize={pageSize}
+            onPageSize={onPageSize}
+          />
         </div>
       </div>
       <div className={baseline ? 'object-set-compare' : undefined}>
@@ -92,52 +93,23 @@ export function ObjectSetResults({
               {t('objectSet.compareCurrent', { count: total ?? instances.length })}
             </p>
           ) : null}
-          {tables.map((visible, index) => (
-            <section className="object-set-tables__item" key={index}>
-              <div className="object-set-tables__head">
-                <div className="object-set-tables__controls">
-                  <ObjectSetColumnPicker
-                    columns={visible}
-                    properties={propertyNames}
-                    onChange={(next) => replace(index, next)}
-                    details={columnDetails}
-                    headers={columnHeaders}
-                    rawColumns={rawColumns}
-                    onToggleRaw={onToggleRawColumn}
-                    pageSize={pageSize}
-                    onPageSize={onPageSize}
-                  />
-                  <button
-                    type="button"
-                    className="object-set-tables__remove"
-                    aria-label={t('objectSet.removeTable')}
-                    title={tables.length > 1 ? t('objectSet.removeTable') : t('objectSet.lastTable')}
-                    disabled={tables.length === 1}
-                    onClick={() => onTables(tables.filter((_, position) => position !== index))}
-                  >
-                    <X size={14} aria-hidden />
-                  </button>
-                </div>
-              </div>
-              {visible.length === 0 ? (
-                <p className="ds-dialog__hint">{t('objectSet.noColumns')}</p>
-              ) : (
-                <ObjectSetResultsTable
-                  instances={instances}
-                  columns={columnsOf(visible)}
-                  sort={sort}
-                  onSort={onSort}
-                  selected={selected}
-                  onToggle={onToggle}
-                  onToggleAll={onToggleAll}
-                  inlineActions={inlineActions}
-                  onInlineSubmit={onInlineSubmit}
-                  labels={labels}
-                  headers={columnHeaders}
-                />
-              )}
-            </section>
-          ))}
+          {visible.length === 0 ? (
+            <p className="ds-dialog__hint">{t('objectSet.noColumns')}</p>
+          ) : (
+            <ObjectSetResultsTable
+              instances={instances}
+              columns={columns}
+              sort={sort}
+              onSort={onSort}
+              selected={selected}
+              onToggle={onToggle}
+              onToggleAll={onToggleAll}
+              inlineActions={inlineActions}
+              onInlineSubmit={onInlineSubmit}
+              labels={labels}
+              headers={columnHeaders}
+            />
+          )}
         </div>
         {baseline ? (
           <div>
@@ -146,7 +118,7 @@ export function ObjectSetResults({
             </p>
             <ObjectSetResultsTable
               instances={baseline.rows}
-              columns={columnsOf(tables[0] ?? [])}
+              columns={columns}
               sort=""
               onSort={() => undefined}
               selected={new Set()}

@@ -20,8 +20,8 @@ export function ExplorationResultsView({
   selection,
   table,
   paging,
-  tables,
-  onTables,
+  columns,
+  onColumns,
 }: {
   loading: boolean;
   instances: ObjectInstanceResponse[];
@@ -38,8 +38,8 @@ export function ExplorationResultsView({
     onInlineSubmit: (action: ActionApplicability, row: ObjectInstanceResponse, value: unknown) => void;
   };
   paging: { pageSize: number; onPageSize: (size: number) => void; onLoadMore: () => void };
-  tables: string[][];
-  onTables: (next: string[][]) => void;
+  columns: string[];
+  onColumns: (next: string[]) => void;
 }) {
   const { t } = useTranslation('explore');
   if (loading) return <Loading label={t('objectSet.rowsLoading')} />;
@@ -62,8 +62,8 @@ export function ExplorationResultsView({
       onInlineSubmit={table.onInlineSubmit}
       labels={table.columnLabels}
       columnHeaders={table.columnHeaders}
-      tables={tables}
-      onTables={onTables}
+      visible={columns}
+      onColumns={onColumns}
       shown={instances.length}
       pageSize={paging.pageSize}
       onPageSize={paging.onPageSize}

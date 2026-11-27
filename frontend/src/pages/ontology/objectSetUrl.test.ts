@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCharts, formatTables, parseCharts, parseTables, rowsQueryKey, seedMissing } from './objectSetUrl';
+import { formatCharts, formatColumns, parseCharts, parseColumns, rowsQueryKey, seedMissing } from './objectSetUrl';
 
 describe('an exploration carries its charts in the address', () => {
   it('round-trips a chart with a metric, a split and a bucket count', () => {
@@ -23,29 +23,17 @@ describe('an exploration carries its charts in the address', () => {
   });
 });
 
-describe('tables', () => {
-  it('round-trip columns and table order', () => {
-    const tables = [
-      ['b', 'a', 'c'],
-      ['a'],
-    ];
-    expect(parseTables(formatTables(tables))).toEqual(tables);
-  });
-
-  it('reads a single-table address written before tables were a list', () => {
-    expect(parseTables('b,a,c')).toEqual([['b', 'a', 'c']]);
-  });
-
-  it('keeps a table whose columns were all unticked', () => {
-    expect(parseTables('a,b;')).toEqual([['a', 'b'], []]);
+describe('columns', () => {
+  it('round-trip in the chosen order', () => {
+    expect(parseColumns(formatColumns(['b', 'a', 'c']))).toEqual(['b', 'a', 'c']);
   });
 
   it('tells "not chosen" from "chosen"', () => {
-    expect(parseTables(null)).toBeNull();
-    expect(parseTables('')).toEqual([[]]);
+    expect(parseColumns(null)).toBeNull();
+    expect(parseColumns('')).toEqual([]);
   });
 
-  it('a layout that declares no table does not hide them all', () => {
+  it('a layout that declares no columns does not hide them all', () => {
     /* Absent `cols` means "every property"; an empty one means "none". Seeding the empty choice here would open a
        saved exploration with a table of nothing. */
     const params = new URLSearchParams();

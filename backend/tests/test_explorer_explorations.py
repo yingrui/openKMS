@@ -33,11 +33,11 @@ def test_a_condition_the_reader_could_not_run_is_refused_here():
         validate_filters([{"op": "eq", "value": "x"}])
 
 
-def test_layout_carries_charts_tables_and_sorts():
+def test_layout_carries_charts_columns_and_sorts():
     layout = normalize_layout(
         {
             "charts": [{"prop": "region"}, "rating"],
-            "tables": [["distributor_id"], ["region", "tier"]],
+            "columns": ["distributor_id"],
             "sorts": [{"prop": "exposure", "desc": True}],
             # A queue is opened to work through rows; a decision board to read distributions.
             "perspective": "results",
@@ -45,7 +45,7 @@ def test_layout_carries_charts_tables_and_sorts():
     )
     assert layout == {
         "charts": [{"prop": "region"}, {"prop": "rating"}],
-        "tables": [["distributor_id"], ["region", "tier"]],
+        "columns": ["distributor_id"],
         "sorts": [{"prop": "exposure", "desc": True}],
         "perspective": "results",
     }
@@ -137,26 +137,21 @@ def test_a_metric_without_a_measure_is_refused_not_ignored():
         normalize_layout({"charts": [{"prop": "region", "metric": "median", "measure": "x"}]})
 
 
-def test_the_tables_are_part_of_the_layout():
-    layout = normalize_layout({"tables": [["region", " tier "]], "charts": [{"prop": "region"}]})
-    assert layout["tables"] == [["region", "tier"]]
-    with pytest.raises(ExplorationError):
-        normalize_layout({"tables": "region"})
-    with pytest.raises(ExplorationError):
-        normalize_layout({"tables": [[""]]})
-    with pytest.raises(ExplorationError):
-        normalize_layout({"tables": ["region"]})
-
-
-def test_a_layout_saved_before_tables_is_read_as_one_table():
-    """Old rows keep working; the next save rewrites them, so `columns` never becomes a second source of truth."""
-    layout = normalize_layout({"columns": ["region", " tier "]})
-    assert layout["tables"] == [["region", "tier"]]
-    assert "columns" not in layout
+def test_the_results_columns_are_part_of_the_layout():
+    layout = normalize_layout({"columns": ["region", " tier "], "charts": [{"prop": "region"}]})
+    assert layout["columns"] == ["region", "tier"]
     with pytest.raises(ExplorationError):
         normalize_layout({"columns": "region"})
     with pytest.raises(ExplorationError):
         normalize_layout({"columns": [""]})
+
+
+def test_a_layout_saved_as_a_list_of_tables_opens_with_its_first_one():
+    """Old rows keep working; the next save writes `columns`, so there is never a second source of truth."""
+    layout = normalize_layout({"tables": [["region", "tier"], ["id"]]})
+    assert layout == {"columns": ["region", "tier"]}
+    with pytest.raises(ExplorationError):
+        normalize_layout({"tables": []})
 
 
 def test_a_histogram_chart_can_choose_its_interval_count():

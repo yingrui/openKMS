@@ -60,19 +60,18 @@ export function parsePerspective(value: string | null): Perspective | null {
 }
 
 /**
- * `cols` names the tables on screen: tables separated by `;`, each table's columns by `,`.
+ * `cols` is the Results table's columns, in order.
  *
- * A table is a shape of the same set — which properties, in which order — so an exploration can show the same objects
- * twice and the reader can remove one without losing the other. `cols` absent means "not chosen yet" (the type's own
- * property list is the default); `cols` present but empty means "one table with every column unticked".
+ * Absent means "not chosen yet", which is what makes the type's own property list the default; present but empty
+ * means the reader hid every column, which the table says out loud rather than silently reverting to all of them.
  */
-export function formatTables(tables: string[][]): string {
-  return tables.map((columns) => columns.join(',')).join(';');
+export function formatColumns(columns: string[]): string {
+  return columns.join(',');
 }
 
-export function parseTables(value: string | null): string[][] | null {
+export function parseColumns(value: string | null): string[] | null {
   if (value === null) return null;
-  return value.split(';').map((group) => group.split(',').filter(Boolean));
+  return value.split(',').filter(Boolean);
 }
 
 /**
@@ -82,14 +81,14 @@ export function parseTables(value: string | null): string[][] | null {
 export function seedMissing(
   params: URLSearchParams,
   charts: ChartSpec[],
-  tables: string[][],
+  columns: string[],
   perspective?: Perspective | null
 ): void {
   if (params.get('c') === null && charts.length > 0) params.set('c', formatCharts(charts));
   if (params.get('p') === null && perspective) params.set('p', perspective);
   /* Only a layout that names columns seeds them: `cols` absent means "show every property", and a layout that
      declares no table is not asking for a table with no columns. */
-  if (params.get('cols') === null && tables.length > 0) params.set('cols', formatTables(tables));
+  if (params.get('cols') === null && columns.length > 0) params.set('cols', formatColumns(columns));
 }
 
 /**

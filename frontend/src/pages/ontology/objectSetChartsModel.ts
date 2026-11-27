@@ -208,13 +208,13 @@ export function setTotal(chart: ObjectAggregateChart, metric: ChartSettings['met
 /** The charts and columns a stored layout carries, in the shape the page seeds from. */
 export function layoutChoiceParts(choice: { layout?: Record<string, unknown> }): {
   charts: ChartSpec[] | null;
-  tables: string[][];
+  columns: string[];
   perspective: Perspective | null;
 } {
   const charts = (choice.layout?.charts as ChartSpec[] | undefined) ?? [];
   return {
     charts: charts.length > 0 ? charts : null,
-    tables: layoutTables(choice.layout),
+    columns: layoutColumns(choice.layout),
     perspective: layoutPerspective(choice.layout),
   };
 }
@@ -226,16 +226,15 @@ export function layoutPerspective(layout: Record<string, unknown> | undefined): 
 }
 
 /**
- * The tables a saved layout declares. `columns` is what a layout stored before tables were a list: one table, read as
- * such so old rows keep working without a migration that rewrites them.
+ * The columns a saved layout declares. `tables` is the shape a layout stored while the Results view was briefly a
+ * list of tables; its first table is the one that survived, so an old row still opens with its columns.
  */
-export function layoutTables(layout: Record<string, unknown> | undefined): string[][] {
-  const tables = layout?.tables;
-  if (Array.isArray(tables)) {
-    return tables
-      .filter((table): table is unknown[] => Array.isArray(table))
-      .map((table) => table.map((name) => String(name)));
-  }
+export function layoutColumns(layout: Record<string, unknown> | undefined): string[] {
   const columns = layout?.columns;
-  return Array.isArray(columns) ? [columns.map((name) => String(name))] : [];
+  if (Array.isArray(columns)) return columns.map((name) => String(name));
+  const tables = layout?.tables;
+  if (Array.isArray(tables) && Array.isArray(tables[0])) {
+    return (tables[0] as unknown[]).map((name) => String(name));
+  }
+  return [];
 }
