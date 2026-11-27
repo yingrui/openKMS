@@ -2,7 +2,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 # Keep in sync with app.services.ontology.property_types.ONTOLOGY_PROPERTY_TYPES
 OntologyPropertyType = Literal["string", "number", "boolean", "date", "datetime", "uuid"]
@@ -108,6 +108,33 @@ class ObjectLinkGroupResponse(BaseModel):
     target_type_name: str
     objects: list[LinkedObjectResponse]
     has_more: bool = False
+
+
+class ObjectSearchRequest(BaseModel):
+    """One query over the whole ontology: `q` in the documented search syntax."""
+
+    q: str
+    #: Narrows the search; empty means every type the caller may read.
+    type_ids: list[str] = Field(default_factory=list)
+    per_type: int | None = None
+
+
+class ObjectSearchHit(BaseModel):
+    id: str
+    label: str
+
+
+class ObjectSearchTypeResult(BaseModel):
+    object_type_id: str
+    name: str
+    api_name: str | None = None
+    #: Matches of this type, capped — past the cap the number only means "more than that".
+    total: int
+    sample: list[ObjectSearchHit] = []
+
+
+class ObjectSearchResponse(BaseModel):
+    items: list[ObjectSearchTypeResult] = []
 
 
 class ObjectLinksResponse(BaseModel):

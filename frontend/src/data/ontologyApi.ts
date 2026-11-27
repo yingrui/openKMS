@@ -227,6 +227,41 @@ export interface ObjectLinksResponse {
   items: ObjectLinkGroup[];
 }
 
+export interface ObjectSearchHit {
+  id: string;
+  label: string;
+}
+
+export interface ObjectSearchTypeResult {
+  object_type_id: string;
+  name: string;
+  api_name?: string | null;
+  /** Matches of this type, capped — past the cap the number means "at least this many". */
+  total: number;
+  sample: ObjectSearchHit[];
+}
+
+/** One query over the whole ontology: which types matched, how many, and a few objects of each. */
+export async function searchObjects(body: {
+  q: string;
+  typeIds?: string[];
+  perType?: number;
+}): Promise<ObjectSearchTypeResult[]> {
+  const response = await request<{ items: ObjectSearchTypeResult[] }>(
+    '/api/object-types/search',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        q: body.q,
+        type_ids: body.typeIds ?? [],
+        per_type: body.perType,
+      }),
+    }
+  );
+  return response.items;
+}
+
 export async function fetchObject(
   objectTypeId: string,
   objectId: string

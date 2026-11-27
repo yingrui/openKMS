@@ -309,7 +309,10 @@
     "scopeFindType": "Type to search an object type…",
     "scopeNoMatch": "Nothing matches",
     "matchedProperty": "Property: {{name}}",
-    "searchObjectsIn": "Find objects matching “{{query}}” in {{type}}"
+    "searchObjectsIn": "Find objects matching “{{query}}” in {{type}}",
+    "objectHits": "Objects",
+    "objectHitsAll": "All {{count}}",
+    "objectHitsSearching": "Searching objects…"
   },
   "links": {
     "title": "Links",

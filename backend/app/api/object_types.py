@@ -47,6 +47,7 @@ from app.services.ontology.object_neo4j_store import (
     query_object_set,
 )
 from app.services.ontology.query_filters import parse_prop_filters
+from app.services.ontology import object_search
 from app.services.ontology.object_neo4j_store import (
     decode_object_id,
     fetch_object_from_neo4j,
@@ -73,6 +74,8 @@ from app.schemas.ontology import (
     ObjectInstanceResponse,
     ObjectInstanceUpdate,
     ObjectLinkGroupResponse,
+    ObjectSearchRequest,
+    ObjectSearchResponse,
     ObjectLinksResponse,
     ObjectTypeCreate,
     ObjectTypeListResponse,
@@ -1122,6 +1125,84 @@ async def aggregate_objects(
     except NEO4J_ERRORS as e:
         raise HTTPException(status_code=503, detail=f"Ontology graph unavailable: {e}") from e
     return {"charts": charts}
+
+
+@router.post("/search", response_model=ObjectSearchResponse)
+async def search_objects(
+    body: ObjectSearchRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    """Find objects of any type from one query: how many per type, and a sample of each.
+
+    The exploration's search box asks one type. This is the home page's question — "where in the ontology is this
+    thing?" — so it asks every indexable type (or the ones named), counts the matches and returns a few objects from
+    each. Types with no matches are left out entirely; a type that matched fewer objects comes first, because the
+    smallest group is the most specific answer to what was typed.
+    """
+    text = (body.q or "").strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="q is required")
+    per_type = min(max(body.per_type or object_search.DEFAULT_PER_TYPE, 1), object_search.MAX_PER_TYPE)
+
+    statement = select(ObjectType).order_by(ObjectType.name)
+    if body.type_ids:
+        statement = statement.where(ObjectType.id.in_(body.type_ids))
+    types = (await db.execute(statement)).scalars().all()
+    types = types[: object_search.MAX_TYPES]
+    # Reading a type is a permission: a type the caller cannot read is not searched, and never appears in a count.
+    readable: list[ObjectType] = []
+    for obj_type in types:
+        try:
+            await _require_object_type_read(request, db, obj_type.id)
+        except HTTPException:
+            continue
+        readable.append(obj_type)
+    if not readable:
+        return ObjectSearchResponse(items=[])
+
+    neo4j_ds = await get_first_neo4j_datasource(db)
+    if not neo4j_ds:
+        raise HTTPException(status_code=409, detail="No ontology graph is configured")
+
+    def _query(driver):
+        found = []
+        with driver.session() as session:
+            for obj_type in readable:
+                label = object_label(obj_type)
+                cypher, params = object_search.sample_query(label, text, per_type)
+                rows = []
+                for record in session.run(cypher, **params):
+                    node = record["n"]
+                    if node is not None:
+                        rows.append(dict(node))
+                if not rows:
+                    continue
+                if len(rows) < per_type:
+                    total = len(rows)
+                else:
+                    count_cypher, count_params = object_search.count_query(label, text)
+                    record = session.run(count_cypher, **count_params).single()
+                    total = int(record["total"]) if record else len(rows)
+                found.append(
+                    object_search.shape_type_result(
+                        object_type_id=obj_type.id,
+                        name=obj_type.name,
+                        api_name=obj_type.api_name,
+                        total=total,
+                        rows=rows,
+                        key_properties=resolve_id_properties(obj_type),
+                        display_property=obj_type.display_property,
+                        encode=encode_object_id,
+                    )
+                )
+        return found
+
+    try:
+        items = await run_with_neo4j_driver(neo4j_ds, _query)
+    except NEO4J_ERRORS as e:
+        raise HTTPException(status_code=503, detail=f"Ontology graph unavailable: {e}") from e
+    return ObjectSearchResponse(items=object_search.order_results(items))
 
 
 @router.get("/{object_type_id}/objects", response_model=ObjectInstanceListResponse)

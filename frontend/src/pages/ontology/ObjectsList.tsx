@@ -15,6 +15,8 @@ import { EmptyState } from '../../styles/design-system/EmptyState';
 import { Loading } from '../../styles/design-system/Loading';
 import { ExplorerMenu } from '../../components/ontology/ExplorerMenu';
 import { OntologyScopePicker } from './OntologyScopePicker';
+import { ObjectSearchResults } from './ObjectSearchResults';
+import { useObjectSearch } from './useObjectSearch';
 import { typeOption } from './ontologyScopeOption';
 import './ObjectSet.scss';
 
@@ -187,6 +189,26 @@ export function ObjectsList() {
     return rows.length === 1 ? rows[0] : null;
   }, [effectiveScope, sections, types]);
 
+  /* The graph search runs over the same scope the cards are filtered by: a group narrows both. */
+  const scopedTypeIds = useMemo(
+    () =>
+      effectiveScope.length === 0
+        ? []
+        : types
+            .filter(
+              (type) =>
+                effectiveScope.includes(type.id) ||
+                groups.some(
+                  (group) =>
+                    effectiveScope.includes(group.id) &&
+                    group.object_type_ids.includes(type.id)
+                )
+            )
+            .map((type) => type.id),
+    [effectiveScope, groups, types]
+  );
+  const objectHits = useObjectSearch(query, scopedTypeIds);
+
   const groupOptions = groups.map((group) => ({
     id: group.id,
     label: group.display_name,
@@ -201,7 +223,12 @@ export function ObjectsList() {
      group narrows *types* and the caller is looking for a name. */
   const showSaved =
     nav === 'all' || nav === 'mine' || (query.trim() !== '' && savedHits.length > 0);
-  const empty = !loading && sections.length === 0 && !(showSaved && savedHits.length > 0);
+  /* An object that matched is a result: the empty state is about the page, not about the type cards. */
+  const empty =
+    !loading &&
+    sections.length === 0 &&
+    !(showSaved && savedHits.length > 0) &&
+    (nav === 'mine' || objectHits.items.length === 0);
 
   return (
     <ListPage
@@ -319,6 +346,11 @@ export function ObjectsList() {
             </section>
           ) : null}
 
+          {/* "My explorations" is about what I saved: object matches belong to the type browser. */}
+          {nav !== 'mine' && query.trim().length >= 2 ? (
+            <ObjectSearchResults query={query} items={objectHits.items} />
+          ) : null}
+
           {query.trim() && singleScopedType ? (
             <Link
               className="ontology-home-object-search"
@@ -333,7 +365,7 @@ export function ObjectsList() {
             </Link>
           ) : null}
 
-          {!loading && nav !== 'mine' ? (
+          {!loading && nav !== 'mine' && sections.length > 0 ? (
             <h2 className="ontology-home-divider">
               <span>{t('objects.startNew')}</span>
             </h2>
