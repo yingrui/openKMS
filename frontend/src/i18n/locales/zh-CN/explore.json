@@ -489,7 +489,11 @@
     "columnShowRaw": "显示 id",
     "columnShowName": "显示名称",
     "tableSettings": "表格设置（{{count}} 列）",
-    "noColumns": "当前没有显示任何属性列，在「表格设置」里选择。"
+    "noColumns": "当前没有显示任何属性列，在「表格设置」里选择。",
+    "addTable": "添加表格",
+    "table": "表格",
+    "removeTable": "移除这个表格",
+    "lastTable": "对象集本身就靠这个表格显示——添加第二个后才可以移除"
   },
   "explorerSections": {
     "explorations": "探索",

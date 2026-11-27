@@ -42,8 +42,12 @@ def _layout_body(ns: argparse.Namespace) -> dict[str, Any]:
     layout: dict[str, Any] = {}
     if getattr(ns, "chart", None):
         layout["charts"] = [_chart_entry(name) for name in ns.chart]
-    if getattr(ns, "column", None):
-        layout["columns"] = list(ns.column)
+    if getattr(ns, "column", None) or getattr(ns, "table", None):
+        tables = [list(ns.column)] if getattr(ns, "column", None) else []
+        # `--table a,b` adds whole tables: the same set shown twice is a real view, and the reader removes one alone.
+        for spec in getattr(ns, "table", None) or []:
+            tables.append([name.strip() for name in spec.split(",") if name.strip()])
+        layout["tables"] = tables
     if getattr(ns, "sort", None):
         layout["sorts"] = [
             {"prop": entry.lstrip("-"), "desc": entry.startswith("-")} for entry in ns.sort
@@ -87,7 +91,7 @@ def cmd_add(ns: argparse.Namespace) -> None:
 def merge_layout(current: dict[str, Any], patch: dict[str, Any]) -> dict[str, Any]:
     """The API replaces `layout` wholesale; a patch only names the lists it changes.
 
-    `--chart` alone must not drop the stored sort or column list — those were decisions too.
+    `--chart` alone must not drop the stored sort or table list — those were decisions too.
     """
     merged = dict(current or {})
     merged.update(patch)
@@ -186,7 +190,13 @@ def add_subparser(sub) -> None:
         "--column",
         action="append",
         default=[],
-        help="repeatable: a property the results table shows, in order (its whole column set when given)",
+        help="repeatable: a property the results table shows, in order (the first table's whole column set)",
+    )
+    a.add_argument(
+        "--table",
+        action="append",
+        default=[],
+        help='repeatable: a whole table as "a,b,c" — a second view of the same set; `--column` fills the first',
     )
     a.add_argument("--visibility", default="private", choices=VISIBILITIES)
     add_write_flags(a)
@@ -229,6 +239,17 @@ def add_layout_subparser(sub) -> None:
         help="repeatable, in order: `region`, or the chart as JSON (see `explorations add --help`)",
     )
     s_.add_argument("--sort", action="append", default=[], help="repeatable: `prop` or `-prop`")
-    s_.add_argument("--column", action="append", default=[], help="repeatable: results-table column, in order")
+    s_.add_argument(
+        "--column",
+        action="append",
+        default=[],
+        help="repeatable: the first table's columns, in order",
+    )
+    s_.add_argument(
+        "--table",
+        action="append",
+        default=[],
+        help='repeatable: a whole table as "a,b,c" (with `--column`, the first)',
+    )
     add_write_flags(s_)
     s_.set_defaults(fn=cmd_layout_set)

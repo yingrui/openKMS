@@ -1315,6 +1315,59 @@
   gap: var(--space-2);
 }
 
+/* One table of the set. A second one is a different shape of the same rows, so each carries its own columns, its own
+   settings and its own way out — the same grammar as a chart. */
+.object-set-tables__item {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+}
+
+.object-set-tables__item + .object-set-tables__item {
+  margin-top: var(--space-3);
+}
+
+.object-set-tables__head {
+  display: flex;
+  align-items: center;
+  /* The card is named by its own controls — the columns it shows and the way out — so they sit at its right edge. */
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.object-set-tables__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* A 28px square beside a 28px button: removing a table is the same act as removing a chart. */
+.object-set-tables__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--color-bg-subtle);
+    color: var(--color-text);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
 /* Comparing reaches the table: the same columns for both sets, side by side. */
 .object-set-compare {
   display: flex;

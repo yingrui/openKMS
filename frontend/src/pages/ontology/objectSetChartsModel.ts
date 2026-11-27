@@ -207,11 +207,23 @@ export function setTotal(chart: ObjectAggregateChart, metric: ChartSettings['met
 /** The charts and columns a stored layout carries, in the shape the page seeds from. */
 export function layoutChoiceParts(choice: { layout?: Record<string, unknown> }): {
   charts: ChartSpec[] | null;
-  columns: string[];
+  tables: string[][];
 } {
   const charts = (choice.layout?.charts as ChartSpec[] | undefined) ?? [];
-  return {
-    charts: charts.length > 0 ? charts : null,
-    columns: (choice.layout?.columns as string[] | undefined) ?? [],
-  };
+  return { charts: charts.length > 0 ? charts : null, tables: layoutTables(choice.layout) };
+}
+
+/**
+ * The tables a saved layout declares. `columns` is what a layout stored before tables were a list: one table, read as
+ * such so old rows keep working without a migration that rewrites them.
+ */
+export function layoutTables(layout: Record<string, unknown> | undefined): string[][] {
+  const tables = layout?.tables;
+  if (Array.isArray(tables)) {
+    return tables
+      .filter((table): table is unknown[] => Array.isArray(table))
+      .map((table) => table.map((name) => String(name)));
+  }
+  const columns = layout?.columns;
+  return Array.isArray(columns) ? [columns.map((name) => String(name))] : [];
 }

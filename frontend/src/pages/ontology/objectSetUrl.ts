@@ -51,16 +51,19 @@ export function parseCharts(value: string | null): ChartSpec[] | null {
 }
 
 /**
- * `cols` present but empty means "show no property columns"; absent means "the reader has not chosen yet", which is
- * what lets the type's own property list be the default without making "none" unrepresentable.
+ * `cols` names the tables on screen: tables separated by `;`, each table's columns by `,`.
+ *
+ * A table is a shape of the same set — which properties, in which order — so an exploration can show the same objects
+ * twice and the reader can remove one without losing the other. `cols` absent means "not chosen yet" (the type's own
+ * property list is the default); `cols` present but empty means "one table with every column unticked".
  */
-export function formatColumns(columns: string[]): string {
-  return columns.join(',');
+export function formatTables(tables: string[][]): string {
+  return tables.map((columns) => columns.join(',')).join(';');
 }
 
-export function parseColumns(value: string | null): string[] {
-  if (!value) return [];
-  return value.split(',').filter(Boolean);
+export function parseTables(value: string | null): string[][] | null {
+  if (value === null) return null;
+  return value.split(';').map((group) => group.split(',').filter(Boolean));
 }
 
 /**
@@ -70,12 +73,12 @@ export function parseColumns(value: string | null): string[] {
 export function seedMissing(
   params: URLSearchParams,
   charts: ChartSpec[],
-  columns: string[]
+  tables: string[][]
 ): void {
   if (params.get('c') === null && charts.length > 0) params.set('c', formatCharts(charts));
   /* Only a layout that names columns seeds them: `cols` absent means "show every property", and a layout that
-     declares none is not asking for a table with no columns. */
-  if (params.get('cols') === null && columns.length > 0) params.set('cols', formatColumns(columns));
+     declares no table is not asking for a table with no columns. */
+  if (params.get('cols') === null && tables.length > 0) params.set('cols', formatTables(tables));
 }
 
 /**

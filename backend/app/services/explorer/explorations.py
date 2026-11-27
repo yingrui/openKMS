@@ -16,7 +16,7 @@ from app.models.exploration import VISIBILITIES, ExplorationLayout
 from app.services.ontology.object_query import METRICS, OPS, QueryError, parse_filter
 
 #: The four things a layout can carry. `perspective` decides which rendering an exploration opens with.
-LAYOUT_KEYS = ("charts", "columns", "sorts", "perspective")
+LAYOUT_KEYS = ("charts", "tables", "columns", "sorts", "perspective")
 PERSPECTIVES = ("explore", "results")
 
 
@@ -93,6 +93,37 @@ def _normalize_chart(entry: Any) -> dict:
     return out
 
 
+def _layout_tables(raw: dict[str, Any]) -> list[list[str]] | None:
+    """The tables a layout declares, newest shape first.
+
+    `tables` is a list of column lists — an exploration can show its set as more than one table, and the reader removes
+    one without losing the other. `columns` is the single table a layout stored before that existed; it is read as one
+    table so an old row keeps working, and rewritten as `tables` the next time the layout is saved.
+    """
+    tables = raw.get("tables")
+    if tables is not None:
+        if not isinstance(tables, list):
+            raise ExplorationError("layout.tables must be a list of tables")
+        out: list[list[str]] = []
+        for table in tables:
+            if not isinstance(table, list):
+                raise ExplorationError("each layout.tables entry must be a list of property names")
+            names = [str(entry).strip() for entry in table]
+            if any(not name for name in names):
+                raise ExplorationError("a table's columns cannot hold an empty name")
+            out.append(names)
+        return out
+    columns = raw.get("columns")
+    if columns is None:
+        return None
+    if not isinstance(columns, list):
+        raise ExplorationError("layout.columns must be a list of property names")
+    names = [str(entry).strip() for entry in columns]
+    if any(not name for name in names):
+        raise ExplorationError("layout.columns cannot hold an empty name")
+    return [names]
+
+
 def normalize_layout(raw: dict | None) -> dict:
     """Keep the four known keys, refuse a perspective we do not render."""
     if raw is None:
@@ -111,14 +142,9 @@ def normalize_layout(raw: dict | None) -> dict:
         if not isinstance(charts, list):
             raise ExplorationError("layout.charts must be a list of {prop}")
         out["charts"] = [_normalize_chart(entry) for entry in charts]
-    columns = raw.get("columns")
-    if columns is not None:
-        if not isinstance(columns, list):
-            raise ExplorationError("layout.columns must be a list of property names")
-        names = [str(entry).strip() for entry in columns]
-        if any(not name for name in names):
-            raise ExplorationError("layout.columns cannot hold an empty name")
-        out["columns"] = names
+    tables = _layout_tables(raw)
+    if tables is not None:
+        out["tables"] = tables
     sorts = raw.get("sorts")
     if sorts is not None:
         if not isinstance(sorts, list):

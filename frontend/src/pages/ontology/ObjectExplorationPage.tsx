@@ -39,7 +39,7 @@ import { useObjectSetCompare } from './useObjectSetCompare';
 import { explorationSubtitle } from './explorationSubtitle';
 import { inlineInput } from './useInlineActions';
 import { ExplorationHeaderActions } from './ExplorationHeaderActions';
-import { layoutChoiceParts } from './objectSetChartsModel';
+import { layoutChoiceParts, layoutTables } from './objectSetChartsModel';
 import { useChartOrder } from './useChartOrder';
 import { useResolvedColumns } from './useResolvedColumns';
 import { useRowPaging } from './useRowPaging';
@@ -48,7 +48,7 @@ import { useLayoutSaving } from './useLayoutSaving';
 import { useTableActions } from './useTableActions';
 import { selectedRows, useRowSelection } from './useRowSelection';
 import { actionCount, useObjectSetAction } from './useObjectSetAction';
-import { formatCharts, formatColumns, parseCharts, parseColumns, rowsQueryKey, seedMissing } from './objectSetUrl';
+import { formatCharts, formatTables, parseCharts, parseTables, rowsQueryKey, seedMissing } from './objectSetUrl';
 import { useBrowserHistory } from './useBrowserHistory';
 import { useObjectSetOutcome } from './useObjectSetOutcome';
 import { ObjectExplorationSaveDialog } from './ObjectExplorationSaveDialog';
@@ -107,8 +107,7 @@ export function ObjectExplorationPage() {
   /* Charts and columns are in the URL, like conditions and sort: an exploration is an addressable state, and a
      second copy in component state is a second history that the back button cannot see. */
   const chartSpecs = useMemo(() => parseCharts(searchParams.get('c')), [searchParams]);
-  const layoutColumns = useMemo(() => parseColumns(searchParams.get('cols')), [searchParams]);
-  const columnsChosen = searchParams.get('cols') !== null;
+  const storedTables = useMemo(() => parseTables(searchParams.get('cols')), [searchParams]);
   const [links, setLinks] = useState<LinkTypeResponse[]>([]);
   /* What the menu may offer: asked of the backend, because only it can evaluate an action's submission criteria
      against this set. */
@@ -145,13 +144,12 @@ export function ObjectExplorationPage() {
    * A reader's edit is a history entry; a seed that comes with the page (a layout, a saved exploration) replaces it,
    * because arriving somewhere is not a step the reader took.
    */
-  /** `columns === null` leaves the table's column choice alone — an empty list is a choice, "not chosen" is not. */
-  const writeLayout = (charts: ChartSpec[] | null, columns: string[] | null, replace: boolean) =>
+  /** `tables === null` leaves the tables alone — a chart edit must not decide how many tables there are. */
+  const writeLayout = (charts: ChartSpec[] | null, tables: string[][] | null, replace: boolean) =>
     updateParams((params) => {
       if (charts && charts.length > 0) params.set('c', formatCharts(charts));
       else params.delete('c');
-      if (columns === null) return;
-      params.set('cols', formatColumns(columns));
+      if (tables !== null) params.set('cols', formatTables(tables));
     }, { replace });
 
   const setFilters = (next: string[]) =>
@@ -162,10 +160,9 @@ export function ObjectExplorationPage() {
 
   const undoRedo = useBrowserHistory();
 
-  const setChartSpecs = (next: ChartSpec[] | null) => writeLayout(next, columnsChosen ? layoutColumns : null, false);
-  const setLayoutColumns = (next: string[]) => writeLayout(chartSpecs, next, false);
-  const seedLayout = (charts: ChartSpec[] | null, columns: string[]) =>
-    writeLayout(charts, columns, true);
+  const setChartSpecs = (next: ChartSpec[] | null) => writeLayout(next, null, false);
+  const setTables = (next: string[][]) => writeLayout(chartSpecs, next, false);
+  const seedLayout = (charts: ChartSpec[] | null, tables: string[][]) => writeLayout(charts, tables, true);
 
   const { toggleRow, toggleAllRows } = useRowSelection(instances, setSelected);
 
@@ -275,28 +272,23 @@ export function ObjectExplorationPage() {
   useEffect(() => {
     if (!typeId) return;
     let cancelled = false;
-    // Clear first: a chart list belongs to one type. Carrying the previous type's props into the next exploration
-    // leaves the grid empty, because every name it kept is unknown to the type being opened.
-    //
-    // A saved exploration already names its charts, and the two requests race — so this one yields when the URL
-    // carries `?saved=`.
-    if (!savedId) seedLayout(null, []);
+    /* The type's layout is the default for an address that names no charts and no tables. It used to be written
+       unconditionally on arrival, which replaced a shared link's own `c`/`cols` with the built-in ones — and clearing
+       first is unnecessary now that both live in the address: switching type navigates to a new one. */
     void fetchExplorationLayout(typeId)
       .then((res) => {
         if (cancelled) return;
-        const charts = (res.layout?.charts as ChartSpec[] | undefined) ?? [];
-        const props = charts.map((chart) => chart.prop).filter(Boolean);
+        const charts = ((res.layout?.charts as ChartSpec[] | undefined) ?? []).filter(
+          (chart) => chart.prop
+        );
         if (!savedId) {
-          seedLayout(
-            props.length > 0 ? charts : null,
-            (res.layout?.columns as string[] | undefined) ?? []
-          );
+          updateParams((params) => seedMissing(params, charts, layoutTables(res.layout)), {
+            replace: true,
+          });
         }
         setLayoutChoices(res.available ?? []);
       })
-      .catch(() => {
-        if (!cancelled && !savedId) seedLayout(null, []);
-      });
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
@@ -345,7 +337,7 @@ export function ObjectExplorationPage() {
            from the same snapshot, so the second discards the first — which opened explorations with the type's
            built-in charts and every column. */
         const charts = (row.layout?.charts as ChartSpec[] | undefined) ?? [];
-        const columns = (row.layout?.columns as string[] | undefined) ?? [];
+        const tables = layoutTables(row.layout);
         const layoutSort = (row.layout?.sorts as { prop: string; desc?: boolean }[] | undefined)?.[0];
         setSearchParams(
           (previous) => {
@@ -356,7 +348,7 @@ export function ObjectExplorationPage() {
               for (const text of filterTexts(row.filters)) params.append('f', text);
             }
             if (layoutSort) params.set('sort', `${layoutSort.desc ? '-' : ''}${layoutSort.prop}`);
-            seedMissing(params, charts, columns);
+            seedMissing(params, charts, tables);
             return params;
           },
           { replace: true }
@@ -385,13 +377,18 @@ export function ObjectExplorationPage() {
     [chartProperties, chartSpecs]
   );
 
+  /** The tables on screen. `cols` absent is "not chosen yet", which is what makes the type's own properties the default. */
+  const tables = useMemo(
+    () => storedTables ?? [properties.map((property) => property.name)],
+    [properties, storedTables]
+  );
+
+  /* The first table also decides which columns the actions' inline editing may write, and which one the baseline
+     comparison shows: two tables of the same set share their rows, not their shape. */
   const visibleColumns = useMemo(() => {
-    /* Unticking every column used to fall back to all of them, so the last untick looked like nothing happened and
-       "取消" was impossible. Absent `cols` is the only case that means "not chosen yet". */
-    if (!columnsChosen) return properties.map((property) => property.name);
     const known = new Set(properties.map((property) => property.name));
-    return layoutColumns.filter((name) => known.has(name));
-  }, [layoutColumns, properties, columnsChosen]);
+    return (tables[0] ?? []).filter((name) => known.has(name));
+  }, [properties, tables]);
 
   const optionLabels = useMemo(
     () => Object.fromEntries(chartOptions.map((option) => [option.value, option.label])),
@@ -443,9 +440,9 @@ export function ObjectExplorationPage() {
   /** The layout currently on screen — what "save as my default" stores. */
   const currentLayout = useCallback(() => ({
     charts: specs,
-    columns: visibleColumns,
+    tables,
     sorts: parseSortList(sort).map((term) => ({ prop: term.prop, desc: term.desc })),
-  }), [specs, sort, visibleColumns]);
+  }), [specs, sort, tables]);
 
   const layoutSaver = useLayoutSaving({
     typeId,
@@ -528,7 +525,7 @@ export function ObjectExplorationPage() {
           onUseLayout={(choice) => {
             setLayoutOpen(false);
             const parts = layoutChoiceParts(choice);
-            seedLayout(parts.charts, parts.columns);
+            seedLayout(parts.charts, parts.tables);
           }}
           onSaveLayout={(scope) => {
             setLayoutOpen(false);
@@ -642,11 +639,11 @@ export function ObjectExplorationPage() {
           total={total}
           instances={instances}
           properties={properties}
-          visible={visibleColumns}
           sort={sort}
           selected={selected}
           onSort={toggleSort}
-          onColumns={setLayoutColumns}
+          tables={tables}
+          onTables={setTables}
           columnDetails={table.columnDetails}
           rawColumns={table.rawColumns}
           onToggleRawColumn={table.toggleRawColumn}

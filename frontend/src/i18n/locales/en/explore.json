@@ -489,7 +489,11 @@
     "columnShowRaw": "Show id",
     "columnShowName": "Show name",
     "tableSettings": "Table settings ({{count}} columns)",
-    "noColumns": "No property columns are shown. Pick some in 表格设置."
+    "noColumns": "No property columns are shown. Pick some in 表格设置.",
+    "addTable": "Add table",
+    "table": "Table",
+    "removeTable": "Remove this table",
+    "lastTable": "The object set is shown as a table — a second one can be removed"
   },
   "explorerSections": {
     "explorations": "Explorations",
