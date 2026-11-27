@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { StatusChip } from '../../styles/design-system/StatusChip';
 import { ExplorerMenu } from '../../components/ontology/ExplorerMenu';
 import type { ActionApplicability } from '../../data/ontologyActionsApi';
 import type { ExplorationLayoutChoice } from '../../data/explorationsApi';
@@ -26,6 +27,7 @@ export function ExplorationHeaderActions({
   onPickActionSet,
   onOpenSave,
   savingNew,
+  dirty,
 }: {
   layoutOpen: boolean;
   layoutChoices: ExplorationLayoutChoice[];
@@ -41,6 +43,8 @@ export function ExplorationHeaderActions({
   onPickActionSet: (action: ActionApplicability) => void;
   onOpenSave: () => void;
   savingNew: boolean;
+  /** The screen has changes the exploration does not hold yet. */
+  dirty: boolean;
 }) {
   const { t } = useTranslation('explore');
   return (
@@ -62,6 +66,11 @@ export function ExplorationHeaderActions({
         onPick={onPickAction}
         onPickSet={onPickActionSet}
       />
+      {dirty ? (
+        <StatusChip tone="warn" title={t('objectSet.unsavedHint')}>
+          {t('objectSet.unsaved')}
+        </StatusChip>
+      ) : null}
       <button type="button" className="btn btn-primary" onClick={onOpenSave}>
         {savingNew ? t('objectSet.saveUpdate') : t('objectSet.saveCreate')}
       </button>

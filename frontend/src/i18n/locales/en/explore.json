@@ -515,7 +515,9 @@
     "objectActions": "Actions",
     "actionRun_plural": "Run on {{count}} objects",
     "wrapText": "Don't truncate text in this table",
-    "objectBack": "Back"
+    "objectBack": "Back",
+    "unsaved": "Unsaved changes",
+    "unsavedHint": "This view differs from the exploration. Opening it again from the menu will show the stored one."
   },
   "explorerSections": {
     "explorations": "Explorations",

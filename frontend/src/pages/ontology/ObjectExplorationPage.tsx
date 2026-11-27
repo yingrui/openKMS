@@ -42,6 +42,7 @@ import { ExplorationHeaderActions } from './ExplorationHeaderActions';
 import { layoutChoiceParts, layoutColumns, layoutPerspective } from './objectSetChartsModel';
 import { useColumnLayoutState } from './useColumnLayoutState';
 import { usePreviewRailOpen } from './usePreviewRailOpen';
+import { hasUnsavedLayout } from './unsavedLayout';
 import { useChartBoardActions } from './useChartBoardActions';
 import { ExplorationActionDialog } from './ExplorationActionDialog';
 import { useResolvedColumns } from './useResolvedColumns';
@@ -486,8 +487,10 @@ export function ObjectExplorationPage() {
     perspective,
     widths: columnLayout.widths,
     frozen: columnLayout.frozen,
+    wrap: columnLayout.wrap,
     sorts: parseSortList(sort).map((term) => ({ prop: term.prop, desc: term.desc })),
   }), [columnLayout, perspective, specs, sort, visibleColumns]);
+  const dirty = hasUnsavedLayout(saved, currentLayout());
 
   const layoutSaver = useLayoutSaving({
     typeId,
@@ -591,6 +594,7 @@ export function ObjectExplorationPage() {
             setSaveOpen(true);
           }}
           savingNew={Boolean(saved)}
+          dirty={dirty}
         />
       }
     >

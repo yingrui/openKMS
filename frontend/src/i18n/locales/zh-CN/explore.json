@@ -514,7 +514,9 @@
     "objectMissing": "这个对象不在本体图里",
     "objectActions": "动作",
     "wrapText": "不截断表格里的文本",
-    "objectBack": "返回上一个对象"
+    "objectBack": "返回上一个对象",
+    "unsaved": "有未保存的更改",
+    "unsavedHint": "当前视图与保存的探索不一致。从菜单再次打开时，看到的是保存的那一份。"
   },
   "explorerSections": {
     "explorations": "探索",
