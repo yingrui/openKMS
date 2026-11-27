@@ -25,6 +25,9 @@ export function ObjectSetResults({
   onInlineSubmit,
   labels,
   columnHeaders,
+  columnDetails,
+  rawColumns,
+  onToggleRawColumn,
   baseline,
   shown,
   pageSize,
@@ -69,24 +72,16 @@ export function ObjectSetResults({
       <div className="object-set-section">
         <h2 className="object-set-section__title">{t('objectSet.objectsTitle')}</h2>
         <div className="object-set-section__controls">
-          <label className="object-set-page-size">
-            <span>{t('objectSet.pageSize')}</span>
-            <select
-              className="ds-control ds-control--compact"
-              value={pageSize}
-              onChange={(event) => onPageSize(Number(event.target.value))}
-            >
-              {[50, 100, 200, 500].map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </label>
           <ObjectSetColumnPicker
             columns={visible}
             properties={properties.map((property) => property.name)}
             onChange={onColumns}
+            details={columnDetails}
+            headers={columnHeaders}
+            rawColumns={rawColumns}
+            onToggleRaw={onToggleRawColumn}
+            pageSize={pageSize}
+            onPageSize={onPageSize}
           />
         </div>
       </div>

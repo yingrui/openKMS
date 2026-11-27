@@ -251,11 +251,6 @@ export function ObjectSetCharts({
           <figure
             key={key}
             className={`object-set-chart${chartSettings.span === 2 ? ' object-set-chart--wide' : ''}`}
-            draggable
-            onDragStart={(event) => {
-              event.dataTransfer.setData('text/plain', key);
-              event.dataTransfer.effectAllowed = 'move';
-            }}
             onDragOver={(event) => {
               event.preventDefault();
               event.dataTransfer.dropEffect = 'move';
@@ -266,7 +261,16 @@ export function ObjectSetCharts({
               if (from && from !== key) onMove?.(from, key);
             }}
           >
-            <figcaption className="object-set-chart__title">
+            {/* Dragging starts from the title, not the card: a draggable card turns a slightly-moved click on the ×
+                into a drag, and the button then never fires. */}
+            <figcaption
+              className="object-set-chart__title"
+              draggable
+              onDragStart={(event) => {
+                event.dataTransfer.setData('text/plain', key);
+                event.dataTransfer.effectAllowed = 'move';
+              }}
+            >
               <span className="object-set-chart__name">
                 {title}
                 {(chart.values ?? []).length > 12 ? (
@@ -312,7 +316,12 @@ export function ObjectSetCharts({
                   : null}
               </span>
               {onRemove || onMove || onSettings ? (
-                <span className="object-set-chart__actions">
+                <span
+                  className="object-set-chart__actions"
+                  onMouseDown={(event) => event.stopPropagation()}
+                  draggable={false}
+                  onDragStart={(event) => event.preventDefault()}
+                >
                   {onSettings ? (
                     <ObjectSetChartSettings
                       settings={chartSettings}

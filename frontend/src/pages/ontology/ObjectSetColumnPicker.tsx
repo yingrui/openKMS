@@ -15,6 +15,8 @@ export function ObjectSetColumnPicker({
   rawColumns,
   onChange,
   onToggleRaw,
+  pageSize,
+  onPageSize,
 }: {
   columns: string[];
   properties: string[];
@@ -26,6 +28,9 @@ export function ObjectSetColumnPicker({
   headers?: Record<string, string>;
   onChange: (next: string[]) => void;
   onToggleRaw?: (column: string) => void;
+  /** Rows per page — the other half of "how this table is set up". */
+  pageSize?: number;
+  onPageSize?: (size: number) => void;
 }) {
   const { t } = useTranslation('explore');
   const [open, setOpen] = useState(false);
@@ -71,10 +76,26 @@ export function ObjectSetColumnPicker({
         onClick={() => setOpen((value) => !value)}
       >
         <Columns3 size={14} aria-hidden />
-        {t('objectSet.columnsButton', { count: columns.length })}
+        {t('objectSet.tableSettings', { count: columns.length })}
       </button>
       {open ? (
         <div className="object-set-columns__panel">
+          {onPageSize ? (
+            <label className="object-set-columns__size">
+              <span>{t('objectSet.pageSize')}</span>
+              <select
+                className="ds-control ds-control--compact"
+                value={String(pageSize ?? 50)}
+                onChange={(event) => onPageSize(Number(event.target.value))}
+              >
+                {[50, 100, 200, 500].map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           {properties.map((name) => {
             const rank = columns.indexOf(name);
             return (

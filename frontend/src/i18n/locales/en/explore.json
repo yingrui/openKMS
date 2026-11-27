@@ -487,7 +487,8 @@
     "setEmpty": "No objects match",
     "setEmptyHint": "Loosen a condition or clear the search.",
     "columnShowRaw": "Show id",
-    "columnShowName": "Show name"
+    "columnShowName": "Show name",
+    "tableSettings": "Table settings ({{count}} columns)"
   },
   "explorerSections": {
     "explorations": "Explorations",

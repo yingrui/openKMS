@@ -1302,18 +1302,6 @@
   gap: var(--space-2);
 }
 
-.object-set-page-size {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-
-  select {
-    width: auto;
-  }
-}
-
 /* Comparing reaches the table: the same columns for both sets, side by side. */
 .object-set-compare {
   display: flex;
@@ -1397,6 +1385,21 @@
 }
 
 /* A column's detail in the picker: why the value reads the way it does. */
+.object-set-columns__size {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+
+  select {
+    width: auto;
+  }
+}
+
 .object-set-columns__text {
   display: flex;
   flex-direction: column;
