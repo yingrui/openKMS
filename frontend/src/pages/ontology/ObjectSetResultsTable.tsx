@@ -59,6 +59,7 @@ export function ObjectSetResultsTable({
   onFreeze,
   onHide,
   onMove,
+  onOpenRow,
 }: {
   instances: ObjectInstanceResponse[];
   /** The properties to show, in the order chosen — part of the layout, not of the table. */
@@ -82,6 +83,8 @@ export function ObjectSetResultsTable({
   onFreeze: (count: number) => void;
   onHide: (name: string) => void;
   onMove: (from: number, to: number) => void;
+  /** Read one object on its own — the row's subject is the way in. */
+  onOpenRow?: (id: string) => void;
 }) {
   const { t } = useTranslation('explore');
   const allSelected = instances.length > 0 && instances.every((row) => selected.has(row.id));
@@ -236,7 +239,17 @@ export function ObjectSetResultsTable({
                         : undefined
                     }
                   >
-                    <span>{name ?? cellText(raw)}</span>
+                    {onOpenRow && index === 0 ? (
+                      <button
+                        type="button"
+                        className="object-set-open"
+                        onClick={() => onOpenRow(row.id)}
+                      >
+                        {name ?? cellText(raw)}
+                      </button>
+                    ) : (
+                      <span>{name ?? cellText(raw)}</span>
+                    )}
                     {editable ? (
                       <button
                         type="button"

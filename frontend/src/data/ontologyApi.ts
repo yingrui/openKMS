@@ -205,6 +205,48 @@ export interface ObjectInstanceResponse {
   updated_at: string;
 }
 
+/** One object on the other side of a link, as an Object View lists it. */
+export interface LinkedObject {
+  id: string;
+  label: string;
+  data: Record<string, unknown>;
+}
+
+export interface ObjectLinkGroup {
+  link_type_id: string;
+  api_name: string;
+  name: string;
+  direction: 'out' | 'in';
+  target_type_id: string;
+  target_type_name: string;
+  objects: LinkedObject[];
+  has_more: boolean;
+}
+
+export interface ObjectLinksResponse {
+  items: ObjectLinkGroup[];
+}
+
+export async function fetchObject(
+  objectTypeId: string,
+  objectId: string
+): Promise<ObjectInstanceResponse> {
+  return request<ObjectInstanceResponse>(
+    `/api/object-types/${objectTypeId}/objects/${encodeURIComponent(objectId)}`
+  );
+}
+
+export async function fetchObjectLinks(
+  objectTypeId: string,
+  objectId: string,
+  params?: { perLink?: number }
+): Promise<ObjectLinksResponse> {
+  const qs = params?.perLink ? `?per_link=${params.perLink}` : '';
+  return request<ObjectLinksResponse>(
+    `/api/object-types/${objectTypeId}/objects/${encodeURIComponent(objectId)}/links${qs}`
+  );
+}
+
 export interface ObjectInstanceListResponse {
   items: ObjectInstanceResponse[];
   total: number;

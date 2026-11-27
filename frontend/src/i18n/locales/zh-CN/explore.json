@@ -507,7 +507,11 @@
     "shownColumns": "已显示（{{count}}）",
     "previewTitle": "结果",
     "previewSort": "排序",
-    "previewAll": "查看全部结果"
+    "previewAll": "查看全部结果",
+    "objectView": "对象",
+    "closeObject": "关闭对象",
+    "objectLoading": "正在读取对象…",
+    "objectMissing": "这个对象不在本体图里"
   },
   "explorerSections": {
     "explorations": "探索",

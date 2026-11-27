@@ -665,6 +665,37 @@ async def get_first_neo4j_datasource(db: AsyncSession) -> DataSource | None:
     return result.scalar_one_or_none()
 
 
+def neighbours_of_object(
+    driver,
+    label: str,
+    columns: list[str],
+    values: list[Any],
+    groups: dict[tuple[str, str, str], int],
+) -> dict[tuple[str, str, str], list[dict]]:
+    """The objects one hop away, one list per `(rel_type, direction, target_label)`.
+
+    This is what an Object View shows under "linked objects": not a search, just the neighbours of one node. Each
+    group asks for one row more than it will show, so the caller can say "and more" without a second counting query.
+    """
+    out: dict[tuple[str, str, str], list[dict]] = {}
+    with driver.session() as session:
+        for (rel, direction, target_label), limit in groups.items():
+            arrow = f"-[:{rel}]->" if direction == "out" else f"<-[:{rel}]-"
+            result = session.run(
+                f"MATCH (n:{label} {{{_match_map(columns)}}}){arrow}(m:{target_label}) "
+                f"RETURN m LIMIT $limit",
+                **{f"k{i}": value for i, value in enumerate(values)},
+                limit=limit + 1,
+            )
+            rows = []
+            for record in result:
+                node = record["m"]
+                if node is not None:
+                    rows.append(flatten_props(dict(node)) if hasattr(node, "keys") else {})
+            out[(rel, direction, target_label)] = rows
+    return out
+
+
 async def fetch_object_from_neo4j(
     db: AsyncSession,
     obj_type: ObjectType,

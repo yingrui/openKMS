@@ -91,6 +91,29 @@ class ObjectInstanceResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class LinkedObjectResponse(BaseModel):
+    """One object on the other side of a link, as an Object View shows it: an id, the name it reads as, its keys."""
+
+    id: str
+    label: str
+    data: dict = {}
+
+
+class ObjectLinkGroupResponse(BaseModel):
+    link_type_id: str
+    api_name: str
+    name: str
+    direction: str
+    target_type_id: str
+    target_type_name: str
+    objects: list[LinkedObjectResponse]
+    has_more: bool = False
+
+
+class ObjectLinksResponse(BaseModel):
+    items: list[ObjectLinkGroupResponse] = []
+
+
 class ObjectInstanceListResponse(BaseModel):
     items: list[ObjectInstanceResponse]
     total: int

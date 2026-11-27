@@ -48,7 +48,9 @@ from app.services.ontology.object_neo4j_store import (
 )
 from app.services.ontology.query_filters import parse_prop_filters
 from app.services.ontology.object_neo4j_store import (
+    decode_object_id,
     fetch_object_from_neo4j,
+    neighbours_of_object,
     graph_property_keys,
     get_first_neo4j_datasource,
     merge_object_row_to_neo4j,
@@ -65,10 +67,13 @@ from app.services.ontology.object_neo4j_store import (
     sync_queue_ids_to_neo4j,
 )
 from app.schemas.ontology import (
+    LinkedObjectResponse,
     ObjectInstanceCreate,
     ObjectInstanceListResponse,
     ObjectInstanceResponse,
     ObjectInstanceUpdate,
+    ObjectLinkGroupResponse,
+    ObjectLinksResponse,
     ObjectTypeCreate,
     ObjectTypeListResponse,
     ObjectTypeResponse,
@@ -1298,6 +1303,123 @@ async def get_object_instance(
             detail="Object is not in the ontology graph yet. Index this object type and retry.",
         )
     raise HTTPException(status_code=404, detail="Object not found")
+
+
+@router.get("/{object_type_id}/objects/{object_id}/links", response_model=ObjectLinksResponse)
+async def get_object_links(
+    object_type_id: str,
+    object_id: str,
+    request: Request,
+    per_link: int = Query(default=10, ge=1, le=50),
+    db: AsyncSession = Depends(get_db),
+):
+    """One hop from one object: its neighbours, grouped by the link type that connects them.
+
+    An object on its own is a row of properties. What makes it part of an ontology is what it is attached to, and this
+    is the read an Object View needs — the same one-hop relation the chart filters use, asked in the other direction.
+    """
+    await _require_object_type_read(request, db, object_type_id)
+    obj_type = await db.get(ObjectType, object_type_id)
+    if not obj_type:
+        raise HTTPException(status_code=404, detail="Object type not found")
+    columns = resolve_write_id_columns(obj_type)
+    try:
+        values = decode_object_id(object_id, columns)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    links = (
+        (
+            await db.execute(
+                select(LinkType).where(
+                    or_(
+                        LinkType.source_object_type_id == obj_type.id,
+                        LinkType.target_object_type_id == obj_type.id,
+                    )
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    if not links:
+        return ObjectLinksResponse(items=[])
+
+    other_ids = {link.target_object_type_id for link in links} | {
+        link.source_object_type_id for link in links
+    }
+    types = {
+        row.id: row
+        for row in (await db.execute(select(ObjectType).where(ObjectType.id.in_(other_ids))))
+        .scalars()
+        .all()
+    }
+
+    # One query per (relation, direction, target label) — links that share all three are one traversal.
+    groups: dict[tuple[str, str, str], int] = {}
+    for link in links:
+        other_id = (
+            link.target_object_type_id
+            if link.source_object_type_id == obj_type.id
+            else link.source_object_type_id
+        )
+        other = types.get(other_id)
+        if other is None:
+            continue
+        direction = "out" if link.source_object_type_id == obj_type.id else "in"
+        groups[(link_rel_type(link), direction, object_label(other))] = per_link
+
+    neo4j_ds = await get_first_neo4j_datasource(db)
+    if not neo4j_ds:
+        raise HTTPException(status_code=409, detail="No ontology graph is configured")
+    try:
+        found = await run_with_neo4j_driver(
+            neo4j_ds,
+            lambda driver: neighbours_of_object(
+                driver, object_label(obj_type), columns, values, groups
+            ),
+        )
+    except NEO4J_ERRORS as e:
+        raise HTTPException(status_code=503, detail=f"Ontology graph unavailable: {e}") from e
+
+    items: list[ObjectLinkGroupResponse] = []
+    for link in links:
+        other_id = (
+            link.target_object_type_id
+            if link.source_object_type_id == obj_type.id
+            else link.source_object_type_id
+        )
+        other = types.get(other_id)
+        if other is None:
+            continue
+        direction = "out" if link.source_object_type_id == obj_type.id else "in"
+        rows = found.get((link_rel_type(link), direction, object_label(other)), [])
+        key_props = resolve_write_id_columns(other)
+        display = other.display_property or (key_props[0] if key_props else "id")
+        objects = []
+        for row in rows[:per_link]:
+            key_values = [row.get(name) for name in key_props]
+            label = row.get(display)
+            objects.append(
+                LinkedObjectResponse(
+                    id=encode_object_id(key_values),
+                    label=str(label) if label is not None else "",
+                    data=row,
+                )
+            )
+        items.append(
+            ObjectLinkGroupResponse(
+                link_type_id=link.id,
+                api_name=link.api_name or link.name,
+                name=link.name,
+                direction=direction,
+                target_type_id=other.id,
+                target_type_name=other.name,
+                objects=objects,
+                has_more=len(rows) > per_link,
+            )
+        )
+    return ObjectLinksResponse(items=items)
 
 
 @router.put("/{object_type_id}/objects/{object_id}", response_model=ObjectInstanceResponse)

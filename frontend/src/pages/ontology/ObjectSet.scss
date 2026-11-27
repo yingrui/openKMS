@@ -1209,6 +1209,155 @@
   font-size: var(--text-sm);
 }
 
+/* The row's subject opens the object: a table of one thing per row should let you look at the thing. */
+.object-set-open {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+}
+
+/* One object, read on its own: a panel over the exploration rather than a page, so the set stays behind it — walking
+   to a neighbour is not a navigation away from the question. */
+.object-view {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(26rem, 100vw);
+  padding: var(--space-4);
+  overflow-y: auto;
+  border-left: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-lg);
+}
+
+.object-view__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.object-view__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-bg-subtle);
+    color: var(--color-text);
+  }
+}
+
+.object-view__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--color-text);
+}
+
+/* Properties are a list of name/value pairs, not a table: there is one object, and its shape is its own. */
+.object-view__props {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.object-view__prop {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.object-view__prop dt {
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.object-view__prop dd {
+  margin: 0;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.object-view__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.object-view__linkTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.object-view__linkTarget {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-normal);
+}
+
+.object-view__more {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+
+.object-view__objects {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.object-view__object {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1) 0;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 /* Rows per page, beside the button that opens the column configuration: both are "how this table reads". */
 .object-set-page-size {
   display: inline-flex;

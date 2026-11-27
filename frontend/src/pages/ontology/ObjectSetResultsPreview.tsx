@@ -21,6 +21,7 @@ export function ObjectSetResultsPreview({
   labels,
   selected,
   onToggle,
+  onOpen,
   onViewAll,
 }: {
   instances: ObjectInstanceResponse[];
@@ -34,6 +35,8 @@ export function ObjectSetResultsPreview({
   labels?: Record<string, Record<string, string>>;
   selected: Set<string>;
   onToggle: (id: string) => void;
+  /** Read one object on its own: the rail selects for actions, and opens for looking. */
+  onOpen: (id: string) => void;
   onViewAll: () => void;
 }) {
   const { t } = useTranslation('explore');
@@ -80,7 +83,7 @@ export function ObjectSetResultsPreview({
             .slice(0, 2);
           return (
             <li key={row.id}>
-              <label
+              <div
                 className={`object-set-preview__row${selected.has(row.id) ? ' is-selected' : ''}`}
               >
                 <input
@@ -90,13 +93,15 @@ export function ObjectSetResultsPreview({
                   aria-label={t('objectSet.selectObject', { name: value(row, titleProp) })}
                   onChange={() => onToggle(row.id)}
                 />
-                <span className="object-set-preview__text">
+                <button
+                  type="button"
+                  className="object-set-preview__text"
+                  onClick={() => onOpen(row.id)}
+                >
                   <span className="object-set-preview__name">{value(row, titleProp)}</span>
-                  <span className="object-set-preview__meta">
-                    {others.join(' · ')}
-                  </span>
-                </span>
-              </label>
+                  <span className="object-set-preview__meta">{others.join(' · ')}</span>
+                </button>
+              </div>
             </li>
           );
         })}

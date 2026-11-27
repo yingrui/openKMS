@@ -34,6 +34,7 @@ export function ExplorationExploreView({
   onToggle,
   previewSort,
   onPreviewSort,
+  onOpenObject,
   onViewAll,
 }: {
   typeId: string;
@@ -60,6 +61,7 @@ export function ExplorationExploreView({
   onToggle: (id: string) => void;
   previewSort: string;
   onPreviewSort: (next: string) => void;
+  onOpenObject: (objectId: string) => void;
   onViewAll: () => void;
 }) {
   return (
@@ -102,6 +104,7 @@ export function ExplorationExploreView({
         labels={columnLabels}
         selected={selected}
         onToggle={onToggle}
+        onOpen={onOpenObject}
         onViewAll={onViewAll}
       />
     </div>

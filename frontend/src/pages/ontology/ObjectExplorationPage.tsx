@@ -30,9 +30,9 @@ import {
   fetchApplicableActions,
   type ActionApplicability,
 } from '../../data/ontologyActionsApi';
-import { ObjectSetActionDialog } from './ObjectSetActionDialog';
 import { ExplorationResultsView } from './ExplorationResultsView';
 import { ExplorationExploreView } from './ExplorationExploreView';
+import { formatObjectRef, parseObjectRef, useObjectView } from './useObjectView';
 import { ObjectSetToolbar } from './ObjectSetToolbar';
 import { useObjectSetCompare } from './useObjectSetCompare';
 
@@ -42,13 +42,14 @@ import { ExplorationHeaderActions } from './ExplorationHeaderActions';
 import { layoutChoiceParts, layoutColumns, layoutPerspective } from './objectSetChartsModel';
 import { useColumnLayoutState } from './useColumnLayoutState';
 import { useChartBoardActions } from './useChartBoardActions';
+import { ExplorationActionDialog } from './ExplorationActionDialog';
 import { useResolvedColumns } from './useResolvedColumns';
 import { PREVIEW_ROWS, useRowPaging } from './useRowPaging';
 import { useCompareRows } from './useCompareRows';
 import { useLayoutSaving } from './useLayoutSaving';
 import { useTableActions } from './useTableActions';
-import { selectedRows, useRowSelection } from './useRowSelection';
-import { actionCount, useObjectSetAction } from './useObjectSetAction';
+import { useRowSelection } from './useRowSelection';
+import { useObjectSetAction } from './useObjectSetAction';
 import {
   formatCharts,
   formatColumns,
@@ -121,6 +122,12 @@ export function ObjectExplorationPage() {
   const perspective = parsePerspective(searchParams.get('p')) ?? defaultPerspective;
   /* Explore's rail has its own order: it answers "which objects", which is a different question from the table's. */
   const previewSort = searchParams.get('ps') ?? '';
+  /* The object a reader opened: `?o=<typeId>:<objectId>`, so Back closes it like any other step. */
+  /* Memoised on the address: a fresh object every render would re-run the read every render. */
+  const objectRef = useMemo(() => parseObjectRef(searchParams.get('o')), [searchParams]);
+  const objectView = useObjectView(objectRef);
+  const openObject = (typeId: string, objectId: string) =>
+    updateParams((params) => params.set('o', formatObjectRef({ typeId, objectId })));
   const storedColumns = useMemo(() => parseColumns(searchParams.get('cols')), [searchParams]);
   /* How the table is drawn — widths, pinned columns, order — is a preference about a screen, so it lives in the layout
      a type opens with rather than in the address that says what the exploration is. */
@@ -634,6 +641,7 @@ export function ObjectExplorationPage() {
           previewSort={previewSort}
           onPreviewSort={setPreviewSort}
           onViewAll={() => setPerspective('results')}
+          onOpenObject={(objectId) => openObject(typeId, objectId)}
         />
       ) : null}
 
@@ -650,6 +658,7 @@ export function ObjectExplorationPage() {
           paging={{ pageSize, onPageSize: setPageSize, onLoadMore: loadMore.next }}
           columns={visibleColumns}
           onColumns={setColumns}
+          onOpenRow={(objectId) => openObject(typeId, objectId)}
           columnLayout={{
             widths: columnLayout.widths,
             frozen: columnLayout.frozen,
@@ -660,24 +669,16 @@ export function ObjectExplorationPage() {
         />
       )}
 
-      <ObjectSetActionDialog
-        key={action.openAction?.id ?? 'none'}
-        action={action.openAction}
-        count={actionCount(action.scope, action.openAction, selected.size)}
-        selectionTypeId={typeId}
-        selection={selectedRows(instances, selected)}
-        busy={action.busy}
-        onClose={() => action.setOpenAction(null)}
-        onSubmit={(input) =>
-          void action.run(
-            action.scope === 'set'
-              ? { conditions: filters }
-              : action.scope === 'single'
-                ? { single: true }
-                : { ids: [...selected] },
-            input
-          )
-        }
+      <ExplorationActionDialog
+        action={action}
+        typeId={typeId}
+        filters={filters}
+        instances={instances}
+        selected={selected}
+        onOpenObject={(next) => openObject(next.typeId, next.objectId)}
+        objectRef={objectRef}
+        objectView={objectView}
+        onCloseObject={() => updateParams((params) => params.delete('o'))}
       />
 
       <ObjectExplorationSaveDialog

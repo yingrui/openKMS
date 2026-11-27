@@ -23,6 +23,7 @@ export function ExplorationResultsView({
   columns,
   onColumns,
   columnLayout,
+  onOpenRow,
 }: {
   loading: boolean;
   instances: ObjectInstanceResponse[];
@@ -41,6 +42,7 @@ export function ExplorationResultsView({
   paging: { pageSize: number; onPageSize: (size: number) => void; onLoadMore: () => void };
   columns: string[];
   onColumns: (next: string[]) => void;
+  onOpenRow: (id: string) => void;
   /** Widths, the frozen count, and the handlers that move them. */
   columnLayout: {
     widths: Record<string, number>;
@@ -78,6 +80,7 @@ export function ExplorationResultsView({
       onResize={columnLayout.onResize}
       onFreeze={columnLayout.onFreeze}
       onMoveColumn={columnLayout.onMove}
+      onOpenRow={onOpenRow}
       shown={instances.length}
       pageSize={paging.pageSize}
       onPageSize={paging.onPageSize}

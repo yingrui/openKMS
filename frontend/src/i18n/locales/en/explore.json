@@ -507,7 +507,11 @@
     "shownColumns": "Shown ({{count}})",
     "previewTitle": "Results",
     "previewSort": "Sort by",
-    "previewAll": "View all results"
+    "previewAll": "View all results",
+    "objectView": "Object",
+    "closeObject": "Close the object",
+    "objectLoading": "Reading the object…",
+    "objectMissing": "This object is not in the ontology graph"
   },
   "explorerSections": {
     "explorations": "Explorations",

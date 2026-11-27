@@ -1,0 +1,107 @@
+import { useTranslation } from 'react-i18next';
+import { ArrowRight, Link2, X } from 'lucide-react';
+import type { ObjectLinksResponse, ObjectTypeResponse } from '../../data/ontologyApi';
+import { EmptyState } from '../../styles/design-system/EmptyState';
+import { Loading } from '../../styles/design-system/Loading';
+import { cellText } from './cellText';
+import type { ObjectViewState } from './useObjectView';
+
+/**
+ * One object, read on its own: what it is, and what it is attached to.
+ *
+ * The exploration describes a set; an object is the thing the set is made of. Palantir keeps this as its own view, and
+ * it is the part of "looking at objects" a table of rows cannot give: the properties in full, and the neighbours to
+ * walk to. Read-only on purpose — acting on an object is what Actions are for, and they already work on a selection.
+ */
+export function ObjectViewPanel({
+  state,
+  object,
+  type,
+  links,
+  loading,
+  error,
+  onClose,
+  onOpen,
+}: {
+  state: ObjectViewState | null;
+  object: { id: string; data: Record<string, unknown> } | null;
+  type: ObjectTypeResponse | null;
+  links: ObjectLinksResponse['items'];
+  loading: boolean;
+  error: string | null;
+  onClose: () => void;
+  onOpen: (next: ObjectViewState) => void;
+}) {
+  const { t } = useTranslation('explore');
+  if (!state) return null;
+  /* The name a person would use: the declared display property, else the first value that reads as one — an id is a
+     fallback, not a name. */
+  const isId = (value: unknown) => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}/i.test(value);
+  const display = type?.display_property ?? null;
+  const named = Object.entries(object?.data ?? {}).find(
+    ([name, value]) =>
+      name !== display &&
+      typeof value === 'string' &&
+      value !== '' &&
+      value !== object?.id &&
+      !isId(value)
+  );
+  const title =
+    (display ? cellText(object?.data?.[display]) : '') || (named?.[1] as string) || object?.id || '';
+  return (
+    <aside className="object-view" aria-label={t('objectSet.objectView')}>
+      <div className="object-view__head">
+        <span className="ds-eyebrow">{type?.name ?? '…'}</span>
+        <button
+          type="button"
+          className="object-view__close"
+          aria-label={t('objectSet.closeObject')}
+          onClick={onClose}
+        >
+          <X size={16} aria-hidden />
+        </button>
+      </div>
+      {loading ? (
+        <Loading label={t('objectSet.objectLoading')} />
+      ) : error || !object ? (
+        <EmptyState title={t('objectSet.objectMissing')} />
+      ) : (
+        <>
+          <h2 className="object-view__title">{title}</h2>
+          <dl className="object-view__props">
+            {Object.entries(object.data).map(([name, value]) => (
+              <div key={name} className="object-view__prop">
+                <dt>{name}</dt>
+                <dd>{cellText(value)}</dd>
+              </div>
+            ))}
+          </dl>
+          {links.map((group) => (
+            <section key={group.link_type_id} className="object-view__link">
+              <h3 className="object-view__linkTitle">
+                <Link2 size={12} aria-hidden />
+                {group.name}
+                <span className="object-view__linkTarget">{group.target_type_name}</span>
+                {group.has_more ? <span className="object-view__more">+</span> : null}
+              </h3>
+              <ul className="object-view__objects">
+                {group.objects.map((linked) => (
+                  <li key={linked.id}>
+                    <button
+                      type="button"
+                      className="object-view__object"
+                      onClick={() => onOpen({ typeId: group.target_type_id, objectId: linked.id })}
+                    >
+                      {linked.label || linked.id}
+                      <ArrowRight size={12} aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </>
+      )}
+    </aside>
+  );
+}

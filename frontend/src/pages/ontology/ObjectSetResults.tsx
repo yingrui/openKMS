@@ -40,6 +40,7 @@ export function ObjectSetResults({
   onResize,
   onFreeze,
   onMoveColumn,
+  onOpenRow,
 }: {
   total: number | null;
   instances: ObjectInstanceResponse[];
@@ -73,6 +74,7 @@ export function ObjectSetResults({
   onResize: (name: string, width: number) => void;
   onFreeze: (count: number) => void;
   onMoveColumn: (from: number, to: number) => void;
+  onOpenRow: (id: string) => void;
 }) {
   const { t } = useTranslation('explore');
   const [configuring, setConfiguring] = useState(false);
@@ -133,6 +135,7 @@ export function ObjectSetResults({
             <p className="ds-dialog__hint">{t('objectSet.noColumns')}</p>
           ) : (
             <ObjectSetResultsTable
+              onOpenRow={onOpenRow}
               widths={widths}
               frozen={frozen}
               onResize={onResize}
@@ -160,6 +163,7 @@ export function ObjectSetResults({
               {t('objectSet.compareBaseline', { name: baseline.label, count: baseline.total })}
             </p>
             <ObjectSetResultsTable
+              onOpenRow={onOpenRow}
               widths={widths}
               frozen={frozen}
               onResize={onResize}
