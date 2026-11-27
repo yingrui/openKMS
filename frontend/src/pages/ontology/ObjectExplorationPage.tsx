@@ -40,6 +40,7 @@ import { explorationSubtitle } from './explorationSubtitle';
 import { inlineInput } from './useInlineActions';
 import { ExplorationHeaderActions } from './ExplorationHeaderActions';
 import { layoutChoiceParts, layoutColumns, layoutPerspective } from './objectSetChartsModel';
+import { useColumnLayoutState } from './useColumnLayoutState';
 import { useChartBoardActions } from './useChartBoardActions';
 import { useResolvedColumns } from './useResolvedColumns';
 import { useRowPaging } from './useRowPaging';
@@ -119,6 +120,9 @@ export function ObjectExplorationPage() {
   const [defaultPerspective, setDefaultPerspective] = useState<Perspective>('explore');
   const perspective = parsePerspective(searchParams.get('p')) ?? defaultPerspective;
   const storedColumns = useMemo(() => parseColumns(searchParams.get('cols')), [searchParams]);
+  /* How the table is drawn — widths, pinned columns, order — is a preference about a screen, so it lives in the layout
+     a type opens with rather than in the address that says what the exploration is. */
+  const columnLayout = useColumnLayoutState();
   const [links, setLinks] = useState<LinkTypeResponse[]>([]);
   /* What the menu may offer: asked of the backend, because only it can evaluate an action's submission criteria
      against this set. */
@@ -301,6 +305,7 @@ export function ObjectExplorationPage() {
           (chart) => chart.prop
         );
         setDefaultPerspective(layoutPerspective(res.layout) ?? 'explore');
+        columnLayout.seed(res.layout);
         if (!savedId) {
           updateParams(
             (params) =>
@@ -362,6 +367,7 @@ export function ObjectExplorationPage() {
         const columns = layoutColumns(row.layout);
         const view = layoutPerspective(row.layout);
         if (view) setDefaultPerspective(view);
+        columnLayout.seed(row.layout);
         const layoutSort = (row.layout?.sorts as { prop: string; desc?: boolean }[] | undefined)?.[0];
         setSearchParams(
           (previous) => {
@@ -461,8 +467,10 @@ export function ObjectExplorationPage() {
     charts: specs,
     columns: visibleColumns,
     perspective,
+    widths: columnLayout.widths,
+    frozen: columnLayout.frozen,
     sorts: parseSortList(sort).map((term) => ({ prop: term.prop, desc: term.desc })),
-  }), [perspective, specs, sort, visibleColumns]);
+  }), [columnLayout, perspective, specs, sort, visibleColumns]);
 
   const layoutSaver = useLayoutSaving({
     typeId,
@@ -638,6 +646,13 @@ export function ObjectExplorationPage() {
           paging={{ pageSize, onPageSize: setPageSize, onLoadMore: loadMore.next }}
           columns={visibleColumns}
           onColumns={setColumns}
+          columnLayout={{
+            widths: columnLayout.widths,
+            frozen: columnLayout.frozen,
+            onResize: columnLayout.resize,
+            onFreeze: columnLayout.freeze,
+            onMove: (from, to) => setColumns(columnLayout.move(visibleColumns, from, to)),
+          }}
         />
       )}
 

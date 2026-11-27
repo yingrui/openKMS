@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pencil } from 'lucide-react';
 import type { ObjectInstanceResponse, PropertyDef } from '../../data/ontologyApi';
 import type { ActionApplicability } from '../../data/ontologyActionsApi';
+import { ObjectSetTableHead } from './ObjectSetTableHead';
+import { columnWidth, SELECT_COLUMN_WIDTH, type ColumnWidths } from './columnLayout';
 import { rowSatisfies } from './inlineEditCriteria';
-import { parseSortList, sortRank } from './objectSetSort';
 
 /** The editor for one inline-editable property: its declared type decides, not a plain text box. */
 function inlineEditor(
@@ -57,6 +58,12 @@ export function ObjectSetResultsTable({
   onInlineSubmit,
   labels,
   headers,
+  widths,
+  frozen,
+  onResize,
+  onFreeze,
+  onHide,
+  onMove,
 }: {
   instances: ObjectInstanceResponse[];
   /** The properties to show, in the order chosen — part of the layout, not of the table. */
@@ -73,52 +80,86 @@ export function ObjectSetResultsTable({
   labels?: Record<string, Record<string, string>>;
   /** Column → the name it shows instead of the stored property name ("经销商 · name"). */
   headers?: Record<string, string>;
+  /** How wide each column is drawn, and how many stay pinned while the rest scroll. */
+  widths: ColumnWidths;
+  frozen: number;
+  onResize: (name: string, width: number) => void;
+  onFreeze: (count: number) => void;
+  onHide: (name: string) => void;
+  onMove: (from: number, to: number) => void;
 }) {
   const { t } = useTranslation('explore');
-  const sortState = (name: string): 'ascending' | 'descending' | 'none' => {
-    const term = parseSortList(sort).find((entry) => entry.prop === name);
-    if (!term) return 'none';
-    return term.desc ? 'descending' : 'ascending';
-  };
   const allSelected = instances.length > 0 && instances.every((row) => selected.has(row.id));
   /* Which cell is being edited, and its draft value: one at a time, because the table is a reading surface. */
   const [editing, setEditing] = useState<{ rowId: string; prop: string } | null>(null);
   const [draft, setDraft] = useState('');
+  /* Where the pinned columns start. Measured rather than computed: a table stretched to the screen makes every column
+     wider than the width the reader dragged, and offsets built from the dragged numbers would drift. A ResizeObserver
+     keeps them right while the window changes, too. */
+  const tableRef = useRef<HTMLTableElement>(null);
+  const [offsets, setOffsets] = useState<number[]>([]);
+  useLayoutEffect(() => {
+    const table = tableRef.current;
+    if (!table) return;
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const all = [...table.querySelectorAll('thead th')];
+        /* The selection box is pinned too — it is how a selection is made, and it must not scroll away from the
+           columns it selects. Pinned columns therefore start after it. */
+        const next: number[] = [];
+        let left = all[0]?.getBoundingClientRect().width ?? 0;
+        const cells = all.slice(1, frozen + 1);
+        for (const cell of cells) {
+          next.push(left);
+          left += cell.getBoundingClientRect().width;
+        }
+        setOffsets((current) =>
+          current.length === next.length && current.every((value, index) => value === next[index])
+            ? current
+            : next
+        );
+      });
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(table);
+    measure();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [columns, frozen, widths]);
+  const pinned = (index: number) =>
+    index < frozen ? ({ position: 'sticky', left: offsets[index] ?? 0 } as const) : undefined;
   return (
     <div className="ds-table-wrap ds-table-wrap--scroll">
-      <table className="ds-table object-set-table">
-        <thead>
-          <tr>
-            <th scope="col" className="object-set-select">
-              <input
-                type="checkbox"
-                checked={allSelected}
-                onChange={onToggleAll}
-                aria-label={t('objectSet.selectAll')}
-              />
-            </th>
-            {columns.map((p) => {
-              const state = sortState(p.name);
-              const rank = sortRank(sort, p.name);
-              return (
-                <th key={p.name} aria-sort={state}>
-                  <button
-                    type="button"
-                    className="object-set-sort"
-                    onClick={() => onSort(p.name)}
-                    title={t('objectSet.sortBy', { name: headers?.[p.name] ?? p.name })}
-                  >
-                    {headers?.[p.name] ?? p.name}
-                    {state === 'ascending' ? ' ↑' : state === 'descending' ? ' ↓' : ''}
-                    {rank > 1 ? (
-                      <span className="object-set-sort__rank">{rank}</span>
-                    ) : null}
-                  </button>
-                </th>
-              );
-            })}
-          </tr>
-        </thead>
+      {/* The declared widths are the table's width: with `table-layout: fixed` alone the browser squeezed eight
+          columns into the screen and no column was ever the width the reader dragged. */}
+      <table
+        className="ds-table object-set-table"
+        ref={tableRef}
+        style={{
+          width:
+            SELECT_COLUMN_WIDTH +
+            columns.reduce((sum, column) => sum + columnWidth(widths, column.name), 0),
+        }}
+      >
+        <ObjectSetTableHead
+          columns={columns}
+          sort={sort}
+          onSort={onSort}
+          headers={headers}
+          widths={widths}
+          frozen={frozen}
+          offsets={offsets}
+          allSelected={allSelected}
+          onToggleAll={onToggleAll}
+          onHide={onHide}
+          onFreeze={onFreeze}
+          onResize={(name, width) => onResize(name, width)}
+          onMove={onMove}
+        />
         <tbody>
           {instances.map((row) => (
             <tr key={row.id} className={selected.has(row.id) ? 'is-selected' : undefined}>
@@ -132,7 +173,9 @@ export function ObjectSetResultsTable({
                   })}
                 />
               </td>
-              {columns.map((p) => {
+              {columns.map((p, index) => {
+                const pin = pinned(index) ?? {};
+                const frozenClass = index < frozen ? ' object-set-frozen' : '';
                 const action = inlineActions?.[p.name];
                 const editable =
                   action !== undefined && rowSatisfies(row.data ?? {}, action.submission_criteria);
@@ -144,7 +187,7 @@ export function ObjectSetResultsTable({
                     setEditing(null);
                   };
                   return (
-                    <td key={p.name} className="object-set-inline">
+                    <td key={p.name} className={`object-set-inline${frozenClass}`} style={pin}>
                       {editor.choices.length > 0 ? (
                         <select
                           className="ds-control ds-control--compact"
@@ -186,7 +229,8 @@ export function ObjectSetResultsTable({
                 return (
                   <td
                     key={p.name}
-                    className={action ? 'object-set-inline' : undefined}
+                    style={pin}
+                    className={`${action ? 'object-set-inline' : ''}${frozenClass}`.trim() || undefined}
                     title={name ? `${name} (${String(raw)})` : undefined}
                     onDoubleClick={
                       editable

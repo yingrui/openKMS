@@ -22,6 +22,7 @@ export function ExplorationResultsView({
   paging,
   columns,
   onColumns,
+  columnLayout,
 }: {
   loading: boolean;
   instances: ObjectInstanceResponse[];
@@ -40,6 +41,14 @@ export function ExplorationResultsView({
   paging: { pageSize: number; onPageSize: (size: number) => void; onLoadMore: () => void };
   columns: string[];
   onColumns: (next: string[]) => void;
+  /** Widths, the frozen count, and the handlers that move them. */
+  columnLayout: {
+    widths: Record<string, number>;
+    frozen: number;
+    onResize: (name: string, width: number) => void;
+    onFreeze: (count: number) => void;
+    onMove: (from: number, to: number) => void;
+  };
 }) {
   const { t } = useTranslation('explore');
   if (loading) return <Loading label={t('objectSet.rowsLoading')} />;
@@ -64,6 +73,11 @@ export function ExplorationResultsView({
       columnHeaders={table.columnHeaders}
       visible={columns}
       onColumns={onColumns}
+      widths={columnLayout.widths}
+      frozen={columnLayout.frozen}
+      onResize={columnLayout.onResize}
+      onFreeze={columnLayout.onFreeze}
+      onMoveColumn={columnLayout.onMove}
       shown={instances.length}
       pageSize={paging.pageSize}
       onPageSize={paging.onPageSize}

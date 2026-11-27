@@ -491,7 +491,20 @@
     "tableSettings": "表格设置（{{count}} 列）",
     "noColumns": "当前没有显示任何属性列，在「表格设置」里选择。",
     "perspectiveExplore": "探索",
-    "perspectiveResults": "结果"
+    "perspectiveResults": "结果",
+    "columnMenu": "{{name}} 列的选项",
+    "hideColumn": "隐藏这一列",
+    "freezeTo": "冻结到这一列",
+    "unfreeze": "取消冻结",
+    "resetWidth": "恢复默认宽度",
+    "resizeColumn": "调整 {{name}} 的宽度",
+    "configureColumns": "配置列",
+    "searchColumns": "搜索列",
+    "showColumn": "显示 {{name}}",
+    "hideColumnNamed": "隐藏 {{name}}",
+    "showAllColumns": "全部显示",
+    "hideAllColumns": "全部隐藏",
+    "shownColumns": "已显示（{{count}}）"
   },
   "explorerSections": {
     "explorations": "探索",

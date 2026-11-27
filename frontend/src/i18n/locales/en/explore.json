@@ -491,7 +491,20 @@
     "tableSettings": "Table settings ({{count}} columns)",
     "noColumns": "No property columns are shown. Pick some in 表格设置.",
     "perspectiveExplore": "Explore",
-    "perspectiveResults": "Results"
+    "perspectiveResults": "Results",
+    "columnMenu": "Options for {{name}}",
+    "hideColumn": "Hide this column",
+    "freezeTo": "Freeze up to this column",
+    "unfreeze": "Unfreeze columns",
+    "resetWidth": "Reset width",
+    "resizeColumn": "Resize {{name}}",
+    "configureColumns": "Configure columns",
+    "searchColumns": "Search columns",
+    "showColumn": "Show {{name}}",
+    "hideColumnNamed": "Hide {{name}}",
+    "showAllColumns": "Show all",
+    "hideAllColumns": "Hide all",
+    "shownColumns": "Shown ({{count}})"
   },
   "explorerSections": {
     "explorations": "Explorations",

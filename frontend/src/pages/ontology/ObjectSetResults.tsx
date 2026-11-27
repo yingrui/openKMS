@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Columns3 } from 'lucide-react';
 import type { ObjectInstanceResponse, PropertyDef } from '../../data/ontologyApi';
 import type { ActionApplicability } from '../../data/ontologyActionsApi';
-import { ObjectSetColumnPicker } from './ObjectSetColumnPicker';
+import { ObjectSetColumnsDialog } from './ObjectSetColumnsDialog';
 import { ObjectSetResultsTable } from './ObjectSetResultsTable';
 
 /**
@@ -33,6 +35,11 @@ export function ObjectSetResults({
   pageSize,
   onPageSize,
   onLoadMore,
+  widths,
+  frozen,
+  onResize,
+  onFreeze,
+  onMoveColumn,
 }: {
   total: number | null;
   instances: ObjectInstanceResponse[];
@@ -60,8 +67,15 @@ export function ObjectSetResults({
   pageSize: number;
   onPageSize: (size: number) => void;
   onLoadMore: () => void;
+  /** Column widths and how many stay pinned — the same for both tables of a comparison, so they line up. */
+  widths: Record<string, number>;
+  frozen: number;
+  onResize: (name: string, width: number) => void;
+  onFreeze: (count: number) => void;
+  onMoveColumn: (from: number, to: number) => void;
 }) {
   const { t } = useTranslation('explore');
+  const [configuring, setConfiguring] = useState(false);
   const propertyNames = properties.map((property) => property.name);
   /* The chosen order is the order: filtering properties by membership quietly re-sorted them by declaration. */
   const columns = visible
@@ -69,23 +83,45 @@ export function ObjectSetResults({
     .filter((property): property is PropertyDef => property !== undefined);
   return (
     <>
-      {/* The table's own header: what it is, and the one control that configures it. */}
+      {/* The table's own header: what it is, and the two controls that configure it in bulk. */}
       <div className="object-set-section">
         <h2 className="object-set-section__title">{t('objectSet.objectsTitle')}</h2>
         <div className="object-set-section__controls">
-          <ObjectSetColumnPicker
-            columns={visible}
-            properties={propertyNames}
-            onChange={onColumns}
-            details={columnDetails}
-            headers={columnHeaders}
-            rawColumns={rawColumns}
-            onToggleRaw={onToggleRawColumn}
-            pageSize={pageSize}
-            onPageSize={onPageSize}
-          />
+          <label className="object-set-page-size">
+            <span>{t('objectSet.pageSize')}</span>
+            <select
+              className="ds-control ds-control--compact"
+              value={String(pageSize)}
+              onChange={(event) => onPageSize(Number(event.target.value))}
+            >
+              {[50, 100, 200, 500].map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setConfiguring(true)}
+          >
+            <Columns3 size={14} aria-hidden />
+            {t('objectSet.configureColumns')}
+          </button>
         </div>
       </div>
+      <ObjectSetColumnsDialog
+        open={configuring}
+        onClose={() => setConfiguring(false)}
+        columns={visible}
+        properties={propertyNames}
+        headers={columnHeaders}
+        details={columnDetails}
+        rawColumns={rawColumns}
+        onToggleRaw={onToggleRawColumn}
+        onChange={onColumns}
+      />
       <div className={baseline ? 'object-set-compare' : undefined}>
         <div>
           {baseline ? (
@@ -97,6 +133,13 @@ export function ObjectSetResults({
             <p className="ds-dialog__hint">{t('objectSet.noColumns')}</p>
           ) : (
             <ObjectSetResultsTable
+              widths={widths}
+              frozen={frozen}
+              onResize={onResize}
+              onFreeze={onFreeze}
+              /* Hiding one column is the same choice as unticking it in the panel: one write, one place. */
+              onHide={(name) => onColumns(visible.filter((column) => column !== name))}
+              onMove={onMoveColumn}
               instances={instances}
               columns={columns}
               sort={sort}
@@ -117,6 +160,12 @@ export function ObjectSetResults({
               {t('objectSet.compareBaseline', { name: baseline.label, count: baseline.total })}
             </p>
             <ObjectSetResultsTable
+              widths={widths}
+              frozen={frozen}
+              onResize={onResize}
+              onFreeze={onFreeze}
+              onHide={() => undefined}
+              onMove={() => undefined}
               instances={baseline.rows}
               columns={columns}
               sort=""

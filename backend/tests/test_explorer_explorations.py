@@ -51,6 +51,14 @@ def test_layout_carries_charts_columns_and_sorts():
     }
 
 
+def test_column_widths_and_frozen_columns_are_part_of_the_layout():
+    layout = normalize_layout({"widths": {"region": 220}, "frozen": 2})
+    assert layout == {"widths": {"region": 220}, "frozen": 2}
+    for bad in ({"widths": {"region": 10}}, {"widths": {"region": "220"}}, {"widths": []}, {"frozen": -1}):
+        with pytest.raises(ExplorationError):
+            normalize_layout(bad)
+
+
 def test_a_perspective_we_do_not_render_is_a_400():
     with pytest.raises(ExplorationError):
         normalize_layout({"perspective": "table"})

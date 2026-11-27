@@ -16,7 +16,7 @@ from app.models.exploration import VISIBILITIES, ExplorationLayout
 from app.services.ontology.object_query import METRICS, OPS, QueryError, parse_filter
 
 #: What a layout can carry. `perspective` decides which view an exploration opens on.
-LAYOUT_KEYS = ("charts", "columns", "tables", "sorts", "perspective")
+LAYOUT_KEYS = ("charts", "columns", "widths", "frozen", "tables", "sorts", "perspective")
 PERSPECTIVES = ("explore", "results")
 
 
@@ -93,6 +93,13 @@ def _normalize_chart(entry: Any) -> dict:
     return out
 
 
+def _pixels(value: Any, name: str) -> int:
+    """A column width is a number of pixels, inside what a table can actually be drawn with."""
+    if not isinstance(value, int) or value < 40 or value > 1200:
+        raise ExplorationError(f"layout.widths.{name} must be 40–1200 pixels")
+    return value
+
+
 def _layout_columns(raw: dict[str, Any]) -> list[str] | None:
     """The Results table's columns: one table, in the reader's order.
 
@@ -136,6 +143,16 @@ def normalize_layout(raw: dict | None) -> dict:
     columns = _layout_columns(raw)
     if columns is not None:
         out["columns"] = columns
+    widths = raw.get("widths")
+    if widths is not None:
+        if not isinstance(widths, dict):
+            raise ExplorationError("layout.widths must be an object of property → pixels")
+        out["widths"] = {str(name): _pixels(value, name) for name, value in widths.items()}
+    frozen = raw.get("frozen")
+    if frozen is not None:
+        if not isinstance(frozen, int) or frozen < 0:
+            raise ExplorationError("layout.frozen must be a number of columns to pin")
+        out["frozen"] = frozen
     sorts = raw.get("sorts")
     if sorts is not None:
         if not isinstance(sorts, list):

@@ -1079,39 +1079,65 @@
 }
 
 /* The column chooser: which properties the results table shows, in which order. */
-.object-set-columns {
-  position: relative;
+/* Rows per page, beside the button that opens the column configuration: both are "how this table reads". */
+.object-set-page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+
+  select {
+    width: auto;
+  }
 }
 
-.object-set-columns__panel {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + var(--space-1));
-  right: 0;
+/* Configure columns: what else there is on the left, what is shown on the right. */
+.object-set-columns-dialog {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  min-height: 20rem;
+}
+
+.object-set-columns-dialog__pane {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  width: 19rem;
-  max-height: 22rem;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.object-set-columns-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 32px;
+}
+
+.object-set-columns-dialog__caption {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.object-set-columns-dialog__list {
+  flex: 1;
   overflow-y: auto;
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-elevated);
-  box-shadow: var(--shadow-lg);
+  max-height: 22rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.object-set-columns-dialog__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
   font-size: var(--text-sm);
 }
 
-.object-set-columns__row {
-  display: grid;
-  /* checkbox+label | "Show id" | ‹ › — three children, three columns, or the arrows fall to a line of their own. */
-  grid-template-columns: 1fr auto auto;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
-  padding: 1px 0;
-}
-
-.object-set-columns__check {
+.object-set-columns-dialog__check {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -1119,8 +1145,7 @@
   cursor: pointer;
 }
 
-/* `Distributor · name` over `distributor_id`: the row never wraps into the actions beside it. */
-.object-set-columns__text {
+.object-set-columns-dialog__label {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1129,17 +1154,34 @@
   white-space: nowrap;
 }
 
-.object-set-columns__actions {
+.object-set-columns-dialog__detail {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.object-set-columns-dialog__raw {
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.object-set-columns-dialog__order {
   display: inline-flex;
   gap: 2px;
+  margin-left: auto;
 
   button {
-    padding: 0 var(--space-1);
+    display: inline-flex;
+    padding: 2px;
     border: none;
+    border-radius: var(--radius-sm);
     background: none;
     color: var(--color-text-muted);
-    font: inherit;
     cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--color-bg-subtle);
+      color: var(--color-text);
+    }
 
     &:disabled {
       opacity: 0.35;
@@ -1148,17 +1190,9 @@
   }
 }
 
-.object-set-columns__all {
-  margin-top: var(--space-1);
-  padding: var(--space-1) 0 0;
-  border: none;
+.object-set-columns-dialog__foot {
   border-top: 1px solid var(--color-border);
-  background: none;
-  color: var(--color-accent);
-  font: inherit;
-  font-size: var(--text-xs);
-  text-align: left;
-  cursor: pointer;
+  padding-top: var(--space-2);
 }
 
 /* The precedence of a column in a multi-column sort: the second term is written small, after the arrow. */
@@ -1250,11 +1284,78 @@
 
 /* Inline edit: the pen appears on the cell that an action can change, and only there. */
 
+.object-set-table {
+  /* Widths are the reader's (dragged on the header), so the browser must not re-measure the content instead. */
+  table-layout: fixed;
+}
+
 .object-set-table thead th {
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--color-bg-elevated);
+  /* Room for the column's own menu and the width handle, which both live inside the header cell. */
+  padding-right: calc(var(--space-4) + 18px);
+}
+
+/* The selection box stays at the left edge: a reader scrolling to the last column is still choosing rows. */
+.object-set-table th.object-set-select,
+.object-set-table td.object-set-select {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--color-bg-elevated);
+}
+
+.object-set-table thead th.object-set-select {
+  z-index: 3;
+}
+
+/* Pinned columns stay put while the rest scroll: a table wider than the screen is unreadable at its left edge
+   otherwise. The header keeps its own stacking so the two stick together. */
+.object-set-table th.object-set-frozen,
+.object-set-table td.object-set-frozen {
+  z-index: 2;
+  background: var(--color-bg-elevated);
+  box-shadow: 1px 0 0 var(--color-border);
+}
+
+.object-set-table thead th.object-set-frozen {
+  z-index: 3;
+}
+
+/* The column's controls: the menu is the row-menu affordance, sized for a header. */
+.object-set-table thead th .ds-row-menu {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.object-set-table thead th .ds-row-menu__trigger {
+  width: 18px;
+  height: 18px;
+  opacity: 0.5;
+}
+
+.object-set-table thead th:hover .ds-row-menu__trigger,
+.object-set-table thead th .ds-row-menu__trigger[aria-expanded='true'] {
+  opacity: 1;
+}
+
+/* The width handle: a 6px band on the column's right edge, reachable without aiming at a 1px line. */
+.object-set-resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+
+  &:hover {
+    background: var(--color-accent);
+  }
 }
 
 .object-set-table td,
@@ -1397,34 +1498,3 @@
   color: var(--color-text-muted);
 }
 
-/* A column's detail in the picker: why the value reads the way it does. */
-.object-set-columns__size {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding-bottom: var(--space-1);
-  border-bottom: 1px solid var(--color-border);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-
-  select {
-    width: auto;
-  }
-}
-
-.object-set-columns__text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.object-set-columns__detail {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-
-.object-set-columns__raw {
-  font-size: var(--text-xs);
-  white-space: nowrap;
-}
