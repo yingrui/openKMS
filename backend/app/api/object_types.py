@@ -30,6 +30,7 @@ from app.services.ontology.neo4j_async import (
     run_with_neo4j_driver,
 )
 from app.models.object_instance import ObjectInstance
+from app.models.ontology_function import OntologyActionLog, OntologyActionType
 from app.models.link_type import LinkType
 from app.models.object_type import ObjectType
 from app.services.ontology.api_names import ApiNameError, resolve_api_name
@@ -75,6 +76,8 @@ from app.schemas.ontology import (
     ObjectInstanceResponse,
     ObjectInstanceUpdate,
     ObjectLinkGroupResponse,
+    ObjectActionLogEntry,
+    ObjectActionLogResponse,
     ObjectSearchRequest,
     ObjectSearchResponse,
     UndeclaredPropertiesResponse,
@@ -1466,6 +1469,49 @@ async def get_object_instance(
             detail="Object is not in the ontology graph yet. Index this object type and retry.",
         )
     raise HTTPException(status_code=404, detail="Object not found")
+
+
+@router.get(
+    "/{object_type_id}/objects/{object_id}/action-logs", response_model=ObjectActionLogResponse
+)
+async def get_object_action_logs(
+    object_type_id: str,
+    object_id: str,
+    request: Request,
+    limit: int = Query(10, ge=1, le=50),
+    db: AsyncSession = Depends(get_db),
+):
+    """What happened to this object: the Actions run against it, newest first.
+
+    The action log already records every run against an object; without this, the only way to ask "who changed this, and
+    when" was to open each Action type's own log. It is a record of **Actions**, not a full change history — a dataset
+    re-index or a Function's own writes do not pass through here, and the panel says so.
+    """
+    await _require_object_type_read(request, db, object_type_id)
+    rows = (
+        await db.execute(
+            select(OntologyActionLog, OntologyActionType)
+            .join(OntologyActionType, OntologyActionType.id == OntologyActionLog.action_type_id)
+            .where(OntologyActionLog.object_id == object_id)
+            .order_by(OntologyActionLog.created_at.desc())
+            .limit(limit)
+        )
+    ).all()
+    return ObjectActionLogResponse(
+        items=[
+            ObjectActionLogEntry(
+                id=log.id,
+                action_type_id=log.action_type_id,
+                action_name=action.display_name,
+                status=log.status,
+                caller_user_id=log.caller_user_id,
+                error=log.error_message,
+                created_at=log.created_at,
+            )
+            for log, action in rows
+            if action.object_type_id == object_type_id
+        ]
+    )
 
 
 @router.get("/{object_type_id}/objects/{object_id}/links", response_model=ObjectLinksResponse)

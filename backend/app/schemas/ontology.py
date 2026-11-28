@@ -120,6 +120,20 @@ class ObjectLinkGroupResponse(BaseModel):
     has_more: bool = False
 
 
+class ObjectActionLogEntry(BaseModel):
+    id: str
+    action_type_id: str
+    action_name: str
+    status: str
+    caller_user_id: str | None = None
+    error: str | None = None
+    created_at: datetime
+
+
+class ObjectActionLogResponse(BaseModel):
+    items: list[ObjectActionLogEntry] = []
+
+
 class UndeclaredPropertiesResponse(BaseModel):
     """What the graph holds versus what the type declares."""
 

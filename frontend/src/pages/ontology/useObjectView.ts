@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  fetchObjectActionLogs,
+  type ObjectActionLogEntry,
+} from '../../data/ontologyApi';
+import {
   fetchApplicableActions,
   type ActionApplicability,
 } from '../../data/ontologyActionsApi';
@@ -44,6 +48,7 @@ export function useObjectView(
   const [type, setType] = useState<ObjectTypeResponse | null>(null);
   const [links, setLinks] = useState<ObjectLinkGroup[]>([]);
   const [actions, setActions] = useState<ActionApplicability[]>([]);
+  const [history, setHistory] = useState<ObjectActionLogEntry[]>([]);
   /* The object an action was chosen on, when it came from this panel rather than the exploration's selection. */
   const [actionTarget, setActionTarget] = useState<string | null>(null);
   /* The objects walked through to reach this one. Opening from a row starts a trail; following a link extends it. */
@@ -60,6 +65,7 @@ export function useObjectView(
       setType(null);
       setLinks([]);
       setActions([]);
+      setHistory([]);
       setActionTarget(null);
       setTrail([]);
       setError(null);
@@ -68,7 +74,7 @@ export function useObjectView(
     setLoading(true);
     setError(null);
     try {
-      const [row, objectType, linkGroups, applicable] = await Promise.all([
+      const [row, objectType, linkGroups, applicable, log] = await Promise.all([
         fetchObject(typeId, objectId),
         fetchObjectType(typeId),
         fetchObjectLinks(typeId, objectId, { perLink: 8 }).catch(() => ({ items: [] })),
@@ -76,7 +82,9 @@ export function useObjectView(
         fetchApplicableActions({ object_type_id: typeId, conditions: [], object_ids: [objectId] }).catch(
           () => []
         ),
+        fetchObjectActionLogs(typeId, objectId).catch(() => []),
       ]);
+      setHistory(log);
       setObject(row);
       setType(objectType);
       setLinks(linkGroups.items);
@@ -112,6 +120,7 @@ export function useObjectView(
     type,
     links,
     actions,
+    history,
     actionTarget,
     setActionTarget,
     loading,

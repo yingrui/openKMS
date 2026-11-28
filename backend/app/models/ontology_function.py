@@ -147,7 +147,8 @@ class OntologyActionLog(Base):
     action_type_id: Mapped[str] = mapped_column(
         String(64), ForeignKey("ontology_action_types.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    object_id: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    #: Indexed: "what has happened to this object" is asked from the object, not from the action.
+    object_id: Mapped[str | None] = mapped_column(String(256), nullable=True, index=True)
     #: What a reader recognises the object by (its display/key property), captured when the row
     #: still existed. A create has no incoming object_id, so both are written from the result.
     object_label: Mapped[str | None] = mapped_column(String(256), nullable=True)

@@ -33,6 +33,7 @@ export function ObjectViewPanel({
   type,
   links,
   actions,
+  history,
   loading,
   error,
   onClose,
@@ -47,6 +48,8 @@ export function ObjectViewPanel({
   links: ObjectLinksResponse['items'];
   /** What may be done to this object, as the backend judges it — never inferred from the type. */
   actions: ActionApplicability[];
+  /** The Actions run against this object, newest first: a record of Actions, not a full change history. */
+  history: { id: string; action_name: string; status: string; created_at: string }[];
   loading: boolean;
   error: string | null;
   onClose: () => void;
@@ -127,6 +130,25 @@ export function ObjectViewPanel({
               </div>
             ))}
           </dl>
+          {history.length > 0 ? (
+            <section className="object-view__link">
+              <h3 className="object-view__linkTitle">
+                {t('objectSet.objectHistory')}
+                <span className="object-view__linkTarget">{t('objectSet.objectHistoryHint')}</span>
+              </h3>
+              <ul className="object-view__objects">
+                {history.map((entry) => (
+                  <li key={entry.id} className="object-view__history">
+                    <span>{entry.action_name}</span>
+                    <span className="object-view__historyMeta">
+                      {entry.status === 'ok' ? '' : t('objectSet.objectHistoryFailed')}
+                      {new Date(entry.created_at).toLocaleString()}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {links.map((group) => (
             <section key={group.link_type_id} className="object-view__link">
               <h3 className="object-view__linkTitle">

@@ -74,6 +74,7 @@ export function ExplorationActionDialog({
         object={objectView.object}
         type={objectView.type}
         links={objectView.links}
+        history={objectView.history}
         actions={objectView.actions}
         onRunAction={onRunOnObject}
         loading={objectView.loading}

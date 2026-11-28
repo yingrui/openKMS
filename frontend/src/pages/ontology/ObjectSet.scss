@@ -1422,6 +1422,22 @@
   overflow-wrap: anywhere;
 }
 
+.object-view__history {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.object-view__historyMeta {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
 .object-view__link {
   display: flex;
   flex-direction: column;

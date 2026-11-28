@@ -522,7 +522,10 @@
     "wrapText": "Don't truncate text in this table",
     "objectBack": "Back",
     "unsaved": "Unsaved changes",
-    "unsavedHint": "This view differs from the exploration. Opening it again from the menu will show the stored one."
+    "unsavedHint": "This view differs from the exploration. Opening it again from the menu will show the stored one.",
+    "objectHistory": "Recent actions",
+    "objectHistoryHint": "runs, not a change log",
+    "objectHistoryFailed": "failed · "
   },
   "explorerSections": {
     "explorations": "Explorations",

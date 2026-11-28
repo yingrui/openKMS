@@ -276,6 +276,28 @@ export async function searchObjects(body: {
   return response.items;
 }
 
+export interface ObjectActionLogEntry {
+  id: string;
+  action_type_id: string;
+  action_name: string;
+  status: string;
+  caller_user_id?: string | null;
+  error?: string | null;
+  created_at: string;
+}
+
+/** What happened to this object: the Actions run against it, newest first. */
+export async function fetchObjectActionLogs(
+  objectTypeId: string,
+  objectId: string,
+  limit = 5
+): Promise<ObjectActionLogEntry[]> {
+  const response = await request<{ items: ObjectActionLogEntry[] }>(
+    `/api/object-types/${objectTypeId}/objects/${encodeURIComponent(objectId)}/action-logs?limit=${limit}`
+  );
+  return response.items;
+}
+
 export interface UndeclaredProperties {
   declared: string[];
   in_graph: string[];
