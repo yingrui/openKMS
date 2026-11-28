@@ -77,6 +77,7 @@ from app.schemas.ontology import (
     ObjectLinkGroupResponse,
     ObjectSearchRequest,
     ObjectSearchResponse,
+    UndeclaredPropertiesResponse,
     ObjectLinksResponse,
     ObjectTypeCreate,
     ObjectTypeListResponse,
@@ -508,6 +509,43 @@ async def delete_object_type(
     if not obj_type:
         raise HTTPException(status_code=404, detail="Object type not found")
     await db.delete(obj_type)
+
+
+@router.get("/{object_type_id}/properties/from-graph", response_model=UndeclaredPropertiesResponse)
+async def preview_undeclared_properties(
+    object_type_id: str,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    """Which properties the graph holds that this type does not declare.
+
+    A type that declares three of its eleven keys is partly unusable (a chart can only use a declared property) and one
+    that declares none cannot be charted at all. `WeeklyForecast` was exactly that: 9,720 objects, 0 declared. This is the
+    read that lets the page say so before anyone tries to build a chart on it.
+    """
+    await _require_object_type_read(request, db, object_type_id)
+    obj_type = await db.get(ObjectType, object_type_id)
+    if not obj_type:
+        raise HTTPException(status_code=404, detail="Object type not found")
+    neo4j_ds = await get_first_neo4j_datasource(db)
+    if not neo4j_ds:
+        raise HTTPException(status_code=409, detail="Ontology objects are read from the graph.")
+    try:
+        keys = await run_with_neo4j_driver(
+            neo4j_ds, lambda driver: graph_property_keys(driver, object_label(obj_type))
+        )
+    except NEO4J_ERRORS as e:
+        raise HTTPException(status_code=503, detail=f"Ontology graph unavailable: {e}") from e
+    declared = {
+        str(prop["name"])
+        for prop in (obj_type.properties or [])
+        if isinstance(prop, dict) and prop.get("name")
+    }
+    missing = sorted(name for name in keys if not name.startswith("_") and name not in declared)
+    return UndeclaredPropertiesResponse(
+        declared=sorted(declared), in_graph=sorted(name for name in keys if not name.startswith("_")),
+        missing=missing,
+    )
 
 
 @router.post("/{object_type_id}/properties/from-graph", response_model=ObjectTypeResponse)

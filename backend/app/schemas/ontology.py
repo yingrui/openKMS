@@ -120,6 +120,15 @@ class ObjectLinkGroupResponse(BaseModel):
     has_more: bool = False
 
 
+class UndeclaredPropertiesResponse(BaseModel):
+    """What the graph holds versus what the type declares."""
+
+    declared: list[str] = []
+    in_graph: list[str] = []
+    #: In the graph, not declared — a chart cannot use them.
+    missing: list[str] = []
+
+
 class ObjectSearchRequest(BaseModel):
     """One query over the whole ontology: `q` in the documented search syntax."""
 

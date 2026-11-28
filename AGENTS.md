@@ -175,6 +175,7 @@ cd ~/workspace/capacity-allocation/backend && ./check.sh
 python <skill>/scripts/cli.py ping
 python <skill>/scripts/cli.py api spec --path /api/<area>     # 路由以 /openapi.json 为准
 cd backend && uv run python scripts/audit_dataset_joins.py    # 关系库健康，有问题退出码 1
+cd backend && uv run python scripts/audit_object_integrity.py  # 图里的对象：只有主键的壳 / 缺显示值 / 同名，有问题退出码 1
 ```
 
 改了 `openkms-skill/` 之后要跑它的 `./install.sh`：仓库里是**源**，`~/.pi/agent/skills/openkms/` 是**安装副本**，不重装就还是旧命令。
