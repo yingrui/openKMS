@@ -8,6 +8,7 @@ point of the box.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 from sqlalchemy import or_, select
@@ -15,7 +16,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.link_type import LinkType
 from app.models.object_type import ObjectType
-from app.services.ontology.object_neo4j_store import resolve_id_properties
 
 
 def searchable_properties(obj_type: Any) -> list[str]:
@@ -31,7 +31,12 @@ def searchable_properties(obj_type: Any) -> list[str]:
     for name in ordered:
         if isinstance(name, str) and name and name not in out:
             out.append(name)
-    return out or resolve_id_properties(obj_type)
+    if out:
+        return out
+    # Nothing declared at all: search the object's identity (imported here — the store imports this module).
+    from app.services.ontology.object_neo4j_store import resolve_id_properties
+
+    return [*resolve_id_properties(obj_type)]
 
 
 async def linked_search_properties(
@@ -82,3 +87,26 @@ async def linked_search_properties(
             if key:
                 out[key] = props
     return out
+
+
+@dataclass(frozen=True)
+class SearchFields:
+    """What one type's search looks at, ready to hand to a query.
+
+    Two lists that always travel together: the type's own searchable properties, and — per link — the neighbour's. They
+    were two keyword arguments at four call sites, which is four chances to pass one and forget the other, silently
+    falling back to scanning every property of every label.
+    """
+
+    #: None means "every property of the node": only for a type that declares nothing at all.
+    own: list[str] | None
+    #: `link api_name → the neighbour's searchable properties`.
+    linked: dict[str, list[str]]
+
+
+async def search_fields(db: AsyncSession, obj_type: Any) -> SearchFields:
+    """Build the subject once, at the boundary; everything below passes it along."""
+    return SearchFields(
+        own=searchable_properties(obj_type) or None,
+        linked=await linked_search_properties(db, obj_type),
+    )

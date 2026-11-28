@@ -48,7 +48,7 @@ from app.services.ontology.object_neo4j_store import (
 )
 from app.services.ontology.query_filters import parse_prop_filters
 from app.services.ontology import object_search
-from app.services.ontology.searchable import linked_search_properties, searchable_properties
+from app.services.ontology.searchable import search_fields, searchable_properties
 from app.services.ontology.object_neo4j_store import (
     decode_object_id,
     fetch_object_from_neo4j,
@@ -1122,6 +1122,8 @@ async def aggregate_objects(
         elif name in temporal:
             timeline.add(name)
 
+    search_subject = await search_fields(db, obj_type)
+
     def _run(driver):
         return [
             aggregate_object_set(
@@ -1131,6 +1133,7 @@ async def aggregate_objects(
                 search=search,
                 filters=filters,
                 link_info=link_info,
+                search_fields=search_subject,
                 limit=limit,
                 buckets=buckets,
                 metric=metric,
@@ -1296,8 +1299,7 @@ async def list_object_instances(
 
     label = object_label(obj_type)
     link_info = await _object_link_info(db, obj_type)
-    search_props = searchable_properties(obj_type)
-    linked_search = await linked_search_properties(db, obj_type)
+    search_subject = await search_fields(db, obj_type)
 
     def _query(driver):
         return query_object_set(
@@ -1310,8 +1312,7 @@ async def list_object_instances(
             filters=filters,
             sort=order,
             link_info=link_info,
-            search_props=search_props,
-            linked_search_props=linked_search,
+            search_fields=search_subject,
         )
 
     try:

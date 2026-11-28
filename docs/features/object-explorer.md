@@ -141,3 +141,15 @@ Reuse patterns (colors, layout select UI, zoom controls) but **not** the schema 
 - Build links from **relationship columns** in each row (skip rel objects when pairing nodes) to support arbitrary `RETURN` shapes.
 - Optional force tuning UI (charge / link distance) without changing layout mode.
 - Soft limit or sampling hint when node count exceeds a threshold.
+
+## Search
+
+Two boxes, two questions, one syntax (`docs/research`-free summary of the rules in `search_query.py`):
+
+- **Inside an exploration** (`?q=`): one type, **one hop included** — a line whose only text is a uuid is still findable
+  by its distributor's name (`深圳` → the 576 lines whose distributor sits in 深圳).
+- **On the explorer's home** (`POST /api/object-types/search`): across types, **own fields only**. A match through a
+  neighbour would put an object in the results whose own text has nothing to do with the query.
+
+Both look at the same fields: `search_properties` (declared by the type) + `display_property` + the key. Declaring is
+how a type says what is worth searching — scanning every property made `area = 深圳` answer for 5,597 stocks.
