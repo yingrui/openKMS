@@ -1224,6 +1224,12 @@
   font-size: var(--text-sm);
 }
 
+/* The row the keyboard is on: visible without competing with the selection colour, which means something else. */
+.object-set-table tbody tr.is-active td {
+  background: var(--color-bg-subtle);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+}
+
 /* The row's subject opens the object: a table of one thing per row should let you look at the thing. */
 .object-set-open {
   padding: 0;

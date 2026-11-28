@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pencil } from 'lucide-react';
 import type { ObjectInstanceResponse, PropertyDef } from '../../data/ontologyApi';
@@ -133,8 +133,51 @@ export function ObjectSetResultsTable({
   }, [columns, frozen, widths]);
   const pinned = (index: number) =>
     index < frozen ? ({ position: 'sticky', left: offsets[index] ?? 0 } as const) : undefined;
+
+  /* Keyboard: the table is a reading surface, so reading it must not require a mouse — ↓ ↑ move, Space selects,
+     Enter opens the object. */
+  const [active, setActive] = useState<number | null>(null);
+  const rowsRef = useRef<(HTMLTableRowElement | null)[]>([]);
+  useEffect(() => {
+    if (active === null) return;
+    rowsRef.current[active]?.scrollIntoView({ block: 'nearest' });
+  }, [active]);
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    /* Inside an inline editor or a header menu, the keys belong to that control. */
+    if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(target.tagName)) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActive((current) => {
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        const next = current === null ? (step === 1 ? 0 : instances.length - 1) : current + step;
+        return Math.max(0, Math.min(instances.length - 1, next));
+      });
+      return;
+    }
+    if (active === null) return;
+    const row = instances[active];
+    if (!row) return;
+    if (event.key === ' ') {
+      event.preventDefault();
+      onToggle(row.id);
+    } else if (event.key === 'Enter' && onOpenRow) {
+      event.preventDefault();
+      onOpenRow(row.id);
+    } else if (event.key === 'Escape') {
+      setActive(null);
+    }
+  };
+
   return (
-    <div className="ds-table-wrap ds-table-wrap--scroll">
+    <div
+      className="ds-table-wrap ds-table-wrap--scroll"
+      tabIndex={0}
+      role="presentation"
+      onKeyDown={onKeyDown}
+      onBlur={() => setActive(null)}
+    >
       {/* The declared widths are the table's width: with `table-layout: fixed` alone the browser squeezed eight
           columns into the screen and no column was ever the width the reader dragged. */}
       <table
@@ -162,8 +205,20 @@ export function ObjectSetResultsTable({
           onMove={onMove}
         />
         <tbody>
-          {instances.map((row) => (
-            <tr key={row.id} className={selected.has(row.id) ? 'is-selected' : undefined}>
+          {instances.map((row, rowIndex) => (
+            <tr
+              key={row.id}
+              ref={(element) => {
+                rowsRef.current[rowIndex] = element;
+              }}
+              className={[
+                selected.has(row.id) ? 'is-selected' : '',
+                active === rowIndex ? 'is-active' : '',
+              ]
+                .filter(Boolean)
+                .join(' ') || undefined}
+              aria-current={active === rowIndex ? 'true' : undefined}
+            >
               <td className="object-set-select">
                 <input
                   type="checkbox"
