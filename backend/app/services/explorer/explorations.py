@@ -186,8 +186,8 @@ async def effective_layout(
 ) -> tuple[dict, str]:
     """The layout an exploration should open with, and where it came from.
 
-    A personal default wins over the global one; with neither, the caller falls back to the type's prominent
-    properties (the "built-in" layout).
+    A personal default wins over the global one; with neither, the caller gets `{}` and the client draws the type's
+    declared properties, first ones first — the "built-in" layout.
     """
     rows = (
         await db.execute(
