@@ -1289,6 +1289,12 @@
   min-width: 0;
 }
 
+.ontology-home-hits__field {
+  margin-left: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
 .ontology-home-hits__chip {
   padding: 2px var(--space-2);
   border: 1px solid var(--color-border);

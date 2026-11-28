@@ -240,6 +240,8 @@ export interface ObjectLinksResponse {
 export interface ObjectSearchHit {
   id: string;
   label: string;
+  /** The field the query hit, so the sample can say why it is here. */
+  matched?: string | null;
 }
 
 export interface ObjectSearchTypeResult {
@@ -248,6 +250,8 @@ export interface ObjectSearchTypeResult {
   api_name?: string | null;
   /** Matches of this type, capped — past the cap the number means "at least this many". */
   total: number;
+  /** True when `total` is the ceiling rather than the count. */
+  capped: boolean;
   sample: ObjectSearchHit[];
 }
 

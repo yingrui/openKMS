@@ -312,7 +312,9 @@
     "searchObjectsIn": "在「{{type}}」中查找对象「{{query}}」",
     "objectHits": "对象",
     "objectHitsAll": "全部 {{count}} 个",
-    "objectHitsSearching": "正在搜索对象…"
+    "objectHitsSearching": "正在搜索对象…",
+    "objectHitVia": "命中字段：{{field}}",
+    "objectHitsAllCapped": "前 {{count}} 个"
   },
   "links": {
     "title": "关联",

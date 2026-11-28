@@ -1203,7 +1203,10 @@ async def search_objects(
             for obj_type in readable:
                 label = object_label(obj_type)
                 props = searchable_properties(obj_type)
-                cypher, params = object_search.sample_query(label, text, per_type, props)
+                # Rank over a few candidates, not over three arbitrary rows: the best matches are rarely the first
+                # ones the graph hands back.
+                fetch = max(per_type * 4, 12)
+                cypher, params = object_search.sample_query(label, text, fetch, props)
                 rows = []
                 for record in session.run(cypher, **params):
                     node = record["n"]
@@ -1211,7 +1214,7 @@ async def search_objects(
                         rows.append(dict(node))
                 if not rows:
                     continue
-                if len(rows) < per_type:
+                if len(rows) < fetch:
                     total = len(rows)
                 else:
                     count_cypher, count_params = object_search.count_query(label, text, props)
@@ -1227,6 +1230,9 @@ async def search_objects(
                         key_properties=resolve_id_properties(obj_type),
                         display_property=obj_type.display_property,
                         encode=encode_object_id,
+                        text=text,
+                        search_props=props,
+                        per_type=per_type,
                     )
                 )
         return found

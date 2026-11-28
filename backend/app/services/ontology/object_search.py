@@ -42,6 +42,52 @@ def count_query(
     return cypher, params
 
 
+def rank_value(row: dict[str, Any], display_property: str | None, text: str) -> tuple[int, int]:
+    """How well one row answers the query: `(tier, -length_of_the_name)`.
+
+    Tier 0 is "the name starts with what was typed" — the reader's usual intent; 1 is "the name contains it"; 2 is "it
+    matched somewhere else in the object". Without this the three samples of `党` were whichever three Neo4j returned
+    first, and 「党的二十届五中全会」 looked no better than 「民主党赢下得州州长」.
+    """
+    term = _primary_term(text)
+    name = row.get(display_property) if display_property else None
+    haystack = str(name).lower() if name is not None else ""
+    if haystack and term:
+        if haystack.startswith(term):
+            return (0, len(haystack))
+        if term in haystack:
+            return (1, len(haystack))
+    return (2, len(haystack))
+
+
+def matched_field(row: dict[str, Any], props: list[str] | None, text: str) -> str | None:
+    """Which field made this row a match, so the sample can say why instead of looking arbitrary.
+
+    Every OR-ed word is tried, longest first: `党 选举` must still say `name` for a row that only holds 党.
+    """
+    names = props if props else list(row.keys())
+    for term in _terms(text):
+        for name in names:
+            value = row.get(name)
+            if value is not None and term in str(value).lower():
+                return name
+    return None
+
+
+def _terms(text: str) -> list[str]:
+    """The words a row must contain to match, longest first, negations excluded."""
+    from app.services.ontology.search_query import parse_search
+
+    terms = [term.text.lower() for group in parse_search(text) for term in group if not term.negated]
+    return sorted(set(terms), key=len, reverse=True)
+
+
+def _primary_term(text: str) -> str:
+    """The longest word that must be found — a phrase, or one of the OR-ed words. Negations are not matches."""
+    terms = _terms(text)
+    return terms[0] if terms else ""
+
+
 def shape_type_result(
     *,
     object_type_id: str,
@@ -52,21 +98,33 @@ def shape_type_result(
     key_properties: list[str],
     display_property: str | None,
     encode,
+    text: str = "",
+    search_props: list[str] | None = None,
+    per_type: int = DEFAULT_PER_TYPE,
 ) -> dict[str, Any]:
-    """One type's answer: how many matched, and a few of them by name.
+    """One type's answer: how many matched, and the best few of them by name.
 
     A sample row that has no display value is still an object — the id stands in, so a link to it is always usable.
     """
+    ranked = sorted(rows, key=lambda row: rank_value(row, display_property, text))
     sample = []
-    for row in rows:
+    for row in ranked[:per_type]:
         key_values = [row.get(prop) for prop in key_properties]
         label = row.get(display_property) if display_property else None
-        sample.append({"id": encode(key_values), "label": str(label) if label is not None else ""})
+        sample.append(
+            {
+                "id": encode(key_values),
+                "label": str(label) if label is not None else "",
+                "matched": matched_field(row, search_props, text),
+            }
+        )
     return {
         "object_type_id": object_type_id,
         "name": name,
         "api_name": api_name,
         "total": min(total, COUNT_CEILING),
+        #: The number is a floor once it hits the ceiling; the caller must not present it as an exact count.
+        "capped": total > COUNT_CEILING,
         "sample": sample,
     }
 

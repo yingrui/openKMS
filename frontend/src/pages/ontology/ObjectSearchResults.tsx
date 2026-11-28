@@ -39,9 +39,16 @@ export function ObjectSearchResults({
                 <Link
                   key={hit.id}
                   className="ontology-home-hits__chip"
+                  title={
+                    hit.matched ? t('objects.objectHitVia', { field: hit.matched }) : undefined
+                  }
                   to={`/object-explorer/explorations/${item.object_type_id}?o=${item.object_type_id}:${encodeURIComponent(hit.id)}`}
                 >
                   {hit.label || hit.id}
+                  {/* Why it matched, when it is not the name the chip shows: `· city`. */}
+                  {hit.matched && hit.label ? (
+                    <span className="ontology-home-hits__field">· {hit.matched}</span>
+                  ) : null}
                 </Link>
               ))}
             </span>
@@ -49,7 +56,9 @@ export function ObjectSearchResults({
               className="btn-link ontology-home-hits__all"
               to={`/object-explorer/explorations/${item.object_type_id}?q=${encodeURIComponent(query.trim())}`}
             >
-              {t('objects.objectHitsAll', { count: item.total })}
+              {t(item.capped ? 'objects.objectHitsAllCapped' : 'objects.objectHitsAll', {
+                count: item.total,
+              })}
               <ArrowRight size={12} aria-hidden />
             </Link>
           </li>

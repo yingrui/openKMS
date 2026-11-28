@@ -33,7 +33,8 @@ def test_a_shape_without_a_display_property_still_produces_a_usable_hit():
     )
 
     assert item["total"] == 5
-    assert item["sample"] == [{"id": "000531.SZ", "label": ""}]
+    assert item["capped"] is False
+    assert item["sample"] == [{"id": "000531.SZ", "label": "", "matched": None}]
 
 
 def test_a_count_is_capped_because_only_the_order_needs_it():
@@ -102,3 +103,46 @@ def test_a_single_hop_searches_the_neighbours_own_fields():
     )
 
     assert "['name', 'city']" in clause
+
+
+def test_the_best_match_is_the_one_named_after_what_was_typed():
+    """`党` must put 「党的二十届…」 first, not whichever row the graph returned first."""
+    from app.services.ontology.object_search import rank_value
+
+    rows = [
+        {"name": "民主党赢下得州州长"},
+        {"name": "党的二十届五中全会"},
+        {"name": "美国中期选举民主党超预期横扫"},
+    ]
+
+    ordered = sorted(rows, key=lambda row: rank_value(row, "name", "党"))
+
+    assert [row["name"] for row in ordered][0] == "党的二十届五中全会"
+
+
+def test_a_sample_says_which_field_matched_and_whether_the_count_is_capped():
+    from app.services.ontology.object_search import COUNT_CEILING, shape_type_result
+
+    item = shape_type_result(
+        object_type_id="ot-1",
+        name="Distributor",
+        api_name="Distributor",
+        total=COUNT_CEILING + 1,
+        rows=[{"id": "d1", "name": "广州华远机电", "city": "深圳"}],
+        key_properties=["id"],
+        display_property="name",
+        encode=lambda values: str(values[0]),
+        text="深圳",
+        search_props=["city", "name", "id"],
+        per_type=3,
+    )
+
+    assert item["capped"] is True
+    assert item["sample"][0]["matched"] == "city"
+
+
+def test_every_or_ed_word_is_tried_when_naming_the_field():
+    """`党 选举`: a row that only holds 党 must still say `name`."""
+    from app.services.ontology.object_search import matched_field
+
+    assert matched_field({"name": "党的二十届五中全会"}, ["name"], "党 选举") == "name"

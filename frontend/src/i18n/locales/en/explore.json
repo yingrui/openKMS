@@ -312,7 +312,9 @@
     "searchObjectsIn": "Find objects matching “{{query}}” in {{type}}",
     "objectHits": "Objects",
     "objectHitsAll": "All {{count}}",
-    "objectHitsSearching": "Searching objects…"
+    "objectHitsSearching": "Searching objects…",
+    "objectHitVia": "Matched on {{field}}",
+    "objectHitsAllCapped": "First {{count}}"
   },
   "links": {
     "title": "Links",

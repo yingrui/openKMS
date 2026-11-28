@@ -132,6 +132,8 @@ class ObjectSearchRequest(BaseModel):
 class ObjectSearchHit(BaseModel):
     id: str
     label: str
+    #: The field the query hit, so the sample can say why it is here (`name`, `city`, …).
+    matched: str | None = None
 
 
 class ObjectSearchTypeResult(BaseModel):
@@ -140,6 +142,8 @@ class ObjectSearchTypeResult(BaseModel):
     api_name: str | None = None
     #: Matches of this type, capped — past the cap the number only means "more than that".
     total: int
+    #: True when `total` is the ceiling rather than the count: the UI must not say "all 1000".
+    capped: bool = False
     sample: list[ObjectSearchHit] = []
 
 
