@@ -123,7 +123,7 @@ export function ActionDetailPage() {
       const [at, logRows, typesRes, fnRes] = await Promise.all([
         fetchOntologyActionType(actionId),
         fetchOntologyActionLogs(actionId),
-        fetchObjectTypes(),
+        fetchObjectTypes({ includeHidden: true }),
         fetchOntologyFunctions(),
       ]);
       setAction(at);

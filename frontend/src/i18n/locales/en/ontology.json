@@ -1110,7 +1110,12 @@
     "cancel": "Cancel",
     "selectPlaceholder": "Select…",
     "indexObjectsTitle": "Index objects to knowledge graph",
-    "openInstances": "View instances"
+    "openInstances": "View instances",
+    "hidden": "Hidden from the explorer",
+    "hiddenHint": "Not listed on the home page, in groups or in search results. Direct links still open it — this is curation, not access.",
+    "searchProperties": "Also searched",
+    "searchPropertiesHint": "Comma separated. The display property and the key are always searched.",
+    "searchPropertiesPlaceholder": "city, region"
   },
   "linkTypes": {
     "title": "Link Types",

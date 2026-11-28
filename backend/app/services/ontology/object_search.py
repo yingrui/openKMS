@@ -19,17 +19,25 @@ MAX_TYPES = 60
 COUNT_CEILING = 1000
 
 
-def sample_query(label: str, text: str, limit: int) -> tuple[str, dict[str, Any]]:
-    """`(cypher, params)` for up to `limit` matching nodes of one type."""
-    where, params = search_clause(text)
+def sample_query(
+    label: str, text: str, limit: int, own_props: list[str] | None = None
+) -> tuple[str, dict[str, Any]]:
+    """`(cypher, params)` for up to `limit` matching nodes of one type.
+
+    One hop is deliberately absent: this answers "which objects are here", and a match through a neighbour would name
+    an object whose own text has nothing to do with the query.
+    """
+    where, params = search_clause(text, own_props=own_props)
     cypher = f"MATCH (n:{label}) WHERE {where} RETURN n LIMIT $limit"
     params["limit"] = limit
     return cypher, params
 
 
-def count_query(label: str, text: str) -> tuple[str, dict[str, Any]]:
+def count_query(
+    label: str, text: str, own_props: list[str] | None = None
+) -> tuple[str, dict[str, Any]]:
     """`(cypher, params)` for how many nodes of one type match, capped at `COUNT_CEILING`."""
-    where, params = search_clause(text)
+    where, params = search_clause(text, own_props=own_props)
     cypher = f"MATCH (n:{label}) WHERE {where} RETURN count(n) AS total"
     return cypher, params
 

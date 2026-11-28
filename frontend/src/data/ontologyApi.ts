@@ -26,6 +26,10 @@ export interface ObjectTypeResponse {
   key_properties?: string[];
   is_master_data?: boolean;
   display_property?: string | null;
+  /** Extra properties the keyword search looks in; display and key are always searched. */
+  search_properties?: string[];
+  /** Curated out of the explorer's lists; still readable and linkable. */
+  is_hidden?: boolean;
   properties: PropertyDef[];
   instance_count: number;
   /** When the graph mirror was last written; null means never indexed. */
@@ -39,11 +43,17 @@ export interface ObjectTypeListResponse {
   total: number;
 }
 
-export async function fetchObjectTypes(params?: { countFromNeo4j?: boolean; isMasterData?: boolean }): Promise<ObjectTypeListResponse> {
+export async function fetchObjectTypes(params?: {
+  countFromNeo4j?: boolean;
+  isMasterData?: boolean;
+  /** Include types curated out of the explorer. The ontology manager needs them; the explorer does not. */
+  includeHidden?: boolean;
+}): Promise<ObjectTypeListResponse> {
   return request<ObjectTypeListResponse>('/api/object-types', {
     query: {
       count_from_neo4j: params?.countFromNeo4j ? true : undefined,
       is_master_data: params?.isMasterData,
+      include_hidden: params?.includeHidden ? true : undefined,
     },
   });
 }
@@ -77,7 +87,7 @@ export async function createObjectType(data: {
 
 export async function updateObjectType(
   objectTypeId: string,
-  data: { name?: string; api_name?: string; description?: string; dataset_id?: string; key_properties?: string[]; is_master_data?: boolean; display_property?: string; properties?: PropertyDef[] }
+  data: { name?: string; api_name?: string; description?: string; dataset_id?: string; key_properties?: string[]; is_master_data?: boolean; display_property?: string; search_properties?: string[]; is_hidden?: boolean; properties?: PropertyDef[] }
 ): Promise<ObjectTypeResponse> {
   return request<ObjectTypeResponse>(`/api/object-types/${objectTypeId}`, {
     method: 'PUT',

@@ -80,7 +80,7 @@ export function ObjectTypesPage() {
     setLoading(true);
     try {
       const [typesRes, dsRes, dsSourcesRes, groupsRes] = await Promise.all([
-        fetchObjectTypes(),
+        fetchObjectTypes({ includeHidden: true }),
         fetchDatasets(),
         fetchAllDataSources(),
         fetchOntologyGroups(),

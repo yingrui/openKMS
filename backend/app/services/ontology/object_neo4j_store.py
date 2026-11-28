@@ -310,12 +310,17 @@ def delete_object_node(session, label: str, columns: list[str], values: list[Any
 
 
 def _search_clause(
-    search: str | None, link_info: dict | None = None
+    search: str | None,
+    link_info: dict | None = None,
+    own_props: list[str] | None = None,
+    linked_props: dict[str, list[str]] | None = None,
 ) -> tuple[list[str], dict]:
     """The documented search syntax: words OR-ed, quotes for a phrase, `NOT` to exclude."""
     from app.services.ontology.search_query import search_clause
 
-    clause, params = search_clause(search, link_info=link_info)
+    clause, params = search_clause(
+        search, link_info=link_info, own_props=own_props, linked_props=linked_props
+    )
     return ([clause] if clause else []), params
 
 
@@ -330,13 +335,15 @@ def query_object_set(
     filters: list | None = None,
     sort: list | None = None,
     link_info: dict | None = None,
+    search_props: list[str] | None = None,
+    linked_search_props: dict[str, list[str]] | None = None,
 ) -> tuple[list[dict], int]:
     """One page of an object set, and its total size.
 
     The set is `label + search + filters`, ordered by `sort`; that is the same shape the URL carries, so the
     chart aggregation below runs over exactly the rows this returns.
     """
-    parts, params = _search_clause(search, link_info)
+    parts, params = _search_clause(search, link_info, search_props, linked_search_props)
     from app.services.ontology.object_query import count_query, order_clause, page_query, where_clause
 
     where, filter_params = where_clause(filters or [], link_info=link_info or {})
@@ -420,6 +427,8 @@ def aggregate_object_set(
     compare_search: str | None = None,
     chronological: bool = False,
     value_order: bool = False,
+    search_props: list[str] | None = None,
+    linked_search_props: dict[str, list[str]] | None = None,
 ) -> dict:
     """One chart's data for one property over the current object set.
 
@@ -433,7 +442,7 @@ def aggregate_object_set(
         where_clause,
     )
 
-    parts, params = _search_clause(search, link_info)
+    parts, params = _search_clause(search, link_info, search_props, linked_search_props)
     where, filter_params = where_clause(filters or [], link_info=link_info or {})
     params.update(filter_params)
     if where:

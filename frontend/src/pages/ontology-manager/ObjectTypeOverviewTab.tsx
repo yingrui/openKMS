@@ -30,6 +30,10 @@ export function ObjectTypeOverviewTab() {
     description,
     setDescription,
     isMasterData,
+    isHidden,
+    setIsHidden,
+    searchProperties,
+    setSearchProperties,
     setIsMasterData,
     displayProperty,
     setDisplayProperty,
@@ -179,6 +183,23 @@ export function ObjectTypeOverviewTab() {
             title={t('objectTypes.masterData')}
             hint={t('objectTypes.masterDataHint')}
           />
+          <CheckRow
+            checked={isHidden}
+            onChange={setIsHidden}
+            title={t('objectTypes.hidden')}
+            hint={t('objectTypes.hiddenHint')}
+          />
+          <EntityViewField
+            label={t('objectTypes.searchProperties')}
+            hint={t('objectTypes.searchPropertiesHint')}
+          >
+            <input
+              className="ds-control"
+              value={searchProperties}
+              onChange={(e) => setSearchProperties(e.target.value)}
+              placeholder={t('objectTypes.searchPropertiesPlaceholder')}
+            />
+          </EntityViewField>
           <EntityViewField label={t('objectTypes.displayProperty')}>
             <select
               className="ds-control"

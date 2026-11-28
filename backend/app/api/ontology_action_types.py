@@ -33,6 +33,7 @@ from app.services.ontology.constants import ACTION_TYPE_ID_PREFIX, ID_HEX_LENGTH
 from app.services.ontology.action_rule_types import is_builtin_object_rule, normalize_rule_type
 from app.services.ontology import action_webhook, execution_service
 from app.services.ontology.function_external_usage import function_external_services
+from app.services.ontology.searchable import linked_search_properties, searchable_properties
 from app.services.ontology.builtin_action_service import (
     input_schema_for_action,
     object_param_map,
@@ -529,6 +530,8 @@ async def _set_object_ids(
     link_info = await _link_info(db, obj_type)
     label = object_label(obj_type)
     columns = resolve_id_properties(obj_type)
+    search_props = searchable_properties(obj_type)
+    linked_search = await linked_search_properties(db, obj_type)
 
     def run(driver):
         rows, _total = query_object_set(
@@ -540,6 +543,8 @@ async def _set_object_ids(
             key_properties=columns,
             filters=filters,
             link_info=link_info,
+            search_props=search_props,
+            linked_search_props=linked_search,
         )
         return [row["id"] for row in rows if row.get("id")]
 

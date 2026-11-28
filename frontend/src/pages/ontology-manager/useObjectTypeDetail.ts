@@ -29,6 +29,12 @@ export type ObjectTypeDetailContext = {
   setDescription: (v: string) => void;
   isMasterData: boolean;
   setIsMasterData: (v: boolean) => void;
+  /** Curated out of the explorer's lists (still readable and linkable). */
+  isHidden: boolean;
+  setIsHidden: (v: boolean) => void;
+  /** Extra properties the keyword search looks in, comma separated; empty means display + key only. */
+  searchProperties: string;
+  setSearchProperties: (v: string) => void;
   displayProperty: string;
   setDisplayProperty: (v: string) => void;
   datasetId: string;

@@ -64,7 +64,7 @@ export function GroupDetailPage() {
     if (!groupId) return;
     setLoading(true);
     try {
-      const [g, typesRes] = await Promise.all([fetchOntologyGroup(groupId), fetchObjectTypes()]);
+      const [g, typesRes] = await Promise.all([fetchOntologyGroup(groupId), fetchObjectTypes({ includeHidden: true })]);
       setGroup(g);
       setObjectTypes(typesRes.items);
       setDisplayName(g.display_name);

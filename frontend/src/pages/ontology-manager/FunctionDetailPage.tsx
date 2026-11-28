@@ -105,7 +105,7 @@ export function FunctionDetailPage() {
       const [f, ex, typesRes, linksRes, actions] = await Promise.all([
         fetchOntologyFunction(functionId),
         fetchFunctionExecutions(functionId),
-        fetchObjectTypes(),
+        fetchObjectTypes({ includeHidden: true }),
         fetchLinkTypes(),
         fetchOntologyActionTypes(),
       ]);

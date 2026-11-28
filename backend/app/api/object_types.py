@@ -48,6 +48,7 @@ from app.services.ontology.object_neo4j_store import (
 )
 from app.services.ontology.query_filters import parse_prop_filters
 from app.services.ontology import object_search
+from app.services.ontology.searchable import linked_search_properties, searchable_properties
 from app.services.ontology.object_neo4j_store import (
     decode_object_id,
     fetch_object_from_neo4j,
@@ -166,6 +167,8 @@ def _to_response(obj_type: ObjectType, instance_count: int, dataset_name: str | 
         key_properties=list(getattr(obj_type, "key_properties", None) or []),
         is_master_data=getattr(obj_type, "is_master_data", False),
         display_property=getattr(obj_type, "display_property", None),
+        search_properties=list(getattr(obj_type, "search_properties", None) or []),
+        is_hidden=bool(getattr(obj_type, "is_hidden", False)),
         properties=props,
         instance_count=instance_count,
         last_indexed_at=getattr(obj_type, "last_indexed_at", None),
@@ -218,7 +221,11 @@ async def _neo4j_node_counts_for_types(ds: DataSource, obj_types: list[ObjectTyp
 
 
 def _validate_property_refs(
-    *, properties: list[dict], key_properties: list[str], display_property: str | None
+    *,
+    properties: list[dict],
+    key_properties: list[str],
+    display_property: str | None,
+    search_properties: list[str] | None = None,
 ) -> None:
     """`key_properties` / `display_property` must name properties the type declares.
 
@@ -234,6 +241,12 @@ def _validate_property_refs(
             raise HTTPException(
                 status_code=400,
                 detail=f"key_properties entry {ref!r} is not a declared property of this object type",
+            )
+    for name in search_properties or []:
+        if str(name).strip() and str(name).strip() not in names:
+            raise HTTPException(
+                status_code=400,
+                detail=f"search_properties entry {name!r} is not a declared property of this object type",
             )
     ref = (display_property or "").strip()
     if ref and ref not in names:
@@ -271,12 +284,19 @@ async def list_object_types(
     request: Request,
     count_from_neo4j: bool = False,
     is_master_data: bool | None = None,
+    include_hidden: bool = Query(False, description="Include types curated out of the explorer"),
     db: AsyncSession = Depends(get_db),
 ):
-    """List object types. count_from_neo4j: instance_count from Neo4j. is_master_data: filter to master data only."""
+    """List object types.
+
+    `count_from_neo4j` reads instance_count from the graph; `is_master_data` filters to master data.
+    Hidden types are left out unless `include_hidden` — the ontology manager needs them, the explorer does not.
+    """
     query = select(ObjectType).order_by(ObjectType.created_at.desc())
     if is_master_data is not None:
         query = query.where(ObjectType.is_master_data == is_master_data)
+    if not include_hidden:
+        query = query.where(ObjectType.is_hidden.is_(False))
     result = await db.execute(query)
     types = list(result.scalars().all())
     p = request.state.openkms_jwt_payload
@@ -321,6 +341,7 @@ async def create_object_type(
         properties=props,
         key_properties=key_properties,
         display_property=body.display_property,
+        search_properties=body.search_properties or [],
     )
     # `api_name` is the frozen identifier code/Cypher use, and it doubles as the graph label:
     # both are assigned here, so renaming `name` later changes neither (see object_label).
@@ -358,6 +379,8 @@ async def create_object_type(
         key_properties=key_properties,
         is_master_data=body.is_master_data,
         display_property=body.display_property,
+        search_properties=body.search_properties or None,
+        is_hidden=body.is_hidden,
         properties=props,
         created_by=sub if isinstance(sub, str) else None,
         created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
@@ -453,12 +476,19 @@ async def update_object_type(
         obj_type.is_master_data = body.is_master_data
     if body.display_property is not None:
         obj_type.display_property = body.display_property.strip() or None
+    if body.search_properties is not None:
+        obj_type.search_properties = [
+            name.strip() for name in body.search_properties if name and name.strip()
+        ] or None
+    if body.is_hidden is not None:
+        obj_type.is_hidden = body.is_hidden
     if body.properties is not None:
         obj_type.properties = _prop_defs_to_dicts(body.properties)
     _validate_property_refs(
         properties=[p for p in (obj_type.properties or []) if isinstance(p, dict)],
         key_properties=list(getattr(obj_type, "key_properties", None) or []),
         display_property=obj_type.display_property,
+        search_properties=list(getattr(obj_type, "search_properties", None) or []),
     )
     await db.flush()
     await db.refresh(obj_type)
@@ -1145,7 +1175,9 @@ async def search_objects(
         raise HTTPException(status_code=400, detail="q is required")
     per_type = min(max(body.per_type or object_search.DEFAULT_PER_TYPE, 1), object_search.MAX_PER_TYPE)
 
-    statement = select(ObjectType).order_by(ObjectType.name)
+    statement = (
+        select(ObjectType).where(ObjectType.is_hidden.is_(False)).order_by(ObjectType.name)
+    )
     if body.type_ids:
         statement = statement.where(ObjectType.id.in_(body.type_ids))
     types = (await db.execute(statement)).scalars().all()
@@ -1170,7 +1202,8 @@ async def search_objects(
         with driver.session() as session:
             for obj_type in readable:
                 label = object_label(obj_type)
-                cypher, params = object_search.sample_query(label, text, per_type)
+                props = searchable_properties(obj_type)
+                cypher, params = object_search.sample_query(label, text, per_type, props)
                 rows = []
                 for record in session.run(cypher, **params):
                     node = record["n"]
@@ -1181,7 +1214,7 @@ async def search_objects(
                 if len(rows) < per_type:
                     total = len(rows)
                 else:
-                    count_cypher, count_params = object_search.count_query(label, text)
+                    count_cypher, count_params = object_search.count_query(label, text, props)
                     record = session.run(count_cypher, **count_params).single()
                     total = int(record["total"]) if record else len(rows)
                 found.append(
@@ -1257,6 +1290,8 @@ async def list_object_instances(
 
     label = object_label(obj_type)
     link_info = await _object_link_info(db, obj_type)
+    search_props = searchable_properties(obj_type)
+    linked_search = await linked_search_properties(db, obj_type)
 
     def _query(driver):
         return query_object_set(
@@ -1269,6 +1304,8 @@ async def list_object_instances(
             filters=filters,
             sort=order,
             link_info=link_info,
+            search_props=search_props,
+            linked_search_props=linked_search,
         )
 
     try:

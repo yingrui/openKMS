@@ -123,10 +123,10 @@ export function ObjectExplorationPage() {
   const perspective = parsePerspective(searchParams.get('p')) ?? defaultPerspective;
   /* Explore's rail has its own order: "which objects" is a different question from the table's. */
   const previewSort = searchParams.get('ps') ?? '';
-  /* Explore's results rail: put away while reading the shape of a set, remembered next time. */
+  /* Explore's results rail: put away while reading a set's shape, remembered next time. */
   const [railOpen, setRailOpen] = usePreviewRailOpen();
-  /* The object a reader opened: `?o=<typeId>:<objectId>` — Back closes it. Memoised on the address, because a fresh
-     object each render would re-run the read each render. */
+  /* `?o=<typeId>:<objectId>`: the object a reader opened — Back closes it. Memoised on the address: a fresh object
+     each render would re-run the read each render. */
   const objectRef = useMemo(() => parseObjectRef(searchParams.get('o')), [searchParams]);
   const objectView = useObjectView(objectRef, (next) =>
     updateParams((params) => params.set('o', formatObjectRef(next)))
@@ -238,11 +238,10 @@ export function ObjectExplorationPage() {
 
   useEffect(() => {
     let cancelled = false;
-    void fetchObjectTypes()
+    /* Hidden types too: a hidden neighbour is still a neighbour, and a chart may read through its link. */
+    void fetchObjectTypes({ includeHidden: true })
       .then((res) => {
-        if (!cancelled) {
-          setTypeById(Object.fromEntries(res.items.map((type) => [type.id, type])));
-        }
+        if (!cancelled) setTypeById(Object.fromEntries(res.items.map((type) => [type.id, type])));
       })
       .catch(() => {
         if (!cancelled) setTypeById({});

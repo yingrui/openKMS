@@ -245,7 +245,7 @@ export function ObjectExplorer() {
     setLoading(true);
     try {
       const [objRes, linkRes] = await Promise.all([
-        fetchObjectTypes({ countFromNeo4j: true }),
+        fetchObjectTypes({ countFromNeo4j: true, includeHidden: true }),
         fetchLinkTypes({ countFromNeo4j: true }),
       ]);
       setObjectTypes(objRes.items);

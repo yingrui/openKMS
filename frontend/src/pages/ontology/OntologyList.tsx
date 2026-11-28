@@ -87,7 +87,7 @@ export function OntologyList() {
   const load = async () => {
     try {
       const [objRes, linkRes, fnRes, actions] = await Promise.all([
-        fetchObjectTypes({ countFromNeo4j: true }),
+        fetchObjectTypes({ countFromNeo4j: true, includeHidden: true }),
         fetchLinkTypes({ countFromNeo4j: true }),
         fetchOntologyFunctions(),
         fetchOntologyActionTypes(),

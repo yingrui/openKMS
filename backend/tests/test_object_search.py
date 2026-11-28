@@ -59,3 +59,46 @@ def test_the_smallest_group_comes_first():
     ]
 
     assert [item["name"] for item in order_results(items)] == ["Distributor", "Stock"]
+
+
+def test_only_the_declared_fields_are_searched():
+    """`area = 深圳` on 5,597 stocks is not an answer to "深圳": a type declares what is worth searching."""
+    from app.services.ontology.searchable import searchable_properties
+
+    class Type:
+        search_properties = ["city"]
+        display_property = "name"
+        key_properties = ["id"]
+
+    assert searchable_properties(Type()) == ["city", "name", "id"]
+
+
+def test_the_clause_names_the_fields_instead_of_the_whole_node():
+    from app.services.ontology.search_query import search_clause
+
+    clause, _params = search_clause("深圳", own_props=["name", "city"])
+
+    assert "keys(n)" not in clause
+    assert "['name', 'city']" in clause
+
+
+def test_a_type_with_nothing_searchable_matches_nothing():
+    """Better an empty answer than scanning every field by accident."""
+    from app.services.ontology.search_query import search_clause
+
+    clause, _params = search_clause("深圳", own_props=[])
+
+    assert "false" in clause
+
+
+def test_a_single_hop_searches_the_neighbours_own_fields():
+    from app.services.ontology.search_query import search_clause
+
+    clause, _params = search_clause(
+        "深圳",
+        own_props=["name"],
+        link_info={"allocates": ("REL", "out")},
+        linked_props={"allocates": ["name", "city"]},
+    )
+
+    assert "['name', 'city']" in clause

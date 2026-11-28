@@ -30,6 +30,10 @@ class ObjectTypeCreate(BaseModel):
     dataset_id: str | None = None
     is_master_data: bool = False
     display_property: str | None = None
+    #: Extra properties the keyword search looks in; the display property and the key are always searched.
+    search_properties: list[str] = []
+    #: Not listed in the explorer (home page, groups, search results). Direct links still open it.
+    is_hidden: bool = False
     properties: list[PropertyDef] = []
 
 
@@ -42,6 +46,8 @@ class ObjectTypeUpdate(BaseModel):
     dataset_id: str | None = None
     is_master_data: bool | None = None
     display_property: str | None = None
+    search_properties: list[str] | None = None
+    is_hidden: bool | None = None
     properties: list[PropertyDef] | None = None
 
 
@@ -56,6 +62,10 @@ class ObjectTypeResponse(BaseModel):
     key_properties: list[str] = []
     is_master_data: bool = False
     display_property: str | None = None
+    #: Which extra properties the keyword search looks in (beyond the display property and the key).
+    search_properties: list[str] = []
+    #: Curated out of the explorer's lists. Not an access rule: a hidden type is still readable and linkable.
+    is_hidden: bool = False
     properties: list[dict] = []  # e.g. [{"name": "icd_code", "type": "string", "required": False}]
     instance_count: int = 0
     created_at: datetime

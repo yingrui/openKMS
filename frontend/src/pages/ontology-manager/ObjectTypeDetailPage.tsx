@@ -69,6 +69,9 @@ export function ObjectTypeDetailPage() {
   const [apiName, setApiName] = useState('');
   const [description, setDescription] = useState('');
   const [isMasterData, setIsMasterData] = useState(false);
+  /* Curated out of the explorer's lists, and the extra fields its search looks in. */
+  const [isHidden, setIsHidden] = useState(false);
+  const [searchProperties, setSearchProperties] = useState('');
   const [displayProperty, setDisplayProperty] = useState('');
   const [datasetId, setDatasetId] = useState('');
   const [properties, setProperties] = useState<FormProperty[]>([]);
@@ -88,6 +91,8 @@ export function ObjectTypeDetailPage() {
     setApiName(ot.api_name || '');
     setDescription(ot.description || '');
     setIsMasterData(ot.is_master_data ?? false);
+    setIsHidden(ot.is_hidden ?? false);
+    setSearchProperties((ot.search_properties ?? []).join(', '));
     setDisplayProperty(ot.display_property || '');
     setKeyProperties(ot.key_properties ?? []);
     const dsId = ot.dataset_id || '';
@@ -218,6 +223,11 @@ export function ObjectTypeDetailPage() {
         // The columns that identify an object; the API id is their encoded join.
         key_properties: keyProperties,
         is_master_data: isMasterData,
+        is_hidden: isHidden,
+        search_properties: searchProperties
+          .split(',')
+          .map((name) => name.trim())
+          .filter(Boolean),
         display_property: displayProperty || undefined,
       });
       applyObjectType(updated);
@@ -235,6 +245,8 @@ export function ObjectTypeDetailPage() {
     properties,
     keyProperties,
     isMasterData,
+    isHidden,
+    searchProperties,
     displayProperty,
     apiName,
     objectType?.api_name,
@@ -281,6 +293,10 @@ export function ObjectTypeDetailPage() {
             setDescription,
             isMasterData,
             setIsMasterData,
+            isHidden,
+            setIsHidden,
+            searchProperties,
+            setSearchProperties,
             displayProperty,
             setDisplayProperty,
             datasetId,
@@ -308,6 +324,8 @@ export function ObjectTypeDetailPage() {
       apiName,
       description,
       isMasterData,
+      isHidden,
+      searchProperties,
       displayProperty,
       datasetId,
       properties,

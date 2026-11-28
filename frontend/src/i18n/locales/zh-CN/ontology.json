@@ -1103,7 +1103,12 @@
     "cancel": "取消",
     "selectPlaceholder": "请选择…",
     "indexObjectsTitle": "把对象索引进知识图谱",
-    "openInstances": "查看实例"
+    "openInstances": "查看实例",
+    "hidden": "在探索页隐藏",
+    "hiddenHint": "不在首页、分组和搜索结果里列出。直接链接仍可打开——这是策展，不是权限。",
+    "searchProperties": "额外参与搜索",
+    "searchPropertiesHint": "逗号分隔。显示属性和主键始终会被搜索。",
+    "searchPropertiesPlaceholder": "city, region"
   },
   "linkTypes": {
     "title": "链接类型",

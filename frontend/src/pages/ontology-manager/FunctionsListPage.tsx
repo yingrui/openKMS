@@ -25,7 +25,7 @@ export function FunctionsListPage() {
   const [objectTypes, setObjectTypes] = useState<ObjectTypeResponse[]>([]);
 
   useEffect(() => {
-    void fetchObjectTypes()
+    void fetchObjectTypes({ includeHidden: true })
       .then((res) => setObjectTypes(res.items))
       .catch((e: unknown) => {
         toast.error(e instanceof Error ? e.message : t("functions.loadFailed"));

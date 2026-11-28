@@ -64,7 +64,7 @@ export function ActionsListPage() {
             ? { object_type_id: filterObjectTypeId }
             : undefined,
         ),
-        fetchObjectTypes(),
+        fetchObjectTypes({ includeHidden: true }),
         fetchOntologyFunctions(),
       ]);
       setItems(actions);

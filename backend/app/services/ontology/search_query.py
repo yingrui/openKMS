@@ -58,16 +58,33 @@ def parse_search(text: str | None) -> list[list[Term]]:
     return [group for group in groups if group]
 
 
+def _field_match(alias: str, key: str, props: list[str] | None) -> str:
+    """`CONTAINS` over one alias's properties — the declared ones, or all of them when nothing is declared."""
+    if props is None:
+        return f"any(k IN keys({alias}) WHERE toLower(toString({alias}[k])) CONTAINS ${key})"
+    if not props:
+        # A type that declares nothing searchable matches nothing: better than scanning every field by accident.
+        return "false"
+    names = ", ".join("'" + name.replace("'", "\\'") + "'" for name in props)
+    return f"any(k IN [{names}] WHERE toLower(toString({alias}[k])) CONTAINS ${key})"
+
+
 def search_clause(
     text: str | None,
     *,
     link_info: dict[str, tuple[str, str]] | None = None,
+    own_props: list[str] | None = None,
+    linked_props: dict[str, list[str]] | None = None,
 ) -> tuple[str, dict]:
     """A Cypher predicate over `n`, and its parameters. Empty text means no predicate.
 
     A line whose only text is a uuid is not findable by the distributor's name — so a term also matches one hop away,
     over the links touching the queried type. That is the difference between "search this set" and "search the columns
     of this table": the reader is looking for 深圳鼎盛, not for `ed9afd02-…`.
+
+    `own_props` / `linked_props` narrow the search to the fields a type says are worth searching. Neither is a filter:
+    a term is still OR-ed across fields and links. Without them every property of the node is scanned — correct but
+    slow, and it makes a `city` column answer for the object's name.
     """
     groups = parse_search(text)
     if not groups:
@@ -79,13 +96,12 @@ def search_clause(
         for term in group:
             key = f"s_{len(params)}"
             params[key] = term.text.lower()
-            own = "any(k IN keys(n) WHERE toLower(toString(n[k])) CONTAINS $%s)" % key
-            contains = own
-            for _link, (rel, direction) in (link_info or {}).items():
+            contains = _field_match("n", key, own_props)
+            for link, (rel, direction) in (link_info or {}).items():
                 arrow = f"-[:{rel}]->" if direction == "out" else f"<-[:{rel}]-"
                 contains += (
                     f" OR EXISTS {{ MATCH (n){arrow}(m) "
-                    f"WHERE any(k IN keys(m) WHERE toLower(toString(m[k])) CONTAINS $%s) }}" % key
+                    f"WHERE {_field_match('m', key, (linked_props or {}).get(link))} }}"
                 )
             contains = f"({contains})"
             term_clauses.append(f"(NOT {contains})" if term.negated else contains)

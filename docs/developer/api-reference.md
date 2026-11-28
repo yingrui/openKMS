@@ -301,7 +301,7 @@ The bundled **openkms-skill** CLI wraps **lifecycle** and **relationships** the 
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/api/object-types` | List object types (authenticated, read ACL); ?count_from_neo4j=true for instance_count from Neo4j |
+| GET | `/api/object-types` | List object types (authenticated, read ACL); `?count_from_neo4j=true` for instance_count from Neo4j; `?include_hidden=true` includes types curated out of the explorer (the ontology manager's job). `is_hidden` and `search_properties` are writable on create and update; `search_properties` must name declared properties |
 | POST | `/api/object-types` | Create object type (admin-only); bootstraps owner ACL. Accepts optional `api_name` (the frozen identifier code/Cypher use): generated from `name` when it has ASCII parts, **required** when it has none, **400** when malformed or taken. `neo4j_label` is set to it. `key_property` / `display_property` must be declared properties |
 | GET | `/api/object-types/{id}` | Get object type; ?count_from_neo4j=true for instance_count from Neo4j |
 | PUT | `/api/object-types/{id}` | Update object type (admin-only). Renaming `name` keeps `api_name` and `neo4j_label` — display only. `api_name` is accepted **only while unset** (a row predating the column); sending it for a row that has one is **400** |

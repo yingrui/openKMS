@@ -109,7 +109,7 @@ export function LinkTypeDetailPage() {
     try {
       const [lt, objsRes, dsRes] = await Promise.all([
         fetchLinkType(linkTypeId),
-        fetchObjectTypes(),
+        fetchObjectTypes({ includeHidden: true }),
         fetchDatasets(),
       ]);
       applyLinkType(lt);
