@@ -16,7 +16,7 @@ import { Loading } from '../../styles/design-system/Loading';
 import { ExplorerMenu } from '../../components/ontology/ExplorerMenu';
 import { OntologyScopePicker } from './OntologyScopePicker';
 import { ObjectSearchResults } from './ObjectSearchResults';
-import { useObjectSearch } from './useObjectSearch';
+import { isSearchableQuery, useObjectSearch } from './useObjectSearch';
 import { typeOption } from './ontologyScopeOption';
 import './ObjectSet.scss';
 
@@ -347,7 +347,7 @@ export function ObjectsList() {
           ) : null}
 
           {/* "My explorations" is about what I saved: object matches belong to the type browser. */}
-          {nav !== 'mine' && query.trim().length >= 2 ? (
+          {nav !== 'mine' && isSearchableQuery(query) ? (
             <ObjectSearchResults query={query} items={objectHits.items} />
           ) : null}
 

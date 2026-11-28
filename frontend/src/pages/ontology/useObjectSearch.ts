@@ -1,9 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { searchObjects, type ObjectSearchTypeResult } from '../../data/ontologyApi';
 
-/** Below this a query matches half the ontology; the type cards already answer one letter. */
+/** Two Latin characters: one letter matches half the ontology, and the type cards already answer it. */
 const MIN_LENGTH = 2;
+/** One Chinese character: 党, 省, 市 are whole words, not prefixes. */
+const CJK = /[\u3400-\u4dbf\u4e00-\u9fff]/;
 const DEBOUNCE_MS = 250;
+
+/** How short a query may be before the graph is asked. Callers gate on the same rule, so nothing disagrees. */
+export function minQueryLength(text: string): number {
+  return CJK.test(text) ? 1 : MIN_LENGTH;
+}
+
+export function isSearchableQuery(text: string): boolean {
+  const trimmed = text.trim();
+  return trimmed.length >= minQueryLength(trimmed);
+}
 
 /**
  * Objects matching what was typed, across the types in scope.
@@ -17,7 +29,7 @@ export function useObjectSearch(query: string, typeIds: string[]) {
   const [loading, setLoading] = useState(false);
   const request = useRef(0);
   const text = query.trim();
-  const active = text.length >= MIN_LENGTH;
+  const active = isSearchableQuery(text);
   const scopeKey = typeIds.join(',');
 
   useEffect(() => {
