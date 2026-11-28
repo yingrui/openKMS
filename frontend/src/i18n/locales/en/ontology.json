@@ -1115,7 +1115,10 @@
     "hiddenHint": "Not listed on the home page, in groups or in search results. Direct links still open it — this is curation, not access.",
     "searchProperties": "Also searched",
     "searchPropertiesHint": "Comma separated. The display property and the key are always searched.",
-    "searchPropertiesPlaceholder": "city, region"
+    "searchPropertiesPlaceholder": "city, region",
+    "undeclared": "The graph holds {{count}} propert(ies) this type does not declare:",
+    "undeclaredFix": "Declare them",
+    "undeclaredDone": "Declared the properties the graph holds"
   },
   "linkTypes": {
     "title": "Link Types",

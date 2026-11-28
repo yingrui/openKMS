@@ -4,7 +4,12 @@ import { Link } from 'react-router-dom';
 import { Database, ExternalLink, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { useConfirm } from '../../contexts/ConfirmContext';
-import { purgeObjectTypeInstances } from '../../data/ontologyApi';
+import {
+  declarePropertiesFromGraph,
+  fetchUndeclaredProperties,
+  purgeObjectTypeInstances,
+  type UndeclaredProperties,
+} from '../../data/ontologyApi';
 import { CheckRow } from '../../styles/design-system';
 import {
   EntityViewField,
@@ -18,6 +23,8 @@ import { useObjectTypeDetail } from './useObjectTypeDetail';
 export function ObjectTypeOverviewTab() {
   const { t } = useTranslation('ontology');
   const confirm = useConfirm();
+  /* What the graph holds that this type does not declare: a chart can only use a declared property. */
+  const [undeclared, setUndeclared] = useState<UndeclaredProperties | null>(null);
   const {
     objectType,
     relatedLinks,
@@ -120,6 +127,20 @@ export function ObjectTypeOverviewTab() {
           </span>
         ));
 
+  useEffect(() => {
+    let cancelled = false;
+    void fetchUndeclaredProperties(objectType.id)
+      .then((res) => {
+        if (!cancelled) setUndeclared(res);
+      })
+      .catch(() => {
+        if (!cancelled) setUndeclared(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [objectType.id]);
+
   return (
     <>
       <EntityViewHeader
@@ -149,6 +170,25 @@ export function ObjectTypeOverviewTab() {
         <EntityViewStat label={t('objectTypes.relatedActions')} value={relatedActionsValue} />
         <EntityViewStat label={t('objectTypes.relatedFunctions')} value={relatedFunctionsValue} />
       </EntityViewStats>
+      {undeclared && undeclared.missing.length > 0 ? (
+        <p className="object-type-undeclared">
+          {t('objectTypes.undeclared', { count: undeclared.missing.length })}
+          <code>{undeclared.missing.slice(0, 6).join(', ')}</code>
+          <button
+            type="button"
+            className="btn-link"
+            onClick={() => {
+              void declarePropertiesFromGraph(objectType.id).then(() => {
+                setUndeclared({ ...undeclared, declared: undeclared.in_graph, missing: [] });
+                toast.success(t('objectTypes.undeclaredDone'));
+                void reload();
+              });
+            }}
+          >
+            {t('objectTypes.undeclaredFix')}
+          </button>
+        </p>
+      ) : null}
       <EntityViewPanel title={t('objectTypes.general')} description={t('objectTypes.generalHint')}>
         <div className="entity-view__form">
           <EntityViewField label={t('objectTypes.name')}>

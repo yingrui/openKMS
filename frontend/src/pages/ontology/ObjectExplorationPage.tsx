@@ -5,9 +5,7 @@ import { toast } from 'sonner';
 import {
   fetchLinkTypes,
   fetchObjectType,
-  fetchObjectInstances,
   fetchObjectTypes,
-  type ObjectInstanceResponse,
   type ObjectTypeResponse,
   type LinkTypeResponse,
 } from '../../data/ontologyApi';
@@ -41,12 +39,13 @@ import { inlineInput } from './useInlineActions';
 import { ExplorationHeaderActions } from './ExplorationHeaderActions';
 import { layoutChoiceParts, layoutColumns, layoutPerspective } from './objectSetChartsModel';
 import { useColumnLayoutState } from './useColumnLayoutState';
+import { useExplorationRows } from './useExplorationRows';
 import { usePreviewRailOpen } from './usePreviewRailOpen';
 import { hasUnsavedLayout } from './unsavedLayout';
 import { useChartBoardActions } from './useChartBoardActions';
 import { ExplorationActionDialog } from './ExplorationActionDialog';
 import { useResolvedColumns } from './useResolvedColumns';
-import { PREVIEW_ROWS, useRowPaging } from './useRowPaging';
+import { useRowPaging } from './useRowPaging';
 import { useCompareRows } from './useCompareRows';
 import { useLayoutSaving } from './useLayoutSaving';
 import { useTableActions } from './useTableActions';
@@ -89,15 +88,11 @@ export function ObjectExplorationPage() {
   const sort = searchParams.get('sort') ?? '';
 
   const [objectType, setObjectType] = useState<ObjectTypeResponse | null>(null);
-  const [instances, setInstances] = useState<ObjectInstanceResponse[]>([]);
   /* How much of the set is on screen: a page size the reader chooses, plus the pages they asked for. */
   const { pageSize, setPageSize, rowLimit, loadMore } = useRowPaging();
-  const [total, setTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
-  const [rowsLoading, setRowsLoading] = useState(true);
   /* A refusal is not an empty set: a restricted model says why, and that reason has to stay on the page rather
      than fade out as a toast. */
-  const [rowsError, setRowsError] = useState<string | null>(null);
   /* The object search lives in the URL (`?q=`), so "find objects of this type matching X" is a linkable address —
      that is what the home page hands over when a query names an object rather than a type. */
   const search = searchParams.get('q') ?? '';
@@ -123,6 +118,16 @@ export function ObjectExplorationPage() {
   const perspective = parsePerspective(searchParams.get('p')) ?? defaultPerspective;
   /* Explore's rail has its own order: "which objects" is a different question from the table's. */
   const previewSort = searchParams.get('ps') ?? '';
+  const rows = useExplorationRows({
+    typeId,
+    search,
+    filters,
+    perspective,
+    sort,
+    previewSort,
+    rowLimit,
+  });
+  const { instances, total } = rows;
   /* Explore's results rail: put away while reading a set's shape, remembered next time. */
   const [railOpen, setRailOpen] = usePreviewRailOpen();
   /* `?o=<typeId>:<objectId>`: the object a reader opened — Back closes it. Memoised on the address: a fresh object
@@ -205,7 +210,7 @@ export function ObjectExplorationPage() {
   const setPreviewSort = (next: string) =>
     updateParams((params) => (next ? params.set('ps', next) : params.delete('ps')));
 
-  const { toggleRow, toggleAllRows } = useRowSelection(instances, setSelected);
+  const { toggleRow, toggleAllRows } = useRowSelection(rows.instances, setSelected);
 
   const toggleSort = (prop: string) => {
     const next = toggleSortTerm(sort, prop);
@@ -338,33 +343,6 @@ export function ObjectExplorationPage() {
     };
   }, [savedId, typeId]);
 
-  const loadRows = useCallback(async () => {
-    if (!typeId) return;
-    setRowsLoading(true);
-    setRowsError(null);
-    try {
-      /* One request answers both views: Explore needs twenty rows for its rail, Results a page of the table. */
-      const res = await fetchObjectInstances(typeId, {
-        search: search.trim() || undefined,
-        filters,
-        sort: (perspective === 'results' ? sort : previewSort) || undefined,
-        limit: perspective === 'results' ? rowLimit : PREVIEW_ROWS,
-      });
-      setInstances(res.items);
-      setTotal(res.total);
-    } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : t('objectSet.rowsFailed');
-      setInstances([]);
-      setTotal(null);
-      setRowsError(message);
-    } finally {
-      setRowsLoading(false);
-    }
-  }, [typeId, search, filters, perspective, previewSort, sort, rowLimit, t]);
-
-  useEffect(() => {
-    void loadRows();
-  }, [loadRows]);
 
   useEffect(() => {
     if (!savedId) {
@@ -535,7 +513,7 @@ export function ObjectExplorationPage() {
   const action = useObjectSetAction(({ name, succeeded }) => {
     outcome.capture(name, succeeded);
     setSelected(new Set());
-    void loadRows();
+    void rows.load();
   });
 
   const baseline = useCompareRows({ typeId, compareSet, search, limit: rowLimit });
@@ -614,7 +592,7 @@ export function ObjectExplorationPage() {
         options={chartOptions}
         labels={optionLabels}
         onFilters={setFilters}
-        rowsError={rowsError}
+        rowsError={rows.error}
       />
 
       {perspective === 'explore' ? (
@@ -650,7 +628,7 @@ export function ObjectExplorationPage() {
       {/* Explore shapes the set; Results reads and acts on its rows. One at a time, each with the whole screen. */}
       {perspective !== 'results' ? null : (
         <ExplorationResultsView
-          loading={rowsLoading}
+          loading={rows.loading}
           instances={instances}
           rowsEmpty={t('objectSet.rowsEmpty')}
           header={{ total, properties, sort, onSort: toggleSort, baseline }}

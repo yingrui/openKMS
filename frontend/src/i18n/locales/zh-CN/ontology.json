@@ -1108,7 +1108,10 @@
     "hiddenHint": "不在首页、分组和搜索结果里列出。直接链接仍可打开——这是策展，不是权限。",
     "searchProperties": "额外参与搜索",
     "searchPropertiesHint": "逗号分隔。显示属性和主键始终会被搜索。",
-    "searchPropertiesPlaceholder": "city, region"
+    "searchPropertiesPlaceholder": "city, region",
+    "undeclared": "图里有 {{count}} 个属性没有声明：",
+    "undeclaredFix": "补齐声明",
+    "undeclaredDone": "已把图里的属性补进声明"
   },
   "linkTypes": {
     "title": "链接类型",

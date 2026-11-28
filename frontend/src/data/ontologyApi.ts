@@ -276,6 +276,31 @@ export async function searchObjects(body: {
   return response.items;
 }
 
+export interface UndeclaredProperties {
+  declared: string[];
+  in_graph: string[];
+  /** In the graph, not declared — a chart cannot use them. */
+  missing: string[];
+}
+
+export async function fetchUndeclaredProperties(
+  objectTypeId: string
+): Promise<UndeclaredProperties> {
+  return request<UndeclaredProperties>(
+    `/api/object-types/${objectTypeId}/properties/from-graph`
+  );
+}
+
+/** Append the properties the graph holds to this type's declarations. Never removes. */
+export async function declarePropertiesFromGraph(
+  objectTypeId: string
+): Promise<ObjectTypeResponse> {
+  return request<ObjectTypeResponse>(
+    `/api/object-types/${objectTypeId}/properties/from-graph`,
+    { method: 'POST' }
+  );
+}
+
 export async function fetchObject(
   objectTypeId: string,
   objectId: string

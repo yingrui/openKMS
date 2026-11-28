@@ -1,0 +1,105 @@
+"""The Cypher these store functions build, checked without a graph.
+
+A missing `)` produced `Invalid input '-': expected ')' or 'WHERE'` from Neo4j at request time — the unit tests around it
+never noticed, because they test the *shape of the answer*, not the query. These run the real functions against a fake
+driver and look at the statement they hand it.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from app.services.ontology.object_neo4j_store import clear_exclusive_flag, neighbours_of_object
+
+
+class FakeResult:
+    def __init__(self, records: list[dict[str, Any]]) -> None:
+        self._records = records
+
+    def __iter__(self):
+        return iter(self._records)
+
+    def single(self):
+        return self._records[0] if self._records else None
+
+
+class FakeSession:
+    def __init__(self, records: list[dict[str, Any]]) -> None:
+        self.records = records
+        self.calls: list[tuple[str, dict[str, Any]]] = []
+
+    def __enter__(self) -> "FakeSession":
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def run(self, cypher: str, **params: Any) -> FakeResult:
+        self.calls.append((cypher, params))
+        return FakeResult(self.records)
+
+
+class FakeDriver:
+    def __init__(self, records: list[dict[str, Any]] | None = None) -> None:
+        self.inner = FakeSession(records or [])
+
+    def session(self) -> FakeSession:
+        return self.inner
+
+
+def _balanced(cypher: str) -> bool:
+    depth = 0
+    for char in cypher:
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth < 0:
+                return False
+    return depth == 0
+
+
+def test_a_neighbour_query_closes_its_node_pattern():
+    """`MATCH (n:Label {`id`: $k0}` with no `)` is what broke this in production."""
+    driver = FakeDriver([{"m": {"id": "d1", "name": "广州恒昌商贸"}}])
+
+    found = neighbours_of_object(
+        driver, "AllocLine", ["id"], ["l1"], {("LINE_OF_DISTRIBUTOR", "out", "Distributor"): 3}
+    )
+
+    cypher, params = driver.inner.calls[0]
+    assert _balanced(cypher), cypher
+    assert "MATCH (n:AllocLine {`id`: $k0})" in cypher
+    assert "LIMIT $limit" in cypher
+    assert params["k0"] == "l1"
+    # One more than shown, so the caller can say "and more" without counting.
+    assert params["limit"] == 4
+    assert found[("LINE_OF_DISTRIBUTOR", "out", "Distributor")] == [
+        {"id": "d1", "name": "广州恒昌商贸"}
+    ]
+
+
+def test_a_neighbour_query_points_the_arrow_the_way_the_link_does():
+    driver = FakeDriver([])
+
+    neighbours_of_object(driver, "Stock", ["id"], ["s1"], {("OF_PORTFOLIO", "in", "Portfolio"): 2})
+
+    cypher, _params = driver.inner.calls[0]
+    assert "<-[:OF_PORTFOLIO]-(m:Portfolio)" in cypher
+
+
+def test_clearing_an_exclusive_flag_leaves_the_object_it_is_setting_alone():
+    driver = FakeDriver([{"cleared": 2}])
+
+    cleared = clear_exclusive_flag(
+        driver, "AllocationScenario", ["id"], ["sc-1"], "is_selected", {"cycle": "2026-W46"}
+    )
+
+    cypher, params = driver.inner.calls[0]
+    assert _balanced(cypher), cypher
+    assert "SET n.`is_selected` = false" in cypher
+    # The object being set must not be caught by its own clear.
+    assert "NOT (n.`id` = $k0)" in cypher
+    assert "n.`cycle` = $w0" in cypher
+    assert params == {"k0": "sc-1", "w0": "2026-W46"}
+    assert cleared == 2

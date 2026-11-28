@@ -128,6 +128,27 @@
   color: var(--color-text);
 }
 
+/* "The graph holds more than this type declares": a chart can only use a declared property, so this is a warning
+   about what the type cannot do, with the one action that fixes it. */
+.object-type-undeclared {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid var(--color-warning);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-subtle);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+
+  code {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+}
+
 /* Two small fields that belong together (a property and its group): one row, not two stacked labels. */
 .object-type-create-wizard__pair {
   display: grid;
