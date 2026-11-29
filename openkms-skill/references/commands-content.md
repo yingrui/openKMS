@@ -37,6 +37,7 @@ Prefix every invocation with `python scripts/cli.py` (or the project-agent path 
 | Glossaries / terms / export | `glossaries list` · `glossaries get --id GL_ID` · `glossaries terms list --glossary-id GL_ID [--search "…"]` · `glossaries terms get …` · `glossaries export --glossary-id GL_ID` |
 | Knowledge map tree / links | `knowledge-map nodes tree` · `knowledge-map resource-links list` |
 | Comments | `comments list --resource-type document --resource-id ID` |
+| Ask a workforce agent headlessly | `workforce agents ask --agent-id ID --kb-id KB --question "…" --credential <agent credential>` (or `OPENKMS_WORKFORCE_AGENT_CREDENTIAL`). **Service-only route:** a personal API key or a session is refused — create the credential under the agent's Credentials tab |
 | Media list | `media list [--channel-id ID]` |
 | Evaluation metadata / items / runs | `evaluations get --id EV_ID` · `evaluations items list --id EV_ID` · `evaluations runs list --evaluation-id EV_ID` · `evaluations runs get …` · `evaluations runs compare …` |
 
@@ -51,6 +52,7 @@ Prefix every invocation with `python scripts/cli.py` (or the project-agent path 
 | Put markdown / export zip | `documents put-markdown --id DOC --file ./x.md --yes` · `documents export --id DOC --out ./doc.zip --yes` |
 | Create / update / delete article channel | `article-channels create --name "…" --yes` · `article-channels update --id AC_ID … --yes` · `article-channels delete --id AC_ID --yes` |
 | Create / edit / delete article · from URL | `articles create --channel-id ID --name "…" --markdown-file ./x.md --yes` · `articles put-markdown --id ART_ID --file ./x.md --yes` · `articles delete --id ART_ID --yes` · `articles from-url --channel-id ID --url … --yes` |
+| Rename / re-file an article | `articles update --id ART_ID --name "新名字" --yes` (also `--slug`, `--channel-id` to move). Prefer this over delete + create: the id, `created_at` and inbound references survive |
 | Attach a file to an article | `articles attachments upload --id ART_ID --file ./deck.html --yes` (any content type; `attachments delete --id ART_ID --attachment-id ATT_ID --yes`) |
 | Run content review | `articles review run --id ART_ID --yes` |
 | Article lineage | `articles relationships create\|delete … --yes` |

@@ -17,7 +17,8 @@ The skill covers **read + write** for every major resource. Top-level groups:
 | `ping` | identity / API-key smoke test | — |
 | `search` | global cross-resource (documents/articles/wiki/KB) | — |
 | `documents` | `list`, `get`, `markdown`, **`relationships list`**, versions | `upload`, `put-markdown`, `put-metadata`, `export`, versions create/restore, lifecycle, relationships |
-| `articles` | `list`, `get`, `markdown`, reviews, relationships | `create`, `from-url`, review run, relationships |
+| `workforce agents ask` | one question as the agent (needs the agent's own credential) |
+| `articles` | `list`, `get`, `markdown`, reviews, relationships | `create`, `update`, `from-url`, review run, relationships |
 | `wiki` | `list-pages`, `get-page`, semantic-matches, files list | `put-page`, files delete |
 | `wiki-spaces` | `list`, `get`, documents list | `create`, `update`, `semantic-index`, documents link/unlink |
 | `document-channels` / `article-channels` | `list` | `create`, `update` (article: review fields) |
@@ -47,7 +48,7 @@ The skill covers **read + write** for every major resource. Top-level groups:
 | `chamber` | `list`, `get` | `create`, `patch`, `publish`, `delete` (hosted Kubernetes Services) |
 | `kubernetes` | clusters list/get, namespaces, deployments, pods, services, logs | `apply`, `delete` (allowlisted kinds; kubeconfig never downloaded) |
 
-> **Mutation safety.** Every **write** subcommand (channels, `documents upload`, **`documents lifecycle patch`**, **`documents relationships create|delete`**, `articles create`/`from-url`, **`articles relationships create|delete`**, `wiki put-page`, **`wiki files delete`**, `wiki-spaces documents link|unlink`, **`knowledge-bases index`**, **`knowledge-bases wiki-spaces reindex`**, **`knowledge-bases faqs`**, **`glossaries`** and **`glossaries terms`**, **`knowledge-map`** nodes and resource-links, evaluation `create`/`update`/`run` and **`evaluations items` add/update/delete**, and ontology objects/links) uses the same gate: `--yes`/`-y`, `--dry-run`, interactive `Proceed?`, or **exit 2 on non-TTY without `--yes`** so agents opt in deliberately.
+> **Mutation safety.** Every **write** subcommand (channels, `documents upload`, **`documents lifecycle patch`**, **`documents relationships create|delete`**, `articles create`/`update`/`from-url`, **`articles relationships create|delete`**, `wiki put-page`, **`wiki files delete`**, `wiki-spaces documents link|unlink`, **`knowledge-bases index`**, **`knowledge-bases wiki-spaces reindex`**, **`knowledge-bases faqs`**, **`glossaries`** and **`glossaries terms`**, **`knowledge-map`** nodes and resource-links, evaluation `create`/`update`/`run` and **`evaluations items` add/update/delete**, and ontology objects/links) uses the same gate: `--yes`/`-y`, `--dry-run`, interactive `Proceed?`, or **exit 2 on non-TTY without `--yes`** so agents opt in deliberately.
 
 ## Quick examples
 

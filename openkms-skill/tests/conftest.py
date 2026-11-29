@@ -55,11 +55,13 @@ def mock_api(monkeypatch):
 
     transport = httpx.MockTransport(handler)
 
-    def fake_client() -> httpx.Client:
+    def fake_client(*, bearer: str | None = None, timeout: float = 10.0) -> httpx.Client:
+        # `bearer` lets a command authenticate as someone else (a workforce agent presents its own
+        # credential, not the personal API key). Tests assert on the header to catch a mix-up.
         return httpx.Client(
             base_url="http://test.local",
-            headers={"Authorization": "Bearer okms.test.secret"},
-            timeout=10.0,
+            headers={"Authorization": f"Bearer {bearer or 'okms.test.secret'}"},
+            timeout=timeout,
             transport=transport,
         )
 

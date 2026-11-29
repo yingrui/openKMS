@@ -126,6 +126,30 @@ def cmd_markdown(ns: argparse.Namespace) -> None:
     write_or_print(md, ns.out or None)
 
 
+def cmd_update(ns: argparse.Namespace) -> None:
+    """Rename / re-file an article (PATCH /api/articles/{id}).
+
+    Renaming used to mean delete + create, which lost the id, the created_at and every
+    reference that pointed at the row. This is the same edit without that cost.
+    """
+    fields: dict[str, Any] = {}
+    if ns.name is not None:
+        fields["name"] = ns.name
+    if ns.slug is not None:
+        fields["slug"] = ns.slug
+    if ns.channel_id is not None:
+        fields["channel_id"] = ns.channel_id
+    if not fields:
+        print("articles update: pass at least one of --name / --slug / --channel-id", file=sys.stderr)
+        sys.exit(2)
+    path = f"/api/articles/{ns.id}"
+    confirm_or_abort("update article", "PATCH", path, fields, ns.yes, ns.dry_run)
+    with client() as s:
+        r = s.patch(path, json=fields)
+    r.raise_for_status()
+    print_json(r.json())
+
+
 def cmd_put_markdown(ns: argparse.Namespace) -> None:
     if ns.file:
         markdown = pathlib.Path(ns.file).read_text(encoding="utf-8")
@@ -311,6 +335,17 @@ def add_subparser(sub) -> None:
     ls.add_argument("--limit", type=int, default=0)
     ls.add_argument("--offset", type=int, default=0)
     ls.set_defaults(fn=cmd_list)
+
+    up = sp.add_parser(
+        "update",
+        help="Rename / re-file an article (PATCH /api/articles/{id}) — id and created_at survive",
+    )
+    up.add_argument("--id", required=True, help="article UUID")
+    up.add_argument("--name", default=None, help="new display name")
+    up.add_argument("--slug", default=None)
+    up.add_argument("--channel-id", default=None, help="move to another article channel")
+    add_write_flags(up)
+    up.set_defaults(fn=cmd_update)
 
     dl = sp.add_parser("delete", help="Delete an article (DELETE /api/articles/{id})")
     dl.add_argument("--id", required=True)

@@ -241,3 +241,31 @@ def test_articles_put_markdown_requires_content(mock_api):
 
     with pytest.raises(SystemExit):
         cmd_put_markdown(argparse.Namespace(id="a1", file="", markdown=None, yes=True, dry_run=False))
+
+
+def test_articles_update_sends_only_the_given_fields(mock_api):
+    """改名不该重发正文，也不该丢掉 id —— 这正是 delete + create 做不到的。"""
+    recorded, responses = mock_api
+    responses[("PATCH", "/api/articles/a1")] = (200, {"id": "a1", "name": "新名字"})
+
+    from openkms.commands.articles import cmd_update
+
+    cmd_update(
+        argparse.Namespace(
+            id="a1", name="新名字", slug=None, channel_id=None, yes=True, dry_run=False
+        )
+    )
+    body = json.loads(recorded[-1].content)
+    assert body == {"name": "新名字"}
+
+
+def test_articles_update_requires_a_field(mock_api):
+    from openkms.commands.articles import cmd_update
+
+    with pytest.raises(SystemExit) as exc:
+        cmd_update(
+            argparse.Namespace(
+                id="a1", name=None, slug=None, channel_id=None, yes=True, dry_run=False
+            )
+        )
+    assert exc.value.code == 2

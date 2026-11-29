@@ -6,6 +6,7 @@ surface the first time an agent ran the command against a live server.
 from __future__ import annotations
 
 import argparse
+import json
 
 import pytest
 
@@ -128,3 +129,30 @@ def test_a_write_without_yes_and_without_a_tty_exits_2(mock_api, monkeypatch):
         cmd_agents_pause(_ns(id="wf-1", yes=False))
     assert raised.value.code == 2
     assert len(recorded) == before
+
+
+def test_agents_ask_uses_the_agent_credential_not_the_api_key(mock_api):
+    """The ask route is service-only: it must carry the agent's token, not the personal key."""
+    recorded, responses = mock_api
+    responses[("POST", "/api/workforce/agents/a1/ask")] = (200, {"answer": "ok", "kb_id": "k1"})
+
+    from openkms.commands.workforce import cmd_agents_ask
+
+    cmd_agents_ask(
+        argparse.Namespace(
+            agent_id="a1", kb_id="k1", question="为什么", credential="agent-cred", session_id=""
+        )
+    )
+    req = recorded[-1]
+    assert req.headers["Authorization"] == "Bearer agent-cred"
+    assert json.loads(req.content) == {"question": "为什么", "kb_id": "k1"}
+
+
+def test_agents_ask_without_credential_exits_2(mock_api):
+    from openkms.commands.workforce import cmd_agents_ask
+
+    with pytest.raises(SystemExit) as exc:
+        cmd_agents_ask(
+            argparse.Namespace(agent_id="a1", kb_id="k1", question="q", credential="", session_id="")
+        )
+    assert exc.value.code == 2

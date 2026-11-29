@@ -11,6 +11,8 @@ configuration one.
 from __future__ import annotations
 
 import argparse
+import sys
+from typing import Any
 
 from .._confirm import add_write_flags, confirm_or_abort
 from ..client import client
@@ -27,6 +29,35 @@ def _list_params(ns: argparse.Namespace, pairs: tuple[tuple[str, str], ...]) -> 
 
 
 # --- agents ---
+
+
+def cmd_agents_ask(ns: argparse.Namespace) -> None:
+    """One question, one bound knowledge source, answered as the agent.
+
+    Authenticates as the **agent**, not as you: the endpoint takes an agent credential, and a
+    session is deliberately not a substitute. Create one under the agent's Credentials tab and
+    pass it with --credential, or set OPENKMS_WORKFORCE_AGENT_CREDENTIAL.
+    """
+    import os
+
+    credential = (ns.credential or os.environ.get("OPENKMS_WORKFORCE_AGENT_CREDENTIAL") or "").strip()
+    if not credential:
+        print(
+            "workforce agents ask: needs the agent's credential.\n"
+            "  Workforce → the agent → Credentials → create one, then pass --credential "
+            "or set OPENKMS_WORKFORCE_AGENT_CREDENTIAL.\n"
+            "  (A personal API key or a browser session will not work here: the route is service-only.)",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+    body: dict[str, Any] = {"question": ns.question, "kb_id": ns.kb_id}
+    if ns.session_id:
+        body["session_id"] = ns.session_id
+    path = f"/api/workforce/agents/{ns.agent_id}/ask"
+    with client(bearer=credential) as s:
+        r = s.post(path, json=body)
+    r.raise_for_status()
+    print_json(r.json())
 
 
 def cmd_agents_list(ns: argparse.Namespace) -> None:
@@ -207,6 +238,17 @@ def add_subparser(sub) -> None:
         sp.add_argument("--id", required=True)
         add_write_flags(sp)
         sp.set_defaults(fn=fn)
+
+    ask = agents.add_parser(
+        "ask",
+        help="Ask one question as the agent (POST /api/workforce/agents/{id}/ask; needs an agent credential)",
+    )
+    ask.add_argument("--agent-id", required=True)
+    ask.add_argument("--kb-id", required=True, help="which bound knowledge source answers")
+    ask.add_argument("--question", required=True)
+    ask.add_argument("--credential", default="", help="agent credential (or OPENKMS_WORKFORCE_AGENT_CREDENTIAL)")
+    ask.add_argument("--session-id", default="")
+    ask.set_defaults(fn=cmd_agents_ask)
 
     usage = wf.add_parser("usage", help="GET /api/workforce/operations/usage — calls, failures, votes")
     usage.set_defaults(fn=cmd_usage)
