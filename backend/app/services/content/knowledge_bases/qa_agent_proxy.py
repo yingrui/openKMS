@@ -119,16 +119,27 @@ async def ask_agent_body_for_kb(db: Any, *, kb: KnowledgeBase, **kwargs: Any) ->
     knowledge base's copy) is what makes the agent the single source: editing the agent changes the
     knowledge base's answers, and the legacy Agent tab writes through to the same row.
     """
-    from app.services.workforce.agent_config import agent_tools_for, runtime_config
+    from app.services.workforce.agent_config import (
+        agent_tools_for,
+        runtime_config,
+        web_search_connector_id,
+    )
     from app.services.workforce.read import default_agent_for_kb
 
     agent = await default_agent_for_kb(db, kb.id)
+    # The connector is part of the same agent half as the ledger. Without it the agent receives `web_search: all` and no
+    # provider to answer with, so its tool refuses — which is how a knowledge base's own Q&A lost web search while the
+    # agent's own chat page kept it: only the latter forwarded this field.
+    resolved = dict(kwargs)
+    resolved.setdefault(
+        "web_search_connector_id", web_search_connector_id(agent) if agent is not None else None
+    )
     return ask_agent_body(
         kb=kb,
         agent_tools=agent_tools_for(agent) if agent is not None else _kb_tools(kb),
         agent_config=runtime_config(kb, agent),
         data_scope=await data_scope_for_agent(db, agent),
-        **kwargs,
+        **resolved,
     )
 
 

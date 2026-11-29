@@ -1,5 +1,6 @@
 """qa-agent URL + tool-ledger forwarding helpers."""
 
+import asyncio
 from types import SimpleNamespace
 
 from app.services.content.knowledge_bases.qa_agent_proxy import (
@@ -83,3 +84,59 @@ def test_every_field_the_agent_reports_survives_the_proxy():
     source = inspect.getsource(__import__("app.api.knowledge_bases_search", fromlist=["x"]).ask_question)
     for field in known - {"answer", "sources"}:
         assert f"{field}=" in source or f'"{field}"' in source, f"proxy does not forward {field}"
+
+
+def test_a_knowledge_base_forwarding_an_agent_also_forwards_its_search_connector(monkeypatch):
+    """The ledger said `web_search: all` and the body carried no connector, so the tool answered "not configured".
+
+    A KB's own Q&A resolves its workforce agent here; the agent's chat page built its body elsewhere and did forward this
+    field, so the same agent could search from one screen and not from the other.
+    """
+    import app.services.workforce.read as wf_read
+    from app.services.content.knowledge_bases import qa_agent_proxy as proxy
+
+    agent = SimpleNamespace(
+        id="a1", agent_config=None, agent_tools={"web_search": "all"}, web_search_connector_id="conn-1"
+    )
+    monkeypatch.setattr(wf_read, "default_agent_for_kb", _async(lambda *_: agent))
+    monkeypatch.setattr(proxy, "data_scope_for_agent", _async(lambda *_: {}))
+
+    kb = SimpleNamespace(id="kb-1", agent_skills=["catalog"], agent_config=None)
+    body = asyncio.run(
+        proxy.ask_agent_body_for_kb(
+            db=SimpleNamespace(),
+            kb=kb,
+            question="q",
+            conversation_history=[],
+            access_token="t",
+        )
+    )
+    assert body["agent_tools"] == {"web_search": "all"}
+    assert body["web_search_connector_id"] == "conn-1"
+
+
+def test_an_agent_with_no_connector_does_not_invent_one(monkeypatch):
+    """Enabling the capability before binding a connector is a configuration to finish, not a reason to guess."""
+    import app.services.workforce.read as wf_read
+    from app.services.content.knowledge_bases import qa_agent_proxy as proxy
+
+    agent = SimpleNamespace(
+        id="a1", agent_config=None, agent_tools={"web_search": "all"}, web_search_connector_id=None
+    )
+    monkeypatch.setattr(wf_read, "default_agent_for_kb", _async(lambda *_: agent))
+    monkeypatch.setattr(proxy, "data_scope_for_agent", _async(lambda *_: {}))
+
+    kb = SimpleNamespace(id="kb-1", agent_skills=["catalog"], agent_config=None)
+    body = asyncio.run(
+        proxy.ask_agent_body_for_kb(
+            db=SimpleNamespace(), kb=kb, question="q", conversation_history=[], access_token="t"
+        )
+    )
+    assert "web_search_connector_id" not in body
+
+
+def _async(fn):
+    async def wrapper(*args, **kwargs):
+        return fn(*args, **kwargs)
+
+    return wrapper
