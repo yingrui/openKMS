@@ -1126,7 +1126,9 @@ async def ensure_default_agent(
         owner_sub=owner_sub,
         owner_name=owner_name,
         status=AGENT_STATUS_ACTIVE,
-        agent_skills=kb.agent_skills,
+        # kb.agent_skills 是 Agent Project 注册表的 id 列表（list[str]），
+        # installed_skills 是 Workforce 注册表的 {skill_id: version}，两者不通。
+        # 行为由 agent_config 继承；技能在 Workforce 里安装。
         agent_config=agent_config_payload(kb.agent_config),
         origin_knowledge_base_id=kb.id,
     )
