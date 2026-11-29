@@ -29,6 +29,7 @@ from app.database import get_db
 from app.models.agent_models import AgentConversation, AgentMessage
 from app.models.evaluation import Evaluation
 from app.models.knowledge_base import KnowledgeBase
+from app.services.content.knowledge_bases.qa_agent_proxy import resolve_agent_url
 from app.schemas.agent import AgentConversationResponse, AgentMessageListResponse, AgentMessagePostResponse
 from app.services.runtime.agent.shared import new_id
 from app.services.identity.acl.data_resource_policy import knowledge_base_visible
@@ -106,7 +107,7 @@ async def create_eval_agent_conversation(
     _ = ev
     sub = get_jwt_sub(request)
     kb = await _kb_for_evaluation(request, db, ev)
-    if not kb.agent_url:
+    if not resolve_agent_url(kb):
         raise HTTPException(
             status_code=400,
             detail="Configure a QA agent URL on the evaluation's knowledge base to use assistant chat.",
@@ -255,7 +256,7 @@ async def post_eval_agent_message(
     _ = ev
     kb = await _kb_for_evaluation(request, db, ev)
     kb_id = ev.knowledge_base_id
-    if not kb.agent_url:
+    if not resolve_agent_url(kb):
         raise HTTPException(status_code=400, detail="No agent URL configured for this knowledge base")
 
     c = await _get_eval_conversation(db, conversation_id, get_jwt_sub(request), evaluation_id)

@@ -262,7 +262,9 @@ class Settings(BaseSettings):
     worker_basic_user: str = Field(default="", validation_alias="OPENKMS_WORKER_BASIC_USER")
     worker_basic_password: str = Field(default="", validation_alias="OPENKMS_WORKER_BASIC_PASSWORD")
     qa_agent_url: str | None = Field(
-        default=None,
+        # qa-agent is part of the stack (docker-compose service, dev.sh), so it has a default like
+        # the ontology function service. A knowledge base that names its own ``agent_url`` still wins.
+        default="http://127.0.0.1:8103",
         validation_alias="OPENKMS_QA_AGENT_URL",
         description=(
             "Default qa-agent base URL for workforce agents. A knowledge base that names its own "

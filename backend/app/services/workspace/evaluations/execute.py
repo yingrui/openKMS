@@ -298,15 +298,17 @@ async def run_qa_answer_evaluation(
     should_abort: Callable[[], bool] | None = None,
 ) -> list[dict[str, Any]]:
     """Call KB QA agent per item; judge answer vs expected."""
-    if not kb.agent_url:
+    from app.services.content.knowledge_bases.qa_agent_proxy import resolve_agent_url
+
+    if not resolve_agent_url(kb):
         raise HTTPException(
             status_code=400,
             detail="No agent URL configured for this knowledge base. QA evaluation requires KB agent_url.",
         )
 
-    from app.services.content.knowledge_bases.qa_agent_proxy import agent_kb_path
+    from app.services.content.knowledge_bases.qa_agent_proxy import resolve_agent_url, agent_kb_path
 
-    ask_url = agent_kb_path(kb.agent_url, kb.id, "ask")
+    ask_url = agent_kb_path(resolve_agent_url(kb) or "", kb.id, "ask")
 
     async with httpx.AsyncClient(timeout=120.0) as client:
 
@@ -416,15 +418,17 @@ async def run_data_query_evaluation(
     model's fields. No shape comparison happens here: "does this column name appear" is not the question, and it rejects
     correct SQL that happens to be spelled differently.
     """
-    if not kb.agent_url:
+    from app.services.content.knowledge_bases.qa_agent_proxy import resolve_agent_url
+
+    if not resolve_agent_url(kb):
         raise HTTPException(
             status_code=400,
             detail="No agent URL configured for this knowledge base. Data-query evaluation requires KB agent_url.",
         )
 
-    from app.services.content.knowledge_bases.qa_agent_proxy import agent_kb_path
+    from app.services.content.knowledge_bases.qa_agent_proxy import resolve_agent_url, agent_kb_path
 
-    ask_url = agent_kb_path(kb.agent_url, kb.id, "ask")
+    ask_url = agent_kb_path(resolve_agent_url(kb) or "", kb.id, "ask")
     # The semantic model belongs to the evaluation, not to the knowledge base: a KB can hold several data sets.
     evaluation = await db.get(Evaluation, evaluation_id)
     schema = await _semantic_model_schema(db, evaluation.semantic_model_id if evaluation else None)

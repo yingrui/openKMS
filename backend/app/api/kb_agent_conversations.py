@@ -16,6 +16,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import delete, func, select
+
+from app.services.content.knowledge_bases.qa_agent_proxy import resolve_agent_url
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.services.platform.boundaries import boundary
@@ -138,14 +140,16 @@ async def _run_kb_ask_non_stream(
     token: str,
     session_id: str | None,
 ) -> tuple[str, list[SearchResult]]:
-    if not kb.agent_url:
-        raise HTTPException(status_code=400, detail="No agent URL configured for this knowledge base")
     from app.services.content.knowledge_bases.qa_agent_proxy import (
         agent_kb_path,
         ask_agent_body_for_kb,
     )
 
-    url = agent_kb_path(kb.agent_url, kb_id, "ask")
+    # Resolve through the deployment default, not the KB column: a KB that names no agent still has one.
+    agent_url = resolve_agent_url(kb)
+    if not agent_url:
+        raise HTTPException(status_code=400, detail="qa-agent URL is not configured: set OPENKMS_QA_AGENT_URL (or the knowledge base's agent_url)")
+    url = agent_kb_path(agent_url, kb_id, "ask")
     try:
         async with httpx.AsyncClient(timeout=120.0) as client:
             resp = await client.post(
@@ -202,8 +206,9 @@ async def _ndjson_kb_qa_stream_persist(
     user_out = _msg_to_out(user_m)
     yield _ndjson_line({"type": "user", "message": user_out.model_dump(mode="json")})
 
-    if not kb.agent_url:
-        err = "No agent URL configured for this knowledge base"
+    url_base = resolve_agent_url(kb)
+    if not url_base:
+        err = "qa-agent URL is not configured: set OPENKMS_QA_AGENT_URL (or the knowledge base's agent_url)"
         asst_m = AgentMessage(
             id=new_id(),
             conversation_id=c.id,
@@ -228,7 +233,7 @@ async def _ndjson_kb_qa_stream_persist(
         ask_agent_body_for_kb,
     )
 
-    stream_url = agent_kb_path(kb.agent_url, kb_id, "ask/stream")
+    stream_url = agent_kb_path(url_base, kb_id, "ask/stream")
     stream_payload = await ask_agent_body_for_kb(
         db,
         kb=kb,
@@ -615,8 +620,8 @@ def build_kb_conversation_router(surface: str, path_segment: str) -> APIRouter:
         db: AsyncSession = Depends(get_db),
     ):
         c = await _get_kb_conversation(db, conversation_id, get_jwt_sub(request), kb_id, surface)
-        if not kb.agent_url:
-            raise HTTPException(status_code=400, detail="No agent URL configured for this knowledge base")
+        if not resolve_agent_url(kb):
+            raise HTTPException(status_code=400, detail="qa-agent URL is not configured: set OPENKMS_QA_AGENT_URL (or the knowledge base's agent_url)")
 
         r = await db.execute(
             select(AgentMessage)
@@ -685,7 +690,6 @@ def build_kb_conversation_router(surface: str, path_segment: str) -> APIRouter:
         return AgentMessagePostResponse(message=_msg_to_out(user_m), assistant=_msg_to_out(asst_m))
 
     return router
-
 
 router = build_kb_conversation_router("knowledge_base", "agent-conversations")
 faq_router = build_kb_conversation_router("kb_faq", "faq-assist-conversations")

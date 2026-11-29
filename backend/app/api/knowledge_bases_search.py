@@ -109,7 +109,7 @@ async def ask_question(
 ):
     """Forward question to the configured QA agent service."""
     if not resolve_agent_url(kb):
-        raise HTTPException(status_code=400, detail="No agent URL configured for this knowledge base")
+        raise HTTPException(status_code=400, detail="qa-agent URL is not configured: set OPENKMS_QA_AGENT_URL (or the knowledge base's agent_url)")
 
     from app.services.content.knowledge_bases.qa_agent_proxy import (
         agent_error,
@@ -168,7 +168,7 @@ async def list_qa_session_files(
     is not where a user's access to a knowledge base is decided.
     """
     if not resolve_agent_url(kb):
-        raise HTTPException(status_code=400, detail="No agent URL configured for this knowledge base")
+        raise HTTPException(status_code=400, detail="qa-agent URL is not configured: set OPENKMS_QA_AGENT_URL (or the knowledge base's agent_url)")
     from app.services.content.knowledge_bases.qa_agent_proxy import agent_kb_path
 
     url = agent_kb_path(resolve_agent_url(kb) or "", kb_id, f"sessions/{session_id}/files")
@@ -192,7 +192,7 @@ async def download_qa_session_file(
 ):
     """One artifact as bytes. The agent serves it; this decides whether the caller may have it."""
     if not resolve_agent_url(kb):
-        raise HTTPException(status_code=400, detail="No agent URL configured for this knowledge base")
+        raise HTTPException(status_code=400, detail="qa-agent URL is not configured: set OPENKMS_QA_AGENT_URL (or the knowledge base's agent_url)")
     from app.services.content.knowledge_bases.qa_agent_proxy import agent_kb_path
 
     url = agent_kb_path(
@@ -227,7 +227,7 @@ async def ask_question_stream(
 ):
     """Proxy streaming NDJSON from the QA agent (delta lines, then done)."""
     if not resolve_agent_url(kb):
-        raise HTTPException(status_code=400, detail="No agent URL configured for this knowledge base")
+        raise HTTPException(status_code=400, detail="qa-agent URL is not configured: set OPENKMS_QA_AGENT_URL (or the knowledge base's agent_url)")
 
     from app.services.content.knowledge_bases.qa_agent_proxy import (
         agent_kb_path,
