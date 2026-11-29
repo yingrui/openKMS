@@ -57,7 +57,6 @@
   "probe_unknown": "状态检查没拿到结果。",
   "probeUnknownSoft": "状态检查没有结果，已直接加载应用。",
   "openInNewTab": "在新标签页打开",
-  "wsHint": "需要 WebSocket 的实时功能不经过代理；这类应用请用右上角“在新标签页打开”。",
   "readOnlyHint": "修改这个应用需要 ontology:write 权限。",
   "registerAction": "注册应用",
   "registerTitle": "注册应用",

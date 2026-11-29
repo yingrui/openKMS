@@ -21,7 +21,9 @@
 - 运行：`/chamber/{id}` → iframe → `…/api/chamber/apps/{id}/proxy/`
 - 设置（Service 绑定）：`/chamber/{id}/settings`
 
-旧路径 `/apps` 与 `/app-builder` 会重定向到这里。不代理 WebSocket。资源宜用相对路径或 URL 子路径。
+旧路径 `/apps` 与 `/app-builder` 会重定向到这里。资源宜用相对路径或 URL 子路径。
+
+**深链接与 WebSocket：** iframe 内的路由不会进入地址栏，因此刷新、分享、后退都回到应用根路径；WebSocket 完全不代理。运行页右上角的 **在新标签页打开**（↗）两者都能解决：真实标签页自带 URL，也能建立长连接。iframe 下方不再常驻说明——对没有这个问题的应用是噪音，而解决它的按钮就在一键之外。
 
 ## 决策中心身份请求头 {#chamber-identity-headers}
 

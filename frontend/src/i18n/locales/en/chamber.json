@@ -57,7 +57,6 @@
   "probe_unknown": "The status check failed before it got an answer.",
   "probeUnknownSoft": "The status check did not finish; the app was loaded anyway.",
   "openInNewTab": "Open in a new tab",
-  "wsHint": "Live features that need a WebSocket are not proxied here — use “Open in a new tab” for those.",
   "readOnlyHint": "Changing this app needs the ontology:write permission.",
   "registerAction": "Register an app",
   "registerTitle": "Register an app",

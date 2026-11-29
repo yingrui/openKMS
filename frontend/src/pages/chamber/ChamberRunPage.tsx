@@ -318,9 +318,6 @@ export function ChamberRunPage() {
           )
         }
       />
-      {!fullscreen && probe.kind !== 'failed' ? (
-        <p className="chamber-page__frame-hint">{t('wsHint')}</p>
-      ) : null}
     </div>
   );
 }
