@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  GRAPH_KEY,
+  pageTabKeys,
+  tabAfterClose,
+  tabKeyForPage,
+  withOpenTab,
+} from './wikiTabs';
 import { Link, useNavigate, useParams, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Network, Save, Settings, X } from 'lucide-react';
@@ -10,28 +17,6 @@ import { WikiPagePanel, type WikiPagePanelHandle } from './WikiPagePanel';
 import { ContentCommentsShell } from '../../components/comments/ContentCommentsShell';
 import './WikiPageEditor.scss';
 import './WikiWorkspace.scss';
-
-const GRAPH_KEY = 'graph';
-
-function tabKeyForPage(pageId: string): string {
-  return `page:${pageId}`;
-}
-
-/** Page tab keys left → right: newer background tabs left, active page right (before Graph). */
-function sortPageTabsForBar(openOrder: string[], activePageId: string | undefined, pinActiveRight: boolean): string[] {
-  const pageKeys = openOrder.filter((k) => k.startsWith('page:'));
-  const idx = (k: string) => openOrder.indexOf(k);
-  if (!pinActiveRight || !activePageId) {
-    return [...pageKeys].sort((a, b) => idx(b) - idx(a));
-  }
-  const activeKey = tabKeyForPage(activePageId);
-  if (!pageKeys.includes(activeKey)) {
-    return [...pageKeys].sort((a, b) => idx(b) - idx(a));
-  }
-  const inactive = pageKeys.filter((k) => k !== activeKey);
-  inactive.sort((a, b) => idx(b) - idx(a));
-  return [...inactive, activeKey];
-}
 
 export function WikiWorkspace() {
   const { t } = useTranslation('explore');
@@ -65,7 +50,7 @@ export function WikiWorkspace() {
   const panelRefMap = useRef<Map<string, WikiPagePanelHandle | null>>(new Map());
 
   const pageTabKeysForBar = useMemo(
-    () => sortPageTabsForBar(openOrder, pageIdParam, !isGraph && !!pageIdParam),
+    () => pageTabKeys(openOrder),
     [openOrder, pageIdParam, isGraph]
   );
 
@@ -103,7 +88,7 @@ export function WikiWorkspace() {
     if (!spaceId) return;
     const urlKey = isGraph ? GRAPH_KEY : pageIdParam ? tabKeyForPage(pageIdParam) : null;
     if (!urlKey) return;
-    setOpenOrder((prev) => [...prev.filter((k) => k !== urlKey), urlKey]);
+    setOpenOrder((prev) => withOpenTab(prev, urlKey));
   }, [spaceId, isGraph, pageIdParam]);
 
   useEffect(() => {
@@ -218,6 +203,7 @@ export function WikiWorkspace() {
         });
       }
       setOpenOrder((prev) => {
+        const closedIndex = prev.indexOf(key);
         const next = prev.filter((k) => k !== key);
         if (key.startsWith('page:')) {
           const pid = key.slice(5);
@@ -229,8 +215,7 @@ export function WikiWorkspace() {
         if (key !== activeKey) {
           return next.length ? next : [GRAPH_KEY];
         }
-        const ordered = sortPageTabsForBar(next, undefined, false);
-        const fallback = ordered.length > 0 ? ordered[ordered.length - 1]! : GRAPH_KEY;
+        const fallback = tabAfterClose(next, closedIndex);
         queueMicrotask(() => {
           if (fallback === GRAPH_KEY) navigate(`/wikis/${spaceId}/pages/graph`);
           else if (fallback.startsWith('page:')) navigate(`/wikis/${spaceId}/pages/${fallback.slice(5)}`);
