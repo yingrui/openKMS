@@ -273,8 +273,6 @@ async def upload_document(
 
     ext_lower = ext.lower()
     if ext_lower == "xlsx":
-        import asyncio
-
         from app.services.content.documents.spreadsheet_preview import build_xlsx_preview
 
         try:
@@ -291,8 +289,6 @@ async def upload_document(
             }
             doc.status = DocumentStatus.FAILED
     elif ext_lower == "xmind":
-        import asyncio
-
         from app.services.content.documents.mindmap_preview import build_xmind_preview
 
         try:
