@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   fetchLinkTypes,
@@ -550,8 +551,19 @@ export function ObjectExplorationPage() {
   return (
     <ListPage
       className="object-exploration"
+      back={
+        <Link className="entity-view__back" to="/object-explorer/explorations">
+          <ArrowLeft size={16} aria-hidden />
+          {t('objects.title')}
+        </Link>
+      }
       title={saved ? saved.name : objectType.name}
-      subtitle={explorationSubtitle(objectType, total, t)}
+      /* A saved exploration's title is its own name, so the type it is built on has to be said somewhere. */
+      subtitle={
+        saved
+          ? [objectType.name, explorationSubtitle(objectType, total, t)].filter(Boolean).join(' · ')
+          : explorationSubtitle(objectType, total, t)
+      }
       actions={
         <ExplorationHeaderActions
           layoutOpen={layoutOpen}

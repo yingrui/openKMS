@@ -142,6 +142,16 @@ Reuse patterns (colors, layout select UI, zoom controls) but **not** the schema 
 - Optional force tuning UI (charge / link distance) without changing layout mode.
 - Soft limit or sampling hint when node count exceeds a threshold.
 
+## Getting back
+
+Every exploration page carries a link back to the list (`← 探索数据`) above its title — the same `ListPage back` slot the
+rest of the app uses. A saved exploration's title is its own name, so its subtitle leads with the **type** it is built on:
+without that, the page says "需求分布 · 2026-W46" and never which object type it is a view of.
+
+There is no breadcrumb trail beyond that one level: the explorer has two levels (list → exploration), and the third level
+(a single object) opens as a panel over the exploration rather than as a page, so there is nothing deeper to spell out.
+The `Explorations ▾` menu stays for switching to another exploration without going back first.
+
 ## Undo
 
 There is no undo button. Every reader edit (a condition, a chart, a column, a sort, the comparison set) is a push onto the
