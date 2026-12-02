@@ -334,7 +334,7 @@
     "chartsLoading": "Computing distributions…",
     "chartsFailed": "Distributions unavailable (graph store unreachable)",
     "chartsEmpty": "This object type has no properties to chart yet",
-    "chartTruncated": "{{count}} distinct values",
+    "chartTruncated": "top {{count}} values",
     "chartNoValues": "No values for this property",
     "chartCount": "Objects",
     "noFilters": "Click a value in a chart to filter",
@@ -473,7 +473,7 @@
     "compareCurrent": "This set · {{count}}",
     "compareBaseline": "{{name}} · {{count}}",
     "chartSortByValue": "Sort by value",
-    "chartShowMore": "Show more ({{count}})",
+    "chartShowMore": "Show all {{count}}",
     "chartShowLess": "Show less",
     "chartKind": "Chart",
     "kindBars": "Bars",
@@ -524,7 +524,9 @@
     "objectHistory": "Recent actions",
     "objectHistoryHint": "runs, not a change log",
     "objectHistoryFailed": "failed · ",
-    "savedWrongType": "That saved exploration belongs to {{name}} — open it from there"
+    "savedWrongType": "That saved exploration belongs to {{name}} — open it from there",
+    "chartEveryObjectDiffersCount": "Each of the {{count}} objects has its own value here — an identifier, not a dimension",
+    "chartValuesAreUniqueHere": "Each of the top {{count}} values belongs to a single object — nothing groups here, and more values exist"
   },
   "explorerSections": {
     "explorations": "Explorations",

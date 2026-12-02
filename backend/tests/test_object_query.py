@@ -295,3 +295,26 @@ def test_a_cross_tab_cell_can_carry_a_measure():
     )
     assert "sum(measure) AS v, count(measure) AS nv" in cypher
     assert "RETURN value, split, count(DISTINCT n) AS c" in cypher
+
+
+def test_a_count_chart_returns_at_most_the_limit_it_was_asked_for():
+    """A group-by is bounded by its `LIMIT`, and nothing collects the whole value list.
+
+    Counting the distinct values globally (`size(collect(...))` or a second `count(DISTINCT value)`) would both scan the
+    type again and keep O(distinct) state in memory — the chart asks for one row more than it draws, and that is how it
+    knows the list was cut.
+    """
+    cypher = aggregate_query("InsuranceProduct", "", "name", limit=21)
+
+    assert "LIMIT 21" in cypher
+    assert "collect(" not in cypher
+    assert "distinct_values" not in cypher
+
+
+def test_a_measured_chart_still_ranks_with_a_limit():
+    """Only a count chart needs the whole list; a measure is a ranking and a limit is the right shape."""
+    cypher = aggregate_query(
+        "Distributor", "", "region", limit=10, metric="sum", measure="lead_time_weeks"
+    )
+
+    assert "LIMIT 10" in cypher

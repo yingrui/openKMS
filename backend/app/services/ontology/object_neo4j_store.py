@@ -576,7 +576,12 @@ def aggregate_object_set(
                 row["measure"] = record["v"]
                 row["baseline_measure"] = record["basv"]
             rows.append(row)
-        return _chart_result(prop, rows, truncated=len(records) > limit, chronological=chronological)
+        return _chart_result(
+        prop,
+        rows,
+        truncated=len(records) > limit,
+        chronological=chronological,
+    )
 
     rows = [
         {"value": record["value"], "count": record["c"]} for record in records[:limit]
@@ -592,13 +597,24 @@ def aggregate_object_set(
         for row, record in zip(rows, records[:limit], strict=True):
             if record["v"] is not None:
                 row["measure"] = record["v"]
-    return _chart_result(prop, rows, truncated=len(records) > limit, chronological=chronological)
+    return _chart_result(
+        prop,
+        rows,
+        truncated=len(records) > limit,
+        chronological=chronological,
+    )
 
 
 def _chart_result(
-    prop: str, rows: list[dict], *, truncated: bool, chronological: bool
+    prop: str,
+    rows: list[dict],
+    *,
+    truncated: bool,
+    chronological: bool,
 ) -> dict:
-    """One chart's payload. `order` tells the client to draw a trend instead of a ranking."""
+    """One chart's payload. `order` tells the client to draw a trend instead of a ranking.
+
+    """
     result: dict = {"prop": prop, "values": rows, "truncated": truncated}
     if chronological:
         result["order"] = "chronological"

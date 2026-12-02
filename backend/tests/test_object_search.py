@@ -146,3 +146,20 @@ def test_every_or_ed_word_is_tried_when_naming_the_field():
     from app.services.ontology.object_search import matched_field
 
     assert matched_field({"name": "党的二十届五中全会"}, ["name"], "党 选举") == "name"
+
+
+def test_a_cut_value_list_says_it_was_cut_and_nothing_more():
+    """The chart reports `truncated`; it does not claim to know how many distinct values exist.
+
+    Knowing that would mean a second scan (`count(DISTINCT value)`) or collecting the whole list — and its aggregation
+    state is O(distinct) in either case. "20 distinct values" beside "82 objects" came from presenting the fetched count
+    as the total; the honest answer is a bounded page plus "there is more".
+    """
+    from app.services.ontology.object_neo4j_store import _chart_result
+
+    result = _chart_result(
+        "name", [{"value": "a", "count": 1}], truncated=True, chronological=False
+    )
+
+    assert result["truncated"] is True
+    assert "distinct_values" not in result

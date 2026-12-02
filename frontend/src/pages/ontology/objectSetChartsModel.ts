@@ -11,12 +11,48 @@ import type { Perspective } from './objectSetUrl';
  *
  * The test is the data, not the name: `count === 1` for every value and more than one value means nothing groups.
  */
-export function isIdentifierChart(chart: Pick<ObjectAggregateChart, 'values'>): boolean {
+export function isIdentifierChart(
+  chart: Pick<ObjectAggregateChart, 'values' | 'truncated'>
+): boolean {
   const values = chart.values ?? [];
   /* A measure changes what a bar means: eight scenarios each holding one object is still eight values worth
      reading, because the bar is the measure, not the count. Only a count chart can be all-identifiers. */
   if (values.some((value) => value.measure !== undefined)) return false;
-  return values.length > 1 && values.every((value) => value.count === 1);
+  if (values.length <= 1 || !values.every((value) => value.count === 1)) return false;
+  /* "Every object has its own value" is a statement about the **whole** set, so it needs a complete distribution. A
+     chart cut at twenty values cannot say it: counting the distinct values globally is a second full scan (and its
+     aggregation state is O(distinct) anyway), which is why the cut list gets the hedged sentence instead. */
+  return !chart.truncated;
+}
+
+/** The objects behind a complete distribution — the number the identifier sentence is about. */
+export function chartObjects(chart: Pick<ObjectAggregateChart, 'values'>): number {
+  return (chart.values ?? []).reduce((sum, value) => sum + value.count, 0);
+}
+
+/**
+ * Whether this card draws a **list of values** — the only shape "Show all" and the truncation note apply to.
+ *
+ * An identifier card draws a sentence instead of bars, so its "Show all 20" toggled state that nothing consumed: the
+ * button did nothing. A histogram's axis is intervals and a cross-tab's is a matrix; neither is a list either.
+ */
+export function showsValueList(chart: ObjectAggregateChart): boolean {
+  if (chart.cells || isHistogram(chart)) return false;
+  if (isIdentifierChart(chart)) return false;
+  return !looksLikeAnIdentifier(chart);
+}
+
+/**
+ * A cut list whose every shown value holds exactly one object: the page cannot claim "every object" (it has twenty of
+ * them), but it can say what it saw. Drawing twenty bars of height one would read as "no data" instead.
+ */
+export function looksLikeAnIdentifier(
+  chart: Pick<ObjectAggregateChart, 'values' | 'truncated'>
+): boolean {
+  const values = chart.values ?? [];
+  if (!chart.truncated || values.length <= 1) return false;
+  if (values.some((value) => value.measure !== undefined)) return false;
+  return values.every((value) => value.count === 1);
 }
 
 /** A chart of a period property: the values are in time order, so it is read as a trend. */

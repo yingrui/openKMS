@@ -415,6 +415,7 @@ export interface ObjectAggregateChart {
   max?: number;
   /** Objects with a number, and objects in the set — a histogram that hides the difference reads as the smaller one. */
   counted?: number;
+  /** Objects behind the chart (a histogram's set, or the set of a value list that was cut). */
   total?: number;
   truncated?: boolean;
 }

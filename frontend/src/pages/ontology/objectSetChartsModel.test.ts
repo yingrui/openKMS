@@ -8,6 +8,9 @@ import {
   intervalLabel,
   isHistogram,
   isIdentifierChart,
+  showsValueList,
+  looksLikeAnIdentifier,
+  chartObjects,
 } from './objectSetChartsModel';
 
 const chart = (values: [string, number][]) => ({
@@ -159,5 +162,54 @@ describe('a period axis is a timeline', () => {
     expect(
       isTimeline({ prop: 'cycle', order: 'chronological', buckets: [{ from: 0, to: 1, count: 1 }] })
     ).toBe(false);
+  });
+});
+
+describe('an identifier chart, when the list was cut', () => {
+  const page = (shown: number, count = 1) =>
+    Array.from({ length: shown }, (_, i) => ({ value: `v${i}`, count }));
+
+  it('does not claim "every object" from a page of the list', () => {
+    /* InsuranceProduct: 20 of 82 names fetched. "Each of the 82 objects" needs the whole distribution; counting the
+       distinct values globally is a second full scan whose aggregation state is O(distinct) anyway. */
+    expect(isIdentifierChart({ values: page(20), truncated: true })).toBe(false);
+  });
+
+  it('says what it saw instead — and says it is not the whole list', () => {
+    expect(looksLikeAnIdentifier({ values: page(20), truncated: true })).toBe(true);
+    expect(looksLikeAnIdentifier({ values: page(20), truncated: false })).toBe(false);
+    /* Values that group objects are not an identifier, cut or not. */
+    expect(looksLikeAnIdentifier({ values: [{ value: 'a', count: 3 }], truncated: true })).toBe(false);
+  });
+
+  it('keeps the full sentence for a complete distribution, with its object count', () => {
+    const complete = { values: [{ value: 'a', count: 1 }, { value: 'b', count: 1 }], truncated: false };
+    expect(isIdentifierChart(complete)).toBe(true);
+    expect(chartObjects(complete)).toBe(2);
+  });
+});
+
+describe('what "Show all" can act on', () => {
+  it('only a value list — an identifier card draws a sentence, so its toggle did nothing', () => {
+    /* 20 values each holding one object, 82 objects behind them: the card says "an identifier", draws no list, and its
+       "Show all 20" had nothing to expand. */
+    expect(
+      showsValueList({
+        prop: 'name',
+        values: Array.from({ length: 20 }, (_, i) => ({ value: `v${i}`, count: 1 })),
+        truncated: true,
+      })
+    ).toBe(false);
+  });
+
+  it('is a value list when the values group objects', () => {
+    expect(
+      showsValueList({ prop: 'region', values: [{ value: '华东', count: 36 }, { value: '华中', count: 33 }] })
+    ).toBe(true);
+  });
+
+  it('is not a list for a histogram or a cross-tab', () => {
+    expect(showsValueList({ prop: 'qty', buckets: [{ from: 0, to: 10, count: 3 }] })).toBe(false);
+    expect(showsValueList({ prop: 'region', cells: [{ value: '华东', split: 'B', count: 3 }] })).toBe(false);
   });
 });

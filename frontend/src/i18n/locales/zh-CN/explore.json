@@ -334,7 +334,7 @@
     "chartsLoading": "正在计算分布…",
     "chartsFailed": "读不到分布（图数据库不可用）",
     "chartsEmpty": "这个对象类型还没有可展示的属性",
-    "chartTruncated": "共 {{count}} 个取值",
+    "chartTruncated": "显示前 {{count}} 个取值",
     "chartNoValues": "该属性没有取值",
     "chartCount": "对象数",
     "noFilters": "点击图表中的取值即可筛选",
@@ -473,7 +473,7 @@
     "compareCurrent": "当前集合 · {{count}}",
     "compareBaseline": "{{name}} · {{count}}",
     "chartSortByValue": "按取值排序",
-    "chartShowMore": "显示更多（{{count}} 个）",
+    "chartShowMore": "全部展开（{{count}} 个）",
     "chartShowLess": "收起",
     "chartKind": "图形",
     "kindBars": "柱状",
@@ -523,7 +523,9 @@
     "objectHistory": "最近的动作",
     "objectHistoryHint": "运行记录，不是变更流水",
     "objectHistoryFailed": "失败 · ",
-    "savedWrongType": "这个链接里的探索属于「{{name}}」，请从那里打开"
+    "savedWrongType": "这个链接里的探索属于「{{name}}」，请从那里打开",
+    "chartEveryObjectDiffersCount": "这 {{count}} 个对象各自取值都不同——这是标识符，不是可分的维度",
+    "chartValuesAreUniqueHere": "前 {{count}} 个取值各自只对应一个对象——这里没有可分的维度，且还有更多取值"
   },
   "explorerSections": {
     "explorations": "探索",

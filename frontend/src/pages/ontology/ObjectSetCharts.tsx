@@ -17,6 +17,7 @@ import {
 import { fetchObjectAggregate, type ObjectAggregateChart } from '../../data/ontologyApi';
 import { EmptyState } from '../../styles/design-system/EmptyState';
 import { Loading } from '../../styles/design-system/Loading';
+import { ObjectSetChartNoDimension } from './ObjectSetChartNoDimension';
 import { ObjectSetChartSettings } from './ObjectSetChartSettings';
 import {
   chartKey,
@@ -28,6 +29,8 @@ import {
   setTotal,
   isHistogram,
   isIdentifierChart,
+  showsValueList,
+  looksLikeAnIdentifier,
   isTimeline,
   type ChartSettings,
   type ChartSpec,
@@ -219,6 +222,8 @@ export function ObjectSetCharts({
             : metricName && chartSettings.metric !== 'count'
               ? `${metricName} ${measureName}`.trim()
               : null;
+        /* "Show all" and the truncation note only mean something when the card draws a list of values. */
+        const list = showsValueList(chart);
         /* One bar list for every shape: a value bar narrows to one value, an interval bar to a range. */
         const data = isHistogram(chart)
           ? (chart.buckets ?? []).map((bucket) => {
@@ -273,7 +278,7 @@ export function ObjectSetCharts({
             >
               <span className="object-set-chart__name">
                 {title}
-                {(chart.values ?? []).length > 12 ? (
+                {list && (chart.values ?? []).length > 12 ? (
                   <button
                     type="button"
                     className="btn-link object-set-chart__toggle"
@@ -286,7 +291,7 @@ export function ObjectSetCharts({
                       : t('objectSet.chartShowMore', { count: (chart.values ?? []).length })}
                   </button>
                 ) : null}
-                {chart.truncated ? (
+                {list && chart.truncated ? (
                   <span className="object-set-chart__more">
                     {t('objectSet.chartTruncated', { count: (chart.values ?? []).length })}
                   </span>
@@ -395,8 +400,8 @@ export function ObjectSetCharts({
                   </Pie>
                 </PieChart>
               </ResponsiveContainer>
-            ) : isIdentifierChart(chart) ? (
-              <p className="object-set-chart__empty">{t('objectSet.chartEveryObjectDiffers')}</p>
+            ) : isIdentifierChart(chart) || looksLikeAnIdentifier(chart) ? (
+              <ObjectSetChartNoDimension chart={chart} />
             ) : chart.cells ? (
               <CrossTab
                 chart={chart}
