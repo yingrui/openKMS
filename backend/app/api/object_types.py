@@ -49,6 +49,7 @@ from app.services.ontology.object_neo4j_store import (
 )
 from app.services.ontology.query_filters import parse_prop_filters
 from app.services.ontology import object_search
+from app.services.ontology.search_query import SearchSyntaxError
 from app.services.ontology.searchable import search_fields, searchable_properties
 from app.services.ontology.object_neo4j_store import (
     decode_object_id,
@@ -537,6 +538,8 @@ async def preview_undeclared_properties(
         keys = await run_with_neo4j_driver(
             neo4j_ds, lambda driver: graph_property_keys(driver, object_label(obj_type))
         )
+    except SearchSyntaxError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except NEO4J_ERRORS as e:
         raise HTTPException(status_code=503, detail=f"Ontology graph unavailable: {e}") from e
     declared = {
@@ -574,6 +577,8 @@ async def declare_properties_from_graph(
     label = object_label(obj_type)
     try:
         keys = await run_with_neo4j_driver(neo4j_ds, lambda driver: graph_property_keys(driver, label))
+    except SearchSyntaxError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except NEO4J_ERRORS as e:
         raise HTTPException(status_code=503, detail=f"Ontology graph unavailable: {e}") from e
     declared = [
@@ -1196,6 +1201,8 @@ async def aggregate_objects(
         # A refused question is the caller's, not the graph's: it is raised while building the Cypher, inside the
         # worker, so it has to be caught here or it surfaces as a 500.
         raise HTTPException(status_code=400, detail=str(e)) from e
+    except SearchSyntaxError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except NEO4J_ERRORS as e:
         raise HTTPException(status_code=503, detail=f"Ontology graph unavailable: {e}") from e
     return {"charts": charts}
@@ -1283,6 +1290,8 @@ async def search_objects(
 
     try:
         items = await run_with_neo4j_driver(neo4j_ds, _query)
+    except SearchSyntaxError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except NEO4J_ERRORS as e:
         raise HTTPException(status_code=503, detail=f"Ontology graph unavailable: {e}") from e
     return ObjectSearchResponse(items=object_search.order_results(items))
@@ -1358,6 +1367,8 @@ async def list_object_instances(
 
     try:
         rows, total = await run_with_neo4j_driver(neo4j_ds, _query)
+    except SearchSyntaxError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except NEO4J_ERRORS as e:
         raise HTTPException(status_code=503, detail=f"Ontology graph unavailable: {e}") from e
 
@@ -1588,6 +1599,8 @@ async def get_object_links(
                 driver, object_label(obj_type), columns, values, groups
             ),
         )
+    except SearchSyntaxError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except NEO4J_ERRORS as e:
         raise HTTPException(status_code=503, detail=f"Ontology graph unavailable: {e}") from e
 

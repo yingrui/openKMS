@@ -78,7 +78,7 @@ def _terms(text: str) -> list[str]:
     """The words a row must contain to match, longest first, negations excluded."""
     from app.services.ontology.search_query import parse_search
 
-    terms = [term.text.lower() for group in parse_search(text) for term in group if not term.negated]
+    terms = [term.text.lower() for term in parse_search(text).positive_terms()]
     return sorted(set(terms), key=len, reverse=True)
 
 

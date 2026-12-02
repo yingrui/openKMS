@@ -151,5 +151,24 @@ Two boxes, two questions, one syntax (`docs/research`-free summary of the rules 
 - **On the explorer's home** (`POST /api/object-types/search`): across types, **own fields only**. A match through a
   neighbour would put an object in the results whose own text has nothing to do with the query.
 
+Syntax (`search_query.py`) is a real grammar — lexer → AST → Cypher — not a token loop:
+
+| Written | Means |
+|---|---|
+| `a b` | `a OR b` — juxtaposition is OR (the documented default, unlike most query languages) |
+| `a AND b`, `a OR b` | as written; `AND` binds tighter than `OR` (`a AND b OR c` = `(a AND b) OR c`) |
+| `(a OR b) AND c` | parentheses decide the grouping (ASCII or Chinese IME `（）`) |
+| `"yellow cab"` | one phrase (also `“…”`) |
+| `NOT x` | an exclusion from **the whole query** |
+
+`NOT` is a filter, not a disjunct: `突破 OR 规划 NOT CPI` means `(突破 OR 规划) AND NOT CPI`, which is what Lucene gives
+`a OR b -c`. Both other readings were observed and both are wrong: as a third OR branch, `NOT CPI` matched every object
+that does not mention CPI (114 of 115 — adding an exclusion *increased* the result set); as a constraint on the last
+clause only, a `突破` row that mentions CPI survived. The price of that rule: a negation cannot be confined to one branch
+(`(A AND NOT B) OR C` excludes B from everything). `NOT x` alone is a legitimate query — everything without x.
+
+A query that is not a query is a **400** with the position: `unclosed '(' (at character 1)`, `AND at the end of the
+query`, `empty parentheses`, `unclosed quote`, `NOT must be followed by a term`.
+
 Both look at the same fields: `search_properties` (declared by the type) + `display_property` + the key. Declaring is
 how a type says what is worth searching — scanning every property made `area = 深圳` answer for 5,597 stocks.
