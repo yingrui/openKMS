@@ -559,6 +559,8 @@ function App() {
             <Route path="explorations" element={<ObjectsList />} />
             <Route path="objects" element={<Navigate to="/object-explorer/explorations" replace />} />
             <Route path="objects/:typeId" element={<LegacyExplorerObjectRedirect />} />
+            {/* A saved exploration is its own subject: the row says which type it belongs to. */}
+            <Route path="explorations/saved/:savedId" element={<ObjectExplorationPage />} />
             <Route path="explorations/:typeId" element={<ObjectExplorationPage />} />
             <Route path="links" element={<Navigate to="/ontology-manager/link-types" replace />} />
             <Route

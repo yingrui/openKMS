@@ -31,6 +31,7 @@ import {
 import { ExplorationResultsView } from './ExplorationResultsView';
 import { ExplorationExploreView } from './ExplorationExploreView';
 import { formatObjectRef, parseObjectRef, useObjectView } from './useObjectView';
+import { savedExplorationPath } from './explorationPath';
 import { ExplorationControls } from './ExplorationControls';
 import { useObjectSetCompare } from './useObjectSetCompare';
 
@@ -78,9 +79,14 @@ import './ObjectSet.scss';
  */
 export function ObjectExplorationPage() {
   const { t } = useTranslation('explore');
-  const { typeId = '' } = useParams();
+  const { typeId: pathTypeId = '', savedId: pathSavedId } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  /* `?saved=` on a type address predates one-subject-per-address and still arrives from older links. */
+  const legacySavedId = searchParams.get('saved');
+  const savedId = pathSavedId ?? legacySavedId ?? '';
+  const [savedRowTypeId, setSavedRowTypeId] = useState('');
+  const typeId = pathTypeId || savedRowTypeId; // a type exploration names it; a saved one learns it from the row
 
   /* Keyed by the query alone: a column or chart edit must not re-run the rows request. */
   const rowsKey = rowsQueryKey(searchParams);
@@ -102,9 +108,6 @@ export function ObjectExplorationPage() {
     else params.delete('q');
     setSearchParams(params, { replace: true });
   };
-  /* A saved exploration is this same page with its conditions restored: `?saved=<id>` names the row, and the
-     row is re-evaluated on open (it stores conditions, never results). */
-  const savedId = searchParams.get('saved');
   const [saved, setSaved] = useState<ExplorationResponse | null>(null);
   const [saveOpen, setSaveOpen] = useState(false);
   const [saveName, setSaveName] = useState('');
@@ -116,7 +119,7 @@ export function ObjectExplorationPage() {
   /* Which view of the set is on screen. The address wins; a saved layout or the type's layout supplies the default. */
   const [defaultPerspective, setDefaultPerspective] = useState<Perspective>('explore');
   const perspective = parsePerspective(searchParams.get('p')) ?? defaultPerspective;
-  /* Explore's rail has its own order: "which objects" is a different question from the table's. */
+  /* The rail has its own order: "which objects" is a different question from the table's. */
   const previewSort = searchParams.get('ps') ?? '';
   const rows = useExplorationRows({
     typeId,
@@ -201,7 +204,6 @@ export function ObjectExplorationPage() {
     });
 
   const undoRedo = useBrowserHistory();
-
   const setChartSpecs = (next: ChartSpec[] | null) => writeLayout(next, null, false);
   const setColumns = (next: string[]) => writeLayout(chartSpecs, next, false);
   const seedLayout = (charts: ChartSpec[] | null, columns: string[], view: Perspective | null) =>
@@ -304,6 +306,9 @@ export function ObjectExplorationPage() {
   const dismissOutcome = useRef(outcome.dismiss);
   dismissOutcome.current = outcome.dismiss;
   useEffect(() => {
+    /* A saved exploration learns its type from the row: that gap is not a change of type (treating it as one cleared
+       `c`/`cols`, and the columns came back as "none chosen"). */
+    if (!typeId) return;
     const previous = loadedType.current;
     if (previous === typeId) return;
     loadedType.current = typeId;
@@ -344,6 +349,12 @@ export function ObjectExplorationPage() {
   }, [savedId, typeId]);
 
 
+  /* The address that names both a type and a row is retired: one subject per address. */
+  useEffect(() => {
+    if (pathSavedId || !legacySavedId) return;
+    navigate(savedExplorationPath(legacySavedId), { replace: true });
+  }, [legacySavedId, navigate, pathSavedId]);
+
   useEffect(() => {
     if (!savedId) {
       setSaved(null);
@@ -353,13 +364,15 @@ export function ObjectExplorationPage() {
     void fetchExploration(savedId)
       .then((row) => {
         if (cancelled) return;
-        /* The address names a type and a saved exploration; nothing used to check that they agree, so a link could
-           apply another type's conditions, charts and columns to this one — a wall of "unknown property" refusals. */
-        if (row.object_type_id !== typeId) {
+        /* A legacy `?saved=` link names a type *and* a row; they must agree, or another type's conditions, charts and
+           columns would be applied to this one's rows (a wall of "unknown property" refusals). With the saved address
+           the row is the only source, so this check has nothing to disagree with. */
+        if (pathTypeId && row.object_type_id !== pathTypeId) {
           setSaved(null);
           toast.error(t('objectSet.savedWrongType', { name: row.object_type_name ?? row.name }));
           return;
         }
+        setSavedRowTypeId(row.object_type_id);
         setSaved(row);
         setSaveName(row.name);
         setSaveShared(row.visibility === 'shared');
@@ -391,7 +404,7 @@ export function ObjectExplorationPage() {
     return () => {
       cancelled = true;
     };
-  }, [savedId, setSearchParams, t, typeId]);
+  }, [pathTypeId, savedId, setSearchParams, t]);
 
   const resolvedColumns = useResolvedColumns(links, typeId);
 
@@ -506,7 +519,10 @@ export function ObjectExplorationPage() {
           visibility: saveShared ? 'shared' : 'private',
         });
         setSaved(row);
-        updateParams((params) => params.set('saved', row.id), { replace: true });
+        setSavedRowTypeId(row.object_type_id);
+        /* The address now names the saved exploration rather than the type: one subject, and a link that survives
+           having its query string stripped. */
+        navigate(savedExplorationPath(row.id), { replace: true });
         toast.success(t('objectSet.savedCreated'));
       }
       setSaveOpen(false);

@@ -18,6 +18,7 @@ import { OntologyScopePicker } from './OntologyScopePicker';
 import { ObjectSearchResults } from './ObjectSearchResults';
 import { isSearchableQuery, useObjectSearch } from './useObjectSearch';
 import { queryTerms } from './searchTerms';
+import { explorationTypePath, savedExplorationPath } from './explorationPath';
 import { typeOption } from './ontologyScopeOption';
 import './ObjectSet.scss';
 
@@ -316,7 +317,7 @@ export function ObjectsList() {
                     <span className="ontology-home-card__body">
                       <Link
                         className="ontology-home-card__name"
-                        to={`/object-explorer/explorations/${row.object_type_id}?saved=${row.id}`}
+                        to={savedExplorationPath(row.id)}
                       >
                         {row.name}
                       </Link>
@@ -355,9 +356,7 @@ export function ObjectsList() {
           {query.trim() && singleScopedType ? (
             <Link
               className="ontology-home-object-search"
-              to={`/object-explorer/explorations/${singleScopedType.id}?q=${encodeURIComponent(
-                query.trim()
-              )}`}
+              to={`${explorationTypePath(singleScopedType.id)}?q=${encodeURIComponent(query.trim())}`}
             >
               {t('objects.searchObjectsIn', {
                 type: singleScopedType.name,
@@ -390,7 +389,7 @@ export function ObjectsList() {
                     {section.types.map((ot) => (
                       <Link
                         key={ot.id}
-                        to={`/object-explorer/explorations/${ot.id}`}
+                        to={explorationTypePath(ot.id)}
                         className="ontology-home-card"
                         title={ot.description || undefined}
                       >

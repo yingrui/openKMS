@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { savedExplorationPath } from '../../pages/ontology/explorationPath';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { fetchExplorations, type ExplorationResponse } from '../../data/explorationsApi';
@@ -103,7 +104,7 @@ export function ExplorerMenu() {
                   key={row.id}
                   role="menuitem"
                   className="explorer-menu__recent"
-                  to={`/object-explorer/explorations/${row.object_type_id}?saved=${row.id}`}
+                  to={savedExplorationPath(row.id)}
                   onClick={() => setOpen(false)}
                 >
                   <span className="explorer-menu__recent-name">{row.name}</span>

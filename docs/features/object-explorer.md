@@ -142,6 +142,21 @@ Reuse patterns (colors, layout select UI, zoom controls) but **not** the schema 
 - Optional force tuning UI (charge / link distance) without changing layout mode.
 - Soft limit or sampling hint when node count exceeds a threshold.
 
+## Addresses
+
+One subject per address:
+
+| What | Address |
+|---|---|
+| A type's objects | `/object-explorer/explorations/<typeId>` |
+| A saved exploration | `/object-explorer/explorations/saved/<id>` |
+| The explorer's home (types, my explorations, object search) | `/object-explorer/explorations` |
+
+A saved exploration used to be `?saved=<id>` on the type address — one address naming two subjects. The two ids could
+disagree (another type's layout applied to this one's rows), and a tool that strips the query string silently changed the
+subject from "my saved view" to "this type's default view". `?saved=` links still work: the page redirects them to the
+saved address, whose row is the authority on which type it belongs to (`savedRowTypeId`).
+
 ## Search
 
 Two boxes, two questions, one syntax (`docs/research`-free summary of the rules in `search_query.py`):
