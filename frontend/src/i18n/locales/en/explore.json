@@ -525,7 +525,8 @@
     "unsavedHint": "This view differs from the exploration. Opening it again from the menu will show the stored one.",
     "objectHistory": "Recent actions",
     "objectHistoryHint": "runs, not a change log",
-    "objectHistoryFailed": "failed · "
+    "objectHistoryFailed": "failed · ",
+    "savedWrongType": "That saved exploration belongs to {{name}} — open it from there"
   },
   "explorerSections": {
     "explorations": "Explorations",

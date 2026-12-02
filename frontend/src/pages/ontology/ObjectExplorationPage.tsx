@@ -353,6 +353,13 @@ export function ObjectExplorationPage() {
     void fetchExploration(savedId)
       .then((row) => {
         if (cancelled) return;
+        /* The address names a type and a saved exploration; nothing used to check that they agree, so a link could
+           apply another type's conditions, charts and columns to this one — a wall of "unknown property" refusals. */
+        if (row.object_type_id !== typeId) {
+          setSaved(null);
+          toast.error(t('objectSet.savedWrongType', { name: row.object_type_name ?? row.name }));
+          return;
+        }
         setSaved(row);
         setSaveName(row.name);
         setSaveShared(row.visibility === 'shared');
@@ -384,7 +391,7 @@ export function ObjectExplorationPage() {
     return () => {
       cancelled = true;
     };
-  }, [savedId, setSearchParams, t]);
+  }, [savedId, setSearchParams, t, typeId]);
 
   const resolvedColumns = useResolvedColumns(links, typeId);
 

@@ -524,7 +524,8 @@
     "unsavedHint": "当前视图与保存的探索不一致。从菜单再次打开时，看到的是保存的那一份。",
     "objectHistory": "最近的动作",
     "objectHistoryHint": "运行记录，不是变更流水",
-    "objectHistoryFailed": "失败 · "
+    "objectHistoryFailed": "失败 · ",
+    "savedWrongType": "这个链接里的探索属于「{{name}}」，请从那里打开"
   },
   "explorerSections": {
     "explorations": "探索",
