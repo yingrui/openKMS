@@ -82,9 +82,7 @@ export function ObjectExplorationPage() {
   const { typeId: pathTypeId = '', savedId: pathSavedId } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  /* `?saved=` on a type address predates one-subject-per-address and still arrives from older links. */
-  const legacySavedId = searchParams.get('saved');
-  const savedId = pathSavedId ?? legacySavedId ?? '';
+  const savedId = pathSavedId ?? '';
   const [savedRowTypeId, setSavedRowTypeId] = useState('');
   const typeId = pathTypeId || savedRowTypeId; // a type exploration names it; a saved one learns it from the row
 
@@ -349,12 +347,6 @@ export function ObjectExplorationPage() {
   }, [savedId, typeId]);
 
 
-  /* The address that names both a type and a row is retired: one subject per address. */
-  useEffect(() => {
-    if (pathSavedId || !legacySavedId) return;
-    navigate(savedExplorationPath(legacySavedId), { replace: true });
-  }, [legacySavedId, navigate, pathSavedId]);
-
   useEffect(() => {
     if (!savedId) {
       setSaved(null);
@@ -364,9 +356,8 @@ export function ObjectExplorationPage() {
     void fetchExploration(savedId)
       .then((row) => {
         if (cancelled) return;
-        /* A legacy `?saved=` link names a type *and* a row; they must agree, or another type's conditions, charts and
-           columns would be applied to this one's rows (a wall of "unknown property" refusals). With the saved address
-           the row is the only source, so this check has nothing to disagree with. */
+        /* The address never names both subjects now, so this cannot trigger from a page URL; kept against a route that
+           might hand a type and a row together again. */
         if (pathTypeId && row.object_type_id !== pathTypeId) {
           setSaved(null);
           toast.error(t('objectSet.savedWrongType', { name: row.object_type_name ?? row.name }));

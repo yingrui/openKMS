@@ -1,6 +1,14 @@
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BrowserRouter, Routes, Route, Outlet, Navigate, useParams } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Outlet,
+  Navigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { AuthProvider } from './contexts/AuthContext';
 import { SystemPublicProvider } from './contexts/SystemPublicContext';
@@ -9,6 +17,7 @@ import { DocumentChannelsProvider } from './contexts/DocumentChannelsContext';
 import { ArticleChannelsProvider } from './contexts/ArticleChannelsContext';
 import { MediaChannelsProvider } from './contexts/MediaChannelsContext';
 import { MainLayout } from './components/Layout/MainLayout';
+import { savedExplorationPath } from './pages/ontology/explorationPath';
 import { PagePaneLayout } from './components/Layout/PagePaneLayout';
 import {
   ArticlesSectionLayout,
@@ -377,6 +386,25 @@ function WikiSpaceRootToGraph() {
   return <Navigate to={`/wikis/${id ?? ''}/pages/graph`} replace />;
 }
 
+/**
+ * `?saved=<id>` on a type address named two subjects at once. Redirected **before the page mounts**, so the old URL never
+ * paints; the rest of the query carries through, so a link that also carries conditions keeps them.
+ */
+function SavedOrTypeExploration() {
+  const [params] = useSearchParams();
+  const savedId = params.get('saved');
+  if (!savedId) return <ObjectExplorationPage />;
+  const rest = new URLSearchParams(params);
+  rest.delete('saved');
+  const query = rest.toString();
+  return (
+    <Navigate
+      to={`${savedExplorationPath(savedId)}${query ? `?${query}` : ''}`}
+      replace
+    />
+  );
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -561,7 +589,7 @@ function App() {
             <Route path="objects/:typeId" element={<LegacyExplorerObjectRedirect />} />
             {/* A saved exploration is its own subject: the row says which type it belongs to. */}
             <Route path="explorations/saved/:savedId" element={<ObjectExplorationPage />} />
-            <Route path="explorations/:typeId" element={<ObjectExplorationPage />} />
+            <Route path="explorations/:typeId" element={<SavedOrTypeExploration />} />
             <Route path="links" element={<Navigate to="/ontology-manager/link-types" replace />} />
             <Route
               path="links/:typeId"
