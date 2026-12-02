@@ -4,6 +4,7 @@ import type {
   ObjectTypeResponse,
   PropertyDef,
 } from '../../data/ontologyApi';
+import { defaultChartProps } from './defaultCharts';
 import { linkedChartOptions as linkedOptionsFor } from './linkedChartOptions';
 
 /**
@@ -43,12 +44,12 @@ export function useChartCatalog({
   /* The charts on screen: a layout seeds them once, then the caller edits the list — add, remove, move. */
   const builtinCharts = useMemo(
     () =>
-      [
-        ...(objectType?.display_property ? [objectType.display_property] : []),
-        ...properties.filter((p) => !hiddenProps?.has(p.name)).map((p) => p.name),
-      ]
-        .filter((name, index, all) => all.indexOf(name) === index)
-        .slice(0, 6),
+      defaultChartProps({
+        properties,
+        displayProperty: objectType?.display_property,
+        keyProperties: objectType?.key_properties,
+        hidden: hiddenProps,
+      }),
     [hiddenProps, objectType, properties]
   );
 

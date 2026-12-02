@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ActionApplicability } from '../../data/ontologyActionsApi';
 import type { LinkTypeResponse, ObjectTypeResponse } from '../../data/ontologyApi';
+import { referenceColumns } from './referenceColumns';
 import { useInlineActions } from './useInlineActions';
 import { useLinkedColumnLabels } from './useLinkedColumnLabels';
 
@@ -38,12 +39,15 @@ export function useTableActions({
   /* Why a column reads the way it does: the link that carries it, and the property shown from the other side. */
   const columnDetails = useMemo(() => {
     const out: Record<string, string> = {};
+    /* The columns that hold another object's key — many-to-many links excluded (see `referenceColumns`). */
+    const reference = referenceColumns(links, typeId);
     for (const link of links) {
-      if (link.source_object_type_id !== typeId || !link.source_key_property) continue;
+      const column = link.source_key_property;
+      if (!column || !reference.has(column)) continue;
       const target = typeById[link.target_object_type_id];
       if (!target) continue;
       const label = target.display_property ?? (target.key_properties ?? ['id'])[0];
-      out[link.source_key_property] = `→ ${target.name} · ${label}`;
+      out[column] = `→ ${target.name} · ${label}`;
     }
     return out;
   }, [links, typeById, typeId]);
