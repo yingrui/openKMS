@@ -16,7 +16,6 @@ export function ExplorationControls({
   canPivot,
   pivotBlockedReason,
   onPivot,
-  history,
   addable,
   onAddChart,
   perspective,
@@ -34,7 +33,6 @@ export function ExplorationControls({
   canPivot: boolean;
   pivotBlockedReason: string;
   onPivot: (targetTypeId: string, link: string) => void;
-  history: { canUndo: boolean; canRedo: boolean; undo: () => void; redo: () => void };
   addable: { value: string; label: string }[];
   onAddChart: (prop: string) => void;
   perspective: Perspective;
@@ -55,10 +53,6 @@ export function ExplorationControls({
         canPivot={canPivot}
         pivotBlockedReason={pivotBlockedReason}
         onPivot={onPivot}
-        canUndo={history.canUndo}
-        canRedo={history.canRedo}
-        onUndo={history.undo}
-        onRedo={history.redo}
         addable={addable}
         onAddChart={onAddChart}
         perspective={perspective}

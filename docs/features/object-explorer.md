@@ -142,6 +142,15 @@ Reuse patterns (colors, layout select UI, zoom controls) but **not** the schema 
 - Optional force tuning UI (charge / link distance) without changing layout mode.
 - Soft limit or sampling hint when node count exceeds a threshold.
 
+## Undo
+
+There is no undo button. Every reader edit (a condition, a chart, a column, a sort, the comparison set) is a push onto the
+browser's history, so **the browser's Back *is* undo** and restores exactly the previous state — the state is the
+address. The page used to carry its own pair of buttons that called `history.back()` / `history.forward()`; they were
+removed because their enabled state could not tell "an edit of this exploration" from "the previous page of the tab", and
+after a new edit the redo button stayed enabled while doing nothing. Two controls that lie are worse than the browser's
+own, which at least only does what it says.
+
 ## Addresses
 
 One subject per address:

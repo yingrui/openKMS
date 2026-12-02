@@ -274,15 +274,6 @@
   margin-bottom: var(--space-3);
 }
 
-.object-set-undo {
-  display: inline-flex;
-  gap: 2px;
-
-  .btn {
-    padding-inline: var(--space-2);
-  }
-}
-
 
 /* ── Explorer home ────────────────────────────────────────────────────────────────────────────────
  * A dense index: one row per object type, three per line, grouped by the ontology's own groups. The tall

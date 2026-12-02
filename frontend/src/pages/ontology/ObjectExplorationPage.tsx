@@ -62,7 +62,6 @@ import {
   seedMissing,
   type Perspective,
 } from './objectSetUrl';
-import { useBrowserHistory } from './useBrowserHistory';
 import { useObjectSetOutcome } from './useObjectSetOutcome';
 import { ObjectExplorationSaveDialog } from './ObjectExplorationSaveDialog';
 import { addSpec, type ChartSpec } from './objectSetChartsModel';
@@ -201,7 +200,6 @@ export function ObjectExplorationPage() {
       for (const filter of next) params.append('f', filter);
     });
 
-  const undoRedo = useBrowserHistory();
   const setChartSpecs = (next: ChartSpec[] | null) => writeLayout(next, null, false);
   const setColumns = (next: string[]) => writeLayout(chartSpecs, next, false);
   const seedLayout = (charts: ChartSpec[] | null, columns: string[], view: Perspective | null) =>
@@ -596,7 +594,6 @@ export function ObjectExplorationPage() {
         canPivot={canPivot}
         pivotBlockedReason={t('objectSet.pivotNeedsPlainSet')}
         onPivot={pivotTo}
-        history={undoRedo}
         addable={addable}
         onAddChart={(prop) => setChartSpecs(addSpec(specs, { prop }))}
         perspective={perspective}

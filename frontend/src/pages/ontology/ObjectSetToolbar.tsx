@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Redo2, Undo2 } from 'lucide-react';
 import { ObjectSetChartAdd } from './ObjectSetChartAdd';
 import { ObjectSetSearch } from './ObjectSetSearch';
 import { ResourceViewToggle } from '../../styles/design-system/ResourceViewToggle';
@@ -27,10 +26,6 @@ export function ObjectSetToolbar({
   canPivot,
   pivotBlockedReason,
   onPivot,
-  canUndo,
-  canRedo,
-  onUndo,
-  onRedo,
   addable,
   onAddChart,
   perspective,
@@ -42,10 +37,6 @@ export function ObjectSetToolbar({
   canPivot: boolean;
   pivotBlockedReason: string;
   onPivot: (targetTypeId: string, link: string) => void;
-  canUndo: boolean;
-  canRedo: boolean;
-  onUndo: () => void;
-  onRedo: () => void;
   /** Properties a chart can be added for, and the handler. The action lives here, not inside the chart grid. */
   addable: { value: string; label: string }[];
   onAddChart: (prop: string) => void;
@@ -74,28 +65,6 @@ export function ObjectSetToolbar({
 
   return (
     <div className="object-set-toolbar">
-      <div className="object-set-undo">
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          disabled={!canUndo}
-          aria-label={t('objectSet.undo')}
-          title={t('objectSet.undo')}
-          onClick={onUndo}
-        >
-          <Undo2 size={14} aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          disabled={!canRedo}
-          aria-label={t('objectSet.redo')}
-          title={t('objectSet.redo')}
-          onClick={onRedo}
-        >
-          <Redo2 size={14} aria-hidden />
-        </button>
-      </div>
       <ObjectSetSearch search={search} onSearch={onSearch} />
       {/* Always in the same place: a view nobody can find is a view that does not exist. */}
       <ResourceViewToggle

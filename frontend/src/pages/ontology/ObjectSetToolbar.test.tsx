@@ -26,10 +26,6 @@ describe('adding a chart', () => {
         canPivot
         pivotBlockedReason=""
         onPivot={() => undefined}
-        canUndo={false}
-        canRedo={false}
-        onUndo={() => undefined}
-        onRedo={() => undefined}
         addable={OPTIONS}
         onAddChart={() => undefined}
         perspective="explore"

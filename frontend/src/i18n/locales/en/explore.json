@@ -450,8 +450,6 @@
     "actionRefSelected": "Ticked objects ({{count}})",
     "actionRefChosen": "{{count}} {{type}} chosen",
     "actionRefRemove": "Remove {{name}}",
-    "undo": "Undo",
-    "redo": "Redo",
     "actionOnSet": "{{name}} — run on all {{count}}",
     "chartBuckets": "Intervals",
     "chartsTitle": "Charts",
