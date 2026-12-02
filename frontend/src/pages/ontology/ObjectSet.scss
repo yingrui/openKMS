@@ -11,7 +11,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 .object-set-filters__clear {
@@ -266,12 +266,26 @@
   gap: var(--space-4);
 }
 
+/* A dense analysis page: the same header funnel as every other list page, one step tighter. Everything below this is
+   charts and rows, and 900px of viewport is not much — 30px is a row of the table. */
+.ds-page.object-exploration {
+  gap: var(--space-3);
+}
+
+.object-exploration .page-header {
+  margin-bottom: var(--space-3);
+}
+
+.object-exploration .page-subtitle {
+  margin-top: 2px;
+}
+
 .object-set-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 
