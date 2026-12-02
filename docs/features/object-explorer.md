@@ -167,6 +167,12 @@ that does not mention CPI (114 of 115 — adding an exclusion *increased* the re
 clause only, a `突破` row that mentions CPI survived. The price of that rule: a negation cannot be confined to one branch
 (`(A AND NOT B) OR C` excludes B from everything). `NOT x` alone is a legitimate query — everything without x.
 
+One implementation, three callers — the set's rows, a chart's aggregation (including its comparison set), and the home
+page's cross-type object search. They differ in **scope**, not grammar: inside an exploration a term also matches one hop
+away; on the home page it does not (a match through a neighbour would name an object whose own text has nothing to do
+with the query). The home page's **cards** (types, saved explorations) are a second, simpler matcher — any *word* of the
+query (`queryTerms`) — because they filter in the browser as you type and the full grammar is the server's job.
+
 A query that is not a query is a **400** with the position: `unclosed '(' (at character 1)`, `AND at the end of the
 query`, `empty parentheses`, `unclosed quote`, `NOT must be followed by a term`.
 

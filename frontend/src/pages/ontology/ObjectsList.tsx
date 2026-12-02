@@ -17,6 +17,7 @@ import { ExplorerMenu } from '../../components/ontology/ExplorerMenu';
 import { OntologyScopePicker } from './OntologyScopePicker';
 import { ObjectSearchResults } from './ObjectSearchResults';
 import { isSearchableQuery, useObjectSearch } from './useObjectSearch';
+import { queryTerms } from './searchTerms';
 import { typeOption } from './ontologyScopeOption';
 import './ObjectSet.scss';
 
@@ -93,7 +94,9 @@ export function ObjectsList() {
 
   const { sections, matchedProps } = useMemo<{ sections: Section[]; matchedProps: MatchedProperties }>(() => {
     const matchedProps: MatchedProperties = {};
-    const needle = query.trim().toLowerCase();
+    /* The cards match any **word** of the query; the full grammar is the backend's job, over objects. */
+    const terms = queryTerms(query);
+    const hit = (text: string) => terms.length > 0 && terms.some((term) => text.includes(term));
     const inScope = (groupId: string, type: ObjectTypeResponse) =>
       effectiveScope.length === 0 ||
       effectiveScope.includes(groupId) ||
@@ -101,18 +104,16 @@ export function ObjectsList() {
     /* A type matches by name, description, or the name of one of its properties — "which types carry
        `trade_date`?" is a question the box has to answer, not a detail. */
     const matchedProperty = (type: ObjectTypeResponse): string | null => {
-      if (!needle) return null;
-      if (type.name.toLowerCase().includes(needle)) return null;
-      if ((type.description ?? '').toLowerCase().includes(needle)) return null;
-      const property = (type.properties ?? []).find((p) =>
-        p.name.toLowerCase().includes(needle)
-      );
+      if (terms.length === 0) return null;
+      if (hit(type.name.toLowerCase())) return null;
+      if (hit((type.description ?? '').toLowerCase())) return null;
+      const property = (type.properties ?? []).find((p) => hit(p.name.toLowerCase()));
       return property ? property.name : null;
     };
     const matches = (type: ObjectTypeResponse) =>
-      !needle ||
-      type.name.toLowerCase().includes(needle) ||
-      (type.description ?? '').toLowerCase().includes(needle) ||
+      terms.length === 0 ||
+      hit(type.name.toLowerCase()) ||
+      hit((type.description ?? '').toLowerCase()) ||
       matchedProperty(type) !== null;
 
     const claimed = new Set<string>();
@@ -159,14 +160,14 @@ export function ObjectsList() {
   /* Saved explorations are found by the same box: their name, or the name of the type they explore. A list that only
      filters types leaves the explorations unfindable exactly once there are enough of them to matter. */
   const savedHits = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return saved;
-    return saved.filter((row) =>
-      [row.name, row.object_type_name ?? '', row.object_type_id]
+    const terms = queryTerms(query);
+    if (terms.length === 0) return saved;
+    return saved.filter((row) => {
+      const text = [row.name, row.object_type_name ?? '', row.object_type_id]
         .join(' ')
-        .toLowerCase()
-        .includes(needle)
-    );
+        .toLowerCase();
+      return terms.some((term) => text.includes(term));
+    });
   }, [saved, query]);
 
   const removeExploration = async (id: string) => {
