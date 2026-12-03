@@ -71,9 +71,21 @@ export function intervalLabel(from: number, to: number): string {
   return `${trim(from)} – ${trim(to)}`;
 }
 
+/** Which property+value pairs are already conditions, so a chosen bar can be drawn as selected. */
+export function appliedKeys(filters: string[]): Set<string> {
+  const out = new Set<string>();
+  for (const filter of filters) {
+    const [prop, op, rawValue] = filter.split(':');
+    if (!prop || !rawValue) continue;
+    if (op === 'eq') out.add(`${prop}\u0000${rawValue}`);
+    if (op === 'ge' || op === 'lt') out.add(`${prop}\u0000${op}\u0000${rawValue}`);
+  }
+  return out;
+}
+
 /** What a chart measures and what it splits by, besides the property it groups on. */
 export interface ChartSettings {
-  metric?: 'count' | 'sum' | 'avg' | 'min' | 'max' | 'p50' | 'p90' | 'linked';
+  metric?: 'count' | 'sum' | 'avg' | 'min' | 'max' | 'p50' | 'p90' | 'linked' | 'unique';
   measure?: string;
   split?: string;
   /** Intervals for a numeric property; 8 when not chosen. A text property ignores it. */
@@ -81,7 +93,7 @@ export interface ChartSettings {
   /** A listogram's own sort: by how many objects hold a value, or by the value itself. */
   valueOrder?: boolean;
   /** How the numbers are drawn. `stat` is one number for the whole set, not a distribution. */
-  kind?: 'bars' | 'pie' | 'stat';
+  kind?: 'bars' | 'pie' | 'stat' | 'table';
   /** One or two columns wide, of the two the grid has. */
   span?: 1 | 2;
 }
@@ -112,6 +124,26 @@ export function chartKey(spec: ChartSpec): string {
     spec.kind ?? '',
     spec.span ? String(spec.span) : '',
   ].join('\u0000');
+}
+
+/**
+ * The spec to store after a setting changed: **every** setting is kept, and only the ones that say nothing are dropped.
+ *
+ * `kind`, `buckets`, `valueOrder` and `span` were added to the model after this cleanup was written by hand, which kept
+ * the spec down to `{prop, metric, measure, split}` — choosing Bars → Pie was stored and then discarded, so the chart
+ * came back as bars. Defaults are dropped by name so a saved chart stays one line shorter, not so the list of settings
+ * has to be maintained twice.
+ */
+export function cleanChartSpec(prop: string, settings: ChartSettings): ChartSpec {
+  const spec: ChartSpec = { prop };
+  if (settings.metric && settings.metric !== 'count') spec.metric = settings.metric;
+  if (spec.metric && settings.measure) spec.measure = settings.measure;
+  if (settings.split) spec.split = settings.split;
+  if (settings.buckets && settings.buckets !== DEFAULT_BUCKETS) spec.buckets = settings.buckets;
+  if (settings.valueOrder) spec.valueOrder = true;
+  if (settings.kind && settings.kind !== 'bars') spec.kind = settings.kind;
+  if (settings.span === 2) spec.span = 2;
+  return spec;
 }
 
 export function addSpec(specs: ChartSpec[], spec: ChartSpec): ChartSpec[] {
@@ -229,6 +261,8 @@ export function diffCharts(
  * disagreeing with the bars beside it.
  */
 export function setTotal(chart: ObjectAggregateChart, metric: ChartSettings['metric']): number {
+  /* `unique` is not derived from the values: the server counted the distinct values the property has. */
+  if (metric === 'unique') return chart.unique ?? 0;
   const values = chart.values ?? [];
   if (!values.length) return 0;
   if (metric === 'avg') {

@@ -2,6 +2,7 @@ import type { ExplorationResponse } from "../../data/explorationsApi";
 import { formatFilter } from "./objectSetCondition";
 import {
   chartKey,
+  cleanChartSpec,
   type ChartSettings,
   type ChartSpec,
 } from "./objectSetChartsModel";
@@ -33,15 +34,10 @@ export function useChartBoardActions({
   const removeChart = (key: string) =>
     setSpecs(specs.filter((spec) => chartKey(spec) !== key));
 
-  /** A setting that says nothing is not a setting: keep only the keys that were chosen. */
+  /** A setting that says nothing is not a setting: `cleanChartSpec` keeps every key that was chosen. */
   const settings = (key: string, next: ChartSettings) => {
     const current = specs.find((spec) => chartKey(spec) === key);
-    const cleaned: ChartSpec = { prop: current?.prop ?? key };
-    if (next.metric && next.metric !== "count") {
-      cleaned.metric = next.metric;
-      if (next.measure) cleaned.measure = next.measure;
-    }
-    if (next.split) cleaned.split = next.split;
+    const cleaned = cleanChartSpec(current?.prop ?? key, next);
     setSpecs(specs.map((spec) => (chartKey(spec) === key ? cleaned : spec)));
   };
 
@@ -49,20 +45,44 @@ export function useChartBoardActions({
     removeChart,
     moveChart,
     settings,
-    pick: (prop: string, value: string) =>
-      setFilters([...filters, formatFilter(prop, "eq", value)]),
+    /**
+     * A click means "this value" — or, with the modifier held, "this value too".
+     *
+     * Holding ⌘/ctrl extends the property's `in` condition instead of adding a second one: `tier 包含 A,B` is one
+     * condition a reader can read and remove, while two `eq` chips would be an impossible AND. `mode` is the
+     * keep/exclude choice from the board; extending only makes sense for keep, so an exclusion stays single.
+     */
+    pick: (prop: string, value: string, mode: "keep" | "exclude" = "keep", extend = false) => {
+      if (extend && mode === "keep") {
+        const prefix = `${prop}:in:`;
+        const existing = filters.find((filter) => filter.startsWith(prefix));
+        if (existing) {
+          const values = new Set(existing.slice(prefix.length).split(",").filter(Boolean));
+          values.add(value);
+          return setFilters([
+            ...filters.filter((filter) => !filter.startsWith(prefix)),
+            formatFilter(prop, "in", [...values].join(",")),
+          ]);
+        }
+        return setFilters([...filters, formatFilter(prop, "in", value)]);
+      }
+      setFilters([...filters, formatFilter(prop, mode === "exclude" ? "ne" : "eq", value)]);
+    },
     /* One cell, two conditions — the cell means "this row *and* this column". */
     pickPair: (
       prop: string,
       value: string,
       splitProp: string,
       splitValue: string,
-    ) =>
+      mode: "keep" | "exclude" = "keep",
+    ) => {
+      const op = mode === "exclude" ? "ne" : "eq";
       setFilters([
         ...filters,
-        formatFilter(prop, "eq", value),
-        formatFilter(splitProp, "eq", splitValue),
-      ]),
+        formatFilter(prop, op, value),
+        formatFilter(splitProp, op, splitValue),
+      ]);
+    },
     /* An interval is two conditions: `>= from` and `< to`. One bar, one readable pair of chips. */
     pickRange: (prop: string, from: number, to: number) =>
       setFilters([

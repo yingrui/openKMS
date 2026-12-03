@@ -9,6 +9,8 @@ import {
   isHistogram,
   isIdentifierChart,
   showsValueList,
+  cleanChartSpec,
+  DEFAULT_BUCKETS,
   looksLikeAnIdentifier,
   chartObjects,
 } from './objectSetChartsModel';
@@ -211,5 +213,42 @@ describe('what "Show all" can act on', () => {
   it('is not a list for a histogram or a cross-tab', () => {
     expect(showsValueList({ prop: 'qty', buckets: [{ from: 0, to: 10, count: 3 }] })).toBe(false);
     expect(showsValueList({ prop: 'region', cells: [{ value: '华东', split: 'B', count: 3 }] })).toBe(false);
+  });
+});
+
+describe('what a setting change stores', () => {
+  it('keeps every setting the model understands', () => {
+    /* Choosing Bars → Pie used to be stored and then thrown away: the cleanup kept `{prop, metric, measure, split}`,
+       so the chart came back as bars. */
+    expect(
+      cleanChartSpec('region', {
+        metric: 'avg',
+        measure: 'lead_time_weeks',
+        split: 'tier',
+        buckets: 12,
+        valueOrder: true,
+        kind: 'pie',
+        span: 2,
+      })
+    ).toEqual({
+      prop: 'region',
+      metric: 'avg',
+      measure: 'lead_time_weeks',
+      split: 'tier',
+      buckets: 12,
+      valueOrder: true,
+      kind: 'pie',
+      span: 2,
+    });
+  });
+
+  it('drops the values that mean "not chosen"', () => {
+    expect(cleanChartSpec('region', { metric: 'count', kind: 'bars', span: 1 })).toEqual({
+      prop: 'region',
+    });
+    /* A measure without a metric that uses it says nothing. */
+    expect(cleanChartSpec('region', { measure: 'x' })).toEqual({ prop: 'region' });
+    /* The default interval count is "not stated", which is what `chartKey` assumes too. */
+    expect(cleanChartSpec('qty', { buckets: DEFAULT_BUCKETS })).toEqual({ prop: 'qty' });
   });
 });
