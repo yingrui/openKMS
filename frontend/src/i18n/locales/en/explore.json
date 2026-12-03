@@ -550,7 +550,9 @@
     "filterValueSearch": "Find a value…",
     "filterValuesLoading": "Reading the values…",
     "filterValuesNone": "No value to pick here — type one.",
-    "filterValuesMore": "Showing the first 50 values."
+    "filterValuesMore": "Showing the first 50 values.",
+    "linkHas": "has one",
+    "linkHasNot": "has none"
   },
   "explorerSections": {
     "explorations": "Explorations",

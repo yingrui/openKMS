@@ -1013,7 +1013,14 @@ def _check_property_names(
                 unknown.append(flt.prop)
             continue
         other = (link_targets or {}).get(flt.via)
-        other_declared = _declared_properties(other) if other else set()
+        if other is None:
+            # `@missing:is_null` is a link this type does not have; the query builder would say the same, later.
+            unknown.append(f"@{flt.via}")
+            continue
+        if not flt.prop:
+            # A link-existence condition names the link and nothing on the other side.
+            continue
+        other_declared = _declared_properties(other)
         if other_declared and flt.prop not in other_declared:
             unknown.append(f"@{flt.via}/{flt.prop}")
     for key in sort or []:

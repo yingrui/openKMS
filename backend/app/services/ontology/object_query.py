@@ -29,7 +29,11 @@ class QueryError(ValueError):
 
 @dataclass(frozen=True)
 class PropertyFilter:
-    """One condition. `via` is a link type's api_name: the condition applies to the object on the other side."""
+    """One condition. `via` is a link type's api_name: the condition applies to the object on the other side.
+
+    `prop` is empty for a link-existence condition (`@link:is_null`): "has a link" is a property of the object itself —
+    whether it has one of these neighbours — not a property of the neighbour.
+    """
 
     prop: str
     op: str
@@ -62,10 +66,21 @@ def parse_filter(raw: str) -> PropertyFilter:
         raise QueryError("empty filter")
     via: str | None = None
     if text.startswith("@"):
-        text = text[1:]
-        if "/" not in text:
+        body = text[1:]
+        head, colon, tail = body.partition(":")
+        if colon and "/" not in head:
+            # `@link:is_null` — "does this object have one?": the link itself is the whole condition, so nothing on
+            # the other side is compared.
+            if tail.strip().lower() not in ("is_null", "is_not_null"):
+                raise QueryError(
+                    f"`{raw}` needs a property (`@<link>/<prop>:<op>:<value>`), or `is_null` / `is_not_null`"
+                )
+            if not head.strip():
+                raise QueryError("a link filter needs a link type name")
+            return PropertyFilter(prop="", op=tail.strip().lower(), value=None, via=head.strip())
+        if "/" not in body:
             raise QueryError("a link filter looks like `@<link>/<prop>:<op>:<value>`")
-        via, text = text.split("/", 1)
+        via, text = body.split("/", 1)
         via = via.strip()
         if not via:
             raise QueryError("a link filter needs a link type name")
@@ -164,6 +179,13 @@ def where_clause(
     params: dict = {}
     for index, flt in enumerate(filters):
         key = f"{param_prefix}_{index}"
+        if flt.via is not None and flt.prop == "":
+            # "Has a link" is answered by the object, not by the neighbour: no value is compared.
+            if flt.via not in link_info:
+                raise QueryError(f"`{flt.via}` is not a link type of this object type")
+            exists = f"EXISTS {{ MATCH ({prefix}){arrow_for(flt.via, link_info)}(m) }}"
+            parts.append(exists if flt.op == "is_not_null" else f"NOT {exists}")
+            continue
         if flt.via is None:
             parts.append(_comparison(f"{prefix}.`{flt.prop}`", flt.op, key, flt.value))
             params[key] = flt.value

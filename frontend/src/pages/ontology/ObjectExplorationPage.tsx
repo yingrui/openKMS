@@ -397,7 +397,8 @@ export function ObjectExplorationPage() {
 
   const resolvedColumns = useResolvedColumns(links, typeId);
 
-  const { properties, options: chartOptions, chartProperties, addable } = useChartCatalog({
+  const { properties, options: chartOptions, filterOptions, optionLabels, chartProperties, addable } =
+    useChartCatalog({
     typeId,
     objectType,
     links,
@@ -419,14 +420,8 @@ export function ObjectExplorationPage() {
     return storedColumns.filter((name) => known.has(name));
   }, [properties, storedColumns]);
 
-  const optionLabels = useMemo(
-    () => Object.fromEntries(chartOptions.map((option) => [option.value, option.label])),
-    [chartOptions]
-  );
 
-  const charts = useChartBoardActions({
-    specs, setSpecs: setChartSpecs, filters, setFilters, allSaved, saved,
-  });
+  const charts = useChartBoardActions({ specs, setSpecs: setChartSpecs, filters, setFilters, allSaved, saved });
 
   /* Pivot targets: every link touching this type, pointing at the object on the other side. */
   const pivots = useMemo(
@@ -611,7 +606,8 @@ export function ObjectExplorationPage() {
         onPerspective={setPerspective}
         filters={filters}
         properties={properties}
-        options={chartOptions} typeId={typeId}
+        options={filterOptions}
+        typeId={typeId}
         labels={optionLabels}
         onFilters={setFilters}
         rowsError={rows.error}

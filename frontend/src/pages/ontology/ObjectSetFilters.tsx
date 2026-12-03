@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react';
-import type { PropertyDef } from '../../data/ontologyApi';
-import { FilterPropertyPicker } from './FilterPropertyPicker';
-import { FilterValueList } from './FilterValueList';
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { X } from "lucide-react";
+import type { PropertyDef } from "../../data/ontologyApi";
+import { FilterPropertyPicker } from "./FilterPropertyPicker";
+import { FilterValueList } from "./FilterValueList";
 import {
   FILTER_OPS,
   TYPED_OPS,
@@ -11,7 +11,7 @@ import {
   conditionFor,
   parseFilterText,
   type FilterOp,
-} from './objectSetCondition';
+} from "./objectSetCondition";
 
 /**
  * The object set's conditions, as chips.
@@ -40,26 +40,37 @@ export function ObjectSetFilters({
   search?: string;
   onChange: (next: string[]) => void;
 }) {
-  const { t } = useTranslation('explore');
+  const { t } = useTranslation("explore");
   const [open, setOpen] = useState(false);
-  const choices = options && options.length > 0
-    ? options
-    : properties.map((property) => ({ value: property.name, label: property.name }));
-  const [prop, setProp] = useState(choices[0]?.value ?? '');
-  const [op, setOp] = useState<FilterOp>('eq');
+  const choices =
+    options && options.length > 0
+      ? options
+      : properties.map((property) => ({
+          value: property.name,
+          label: property.name,
+        }));
+  const [prop, setProp] = useState(choices[0]?.value ?? "");
+  const [op, setOp] = useState<FilterOp>("eq");
   /* Several values are one condition (`in`); one is `eq`. The list is the chooser, the text is the fallback for a
      property whose values are not a list (a number, an interval, a date). */
   const [picked, setPicked] = useState<string[]>([]);
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState("");
+  /* A bare `@link` is not a property: the only questions about it are whether the object has one. */
+  const linkOnly = prop.startsWith("@") && !prop.includes("/");
+  const opChoices = linkOnly
+    ? (["is_not_null", "is_null"] as FilterOp[])
+    : FILTER_OPS.filter((entry) => entry !== "in");
   const valueless = VALUELESS_OPS.includes(op);
   const canAdd =
-    prop !== '' &&
-    (valueless || picked.length > 0 || (TYPED_OPS.includes(op) && value.trim() !== ''));
+    prop !== "" &&
+    (valueless ||
+      picked.length > 0 ||
+      (TYPED_OPS.includes(op) && value.trim() !== ""));
   const toggle = (candidate: string) =>
     setPicked((current) =>
       current.includes(candidate)
         ? current.filter((entry) => entry !== candidate)
-        : [...current, candidate]
+        : [...current, candidate],
     );
 
   return (
@@ -67,7 +78,13 @@ export function ObjectSetFilters({
       {filters.map((filter) => {
         const parsed = parseFilterText(filter);
         const label = parsed
-          ? `${labels?.[parsed.prop] ?? parsed.prop} ${t(`objectSet.op.${parsed.op}`)} ${parsed.value}`
+          ? parsed.prop.startsWith("@") && !parsed.prop.includes("/")
+            ? `${labels?.[parsed.prop] ?? parsed.prop} · ${t(
+                parsed.op === "is_not_null"
+                  ? "objectSet.linkHas"
+                  : "objectSet.linkHasNot",
+              )}`
+            : `${labels?.[parsed.prop] ?? parsed.prop} ${t(`objectSet.op.${parsed.op}`)} ${parsed.value}`
           : filter;
         return (
           <span key={filter} className="object-set-filters__chip">
@@ -75,7 +92,7 @@ export function ObjectSetFilters({
             <button
               type="button"
               className="object-set-filters__remove"
-              aria-label={t('objectSet.removeFilter', { name: label })}
+              aria-label={t("objectSet.removeFilter", { name: label })}
               onClick={() => onChange(filters.filter((f) => f !== filter))}
             >
               <X size={12} aria-hidden />
@@ -89,10 +106,12 @@ export function ObjectSetFilters({
           className="btn-link object-set-filters__clear"
           onClick={() => onChange([])}
         >
-          {t('objectSet.clearFilters')}
+          {t("objectSet.clearFilters")}
         </button>
       ) : (
-        <span className="object-set-filters__hint">{t('objectSet.noFilters')}</span>
+        <span className="object-set-filters__hint">
+          {t("objectSet.noFilters")}
+        </span>
       )}
       {properties.length > 0 && !open ? (
         <button
@@ -100,7 +119,7 @@ export function ObjectSetFilters({
           className="btn-link"
           onClick={() => setOpen(true)}
         >
-          {t('objectSet.addFilter')}
+          {t("objectSet.addFilter")}
         </button>
       ) : null}
       {properties.length > 0 && open ? (
@@ -111,7 +130,13 @@ export function ObjectSetFilters({
             onChange={(next) => {
               setProp(next);
               setPicked([]);
-              setValue('');
+              setValue("");
+              /* "Has one" is the question a link is picked for; "has none" is the same question asked backwards. */
+              setOp(
+                next.startsWith("@") && !next.includes("/")
+                  ? "is_not_null"
+                  : "eq",
+              );
             }}
           />
           <select
@@ -119,13 +144,15 @@ export function ObjectSetFilters({
             value={op}
             onChange={(e) => {
               setOp(e.target.value as FilterOp);
-              setValue('');
+              setValue("");
             }}
-            aria-label={t('objectSet.filterOp')}
+            aria-label={t("objectSet.filterOp")}
           >
-            {FILTER_OPS.filter((candidate) => candidate !== 'in').map((candidate) => (
+            {opChoices.map((candidate) => (
               <option key={candidate} value={candidate}>
-                {t(`objectSet.op.${candidate}`)}
+                {linkOnly
+                  ? t(candidate === 'is_not_null' ? 'objectSet.linkHas' : 'objectSet.linkHasNot')
+                  : t(`objectSet.op.${candidate}`)}
               </option>
             ))}
           </select>
@@ -134,8 +161,8 @@ export function ObjectSetFilters({
               className="ds-control ds-control--compact object-set-filters__value"
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder={t('objectSet.filterValue')}
-              aria-label={t('objectSet.filterValue')}
+              placeholder={t("objectSet.filterValue")}
+              aria-label={t("objectSet.filterValue")}
             />
           ) : (
             <FilterValueList
@@ -143,7 +170,7 @@ export function ObjectSetFilters({
               prop={prop}
               selected={picked}
               text={value}
-              search={search ?? ''}
+              search={search ?? ""}
               filters={filters}
               onToggle={toggle}
               onText={setValue}
@@ -155,19 +182,19 @@ export function ObjectSetFilters({
             disabled={!canAdd}
             onClick={() => {
               onChange([...filters, conditionFor(prop, op, picked, value)]);
-              setValue('');
+              setValue("");
               setPicked([]);
               setOpen(false);
             }}
           >
-            {t('objectSet.addFilter')}
+            {t("objectSet.addFilter")}
           </button>
           <button
             type="button"
             className="btn-link"
             onClick={() => setOpen(false)}
           >
-            {t('shared.cancel')}
+            {t("shared.cancel")}
           </button>
         </span>
       ) : null}

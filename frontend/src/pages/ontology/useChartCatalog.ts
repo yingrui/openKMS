@@ -5,7 +5,7 @@ import type {
   PropertyDef,
 } from '../../data/ontologyApi';
 import { defaultChartProps } from './defaultCharts';
-import { linkedChartOptions as linkedOptionsFor } from './linkedChartOptions';
+import { linkOptions, linkedChartOptions as linkedOptionsFor } from './linkedChartOptions';
 
 /**
  * What this exploration can chart: the type's own properties, the neighbours' reachable through one link, and the
@@ -40,6 +40,9 @@ export function useChartCatalog({
     () => linkedOptionsFor(links, typeById, typeId),
     [links, typeById, typeId]
   );
+
+  /* Conditions may be about a link itself ("has one of these"), which no chart can be. */
+  const linkConditions = useMemo(() => linkOptions(links, typeById, typeId), [links, typeById, typeId]);
 
   /* The charts on screen: a layout seeds them once, then the caller edits the list — add, remove, move. */
   const builtinCharts = useMemo(
@@ -80,5 +83,12 @@ export function useChartCatalog({
     [chartProperties, options]
   );
 
-  return { properties, options, chartProperties, addable };
+  /* What a condition may name — links included — and the labels a chip and a chart title read a property by. */
+  const filterOptions = useMemo(() => [...options, ...linkConditions], [linkConditions, options]);
+  const optionLabels = useMemo(
+    () => Object.fromEntries(filterOptions.map((option) => [option.value, option.label])),
+    [filterOptions]
+  );
+
+  return { properties, options, filterOptions, optionLabels, chartProperties, addable };
 }

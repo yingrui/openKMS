@@ -358,3 +358,25 @@ def test_the_keyword_narrows_values_after_the_grouping():
     assert "WITH * WHERE toLower(toString(value)) CONTAINS toLower($valueQ)" in cypher
     # Clearing the box is not a filter.
     assert "valueQ" not in aggregate_query("Distributor", "", "tier", limit=20, value_q="  ")
+
+
+def test_a_link_can_be_filtered_by_whether_it_exists():
+    """"Has a distributor" is a fact about the object, not a comparison on the other side."""
+    link_info = {"distributors": ("SUPPLIES", "in")}
+
+    has, params = where_clause([parse_filter("@distributors:is_not_null")], link_info=link_info)
+    missing, _ = where_clause([parse_filter("@distributors:is_null")], link_info=link_info)
+
+    assert has == "WHERE EXISTS { MATCH (n)<-[:SUPPLIES]-(m) }"
+    assert missing == "WHERE NOT EXISTS { MATCH (n)<-[:SUPPLIES]-(m) }"
+    assert params == {}
+
+
+def test_a_link_existence_condition_still_needs_a_link():
+    with pytest.raises(QueryError, match="is not a link type"):
+        where_clause([parse_filter("@nowhere:is_not_null")], link_info={"distributors": ("S", "in")})
+
+
+def test_a_link_without_a_property_is_not_a_comparison():
+    with pytest.raises(QueryError, match="needs a property"):
+        parse_filter("@distributors:eq:x")

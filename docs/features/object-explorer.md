@@ -198,6 +198,12 @@ one writes `is`. A numeric property answers with intervals instead of a list, so
 `is empty` and `has a value` are conditions on their own and are written without a value (`tier:is_null`), not with a
 trailing colon.
 
+A **link** is a condition too, and it is asked as a fact about the object rather than a comparison on the neighbour:
+the property list offers the linked type itself (`AllocationLine`), whose only two comparisons are has one / has none,
+written `@lineOfDistributor:is_not_null` / `:is_null`. It compiles to `EXISTS { MATCH (n)<-[:REL]-(m) }` (or its
+negation), so it narrows charts the way any other condition does. Measured on `Distributor`: 180 have lines, 0 do not;
+a link the type does not have is a 400 naming it.
+
 Clicking a value filters — **keeps** it or **excludes** it, chosen once in the charts header — and holding ⌘/ctrl adds the
 value to the same property's `in` condition rather than a second `eq` chip (two of those would be an impossible AND).
 

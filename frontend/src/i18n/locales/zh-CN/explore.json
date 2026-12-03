@@ -549,7 +549,9 @@
     "filterValueSearch": "搜索取值…",
     "filterValuesLoading": "正在读取取值…",
     "filterValuesNone": "这里没有可选的取值，请直接输入。",
-    "filterValuesMore": "只显示前 50 个取值。"
+    "filterValuesMore": "只显示前 50 个取值。",
+    "linkHas": "有",
+    "linkHasNot": "没有"
   },
   "explorerSections": {
     "explorations": "探索",
