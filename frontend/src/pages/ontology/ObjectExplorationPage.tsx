@@ -54,7 +54,7 @@ import { useTableActions } from './useTableActions';
 import { useRowSelection } from './useRowSelection';
 import { useObjectSetAction } from './useObjectSetAction';
 import {
-  formatCharts,
+  chartParams,
   formatColumns,
   parseCharts,
   parsePerspective,
@@ -113,7 +113,7 @@ export function ObjectExplorationPage() {
   const [saving, setSaving] = useState(false);
   /* Charts and columns are in the URL, like conditions and sort: an exploration is an addressable state, and a
      second copy in component state is a second history that the back button cannot see. */
-  const chartSpecs = useMemo(() => parseCharts(searchParams.get('c')), [searchParams]);
+  const chartSpecs = useMemo(() => parseCharts(searchParams.getAll('c')), [searchParams]);
   /* Which view of the set is on screen. The address wins; a saved layout or the type's layout supplies the default. */
   const [defaultPerspective, setDefaultPerspective] = useState<Perspective>('explore');
   const perspective = parsePerspective(searchParams.get('p')) ?? defaultPerspective;
@@ -188,8 +188,8 @@ export function ObjectExplorationPage() {
     view: Perspective | null = null
   ) =>
     updateParams((params) => {
-      if (charts && charts.length > 0) params.set('c', formatCharts(charts));
-      else params.delete('c');
+      params.delete('c');
+      for (const value of charts ? chartParams(charts) : []) params.append('c', value);
       if (columns !== null) params.set('cols', formatColumns(columns));
       if (view) params.set('p', view);
     }, { replace });

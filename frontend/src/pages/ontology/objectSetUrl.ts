@@ -7,46 +7,52 @@ import type { ChartSpec } from './objectSetChartsModel';
  * nothing inside an exploration. An exploration is an addressable thing: everything that decides what it shows belongs
  * in the address.
  *
- * `c=name~avg~kpis.fill_rate;algorithm_id` — charts separated by `;`, a chart's fields by `~`
- * (`prop`, `metric`, `measure`, `split`, `buckets`), empty fields left empty.
+ * One chart per `c`, not one blob of them: `?c=product_type&c=premium_range&c=@Covered_Diseases/icd_code`.
+ *
+ * A chart's own settings follow its property, `~`-separated and **cut at the last one that was set** — so a plain
+ * chart is just its property. It used to be a fixed eight-slot row joined by `;`, which made three plain charts read
+ * `product_type~~~~~~~;premium_range~~~~~~~;…`: unreadable, fragile (`;` is a parameter separator to some proxies), and
+ * it had a dead slot where `valueOrder` was meant to live — which is why that setting never survived a URL round trip.
  */
-const CHART_SEP = ';';
 const FIELD_SEP = '~';
+const LEGACY_CHART_SEP = ';';
 
-export function formatCharts(specs: ChartSpec[]): string {
-  return specs
-    .map((spec) =>
-      [
-        spec.prop,
-        spec.metric ?? '',
-        spec.measure ?? '',
-        spec.split ?? '',
-        spec.buckets ? String(spec.buckets) : '',
-        '',
-        spec.kind ?? '',
-        spec.span ? String(spec.span) : '',
-      ].join(FIELD_SEP)
-    )
-    .join(CHART_SEP);
+/** One value per chart, trailing unset fields dropped. */
+export function chartParams(specs: ChartSpec[]): string[] {
+  return specs.map((spec) => {
+    const fields = [
+      spec.prop,
+      spec.metric ?? '',
+      spec.measure ?? '',
+      spec.split ?? '',
+      spec.buckets ? String(spec.buckets) : '',
+      spec.valueOrder ? 'v' : '',
+      spec.kind ?? '',
+      spec.span ? String(spec.span) : '',
+    ];
+    while (fields.length > 1 && fields[fields.length - 1] === '') fields.pop();
+    return fields.join(FIELD_SEP);
+  });
 }
 
-export function parseCharts(value: string | null): ChartSpec[] | null {
-  if (value === null) return null;
-  const specs = value
-    .split(CHART_SEP)
-    .map((entry) => entry.split(FIELD_SEP))
-    .filter((fields) => fields[0])
-    .map(([prop, metric, measure, split, buckets, , kind, span]) => {
-      const spec: ChartSpec = { prop: prop as string };
+/** Reads repeated `c` params; a value that still carries `;` is an address written before the split. */
+export function parseCharts(values: string[]): ChartSpec[] | null {
+  const specs: ChartSpec[] = [];
+  for (const value of values) {
+    for (const entry of value.split(LEGACY_CHART_SEP)) {
+      const [prop, metric, measure, split, buckets, valueOrder, kind, span] = entry.split(FIELD_SEP);
+      if (!prop) continue;
+      const spec: ChartSpec = { prop };
       if (metric) spec.metric = metric as ChartSpec['metric'];
       if (measure) spec.measure = measure;
       if (split) spec.split = split;
       if (buckets) spec.buckets = Number(buckets);
+      if (valueOrder === 'v') spec.valueOrder = true;
       if (kind) spec.kind = kind as ChartSpec['kind'];
       if (span) spec.span = Number(span) === 2 ? 2 : 1;
-      /* `kind` rides in the metric slot's tail: `prop~metric~measure~split~buckets~valueOrder~kind`. */
-      return spec;
-    });
+      specs.push(spec);
+    }
+  }
   return specs.length > 0 ? specs : null;
 }
 
@@ -84,7 +90,9 @@ export function seedMissing(
   columns: string[],
   perspective?: Perspective | null
 ): void {
-  if (params.get('c') === null && charts.length > 0) params.set('c', formatCharts(charts));
+  if (params.get('c') === null && charts.length > 0) {
+    for (const value of chartParams(charts)) params.append('c', value);
+  }
   if (params.get('p') === null && perspective) params.set('p', perspective);
   /* Only a layout that names columns seeds them: `cols` absent means "show every property", and a layout that
      declares no table is not asking for a table with no columns. */

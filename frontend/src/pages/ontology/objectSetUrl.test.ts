@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCharts, formatColumns, parseCharts, parseColumns, rowsQueryKey, seedMissing } from './objectSetUrl';
+import { chartParams, formatColumns, parseCharts, parseColumns, rowsQueryKey, seedMissing } from './objectSetUrl';
 
 describe('an exploration carries its charts in the address', () => {
   it('round-trips a chart with a metric, a split and a bucket count', () => {
@@ -8,18 +8,40 @@ describe('an exploration carries its charts in the address', () => {
       { prop: 'name', metric: 'avg' as const, measure: 'kpis.fill_rate' },
       { prop: 'channel_type', split: 'tier' },
       { prop: 'amount', buckets: 12 },
+      { prop: 'tier', valueOrder: true, kind: 'pie' as const, span: 2 as const },
     ];
-    expect(parseCharts(formatCharts(specs))).toEqual(specs);
+    expect(parseCharts(chartParams(specs))).toEqual(specs);
   });
 
-  it('treats an absent parameter as "no charts chosen", not as an empty list', () => {
-    expect(parseCharts(null)).toBeNull();
-    expect(parseCharts('')).toBeNull();
+  it('writes one parameter per chart and nothing else for a plain one', () => {
+    /* Three plain charts read `?c=product_type&c=premium_range&c=…`, not `product_type~~~~~~~;…`. */
+    expect(chartParams([{ prop: 'product_type' }, { prop: 'premium_range' }])).toEqual([
+      'product_type',
+      'premium_range',
+    ]);
+  });
+
+  it('keeps a setting that follows an unset one', () => {
+    /* The old fixed eight-slot row had a dead slot where `valueOrder` belonged, so that setting never survived. */
+    expect(chartParams([{ prop: 'tier', valueOrder: true }])).toEqual(['tier~~~~~v']);
+    expect(parseCharts(['tier~~~~~v'])).toEqual([{ prop: 'tier', valueOrder: true }]);
+  });
+
+  it('still reads an address written as one semicolon-joined row', () => {
+    expect(parseCharts(['product_type~~~~~~~;premium_range~~~~~~~'])).toEqual([
+      { prop: 'product_type' },
+      { prop: 'premium_range' },
+    ]);
+  });
+
+  it('treats no parameter as "no charts chosen", not as an empty list', () => {
+    expect(parseCharts([])).toBeNull();
+    expect(parseCharts([''])).toBeNull();
   });
 
   it('survives a property name that looks like a separator', () => {
     const specs = [{ prop: '@lineOfDistributor/tier', metric: 'linked' as const }];
-    expect(parseCharts(formatCharts(specs))).toEqual(specs);
+    expect(parseCharts(chartParams(specs))).toEqual(specs);
   });
 });
 
