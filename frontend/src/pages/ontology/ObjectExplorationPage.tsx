@@ -611,7 +611,7 @@ export function ObjectExplorationPage() {
         onPerspective={setPerspective}
         filters={filters}
         properties={properties}
-        options={chartOptions}
+        options={chartOptions} typeId={typeId}
         labels={optionLabels}
         onFilters={setFilters}
         rowsError={rows.error}

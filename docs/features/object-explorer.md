@@ -189,6 +189,15 @@ A chart can also be read **inside itself**: `value_q` narrows the charted proper
 silver"). It applies to the groups, not to the objects, so the counts stay the counts of the values that remain — and
 it is committed once the typing pauses, not once per keystroke.
 
+A condition is built, not typed: choose the property (searchable, sorted by the label readers see, including
+`@link/prop` for a neighbour), choose the comparison, then choose from **the values the property actually holds in this
+set** — with their counts, filterable by a keyword that narrows the values (`value_q`) rather than the set. Picking
+several values writes one `in` (`tier in B,C`) instead of several `eq` chips, which would be an impossible AND; picking
+one writes `is`. A numeric property answers with intervals instead of a list, so the value is typed there.
+
+`is empty` and `has a value` are conditions on their own and are written without a value (`tier:is_null`), not with a
+trailing colon.
+
 Clicking a value filters — **keeps** it or **excludes** it, chosen once in the charts header — and holding ⌘/ctrl adds the
 value to the same property's `in` condition rather than a second `eq` chip (two of those would be an impossible AND).
 

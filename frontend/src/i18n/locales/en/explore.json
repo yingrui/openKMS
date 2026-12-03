@@ -344,14 +344,16 @@
     "filterProp": "Property",
     "filterValue": "Value",
     "op": {
-      "eq": "equals",
-      "ne": "not",
+      "eq": "is",
+      "ne": "is not",
       "contains": "contains",
-      "in": "in (comma separated)",
+      "in": "in",
       "gt": ">",
       "ge": "≥",
       "lt": "<",
-      "le": "≤"
+      "le": "≤",
+      "is_null": "is empty",
+      "is_not_null": "has a value"
     },
     "filterOp": "Condition",
     "sortBy": "Sort by {{name}}",
@@ -543,7 +545,12 @@
     "orderCountAsc": "Objects ↑",
     "orderValueAsc": "A → Z",
     "orderValueDesc": "Z → A",
-    "chartValueQuery": "Only values containing"
+    "chartValueQuery": "Only values containing",
+    "filterPropSearch": "Find a property…",
+    "filterValueSearch": "Find a value…",
+    "filterValuesLoading": "Reading the values…",
+    "filterValuesNone": "No value to pick here — type one.",
+    "filterValuesMore": "Showing the first 50 values."
   },
   "explorerSections": {
     "explorations": "Explorations",

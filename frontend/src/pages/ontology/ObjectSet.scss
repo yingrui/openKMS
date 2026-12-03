@@ -51,7 +51,9 @@
 }
 
 .object-set-filters__add {
-  display: inline-flex;
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
@@ -828,6 +830,113 @@
   margin: 0;
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
+}
+
+/* The condition builder's property chooser: a button that opens a searchable list, because a type with a dozen
+   properties and a neighbour's besides is not a `<select>`. */
+.filter-prop {
+  position: relative;
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    max-width: 14rem;
+  }
+
+  &__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__panel {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 20;
+    width: 16rem;
+    padding: var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-elevated);
+    box-shadow: var(--shadow-lg);
+
+    ul {
+      margin: var(--space-1) 0 0;
+      padding: 0;
+      max-height: 14rem;
+      overflow-y: auto;
+      list-style: none;
+    }
+
+    button {
+      width: 100%;
+      padding: var(--space-1) var(--space-2);
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: none;
+      color: inherit;
+      font-size: var(--text-sm);
+      text-align: left;
+
+      &:hover,
+      &.is-selected {
+        background: var(--color-bg-hover);
+      }
+    }
+  }
+}
+
+/* The values a property holds, to choose from rather than to remember. They wrap as chips and take the row below the
+   controls: a vertical list of fifty would be a column as tall as the page. */
+.filter-values {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    max-height: 5.5rem;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &__option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 2px var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-elevated);
+    color: inherit;
+    font-size: var(--text-sm);
+
+    &:hover {
+      background: var(--color-bg-hover);
+    }
+
+    &.is-selected {
+      border-color: var(--color-accent);
+      background: var(--color-accent-subtle);
+    }
+  }
+
+  &__count {
+    color: var(--color-text-muted);
+  }
+
+  &__note {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
 }
 
 .object-set-pick-mode {

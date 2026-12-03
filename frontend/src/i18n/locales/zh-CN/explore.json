@@ -347,11 +347,13 @@
       "eq": "等于",
       "ne": "不等于",
       "contains": "包含",
-      "in": "属于（逗号分隔）",
+      "in": "属于",
       "gt": "大于",
       "ge": "大于等于",
       "lt": "小于",
-      "le": "小于等于"
+      "le": "小于等于",
+      "is_null": "为空",
+      "is_not_null": "有值"
     },
     "filterOp": "条件",
     "sortBy": "按 {{name}} 排序",
@@ -542,7 +544,12 @@
     "orderCountAsc": "对象数 ↑",
     "orderValueAsc": "A → Z",
     "orderValueDesc": "Z → A",
-    "chartValueQuery": "只看包含"
+    "chartValueQuery": "只看包含",
+    "filterPropSearch": "搜索属性…",
+    "filterValueSearch": "搜索取值…",
+    "filterValuesLoading": "正在读取取值…",
+    "filterValuesNone": "这里没有可选的取值，请直接输入。",
+    "filterValuesMore": "只显示前 50 个取值。"
   },
   "explorerSections": {
     "explorations": "探索",

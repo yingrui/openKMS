@@ -24,6 +24,7 @@ export function ExplorationControls({
   properties,
   options,
   labels,
+  typeId,
   onFilters,
   rowsError,
 }: {
@@ -41,6 +42,7 @@ export function ExplorationControls({
   properties: PropertyDef[];
   options: { value: string; label: string }[];
   labels: Record<string, string>;
+  typeId?: string;
   onFilters: (next: string[]) => void;
   rowsError: string | null;
 }) {
@@ -64,6 +66,8 @@ export function ExplorationControls({
         /* Linked properties are offerable too: `@link/prop` is a legal condition ("方案 · 周期 等于 …"). */
         options={options}
         labels={labels}
+        typeId={typeId}
+        search={search}
         onChange={onFilters}
       />
       {rowsError ? <p className="object-set-refusal">{rowsError}</p> : null}

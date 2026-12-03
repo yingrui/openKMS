@@ -2,7 +2,16 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import type { PropertyDef } from '../../data/ontologyApi';
-import { FILTER_OPS, formatFilter, parseFilterText, type FilterOp } from './objectSetCondition';
+import { FilterPropertyPicker } from './FilterPropertyPicker';
+import { FilterValueList } from './FilterValueList';
+import {
+  FILTER_OPS,
+  TYPED_OPS,
+  VALUELESS_OPS,
+  conditionFor,
+  parseFilterText,
+  type FilterOp,
+} from './objectSetCondition';
 
 /**
  * The object set's conditions, as chips.
@@ -15,6 +24,8 @@ export function ObjectSetFilters({
   properties,
   labels,
   options,
+  typeId,
+  search,
   onChange,
 }: {
   filters: string[];
@@ -23,6 +34,10 @@ export function ObjectSetFilters({
   labels?: Record<string, string>;
   /** Everything a condition may name, including a neighbour's properties through a link. */
   options?: { value: string; label: string }[];
+  /** The values behind the picker: a condition is chosen from the set, not remembered from it. */
+  typeId?: string;
+  /** The set's own keyword search, so the values offered are the values this set holds. */
+  search?: string;
   onChange: (next: string[]) => void;
 }) {
   const { t } = useTranslation('explore');
@@ -32,8 +47,20 @@ export function ObjectSetFilters({
     : properties.map((property) => ({ value: property.name, label: property.name }));
   const [prop, setProp] = useState(choices[0]?.value ?? '');
   const [op, setOp] = useState<FilterOp>('eq');
+  /* Several values are one condition (`in`); one is `eq`. The list is the chooser, the text is the fallback for a
+     property whose values are not a list (a number, an interval, a date). */
+  const [picked, setPicked] = useState<string[]>([]);
   const [value, setValue] = useState('');
-  const canAdd = prop !== '' && value.trim() !== '';
+  const valueless = VALUELESS_OPS.includes(op);
+  const canAdd =
+    prop !== '' &&
+    (valueless || picked.length > 0 || (TYPED_OPS.includes(op) && value.trim() !== ''));
+  const toggle = (candidate: string) =>
+    setPicked((current) =>
+      current.includes(candidate)
+        ? current.filter((entry) => entry !== candidate)
+        : [...current, candidate]
+    );
 
   return (
     <div className="object-set-filters">
@@ -78,44 +105,58 @@ export function ObjectSetFilters({
       ) : null}
       {properties.length > 0 && open ? (
         <span className="object-set-filters__add">
-          <select
-            className="ds-control ds-control--compact"
+          <FilterPropertyPicker
             value={prop}
-            onChange={(e) => setProp(e.target.value)}
-            aria-label={t('objectSet.filterProp')}
-          >
-            {choices.map((choice) => (
-              <option key={choice.value} value={choice.value}>
-                {choice.label}
-              </option>
-            ))}
-          </select>
+            options={choices}
+            onChange={(next) => {
+              setProp(next);
+              setPicked([]);
+              setValue('');
+            }}
+          />
           <select
             className="ds-control ds-control--compact"
             value={op}
-            onChange={(e) => setOp(e.target.value as FilterOp)}
+            onChange={(e) => {
+              setOp(e.target.value as FilterOp);
+              setValue('');
+            }}
             aria-label={t('objectSet.filterOp')}
           >
-            {FILTER_OPS.map((candidate) => (
+            {FILTER_OPS.filter((candidate) => candidate !== 'in').map((candidate) => (
               <option key={candidate} value={candidate}>
                 {t(`objectSet.op.${candidate}`)}
               </option>
             ))}
           </select>
-          <input
-            className="ds-control ds-control--compact object-set-filters__value"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            placeholder={t('objectSet.filterValue')}
-            aria-label={t('objectSet.filterValue')}
-          />
+          {valueless ? null : TYPED_OPS.includes(op) || !typeId ? (
+            <input
+              className="ds-control ds-control--compact object-set-filters__value"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder={t('objectSet.filterValue')}
+              aria-label={t('objectSet.filterValue')}
+            />
+          ) : (
+            <FilterValueList
+              typeId={typeId}
+              prop={prop}
+              selected={picked}
+              text={value}
+              search={search ?? ''}
+              filters={filters}
+              onToggle={toggle}
+              onText={setValue}
+            />
+          )}
           <button
             type="button"
             className="btn btn-primary"
             disabled={!canAdd}
             onClick={() => {
-              onChange([...filters, formatFilter(prop, op, value.trim())]);
+              onChange([...filters, conditionFor(prop, op, picked, value)]);
               setValue('');
+              setPicked([]);
               setOpen(false);
             }}
           >
