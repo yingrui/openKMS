@@ -14,13 +14,11 @@ import { EmptyState } from '../../styles/design-system/EmptyState';
 import { ListPage } from '../../styles/design-system/ListPage';
 import { Loading } from '../../styles/design-system/Loading';
 import {
-  createExploration,
   fetchExploration,
   fetchExplorationLayout,
   fetchExplorations,
   filterTexts,
   type ExplorationLayoutChoice,
-  patchExploration,
   type ExplorationResponse,
 } from '../../data/explorationsApi';
 
@@ -65,6 +63,7 @@ import {
 } from './objectSetUrl';
 import { useObjectSetOutcome } from './useObjectSetOutcome';
 import { ObjectExplorationSaveDialog } from './ObjectExplorationSaveDialog';
+import { saveExploration } from './saveExploration';
 import { addSpec, type ChartSpec } from './objectSetChartsModel';
 import { parseSortList, toggleSortTerm } from './objectSetSort';
 import { useChartCatalog } from './useChartCatalog';
@@ -480,38 +479,29 @@ export function ObjectExplorationPage() {
     onReset: () => setChartSpecs(null),
   });
 
-  const save = async () => {
+  /* One write, three modes: update the row on screen, create a new one, or keep this state as a copy of it. */
+  const persist = async (mode: 'update' | 'create' | 'copy') => {
     if (!typeId || !saveName.trim()) return;
     setSaving(true);
     try {
-      const layout = currentLayout();
-      if (saved) {
-        const row = await patchExploration(saved.id, {
-          name: saveName.trim(),
-          visibility: saveShared ? 'shared' : 'private',
-          filters,
-          layout,
-        });
-        setSaved(row);
-        toast.success(t('objectSet.savedUpdated'));
-      } else {
-        const row = await createExploration({
-          name: saveName.trim(),
-          object_type_id: typeId,
-          filters,
-          layout,
-          visibility: saveShared ? 'shared' : 'private',
-        });
-        setSaved(row);
-        setSavedRowTypeId(row.object_type_id);
-        /* The address now names the saved exploration rather than the type: one subject, and a link that survives
-           having its query string stripped. */
-        navigate(savedExplorationPath(row.id), { replace: true });
-        toast.success(t('objectSet.savedCreated'));
-      }
+      const row = await saveExploration({
+        mode,
+        typeId,
+        saved,
+        name: saveName.trim(),
+        shared: saveShared,
+        filters,
+        layout: currentLayout(),
+        copySuffix: t('objectSet.copySuffix'),
+      });
+      setSaved(row);
+      setSavedRowTypeId(row.object_type_id);
+      /* A new row is a new address: one subject, and a link that survives having its query string stripped. */
+      if (mode !== 'update') navigate(savedExplorationPath(row.id), { replace: true });
       setSaveOpen(false);
-    } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : t('objectSet.savedFailed'));
+      toast.success(t(mode === 'update' ? 'objectSet.savedUpdated' : 'objectSet.savedCreated'));
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : t('objectSet.savedFailed'));
     } finally {
       setSaving(false);
     }
@@ -684,13 +674,14 @@ export function ObjectExplorationPage() {
       <ObjectExplorationSaveDialog
         open={saveOpen}
         updating={Boolean(saved)}
+        onSaveAsCopy={() => void persist('copy')}
         name={saveName}
         shared={saveShared}
         saving={saving}
         onName={setSaveName}
         onShared={setSaveShared}
         onClose={() => setSaveOpen(false)}
-        onSave={() => void save()}
+        onSave={() => void persist(saved ? 'update' : 'create')}
       />
     </ListPage>
   );

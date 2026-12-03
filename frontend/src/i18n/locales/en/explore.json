@@ -314,7 +314,8 @@
     "objectHitsAll": "All {{count}}",
     "objectHitsSearching": "Searching objects…",
     "objectHitVia": "Matched on {{field}}",
-    "objectHitsAllCapped": "First {{count}}"
+    "objectHitsAllCapped": "First {{count}}",
+    "startFromType": "Start from an object type"
   },
   "links": {
     "title": "Links",
@@ -554,7 +555,9 @@
     "linkHas": "has one",
     "linkHasNot": "has none",
     "copyLink": "Copy link",
-    "linkCopied": "Link copied"
+    "linkCopied": "Link copied",
+    "saveAsCopy": "Save as new",
+    "copySuffix": "(copy)"
   },
   "explorerSections": {
     "explorations": "Explorations",

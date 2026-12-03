@@ -314,7 +314,8 @@
     "objectHitsAll": "全部 {{count}} 个",
     "objectHitsSearching": "正在搜索对象…",
     "objectHitVia": "命中字段：{{field}}",
-    "objectHitsAllCapped": "前 {{count}} 个"
+    "objectHitsAllCapped": "前 {{count}} 个",
+    "startFromType": "从对象类型新建"
   },
   "links": {
     "title": "关联",
@@ -553,7 +554,9 @@
     "linkHas": "有",
     "linkHasNot": "没有",
     "copyLink": "复制链接",
-    "linkCopied": "已复制链接"
+    "linkCopied": "已复制链接",
+    "saveAsCopy": "另存为新探索",
+    "copySuffix": "副本"
   },
   "explorerSections": {
     "explorations": "探索",

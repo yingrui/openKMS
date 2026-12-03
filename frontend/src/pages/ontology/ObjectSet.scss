@@ -424,6 +424,13 @@
   margin: 0 0 var(--space-2);
 }
 
+.ontology-home-group__action {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 .ontology-home-group__count {
   padding: 0 var(--space-1);
   border-radius: var(--radius-sm);

@@ -210,6 +210,20 @@ value to the same property's `in` condition rather than a second `eq` chip (two 
 A chart's settings open in its card and stay open while they change: the open panel is keyed by the card, not by the
 chart's identity, which move together with every setting.
 
+## Saving an exploration
+
+An exploration is a view of **one type's** objects, so there is no empty "new exploration" form: a reader picks a type
+(the home page's card, a group, or the object search), adjusts what they are looking at, and presses **保存探索** in the
+header. On 我的探索 the same route starts from the section's 从对象类型新建 link, which returns to the type list.
+
+The dialog asks for a name and for who may open it (private, or shared with anyone who can already read the data —
+sharing never widens access to the objects). On a saved exploration the same button reads **更新探索** and offers a second
+write, **另存为新探索**: the current state as a new row while the original stays as it was. A copy that keeps the name
+gets a suffix, because two identical rows in a list are indistinguishable. Deleting stays on the card in 我的探索.
+
+What is stored is the **state**, not just the name: the keyword, the conditions, the sort, the charts and the columns.
+The layout a *type* opens with (charts, columns, widths, perspective) is a different thing and has its own menu.
+
 ## Undo
 
 There is no undo button. Every reader edit (a condition, a chart, a column, a sort, the comparison set) is a push onto the

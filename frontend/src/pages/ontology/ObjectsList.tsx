@@ -307,6 +307,17 @@ export function ObjectsList() {
               <h2 className="ds-eyebrow ontology-home-group__title">
                 {t('objects.myExplorations')}
                 <span className="ontology-home-group__count">{savedHits.length}</span>
+                {/* Saving starts from a type: an exploration is a view of one type's objects, so "new" is "pick a
+                    type". The button returns to the type list rather than offering an empty form. */}
+                {nav === 'mine' ? (
+                  <button
+                    type="button"
+                    className="btn-link ontology-home-group__action"
+                    onClick={() => setParams({ nav: null, scope: null })}
+                  >
+                    {t('objects.startFromType')}
+                  </button>
+                ) : null}
               </h2>
               <div className="ontology-home-grid">
                 {savedHits.map((row) => (
