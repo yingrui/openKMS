@@ -139,6 +139,12 @@
   .object-set-chart:focus-within & {
     opacity: 1;
   }
+
+  /* A device with no hover never shows a hover-only control: the chart's settings (and its remove) would be
+     unreachable on a touch screen. */
+  @media (hover: none) {
+    opacity: 1;
+  }
 }
 
 .object-set-chart__action {
@@ -786,40 +792,70 @@
 }
 
 /* A chart's own settings and the cross-tab it can produce. */
-.object-set-chart-settings {
-  position: relative;
-  display: inline-flex;
+/* The settings live **in the card**, not in a 208px popover: five fields need the card's width, and a floating box
+   clipped against the card's edge. */
+/* A statistics table inside a chart card: the card is 380–660px, so the table scrolls sideways rather than squeezing
+   its columns, and a row is a value the reader can click to filter. */
+.object-set-table-chart {
+  /* A table of twenty groups would make its card three times the height of the charts beside it: it scrolls inside the
+     same plot area instead, and the header stays put. */
+  max-height: 16rem;
+  overflow: auto;
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-bg-elevated);
+  }
+
+  table {
+    width: 100%;
+    font-size: var(--text-sm);
+  }
+
+  tbody tr {
+    cursor: pointer;
+  }
+
+  tfoot td {
+    border-top: 1px solid var(--color-border);
+    font-weight: var(--font-weight-medium);
+  }
 }
 
-.object-set-chart-settings__panel {
+.object-set-pick-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   font-size: var(--text-sm);
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + var(--space-1));
-  right: 0;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+
+  select {
+    width: auto;
+  }
+}
+
+.object-set-chart-settings {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  min-width: 13rem;
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-elevated);
-  box-shadow: var(--shadow-lg);
-
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-  }
-
-  /* The panel's own controls are the same size as its labels: a 32px select under 11px text read as two designs. */
-  .ds-control {
-    font-size: var(--text-sm);
-  }
+  gap: var(--space-3);
+  align-items: flex-start;
 }
+
+.object-set-chart-settings .btn {
+  align-self: flex-end;
+}
+
+.object-set-chart-settings__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3) var(--space-4);
+  width: 100%;
+}
+
+
 
 .object-set-crosstab-wrap {
   overflow-x: auto;
@@ -1880,13 +1916,6 @@
 }
 
 /* A checkbox row in the chart settings panel. */
-.object-set-chart-settings__check {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--text-xs);
-  color: var(--color-text);
-}
 
 /* A single number for the whole set: the largest thing on the card, because it is the answer. */
 .object-set-chart__stat {

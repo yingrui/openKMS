@@ -1,20 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SlidersHorizontal } from 'lucide-react';
+import { FormField } from '../../styles/design-system';
 import { DEFAULT_BUCKETS, type ChartSettings } from './objectSetChartsModel';
 
 /**
- * One chart's question: how many, or how much — and split by what.
+ * One chart's question, edited **in the card**: how many, or how much — split by what, drawn how.
  *
- * A count answers "where are they"; an average of a numeric property answers "where is it worst", which is the
- * question people actually bring to a set of objects. The split turns one distribution into a comparison.
+ * It used to be a 208px popover anchored to the gear. Five fields in a floating box is cramped, it clipped against the
+ * card, and on a touch device the gear was invisible (hover-only). Inside the card the form gets the card's width and a
+ * grid, and no popover needs closing.
+ *
+ * A setting that cannot apply to the current shape is not offered at all: a bar/pie choice on a histogram, a split on a
+ * pie, an interval count on text — each would be a control that does nothing.
  */
-export function ObjectSetChartSettings({
+export function ObjectSetChartSettingsForm({
   settings,
   prop,
   numeric,
   options,
   onChange,
+  onDone,
 }: {
   settings: ChartSettings;
   /** The property is numeric, so it is drawn as intervals and the interval count is a real choice. */
@@ -23,47 +27,67 @@ export function ObjectSetChartSettings({
   prop: string;
   options: { value: string; label: string }[];
   onChange: (next: ChartSettings) => void;
+  onDone: () => void;
 }) {
   const { t } = useTranslation('explore');
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
   const metric = settings.metric ?? 'count';
+  const kind = settings.kind ?? 'bars';
+  /* A cross-tab is a shape of its own; a histogram's axis is intervals. Neither takes a bar/pie/stat choice. */
+  const shapeChosen = Boolean(settings.split) || Boolean(numeric);
+  const measured = metric !== 'count' && metric !== 'linked' && metric !== 'unique';
   return (
-    <div className="object-set-chart-settings" ref={rootRef}>
-      <button
-        type="button"
-        className="object-set-chart__action"
-        aria-expanded={open}
-        aria-label={t('objectSet.chartSettings')}
-        title={t('objectSet.chartSettings')}
-        onClick={() => setOpen((value) => !value)}
-      >
-        <SlidersHorizontal size={13} aria-hidden />
-      </button>
-      {open ? (
-        <div className="object-set-chart-settings__panel" role="group">
-          <label>
-            <span>{t('objectSet.chartKind')}</span>
+    <div className="object-set-chart-settings">
+      <div className="object-set-chart-settings__fields">
+        <FormField label={t('objectSet.chartMetric')}>
+          <select
+            className="ds-control ds-control--compact"
+            value={metric}
+            onChange={(event) => {
+              const next = event.target.value as ChartSettings['metric'];
+              /* Spread what is already there: choosing a metric used to drop the width, shape and ordering. */
+              onChange({
+                ...settings,
+                metric: next === 'count' ? undefined : next,
+                measure: next === 'count' || next === 'linked' ? undefined : settings.measure,
+              });
+            }}
+          >
+            <option value="count">{t('objectSet.metricCount')}</option>
+            {prop.startsWith('@') ? <option value="linked">{t('objectSet.metricLinked')}</option> : null}
+            <option value="sum">{t('objectSet.metricSum')}</option>
+            <option value="avg">{t('objectSet.metricAvg')}</option>
+            <option value="min">{t('objectSet.metricMin')}</option>
+            <option value="max">{t('objectSet.metricMax')}</option>
+            {/* A percentile is the answer to "where is it worst" when a mean hides the tail. */}
+            <option value="p50">{t('objectSet.metricP50')}</option>
+            <option value="p90">{t('objectSet.metricP90')}</option>
+            {/* How many different values: a fact about the set, so it belongs to the single value above. */}
+            {kind === 'stat' ? <option value="unique">{t('objectSet.metricUnique')}</option> : null}
+          </select>
+        </FormField>
+        {measured ? (
+          <FormField label={t('objectSet.chartMeasure')}>
             <select
               className="ds-control ds-control--compact"
-              value={settings.kind ?? 'bars'}
+              value={settings.measure ?? ''}
+              onChange={(event) =>
+                onChange({ ...settings, metric, measure: event.target.value || undefined })
+              }
+            >
+              <option value="">{t('objectSet.chartMeasurePick')}</option>
+              {options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </FormField>
+        ) : null}
+        {shapeChosen ? null : (
+          <FormField label={t('objectSet.chartKind')}>
+            <select
+              className="ds-control ds-control--compact"
+              value={kind}
               onChange={(event) =>
                 onChange({ ...settings, kind: event.target.value as ChartSettings['kind'] })
               }
@@ -71,98 +95,16 @@ export function ObjectSetChartSettings({
               <option value="bars">{t('objectSet.kindBars')}</option>
               <option value="pie">{t('objectSet.kindPie')}</option>
               <option value="stat">{t('objectSet.kindStat')}</option>
+              <option value="table">{t('objectSet.kindTable')}</option>
             </select>
-          </label>
-          <label>
-            <span>{t('objectSet.chartMetric')}</span>
-            <select
-              className="ds-control ds-control--compact"
-              value={metric}
-              onChange={(e) => {
-                const next = e.target.value as ChartSettings['metric'];
-                onChange(
-                  next === 'count'
-                    ? { split: settings.split }
-                    : { metric: next, measure: settings.measure, split: settings.split }
-                );
-              }}
-            >
-              <option value="count">{t('objectSet.metricCount')}</option>
-              {prop.startsWith('@') ? (
-                <option value="linked">{t('objectSet.metricLinked')}</option>
-              ) : null}
-              <option value="sum">{t('objectSet.metricSum')}</option>
-              <option value="avg">{t('objectSet.metricAvg')}</option>
-              <option value="min">{t('objectSet.metricMin')}</option>
-              <option value="max">{t('objectSet.metricMax')}</option>
-            </select>
-          </label>
-          {metric !== 'count' && metric !== 'linked' ? (
-            <label>
-              <span>{t('objectSet.chartMeasure')}</span>
-              <select
-                className="ds-control ds-control--compact"
-                value={settings.measure ?? ''}
-                onChange={(e) =>
-                  onChange({ ...settings, metric, measure: e.target.value || undefined })
-                }
-              >
-                <option value="">{t('objectSet.chartMeasurePick')}</option>
-                {options.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-          {!numeric ? (
-            <label className="object-set-chart-settings__check">
-              <input
-                type="checkbox"
-                checked={settings.valueOrder ?? false}
-                onChange={(event) =>
-                  onChange({ ...settings, valueOrder: event.target.checked || undefined })
-                }
-              />
-              <span>{t('objectSet.chartSortByValue')}</span>
-            </label>
-          ) : null}
-          {numeric ? (
-            <label>
-              <span>{t('objectSet.chartBuckets')}</span>
-              <select
-                className="ds-control ds-control--compact"
-                value={String(settings.buckets ?? DEFAULT_BUCKETS)}
-                onChange={(e) => onChange({ ...settings, buckets: Number(e.target.value) })}
-              >
-                {[5, 8, 12, 20].map((count) => (
-                  <option key={count} value={count}>
-                    {count}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-          <label>
-            <span>{t('objectSet.chartWidth')}</span>
-            <select
-              className="ds-control ds-control--compact"
-              value={String(settings.span ?? 1)}
-              onChange={(event) =>
-                onChange({ ...settings, span: Number(event.target.value) === 2 ? 2 : 1 })
-              }
-            >
-              <option value="1">{t('objectSet.widthOne')}</option>
-              <option value="2">{t('objectSet.widthTwo')}</option>
-            </select>
-          </label>
-          <label>
-            <span>{t('objectSet.chartSplit')}</span>
+          </FormField>
+        )}
+        {kind === 'bars' && !numeric ? (
+          <FormField label={t('objectSet.chartSplit')}>
             <select
               className="ds-control ds-control--compact"
               value={settings.split ?? ''}
-              onChange={(e) => onChange({ ...settings, split: e.target.value || undefined })}
+              onChange={(event) => onChange({ ...settings, split: event.target.value || undefined })}
             >
               <option value="">{t('objectSet.chartSplitNone')}</option>
               {options.map((option) => (
@@ -171,9 +113,52 @@ export function ObjectSetChartSettings({
                 </option>
               ))}
             </select>
-          </label>
-        </div>
-      ) : null}
+          </FormField>
+        ) : null}
+        {numeric ? (
+          <FormField label={t('objectSet.chartBuckets')}>
+            <select
+              className="ds-control ds-control--compact"
+              value={String(settings.buckets ?? DEFAULT_BUCKETS)}
+              onChange={(event) => onChange({ ...settings, buckets: Number(event.target.value) })}
+            >
+              {[5, 8, 12, 20].map((count) => (
+                <option key={count} value={count}>
+                  {count}
+                </option>
+              ))}
+            </select>
+          </FormField>
+        ) : (
+          <FormField label={t('objectSet.chartOrder')}>
+            <select
+              className="ds-control ds-control--compact"
+              value={settings.valueOrder ? 'value' : 'count'}
+              onChange={(event) =>
+                onChange({ ...settings, valueOrder: event.target.value === 'value' || undefined })
+              }
+            >
+              <option value="count">{t('objectSet.orderByCount')}</option>
+              <option value="value">{t('objectSet.chartSortByValue')}</option>
+            </select>
+          </FormField>
+        )}
+        <FormField label={t('objectSet.chartWidth')}>
+          <select
+            className="ds-control ds-control--compact"
+            value={String(settings.span ?? 1)}
+            onChange={(event) =>
+              onChange({ ...settings, span: Number(event.target.value) === 2 ? 2 : 1 })
+            }
+          >
+            <option value="1">{t('objectSet.widthOne')}</option>
+            <option value="2">{t('objectSet.widthTwo')}</option>
+          </select>
+        </FormField>
+      </div>
+      <button type="button" className="btn btn-secondary btn-sm" onClick={onDone}>
+        {t('objectSet.chartSettingsDone')}
+      </button>
     </div>
   );
 }

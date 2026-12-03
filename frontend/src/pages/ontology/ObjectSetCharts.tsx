@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   Bar,
@@ -18,7 +19,9 @@ import { fetchObjectAggregate, type ObjectAggregateChart } from '../../data/onto
 import { EmptyState } from '../../styles/design-system/EmptyState';
 import { Loading } from '../../styles/design-system/Loading';
 import { ObjectSetChartNoDimension } from './ObjectSetChartNoDimension';
-import { ObjectSetChartSettings } from './ObjectSetChartSettings';
+import { ObjectSetChartMeta } from './ObjectSetChartMeta';
+import { ObjectSetChartTable } from './ObjectSetChartTable';
+import { ObjectSetChartSettingsForm } from './ObjectSetChartSettings';
 import {
   chartKey,
   deltaLabel,
@@ -30,6 +33,7 @@ import {
   isHistogram,
   isIdentifierChart,
   showsValueList,
+  appliedKeys,
   looksLikeAnIdentifier,
   isTimeline,
   type ChartSettings,
@@ -77,7 +81,7 @@ export function ObjectSetCharts({
   /** A second set to aggregate every chart over, when the caller asked for a comparison. */
   compare?: { filters: string[]; search?: string; label: string };
   onSettings?: (key: string, next: ChartSettings) => void;
-  onPick: (prop: string, value: string) => void;
+  onPick: (prop: string, value: string, extend?: boolean) => void;
   /** A cross-tab cell is two conditions, not one: the row *and* the column. */
   onPickPair?: (prop: string, value: string, splitProp: string, splitValue: string) => void;
   /** A histogram bar is an interval, so picking one adds two conditions rather than one. */
@@ -105,6 +109,8 @@ export function ObjectSetCharts({
   const lastDrawn = useRef<typeof rows>([]); // a reload must not blank the grid while it is in flight
   /* Which charts show all their values rather than the first dozen. */
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  /* A card's settings open in the card: a 208px popover for five fields was cramped and clipped. */
+  const [editing, setEditing] = useState<Record<string, boolean>>({});
   /* A typed interval per histogram: the documented alternative to dragging across buckets. */
   const [ranges, setRanges] = useState<Record<string, { from: string; to: string }>>({});
   const [loading, setLoading] = useState(true);
@@ -184,17 +190,7 @@ export function ObjectSetCharts({
   }, [load]);
 
   /** Which property+value pairs are already conditions, so a chosen bar can be highlighted. */
-  const applied = useMemo(() => {
-    const out = new Set<string>();
-    for (const filter of filters) {
-      const [prop, op, rawValue] = filter.split(':');
-      if (op === 'eq' && prop && rawValue) out.add(`${prop}\u0000${rawValue}`);
-      if ((op === 'ge' || op === 'lt') && prop && rawValue) {
-        out.add(`${prop}\u0000${op}\u0000${rawValue}`);
-      }
-    }
-    return out;
-  }, [filters]);
+  const applied = useMemo(() => appliedKeys(filters), [filters]);
 
   const shown = rows.length > 0 ? rows : lastDrawn.current;
   if ((shown.length === 0 && loading) || (specs.length === 0 && !typeReady)) {
@@ -252,7 +248,7 @@ export function ObjectSetCharts({
               count: value.measure ?? value.count,
               baseline: value.baseline_measure ?? value.baseline,
               selected: applied.has(`${chart.prop}\u0000${value.value}`),
-              pick: () => onPick(chart.prop, value.value),
+              pick: (extend?: boolean) => onPick(chart.prop, value.value, extend),
             }));
         return (
           <figure
@@ -294,33 +290,9 @@ export function ObjectSetCharts({
                   </button>
                 ) : null}
                 {list && chart.truncated ? (
-                  <span className="object-set-chart__more">
-                    {t('objectSet.chartTruncated', { count: (chart.values ?? []).length })}
-                  </span>
+                  <span className="object-set-chart__more">{t('objectSet.chartTruncated', { count: (chart.values ?? []).length })}</span>
                 ) : null}
-                {measureLabel ? <span className="object-set-chart__more">{measureLabel}</span> : null}
-                {compare ? (
-                  <span className="object-set-chart__more">
-                    {t('objectSet.chartComparedWith', { name: compare.label })}
-                  </span>
-                ) : null}
-                {isHistogram(chart) && chart.min !== undefined && chart.max !== undefined ? (
-                  <span className="object-set-chart__more">
-                    {intervalLabel(chart.min, chart.max)}
-                  </span>
-                ) : null}
-                {isHistogram(chart) && chart.counted !== undefined && chart.total !== undefined
-                  ? chart.counted < chart.total
-                    ? (
-                      <span className="object-set-chart__more">
-                        {t('objectSet.chartCoverage', {
-                          count: chart.counted,
-                          total: chart.total,
-                        })}
-                      </span>
-                    )
-                    : null
-                  : null}
+                <ObjectSetChartMeta chart={chart} measureLabel={measureLabel} compareLabel={compare?.label ?? null} />
               </span>
               {onRemove || onMove || onSettings ? (
                 <span
@@ -330,13 +302,16 @@ export function ObjectSetCharts({
                   onDragStart={(event) => event.preventDefault()}
                 >
                   {onSettings ? (
-                    <ObjectSetChartSettings
-                      settings={chartSettings}
-                      prop={chart.prop}
-                      numeric={isHistogram(chart)}
-                      options={options}
-                      onChange={(next) => onSettings(key, next)}
-                    />
+                    <button
+                      type="button"
+                      className="object-set-chart__action"
+                      aria-expanded={Boolean(editing[key])}
+                      aria-label={t('objectSet.chartSettings')}
+                      title={t('objectSet.chartSettings')}
+                      onClick={() => setEditing((current) => ({ ...current, [key]: !current[key] }))}
+                    >
+                      <SlidersHorizontal size={13} aria-hidden />
+                    </button>
                   ) : null}
                   {canMove && onMove ? (
                     <>
@@ -371,7 +346,26 @@ export function ObjectSetCharts({
                 </span>
               ) : null}
             </figcaption>
-            {chartSettings.kind === 'stat' ? (
+            {editing[key] && onSettings ? (
+              <ObjectSetChartSettingsForm
+                settings={chartSettings}
+                prop={chart.prop}
+                numeric={isHistogram(chart)}
+                options={options}
+                onChange={(next) => onSettings(key, next)}
+                onDone={() => setEditing((current) => ({ ...current, [key]: false }))}
+              />
+            ) : (<>
+            {chartSettings.kind === 'table' ? (
+              <ObjectSetChartTable
+                chart={chart}
+                metric={chartSettings.metric}
+                applied={applied}
+                valueLabel={title}
+                measureLabel={measureLabel}
+                onPick={(value) => onPick(chart.prop, value)}
+              />
+            ) : chartSettings.kind === 'stat' ? (
               <>
                 <p className="object-set-chart__stat">
                   {formatMeasure(setTotal(chart, chartSettings.metric))}
@@ -394,7 +388,7 @@ export function ObjectSetCharts({
                     nameKey="label"
                     innerRadius={36}
                     outerRadius={72}
-                    onClick={pickFromDatum}
+                    onClick={(data, _index, event) => pickFromDatum(data, event)}
                   >
                     {data.slice(0, 8).map((entry) => (
                       <Cell key={entry.key} cursor="pointer" fill={fillFor(entry.selected)} />
@@ -444,7 +438,8 @@ export function ObjectSetCharts({
                     dot={{ r: 3, fill: 'var(--color-accent)' }}
                     activeDot={{
                       r: 5,
-                      onClick: (entry: unknown) => pickFromDatum(entry),
+                      onClick: (entry: unknown, _index: unknown, event?: unknown) =>
+                        pickFromDatum(entry, event as { metaKey?: boolean; ctrlKey?: boolean }),
                     }}
                   />
                 </LineChart>
@@ -468,7 +463,11 @@ export function ObjectSetCharts({
                     cursor={{ fill: 'var(--color-bg-muted)' }}
                     formatter={(value) => [formatMeasure(Number(value)), t('objectSet.chartCount')]}
                   />
-                  <Bar dataKey="count" radius={[3, 3, 0, 0]} onClick={pickFromDatum}>
+                  <Bar
+                    dataKey="count"
+                    radius={[3, 3, 0, 0]}
+                    onClick={(data, _index, event) => pickFromDatum(data, event)}
+                  >
                     {data.map((entry) => (
                       <Cell key={entry.key} cursor="pointer" fill={fillFor(entry.selected)} />
                     ))}
@@ -566,7 +565,7 @@ export function ObjectSetCharts({
                     dataKey="count"
                     radius={[0, 4, 4, 0]}
                     maxBarSize={18}
-                    onClick={pickFromDatum}
+                    onClick={(data, _index, event) => pickFromDatum(data, event)}
                   >
                     {data.map((entry) => (
                       <Cell key={entry.key} cursor="pointer" fill={fillFor(entry.selected)} />
@@ -590,6 +589,7 @@ export function ObjectSetCharts({
                 </BarChart>
               </ResponsiveContainer>
             )}
+            </>)}
           </figure>
         );
       })}
@@ -606,10 +606,10 @@ function fillFor(selected: boolean) {
   return selected ? 'var(--color-accent)' : 'var(--color-accent-muted)';
 }
 
-/** recharts hands the row datum back; that datum carries the bar's own handler. */
-function pickFromDatum(entry: unknown) {
-  const raw = entry as { payload?: { pick?: () => void } };
-  raw?.payload?.pick?.();
+/** recharts hands the row datum and the mouse event back; the datum carries the bar's own handler. */
+function pickFromDatum(entry: unknown, event?: { metaKey?: boolean; ctrlKey?: boolean }) {
+  const raw = entry as { payload?: { pick?: (extend?: boolean) => void } };
+  raw?.payload?.pick?.(Boolean(event?.metaKey || event?.ctrlKey));
 }
 
 /**
@@ -625,7 +625,7 @@ function CrossTab({
 }: {
   chart: ObjectAggregateChart;
   applied: Set<string>;
-  onPick: (prop: string, value: string) => void;
+  onPick: (prop: string, value: string, extend?: boolean) => void;
   /** A cross-tab cell is two conditions, not one: the row *and* the column. */
   onPickPair?: (prop: string, value: string, splitProp: string, splitValue: string) => void;
 }) {

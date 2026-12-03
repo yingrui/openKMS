@@ -88,7 +88,7 @@ def _normalize_chart(entry: Any) -> dict:
         if not isinstance(buckets, int) or not 2 <= buckets <= 40:
             raise ExplorationError("chart buckets must be an integer between 2 and 40")
         out["buckets"] = buckets
-    if out.get("metric", "count") not in ("count", "linked") and not out.get("measure"):
+    if out.get("metric", "count") not in ("count", "linked", "unique") and not out.get("measure"):
         raise ExplorationError("a chart with a metric needs a `measure`")
     return out
 

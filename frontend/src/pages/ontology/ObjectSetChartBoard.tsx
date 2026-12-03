@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelRight } from 'lucide-react';
 import type { ObjectAggregateChart } from '../../data/ontologyApi';
@@ -60,8 +61,14 @@ export function ObjectSetChartBoard({
   refreshKey: number;
   onLoaded: (charts: ObjectAggregateChart[]) => void;
   onSettings: (key: string, next: ChartSettings) => void;
-  onPick: (prop: string, value: string) => void;
-  onPickPair: (prop: string, value: string, splitProp: string, splitValue: string) => void;
+  onPick: (prop: string, value: string, mode: 'keep' | 'exclude', extend?: boolean) => void;
+  onPickPair: (
+    prop: string,
+    value: string,
+    splitProp: string,
+    splitValue: string,
+    mode: 'keep' | 'exclude'
+  ) => void;
   onPickRange: (prop: string, from: number, to: number) => void;
   onRemove: (prop: string) => void;
   onMove: (prop: string, directionOrKey: -1 | 1 | string) => void;
@@ -70,6 +77,9 @@ export function ObjectSetChartBoard({
   onToggleRail: () => void;
 }) {
   const { t } = useTranslation('explore');
+  /* What clicking a value means. Palantir keeps this per chart; one switch for the board is the same choice with one
+     place to look for it, and it applies to every value chart at once. */
+  const [pickMode, setPickMode] = useState<'keep' | 'exclude'>('keep');
   return (
     <>
       {total === 0 ? (
@@ -79,6 +89,17 @@ export function ObjectSetChartBoard({
         <h2 className="object-set-section__title">{t('objectSet.chartsTitle')}</h2>
         {/* The rail belongs to what it describes: the way to it sits with the charts, next to Compare. */}
         <div className="object-set-section__controls">
+          <label className="object-set-pick-mode">
+            <span>{t('objectSet.pickMode')}</span>
+            <select
+              className="ds-control ds-control--compact"
+              value={pickMode}
+              onChange={(event) => setPickMode(event.target.value as 'keep' | 'exclude')}
+            >
+              <option value="keep">{t('objectSet.pickKeep')}</option>
+              <option value="exclude">{t('objectSet.pickExclude')}</option>
+            </select>
+          </label>
           <ObjectSetComparePicker
             label={compareLabel}
             explorations={explorations}
@@ -116,8 +137,10 @@ export function ObjectSetChartBoard({
         refreshKey={refreshKey}
         onLoaded={onLoaded}
         onSettings={onSettings}
-        onPick={onPick}
-        onPickPair={onPickPair}
+        onPick={(prop, value, extend) => onPick(prop, value, pickMode, extend)}
+        onPickPair={(prop, value, splitProp, splitValue) =>
+          onPickPair(prop, value, splitProp, splitValue, pickMode)
+        }
         onPickRange={onPickRange}
         onRemove={onRemove}
         onMove={onMove}

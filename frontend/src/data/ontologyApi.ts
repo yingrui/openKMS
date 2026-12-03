@@ -417,6 +417,8 @@ export interface ObjectAggregateChart {
   counted?: number;
   /** Objects behind the chart (a histogram's set, or the set of a value list that was cut). */
   total?: number;
+  /** `metric=unique`: how many distinct values the property has over this set. */
+  unique?: number;
   truncated?: boolean;
 }
 
@@ -433,7 +435,7 @@ export async function fetchObjectAggregate(
     limit?: number;
     /** Ask for intervals; a text property still comes back as values. */
     buckets?: number;
-    metric?: 'count' | 'sum' | 'avg' | 'min' | 'max' | 'p50' | 'p90' | 'linked';
+    metric?: 'count' | 'sum' | 'avg' | 'min' | 'max' | 'p50' | 'p90' | 'linked' | 'unique';
     measure?: string;
     split?: string;
     /** A listogram's sort: by count (default) or by the values themselves. */

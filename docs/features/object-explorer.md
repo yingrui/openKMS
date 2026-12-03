@@ -152,6 +152,35 @@ There is no breadcrumb trail beyond that one level: the explorer has two levels 
 (a single object) opens as a panel over the exploration rather than as a page, so there is nothing deeper to spell out.
 The `Explorations ▾` menu stays for switching to another exploration without going back first.
 
+## Charts
+
+A chart is one `c` parameter, settings trimmed to the ones that were chosen:
+
+```
+?c=product_type&c=premium_range&c=@Covered_Diseases/icd_code
+?c=region~avg~lead_time_weeks          ← prop~metric~measure
+?c=tier~~~~~~pie~2                     ← …~kind~span
+```
+
+One parameter per chart rather than one blob: `;` is a parameter separator to some proxies, and a fixed eight-slot row
+made three plain charts read `product_type~~~~~~~;premium_range~~~~~~~;…`.
+
+| Shape | `kind` / setting | What it answers |
+|---|---|---|
+| Value list (bars / pie / **table**) | `kind=bars` (default), `pie`, `table` | "how are they spread" — the table sorts its columns and, when the list is complete, adds a summary row |
+| Histogram | a numeric property (intervals are decided from the data) | "where is the bulk" |
+| Timeline | a period property (`time_format`) | "getting better or worse" |
+| Cross-tab | `split=<property>` | two dimensions at once |
+| Single value | `kind=stat` + any metric including `unique` | one number for the whole set |
+| Identifier | every value holds one object | says so instead of drawing twenty bars of height one |
+
+`metric` is `count | sum | avg | min | max | p50 | p90 | linked | unique`. `unique` counts the property's distinct values
+and is a fact about the set, so it is offered only on the single-value chart. Comparison (a second set) is limited to
+`count | sum | avg`: a percentile or an extreme of two sets cannot be combined into one number.
+
+Clicking a value filters — **keeps** it or **excludes** it, chosen once in the charts header — and holding ⌘/ctrl adds the
+value to the same property's `in` condition rather than a second `eq` chip (two of those would be an impossible AND).
+
 ## Undo
 
 There is no undo button. Every reader edit (a condition, a chart, a column, a sort, the comparison set) is a push onto the

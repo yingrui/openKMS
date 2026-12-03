@@ -557,6 +557,14 @@ def aggregate_object_set(
             "cells": cells,
             "truncated": len(records) > cell_limit,
         }
+    if metric == "unique":
+        # One number about the set ("how many different tiers"), not a distribution.
+        record = records[0] if records else None
+        return {
+            "prop": prop,
+            "unique": int(record["unique"] or 0) if record is not None else 0,
+            "values": [],
+        }
     if compare_combined is not None:
         rows = []
         for record in records[:limit]:

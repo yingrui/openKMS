@@ -209,7 +209,9 @@ def split_link_property(prop: str) -> tuple[str, str] | None:
     return link, name
 
 
-METRICS = ("count", "sum", "avg", "min", "max", "p50", "p90", "linked")
+#: `unique` counts the distinct values of the property itself — "how many different tiers" — so it is a single number
+#: about the set, not an aggregate per value (which would trivially be one).
+METRICS = ("count", "sum", "avg", "min", "max", "p50", "p90", "linked", "unique")
 
 #: Metrics that can be compared against a second set. A percentile of two sets cannot be combined into one, and
 #: neither can a min or a max, so those are asked one set at a time.
@@ -255,7 +257,7 @@ def _aggregate_branch(
         split_part = f", toString({split_var}.`{split_name}`) AS split"
 
     measure_expr = ""
-    if metric not in ("count", "linked"):
+    if metric not in ("count", "linked", "unique"):
         assert measure is not None
         step3, measure_var, measure_name, _ = _link_step(measure, "m3", link_info)
         match += step3
@@ -318,8 +320,11 @@ def aggregate_query(
         raise QueryError(f"unknown metric `{metric}`; one of {', '.join(METRICS)}")
     if metric == "linked" and split_link_property(prop) is None:
         raise QueryError("`linked` counts the objects on the other side of a link; chart `@link/property`")
-    if metric not in ("count", "linked") and not measure:
+    if metric not in ("count", "linked", "unique") and not measure:
         raise QueryError(f"`{metric}` needs a `measure` property")
+    if metric == "unique" and (split or compare_where is not None):
+        # One number about the set: a cross-tab of it would repeat the same number in every cell.
+        raise QueryError("`unique` counts the distinct values of the property; chart it as a single value")
     if compare_where is not None and metric not in COMPARABLE_METRICS:
         raise QueryError(
             f"`{metric}` cannot be compared with another set; use one of {', '.join(COMPARABLE_METRICS)}"
@@ -357,6 +362,12 @@ def aggregate_query(
         order = "v IS NULL, (v / nv) DESC"
     elif metric not in ("count", "linked") and not chronological:
         order = "v IS NULL, v DESC"
+    if metric == "unique":
+        step, dim_var, dim_name, _ = _link_step(prop, "m", link_info)
+        return (
+            f"{match}{step} WITH toString({dim_var}.`{dim_name}`) AS value "
+            "WHERE value IS NOT NULL RETURN count(DISTINCT value) AS unique"
+        )
     if split:
         # A cell is a count, and a measured cell also carries its measure — the documented Statistics Table is exactly
         # "aggregates grouped by another property".

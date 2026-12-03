@@ -318,3 +318,16 @@ def test_a_measured_chart_still_ranks_with_a_limit():
     )
 
     assert "LIMIT 10" in cypher
+
+
+def test_unique_counts_the_values_of_the_property_not_the_objects():
+    """`unique` answers "how many different tiers" — one number about the set, not an aggregate per value.
+
+    Per value it would trivially be one, which is why it is a separate shape instead of a metric in the value list.
+    """
+    cypher = aggregate_query("InsuranceProduct", "", "premium_range", limit=20, metric="unique")
+
+    assert "count(DISTINCT value) AS unique" in cypher
+    assert "LIMIT" not in cypher
+    with pytest.raises(QueryError):
+        aggregate_query("InsuranceProduct", "", "premium_range", limit=20, metric="unique", split="tier")
