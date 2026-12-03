@@ -211,6 +211,16 @@ def split_link_property(prop: str) -> tuple[str, str] | None:
 
 #: `unique` counts the distinct values of the property itself — "how many different tiers" — so it is a single number
 #: about the set, not an aggregate per value (which would trivially be one).
+
+#: A listogram's own sort: how many objects hold a value, or the value itself, each way round. A chronological chart and
+#: a measured one override it (below), because there the order is what the question already implies.
+ORDERS = {
+    "count-desc": "c DESC",
+    "count-asc": "c ASC",
+    "value-asc": "value ASC",
+    "value-desc": "value DESC",
+}
+
 METRICS = ("count", "sum", "avg", "min", "max", "p50", "p90", "linked", "unique")
 
 #: Metrics that can be compared against a second set. A percentile of two sets cannot be combined into one, and
@@ -298,7 +308,8 @@ def aggregate_query(
     split: str | None = None,
     compare_where: str | None = None,
     chronological: bool = False,
-    value_order: bool = False,
+    order: str = "count-desc",
+    value_q: str | None = None,
 ) -> str:
     """The data behind one chart: values of `prop`, optionally split, optionally against a second set.
 
@@ -312,6 +323,12 @@ def aggregate_query(
     `chronological` keeps the values' own order instead of ranking them by size: a period axis has one reading, and
     "the three biggest weeks" is not it.
 
+    `order` is the listogram's own sort — how many objects hold a value, or the value itself, each way round. A chart
+    with a metric ranks by that measure instead: "which industry earned most" is the question that made the chart.
+
+    `value_q` narrows the *values* of the charted property ("show the tiers containing silver"), like a keyword box in
+    the card. It is applied after the grouping, so the counts are the real counts of the values that remain.
+
     `compare_where` aggregates **the same property** over a second set (last week, another scenario, everyone) and
     returns both numbers per value. The two sets are computed separately and unioned, because an object may belong to
     both and a single pass with a `CASE` would count it once.
@@ -322,6 +339,8 @@ def aggregate_query(
         raise QueryError("`linked` counts the objects on the other side of a link; chart `@link/property`")
     if metric not in ("count", "linked", "unique") and not measure:
         raise QueryError(f"`{metric}` needs a `measure` property")
+    if order not in ORDERS:
+        raise QueryError(f"unknown order `{order}`; one of {', '.join(ORDERS)}")
     if metric == "unique" and (split or compare_where is not None):
         # One number about the set: a cross-tab of it would repeat the same number in every cell.
         raise QueryError("`unique` counts the distinct values of the property; chart it as a single value")
@@ -355,13 +374,14 @@ def aggregate_query(
     # A metric chart is a ranking of its measure ("which industry earned most"), not of how many objects it holds.
     # `v IS NULL` first because descending order puts nulls on top, and a value with nothing to measure is not the
     # largest one.
-    # `value_order` is the listogram's own sort choice ("alphabetically by the value") — its documented option.
-    order = "value ASC" if (chronological or value_order) else "c DESC"
-    if metric == "avg" and not chronological:
+    ordering = ORDERS[order]
+    if chronological:
+        ordering = "value ASC"
+    elif metric == "avg":
         # Ordering a mean by its sum would rank a big group above a large mean.
-        order = "v IS NULL, (v / nv) DESC"
-    elif metric not in ("count", "linked") and not chronological:
-        order = "v IS NULL, v DESC"
+        ordering = "v IS NULL, (v / nv) DESC"
+    elif metric not in ("count", "linked"):
+        ordering = "v IS NULL, v DESC"
     if metric == "unique":
         step, dim_var, dim_name, _ = _link_step(prop, "m", link_info)
         return (
@@ -381,10 +401,23 @@ def aggregate_query(
             f"RETURN value, split, count(DISTINCT n) AS c{extras} "
             f"ORDER BY c DESC LIMIT {int(limit)}"
         )
+    keep = value_clause(value_q)
     return (
         f"{match} {projection} "
-        f"RETURN value, {columns['columns']} ORDER BY {order} LIMIT {int(limit)}"
+        f"{keep}"
+        f"RETURN value, {columns['columns']} ORDER BY {ordering} LIMIT {int(limit)}"
     )
+
+
+def value_clause(value_q: str | None) -> str:
+    """Narrowing a distribution to the values that contain a keyword, applied to the groups rather than to objects.
+
+    `toString` because a period or a number is a value too (`2026-W4`), and the keyword box should not require knowing
+    which. Empty input is not a filter — a keyword box cleared is a chart unchanged.
+    """
+    if not value_q or not value_q.strip():
+        return ""
+    return "WITH * WHERE toLower(toString(value)) CONTAINS toLower($valueQ) "
 
 
 def _compare_aggregate_query(

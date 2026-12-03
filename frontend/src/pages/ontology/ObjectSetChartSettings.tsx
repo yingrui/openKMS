@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '../../styles/design-system';
 import { DEFAULT_BUCKETS, isComparableMetric, type ChartSettings } from './objectSetChartsModel';
+import type { ChartOrder } from '../../data/ontologyApi';
 
 /**
  * One chart's question, edited **in the card**: how many, or how much — split by what, drawn how.
@@ -140,16 +142,32 @@ export function ObjectSetChartSettingsForm({
           <FormField label={t('objectSet.chartOrder')}>
             <select
               className="ds-control ds-control--compact"
-              value={settings.valueOrder ? 'value' : 'count'}
+              value={settings.order ?? 'count-desc'}
               onChange={(event) =>
-                onChange({ ...settings, valueOrder: event.target.value === 'value' || undefined })
+                onChange({
+                  ...settings,
+                  order:
+                    event.target.value === 'count-desc'
+                      ? undefined
+                      : (event.target.value as ChartOrder),
+                })
               }
             >
-              <option value="count">{t('objectSet.orderByCount')}</option>
-              <option value="value">{t('objectSet.chartSortByValue')}</option>
+              <option value="count-desc">{t('objectSet.orderCountDesc')}</option>
+              <option value="count-asc">{t('objectSet.orderCountAsc')}</option>
+              <option value="value-asc">{t('objectSet.orderValueAsc')}</option>
+              <option value="value-desc">{t('objectSet.orderValueDesc')}</option>
             </select>
           </FormField>
         )}
+        {/* A keyword on the values themselves, not on the objects: 200 tiers need a way to find one in the card.
+            Committed as it is typed, one request per pause rather than one per keystroke. */}
+        {!numeric && !comparing ? (
+          <ValueKeyword
+            value={settings.valueQuery ?? ''}
+            onChange={(valueQuery) => onChange({ ...settings, valueQuery })}
+          />
+        ) : null}
         <FormField label={t('objectSet.chartWidth')}>
           <select
             className="ds-control ds-control--compact"
@@ -167,5 +185,31 @@ export function ObjectSetChartSettingsForm({
         {t('objectSet.chartSettingsDone')}
       </button>
     </div>
+  );
+}
+
+/** The chart's own keyword box, kept local until the typing pauses. */
+function ValueKeyword({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string | undefined) => void;
+}) {
+  const { t } = useTranslation('explore');
+  const [typed, setTyped] = useState(value);
+  useEffect(() => {
+    if (typed === value) return;
+    const timer = setTimeout(() => onChange(typed.trim() || undefined), 400);
+    return () => clearTimeout(timer);
+  }, [typed, value, onChange]);
+  return (
+    <FormField label={t('objectSet.chartValueQuery')}>
+      <input
+        className="ds-control ds-control--compact"
+        value={typed}
+        onChange={(event) => setTyped(event.target.value)}
+      />
+    </FormField>
   );
 }

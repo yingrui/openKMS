@@ -1,4 +1,4 @@
-import type { ObjectAggregateChart } from '../../data/ontologyApi';
+import type { ChartOrder, ObjectAggregateChart } from '../../data/ontologyApi';
 import type { Perspective } from './objectSetUrl';
 
 /**
@@ -90,8 +90,10 @@ export interface ChartSettings {
   split?: string;
   /** Intervals for a numeric property; 8 when not chosen. A text property ignores it. */
   buckets?: number;
-  /** A listogram's own sort: by how many objects hold a value, or by the value itself. */
-  valueOrder?: boolean;
+  /** A listogram's own sort: by how many objects hold a value, or by the value itself, each way round. */
+  order?: ChartOrder;
+  /** A keyword on the values of this chart's own property — "the tiers containing silver". */
+  valueQuery?: string;
   /** How the numbers are drawn. `stat` is one number for the whole set, not a distribution. */
   kind?: 'bars' | 'pie' | 'stat' | 'table';
   /** One or two columns wide, of the two the grid has. */
@@ -134,7 +136,7 @@ export function chartKey(spec: ChartSpec): string {
     spec.measure ?? '',
     spec.split ?? '',
     buckets,
-    spec.valueOrder ? 'v' : '',
+    spec.order && spec.order !== 'count-desc' ? ORDER_TOKENS[spec.order] : '',
     spec.kind ?? '',
     spec.span ? String(spec.span) : '',
   ].join('\u0000');
@@ -154,7 +156,8 @@ export function cleanChartSpec(prop: string, settings: ChartSettings): ChartSpec
   if (spec.metric && settings.measure) spec.measure = settings.measure;
   if (settings.split) spec.split = settings.split;
   if (settings.buckets && settings.buckets !== DEFAULT_BUCKETS) spec.buckets = settings.buckets;
-  if (settings.valueOrder) spec.valueOrder = true;
+  if (settings.order && settings.order !== 'count-desc') spec.order = settings.order;
+  if (settings.valueQuery?.trim()) spec.valueQuery = settings.valueQuery.trim();
   if (settings.kind && settings.kind !== 'bars') spec.kind = settings.kind;
   if (settings.span === 2) spec.span = 2;
   return spec;
@@ -179,7 +182,8 @@ export function groupBySettings(specs: ChartSpec[]): { settings: ChartSettings; 
     if (spec.split) settings.split = spec.split;
     /* The interval count is part of the request, so two charts that disagree about it are two calls. */
     if (spec.buckets && spec.buckets !== DEFAULT_BUCKETS) settings.buckets = spec.buckets;
-    if (spec.valueOrder) settings.valueOrder = true;
+    if (spec.order && spec.order !== 'count-desc') settings.order = spec.order;
+    if (spec.valueQuery?.trim()) settings.valueQuery = spec.valueQuery.trim();
     if (spec.kind && spec.kind !== 'bars') settings.kind = spec.kind;
     if (spec.span === 2) settings.span = 2;
     const key = JSON.stringify(settings);
@@ -189,6 +193,24 @@ export function groupBySettings(specs: ChartSpec[]): { settings: ChartSettings; 
   }
   return [...groups.values()];
 }
+
+/**
+ * A chart's sort, as one short token in the address.
+ *
+ * The default is not written, so a plain chart stays just its property. `v` is what a stored layout from before the
+ * choice of direction says, and it means what it said then: by the value, ascending.
+ */
+export const ORDER_TOKENS: Record<ChartOrder, string> = {
+  'count-desc': 'cd',
+  'count-asc': 'ca',
+  'value-asc': 'va',
+  'value-desc': 'vd',
+};
+
+export const TOKEN_ORDERS: Record<string, ChartOrder> = {
+  ...Object.fromEntries(Object.entries(ORDER_TOKENS).map(([order, token]) => [token, order])),
+  v: 'value-asc',
+};
 
 /** How many intervals a numeric property is split into unless the caller says otherwise. */
 export const DEFAULT_BUCKETS = 8;

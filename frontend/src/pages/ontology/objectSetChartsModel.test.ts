@@ -227,7 +227,8 @@ describe('what a setting change stores', () => {
         measure: 'lead_time_weeks',
         split: 'tier',
         buckets: 12,
-        valueOrder: true,
+        order: 'value-asc',
+        valueQuery: 'silver',
         kind: 'pie',
         span: 2,
       })
@@ -237,7 +238,8 @@ describe('what a setting change stores', () => {
       measure: 'lead_time_weeks',
       split: 'tier',
       buckets: 12,
-      valueOrder: true,
+      order: 'value-asc',
+      valueQuery: 'silver',
       kind: 'pie',
       span: 2,
     });

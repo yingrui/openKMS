@@ -428,7 +428,8 @@ def aggregate_object_set(
     compare_filters: list | None = None,
     compare_search: str | None = None,
     chronological: bool = False,
-    value_order: bool = False,
+    order: str = "count-desc",
+    value_q: str | None = None,
     search_fields: "SearchFields | None" = None,
 ) -> dict:
     """One chart's data for one property over the current object set.
@@ -531,9 +532,10 @@ def aggregate_object_set(
                     split=split,
                     compare_where=compare_combined,
                     chronological=chronological,
-                    value_order=value_order,
+                    order=order,
+                    value_q=value_q,
                 ),
-                **params,
+                **({**params, "valueQ": value_q} if value_q and value_q.strip() else params),
             )
         )
     if split:

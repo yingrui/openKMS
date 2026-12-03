@@ -537,7 +537,12 @@
     "pickExclude": "排除",
     "kindTable": "表格",
     "chartSummary": "合计",
-    "compareNeedsSummable": "对比只支持能合并的数值：数量、求和、平均。"
+    "compareNeedsSummable": "对比只支持能合并的数值：数量、求和、平均。",
+    "orderCountDesc": "对象数 ↓",
+    "orderCountAsc": "对象数 ↑",
+    "orderValueAsc": "A → Z",
+    "orderValueDesc": "Z → A",
+    "chartValueQuery": "只看包含"
   },
   "explorerSections": {
     "explorations": "探索",

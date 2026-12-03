@@ -41,13 +41,9 @@ import {
 } from './objectSetChartsModel';
 
 /**
- * The exploration's chart area: one chart per property, each aggregating **the current object set**.
- *
- * Clicking a bar adds that value as a condition (`<prop>:eq:<value>`), which is what makes a chart a control
- * rather than a report. Every chart re-aggregates after the click, because they all read the same set.
- *
- * A chart is more than "how many per value": it can measure something (`avg fill_rate` per region) and it can split
- * by a second property (`region × tier`). Those are the two questions the counts could not answer.
+ * The exploration's chart area: one chart per property, each aggregating **the current object set**. Clicking a bar
+ * adds that value as a condition, which is what makes a chart a control rather than a report; and a chart can measure
+ * something (`avg fill_rate` per region) or split by a second property (`region × tier`), which counts could not.
  */
 export function ObjectSetCharts({
   typeId,
@@ -105,7 +101,7 @@ export function ObjectSetCharts({
      cache-buster instead of a dependency of the request itself. */
   const refresh = useRef(refreshKey ?? 0);
   /* Each drawn chart carries its spec: two charts may read one property with different settings. */
-  const [rows, setRows] = useState<{ spec: ChartSpec; chart: ObjectAggregateChart }[]>([]);
+  const [rows, setRows] = useState<DrawnChart[]>([]);
   const lastDrawn = useRef<typeof rows>([]); // a reload must not blank the grid while it is in flight
   /* Which charts show all their values rather than the first dozen. */
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -141,7 +137,6 @@ export function ObjectSetCharts({
             search: search.trim() || undefined,
             filters,
             buckets: group.settings.buckets ?? DEFAULT_BUCKETS,
-            valueOrder: group.settings.valueOrder,
             limit: 20,
             ...group.settings,
             compare: compare ? { filters: compare.filters, search: compare.search } : undefined,
@@ -164,8 +159,8 @@ export function ObjectSetCharts({
       /* Identifiers are kept, not dropped: the reader added that chart and needs to know why it shows nothing —
          twelve bars of height one look like a failure, but a chart that silently disappears looks like a bug. */
       const drawn = ready
-        .map((spec) => ({ spec, chart: byKey.get(chartKey(spec)) }))
-        .filter((row): row is { spec: ChartSpec; chart: ObjectAggregateChart } => Boolean(row.chart));
+        .map((spec) => ({ spec, slot: specs.indexOf(spec), chart: byKey.get(chartKey(spec)) }))
+        .filter((row): row is DrawnChart => Boolean(row.chart));
       lastDrawn.current = drawn;
       setRows(drawn);
       loadedRef.current?.(drawn.map((row) => row.chart));
@@ -204,7 +199,9 @@ export function ObjectSetCharts({
 
   return (
     <div className="object-set-charts">
-      {shown.map(({ spec, chart }) => {
+      {shown.map(({ spec, slot, chart }) => {
+        /* The panel's open state is keyed by the card, not by the settings: keyed by the settings, every change
+           closed the panel it was made in. */
         const chartSettings: ChartSettings = spec;
         const key = chartKey(spec);
         const title = labels?.[chart.prop] ?? chart.prop;
@@ -281,10 +278,10 @@ export function ObjectSetCharts({
                     type="button"
                     className="btn-link object-set-chart__toggle"
                     onClick={() =>
-                      setExpanded((current) => ({ ...current, [key]: !current[key] }))
+                      setExpanded((current) => ({ ...current, [slot]: !current[slot] }))
                     }
                   >
-                    {expanded[key]
+                    {expanded[slot]
                       ? t('objectSet.chartShowLess')
                       : t('objectSet.chartShowMore', { count: (chart.values ?? []).length })}
                   </button>
@@ -305,9 +302,9 @@ export function ObjectSetCharts({
                     <button
                       type="button"
                       className="object-set-chart__action"
-                      aria-expanded={Boolean(editing[key])}
+                      aria-expanded={Boolean(editing[slot])}
                       aria-label={t('objectSet.chartSettings')} title={t('objectSet.chartSettings')}
-                      onClick={() => setEditing((current) => ({ ...current, [key]: !current[key] }))}
+                      onClick={() => setEditing((current) => ({ ...current, [slot]: !current[slot] }))}
                     >
                       <SlidersHorizontal size={13} aria-hidden />
                     </button>
@@ -345,7 +342,7 @@ export function ObjectSetCharts({
                 </span>
               ) : null}
             </figcaption>
-            {editing[key] && onSettings ? (
+            {editing[slot] && onSettings ? (
               <ObjectSetChartSettingsForm
                 settings={chartSettings}
                 prop={chart.prop}
@@ -353,7 +350,7 @@ export function ObjectSetCharts({
                 comparing={Boolean(compare)}
                 options={options}
                 onChange={(next) => onSettings(key, next)}
-                onDone={() => setEditing((current) => ({ ...current, [key]: false }))}
+                onDone={() => setEditing((current) => ({ ...current, [slot]: false }))}
               />
             ) : (<>
             {chartSettings.kind === 'table' ? (
@@ -478,14 +475,14 @@ export function ObjectSetCharts({
                 <input
                   className="ds-control ds-control--compact"
                   type="number"
-                  value={ranges[key]?.from ?? String(chart.min ?? '')}
+                  value={ranges[slot]?.from ?? String(chart.min ?? '')}
                   aria-label={t('objectSet.rangeFrom')}
                   onChange={(event) =>
                     setRanges((current) => ({
                       ...current,
-                      [key]: {
+                      [slot]: {
                         from: event.target.value,
-                        to: current[key]?.to ?? String(chart.max ?? ''),
+                        to: current[slot]?.to ?? String(chart.max ?? ''),
                       },
                     }))
                   }
@@ -494,13 +491,13 @@ export function ObjectSetCharts({
                 <input
                   className="ds-control ds-control--compact"
                   type="number"
-                  value={ranges[key]?.to ?? String(chart.max ?? '')}
+                  value={ranges[slot]?.to ?? String(chart.max ?? '')}
                   aria-label={t('objectSet.rangeTo')}
                   onChange={(event) =>
                     setRanges((current) => ({
                       ...current,
-                      [key]: {
-                        from: current[key]?.from ?? String(chart.min ?? ''),
+                      [slot]: {
+                        from: current[slot]?.from ?? String(chart.min ?? ''),
                         to: event.target.value,
                       },
                     }))
@@ -510,8 +507,8 @@ export function ObjectSetCharts({
                   type="button"
                   className="btn btn-secondary btn-sm"
                   onClick={() => {
-                    const from = ranges[key]?.from ?? String(chart.min ?? '');
-                    const to = ranges[key]?.to ?? String(chart.max ?? '');
+                    const from = ranges[slot]?.from ?? String(chart.min ?? '');
+                    const to = ranges[slot]?.to ?? String(chart.max ?? '');
                     if (from !== '' && to !== '') {
                       onPickRange?.(chart.prop, Number(from), Number(to));
                     }
@@ -597,6 +594,9 @@ export function ObjectSetCharts({
   );
 }
 
+/** A chart on screen, its spec, and which card it is: the card survives a settings change, the key does not. */
+type DrawnChart = { spec: ChartSpec; slot: number; chart: ObjectAggregateChart };
+
 /** One height for every plot: a row of charts is read as a row, so it is drawn as one. */
 const PLOT_HEIGHT = 180;
 
@@ -613,10 +613,8 @@ function pickFromDatum(entry: unknown, event?: { metaKey?: boolean; ctrlKey?: bo
 }
 
 /**
- * A cross-tab: primary values as rows, the split values as columns.
- *
- * Stacked bars were the alternative and they lie at this size — twenty-four groups over four categories is a
- * rainbow nobody reads. A small matrix shows the shape and each cell is still a click away from being a condition.
+ * A cross-tab: primary values as rows, the split values as columns. Stacked bars were the alternative and they lie at
+ * this size — twenty-four groups over four categories is a rainbow nobody reads; a small matrix shows the shape.
  */
 function CrossTab({
   chart,

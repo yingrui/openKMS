@@ -282,7 +282,7 @@ def test_counting_the_neighbour_carries_it_past_the_projection():
 
 def test_a_listogram_can_be_sorted_by_its_values():
     """The documented option: "sort alphabetically by the property values" instead of by count."""
-    cypher = aggregate_query("Distributor", "", "region", limit=10, value_order=True)
+    cypher = aggregate_query("Distributor", "", "region", limit=10, order="value-asc")
     assert "ORDER BY value ASC" in cypher
     assert "ORDER BY c DESC" not in cypher
 
@@ -331,3 +331,30 @@ def test_unique_counts_the_values_of_the_property_not_the_objects():
     assert "LIMIT" not in cypher
     with pytest.raises(QueryError):
         aggregate_query("InsuranceProduct", "", "premium_range", limit=20, metric="unique", split="tier")
+
+
+def test_a_listogram_sorts_by_count_or_by_value_each_way_round():
+    """The sort is the reader's: the long tail (fewest objects first) is a real question, not a mistake."""
+    by_count = aggregate_query("Distributor", "", "tier", limit=20, order="count-asc")
+    by_value = aggregate_query("Distributor", "", "tier", limit=20, order="value-desc")
+
+    assert "ORDER BY c ASC LIMIT 20" in by_count
+    assert "ORDER BY value DESC LIMIT 20" in by_value
+    with pytest.raises(QueryError):
+        aggregate_query("Distributor", "", "tier", limit=20, order="by-size")
+
+
+def test_a_period_chart_ignores_the_sort_choice():
+    """`2026-W3` before `2026-W12` is the only order a trend has; "the three biggest weeks" is not a trend."""
+    cypher = aggregate_query("Cycle", "", "week", limit=20, chronological=True, order="count-asc")
+
+    assert "ORDER BY value ASC" in cypher
+
+
+def test_the_keyword_narrows_values_after_the_grouping():
+    """A keyword box in the card must not turn counts into "counts of matching objects": it filters the groups."""
+    cypher = aggregate_query("Distributor", "", "tier", limit=20, value_q=" silver ")
+
+    assert "WITH * WHERE toLower(toString(value)) CONTAINS toLower($valueQ)" in cypher
+    # Clearing the box is not a filter.
+    assert "valueQ" not in aggregate_query("Distributor", "", "tier", limit=20, value_q="  ")

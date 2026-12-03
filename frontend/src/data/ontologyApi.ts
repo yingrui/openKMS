@@ -384,6 +384,9 @@ export async function fetchObjectInstances(
   );
 }
 
+/** How a value list is ordered: by how many objects hold a value, or by the value itself. */
+export type ChartOrder = 'count-desc' | 'count-asc' | 'value-asc' | 'value-desc';
+
 export interface ObjectAggregateChart {
   /** `prop` is the queried type's property, or `@link/property` when it reads a neighbour. */
   prop: string;
@@ -405,7 +408,7 @@ export interface ObjectAggregateChart {
     baseline?: number;
   }[];
   /** `chronological`: the values are periods, in their own order — draw a trend, not a ranking. */
-  order?: 'chronological';
+  order?: 'chronological' | ChartOrder;
   /** Present when a second set was compared: the same value in that set. */
   baseline?: number;
   baseline_measure?: number;
@@ -438,8 +441,10 @@ export async function fetchObjectAggregate(
     metric?: 'count' | 'sum' | 'avg' | 'min' | 'max' | 'p50' | 'p90' | 'linked' | 'unique';
     measure?: string;
     split?: string;
-    /** A listogram's sort: by count (default) or by the values themselves. */
-    valueOrder?: boolean;
+    /** A listogram's sort: how many objects hold a value, or the value itself, each way round. */
+    order?: ChartOrder;
+    /** A keyword on the charted property, so a chart can be read among 200 values. */
+    valueQuery?: string;
     /** A second set to aggregate the same chart over: what the numbers are compared against. */
     compare?: { filters: string[]; search?: string };
   }
@@ -450,7 +455,8 @@ export async function fetchObjectAggregate(
   if (params.metric && params.metric !== 'count') usp.set('metric', params.metric);
   if (params.measure) usp.set('measure', params.measure);
   if (params.split) usp.set('split', params.split);
-  if (params.valueOrder) usp.set('order', 'value');
+  if (params.order && params.order !== 'count-desc') usp.set('order', params.order);
+  if (params.valueQuery?.trim()) usp.set('value_q', params.valueQuery.trim());
   if (params.compare) {
     for (const filter of params.compare.filters) {
       if (filter.trim()) usp.append('compare_f', filter);

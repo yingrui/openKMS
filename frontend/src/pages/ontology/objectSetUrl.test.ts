@@ -8,7 +8,8 @@ describe('an exploration carries its charts in the address', () => {
       { prop: 'name', metric: 'avg' as const, measure: 'kpis.fill_rate' },
       { prop: 'channel_type', split: 'tier' },
       { prop: 'amount', buckets: 12 },
-      { prop: 'tier', valueOrder: true, kind: 'pie' as const, span: 2 as const },
+      { prop: 'tier', order: 'value-asc' as const, kind: 'pie' as const, span: 2 as const },
+      { prop: 'region', order: 'count-asc' as const, valueQuery: 'silver' },
     ];
     expect(parseCharts(chartParams(specs))).toEqual(specs);
   });
@@ -22,9 +23,11 @@ describe('an exploration carries its charts in the address', () => {
   });
 
   it('keeps a setting that follows an unset one', () => {
-    /* The old fixed eight-slot row had a dead slot where `valueOrder` belonged, so that setting never survived. */
-    expect(chartParams([{ prop: 'tier', valueOrder: true }])).toEqual(['tier~~~~~v']);
-    expect(parseCharts(['tier~~~~~v'])).toEqual([{ prop: 'tier', valueOrder: true }]);
+    /* The old fixed row had a dead slot where the sort belonged, so that setting never survived a round trip. */
+    expect(chartParams([{ prop: 'tier', order: 'value-asc' }])).toEqual(['tier~~~~~va']);
+    expect(parseCharts(['tier~~~~~va'])).toEqual([{ prop: 'tier', order: 'value-asc' }]);
+    /* `v` is what a layout stored before the direction existed says: by the value, ascending. */
+    expect(parseCharts(['tier~~~~~v'])).toEqual([{ prop: 'tier', order: 'value-asc' }]);
   });
 
   it('still reads an address written as one semicolon-joined row', () => {

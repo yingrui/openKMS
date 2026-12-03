@@ -538,7 +538,12 @@
     "pickExclude": "excludes it",
     "kindTable": "Table",
     "chartSummary": "Summary",
-    "compareNeedsSummable": "Comparing needs a number that combines: count, sum or average."
+    "compareNeedsSummable": "Comparing needs a number that combines: count, sum or average.",
+    "orderCountDesc": "Objects ↓",
+    "orderCountAsc": "Objects ↑",
+    "orderValueAsc": "A → Z",
+    "orderValueDesc": "Z → A",
+    "chartValueQuery": "Only values containing"
   },
   "explorerSections": {
     "explorations": "Explorations",

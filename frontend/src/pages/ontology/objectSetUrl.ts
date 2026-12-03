@@ -1,4 +1,4 @@
-import type { ChartSpec } from './objectSetChartsModel';
+import { ORDER_TOKENS, TOKEN_ORDERS, type ChartSpec } from './objectSetChartsModel';
 
 /**
  * The exploration's charts and columns live in the URL, like its conditions and its sort.
@@ -26,9 +26,10 @@ export function chartParams(specs: ChartSpec[]): string[] {
       spec.measure ?? '',
       spec.split ?? '',
       spec.buckets ? String(spec.buckets) : '',
-      spec.valueOrder ? 'v' : '',
+      spec.order && spec.order !== 'count-desc' ? ORDER_TOKENS[spec.order] : '',
       spec.kind ?? '',
       spec.span ? String(spec.span) : '',
+      spec.valueQuery ?? '',
     ];
     while (fields.length > 1 && fields[fields.length - 1] === '') fields.pop();
     return fields.join(FIELD_SEP);
@@ -40,16 +41,18 @@ export function parseCharts(values: string[]): ChartSpec[] | null {
   const specs: ChartSpec[] = [];
   for (const value of values) {
     for (const entry of value.split(LEGACY_CHART_SEP)) {
-      const [prop, metric, measure, split, buckets, valueOrder, kind, span] = entry.split(FIELD_SEP);
+      const [prop, metric, measure, split, buckets, order, kind, span, valueQuery] =
+        entry.split(FIELD_SEP);
       if (!prop) continue;
       const spec: ChartSpec = { prop };
       if (metric) spec.metric = metric as ChartSpec['metric'];
       if (measure) spec.measure = measure;
       if (split) spec.split = split;
       if (buckets) spec.buckets = Number(buckets);
-      if (valueOrder === 'v') spec.valueOrder = true;
+      if (order && TOKEN_ORDERS[order]) spec.order = TOKEN_ORDERS[order];
       if (kind) spec.kind = kind as ChartSpec['kind'];
       if (span) spec.span = Number(span) === 2 ? 2 : 1;
+      if (valueQuery) spec.valueQuery = valueQuery;
       specs.push(spec);
     }
   }

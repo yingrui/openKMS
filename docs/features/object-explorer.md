@@ -180,8 +180,20 @@ and is a fact about the set, so it is offered only on the single-value chart. Co
 count things that exist inside one set only. Rather than answering such a request with a 400, the compare control is
 disabled while a chart asks for one of them, and with a baseline in play those metrics are not offered.
 
+A value list's sort is the reader's: `order=count-desc` (default), `count-asc` (the long tail first), `value-asc`,
+`value-desc`. A period chart keeps its own order — a trend is not a ranking — and a chart with a metric ranks by that
+measure, because "which industry earned most" is the question that made it. In the address the sort travels as one
+token in its slot (`ca`, `va`, `vd`; the default is not written, and `v` from an older layout means `value-asc`).
+
+A chart can also be read **inside itself**: `value_q` narrows the charted property's values ("only tiers containing
+silver"). It applies to the groups, not to the objects, so the counts stay the counts of the values that remain — and
+it is committed once the typing pauses, not once per keystroke.
+
 Clicking a value filters — **keeps** it or **excludes** it, chosen once in the charts header — and holding ⌘/ctrl adds the
 value to the same property's `in` condition rather than a second `eq` chip (two of those would be an impossible AND).
+
+A chart's settings open in its card and stay open while they change: the open panel is keyed by the card, not by the
+chart's identity, which move together with every setting.
 
 ## Undo
 
