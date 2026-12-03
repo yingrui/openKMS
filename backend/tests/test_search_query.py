@@ -138,3 +138,39 @@ def test_full_width_punctuation_from_a_chinese_ime_is_understood():
     """A reader typing 括号 or 引号 means the same query; a silent "no results" is the worst answer."""
     assert shape(parse_search("（a OR b）").expression) == ("OR", ("a", "b"))
     assert shape(parse_search("“yellow cab”").expression) == "yellow cab"
+
+
+def test_a_trailing_star_means_starts_with():
+    """`东*` matches values that begin with it, where `东` also matches 华东 and 山东."""
+    parsed = parse_search("东*")
+
+    assert parsed.expression == Term(text="东", prefix=True)
+    clause, params = search_clause("东*", own_props=["region"])
+    assert "STARTS WITH" in clause
+    assert "CONTAINS" not in clause
+    assert list(params.values()) == ["东"]
+
+
+def test_a_star_inside_quotes_is_a_literal_character():
+    """The wildcard is syntax, not punctuation: a phrase containing an asterisk is findable as itself."""
+    parsed = parse_search('"a*b"')
+
+    assert parsed.expression == Term(text="a*b", prefix=False)
+
+
+def test_a_star_alone_is_not_a_query():
+    with pytest.raises(SearchSyntaxError) as error:
+        parse_search("*")
+    assert "word before it" in str(error.value)
+
+
+def test_a_prefix_term_also_reaches_one_hop_away():
+    """The wildcard is about the value, not about which side of the link it lives on."""
+    clause, _ = search_clause(
+        "深*",
+        link_info={"distributors": ("SUPPLIES", "out")},
+        own_props=["name"],
+        linked_props={"distributors": ["city"]},
+    )
+
+    assert clause.count("STARTS WITH") == 2

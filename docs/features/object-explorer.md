@@ -246,6 +246,7 @@ Syntax (`search_query.py`) is a real grammar — lexer → AST → Cypher — no
 | `(a OR b) AND c` | parentheses decide the grouping (ASCII or Chinese IME `（）`) |
 | `"yellow cab"` | one phrase (also `“…”`) |
 | `NOT x` | an exclusion from **the whole query** |
+| `term*` | starts with — `东*` finds 东南亚 but not 华东; a star inside quotes is literal (`"a*b"`) |
 
 `NOT` is a filter, not a disjunct: `突破 OR 规划 NOT CPI` means `(突破 OR 规划) AND NOT CPI`, which is what Lucene gives
 `a OR b -c`. Both other readings were observed and both are wrong: as a third OR branch, `NOT CPI` matched every object
@@ -261,6 +262,10 @@ query (`queryTerms`) — because they filter in the browser as you type and the 
 
 A query that is not a query is a **400** with the position: `unclosed '(' (at character 1)`, `AND at the end of the
 query`, `empty parentheses`, `unclosed quote`, `NOT must be followed by a term`.
+
+`term*` is the documented "Starts with" modifier, and it is about the value rather than the side of a link: a prefix
+term still reaches one hop away. Measured on `Distributor` (180 objects): `华东` 36, `华东*` 36 (already a prefix),
+`华*` 120, `东*` **9** — every one of them 东南亚, where the unstarred `东` also matches 华东 and 山东.
 
 Both look at the same fields: `search_properties` (declared by the type) + `display_property` + the key. Declaring is
 how a type says what is worth searching — scanning every property made `area = 深圳` answer for 5,597 stocks.

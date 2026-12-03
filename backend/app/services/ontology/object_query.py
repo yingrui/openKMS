@@ -17,6 +17,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from app.services.ontology.cypher import arrow_for
+
 #: Comparison operators an object-set filter may use.
 OPS = ("eq", "ne", "gt", "ge", "lt", "le", "in", "contains", "is_null", "is_not_null")
 
@@ -168,8 +170,7 @@ def where_clause(
             continue
         if flt.via not in link_info:
             raise QueryError(f"`{flt.via}` is not a link type of this object type")
-        rel, direction = link_info[flt.via]
-        arrow = f"-[:{rel}]->" if direction == "out" else f"<-[:{rel}]-"
+        arrow = arrow_for(flt.via, link_info)
         inner = _comparison("m.`%s`" % flt.prop, flt.op, key, flt.value)
         parts.append(f"EXISTS {{ MATCH ({prefix}){arrow}(m) WHERE {inner} }}")
         params[key] = flt.value
@@ -240,9 +241,7 @@ def _link_step(
     link, name = linked
     if not link_info or link not in link_info:
         raise QueryError(f"`{link}` is not a link type of this object type")
-    rel, direction = link_info[link]
-    arrow = f"-[:{rel}]->" if direction == "out" else f"<-[:{rel}]-"
-    return f" MATCH (n){arrow}({alias})", alias, name, True
+    return f" MATCH (n){arrow_for(link, link_info)}({alias})", alias, name, True
 
 
 def _aggregate_branch(

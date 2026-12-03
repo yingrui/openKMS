@@ -20,14 +20,17 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from app.services.ontology.cypher import arrow_for, field_match
+
 # --- AST ------------------------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class Term:
-    """One phrase to look for."""
+    """One phrase to look for. `prefix` is the `term*` wildcard: match the start of a value, not anywhere in it."""
 
     text: str
+    prefix: bool = False
 
 
 @dataclass(frozen=True)
@@ -218,7 +221,14 @@ class _Parser:
         if not token.text:
             # `""` is an empty phrase: it would match everything.
             raise SearchSyntaxError("empty phrase", token.pos)
-        return Term(text=token.text)
+        text = token.text
+        if text.endswith("*"):
+            # `term*` starts-with; a star on its own is not a query. Inside quotes a star is literal (`"a*b"`).
+            body = text.rstrip("*")
+            if not body:
+                raise SearchSyntaxError("`*` needs a word before it", token.pos)
+            return Term(text=body, prefix=True)
+        return Term(text=text)
 
 
 def parse_search(text: str | None) -> ParsedSearch:
@@ -229,15 +239,6 @@ def parse_search(text: str | None) -> ParsedSearch:
 # --- Compiler -------------------------------------------------------------------------------------
 
 
-def _field_match(alias: str, key: str, props: list[str] | None) -> str:
-    """`CONTAINS` over one alias's properties — the declared ones, or all of them when nothing is declared."""
-    if props is None:
-        return f"any(k IN keys({alias}) WHERE toLower(toString({alias}[k])) CONTAINS ${key})"
-    if not props:
-        # A type that declares nothing searchable matches nothing: better than scanning every field by accident.
-        return "false"
-    names = ", ".join("'" + name.replace("'", "\\'") + "'" for name in props)
-    return f"any(k IN [{names}] WHERE toLower(toString({alias}[k])) CONTAINS ${key})"
 
 
 def search_clause(
@@ -265,12 +266,12 @@ def search_clause(
     def contains_of(term: Term) -> str:
         key = f"s_{len(params)}"
         params[key] = term.text.lower()
-        contains = _field_match("n", key, own_props)
-        for link, (rel, direction) in (link_info or {}).items():
-            arrow = f"-[:{rel}]->" if direction == "out" else f"<-[:{rel}]-"
+        contains = field_match("n", key, own_props, prefix=term.prefix)
+        for link in (link_info or {}):
+            arrow = arrow_for(link, link_info)
             contains += (
                 f" OR EXISTS {{ MATCH (n){arrow}(m) "
-                f"WHERE {_field_match('m', key, (linked_props or {}).get(link))} }}"
+                f"WHERE {field_match('m', key, (linked_props or {}).get(link), prefix=term.prefix)} }}"
             )
         return f"({contains})"
 
