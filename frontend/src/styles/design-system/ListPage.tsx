@@ -12,6 +12,7 @@ export function ListPage({
   headerClassName,
   back,
   title,
+  titleAdornment,
   subtitle,
   actions,
   tabs,
@@ -25,6 +26,8 @@ export function ListPage({
   /** A modifier for the header (`model-page-header` and friends). */
   headerClassName?: string;
   title?: ReactNode;
+  /** A control that belongs to the title itself — "copy this page's address" — rather than to the actions row. */
+  titleAdornment?: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
   /** The app-level tab strip (`DatasetAppTabs`), when the page has one. */
@@ -43,7 +46,12 @@ export function ListPage({
           className={`page-header${headerClassName ? ` ${headerClassName}` : ""}`}
         >
           <div>
-            {title ? <h1>{title}</h1> : null}
+            {title ? (
+              <div className="page-header__title-row">
+                <h1>{title}</h1>
+                {titleAdornment}
+              </div>
+            ) : null}
             {subtitle ? <p className="page-subtitle">{subtitle}</p> : null}
           </div>
           {actions ? (

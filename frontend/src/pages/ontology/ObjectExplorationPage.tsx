@@ -62,6 +62,7 @@ import {
   type Perspective,
 } from './objectSetUrl';
 import { useObjectSetOutcome } from './useObjectSetOutcome';
+import { CopyLinkButton } from './CopyLinkButton';
 import { ObjectExplorationSaveDialog } from './ObjectExplorationSaveDialog';
 import { saveExploration } from './saveExploration';
 import { addSpec, type ChartSpec } from './objectSetChartsModel';
@@ -542,6 +543,7 @@ export function ObjectExplorationPage() {
         </Link>
       }
       title={saved ? saved.name : objectType.name}
+      titleAdornment={<CopyLinkButton />}
       /* A saved exploration's title is its own name, so the type it is built on has to be said somewhere. */
       subtitle={
         saved

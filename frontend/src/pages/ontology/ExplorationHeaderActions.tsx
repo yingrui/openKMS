@@ -4,7 +4,6 @@ import { ExplorerMenu } from '../../components/ontology/ExplorerMenu';
 import type { ActionApplicability } from '../../data/ontologyActionsApi';
 import type { ExplorationLayoutChoice } from '../../data/explorationsApi';
 import { ExplorationLayoutMenu } from './ExplorationLayoutMenu';
-import { CopyLinkButton } from './CopyLinkButton';
 import { ObjectSetActionMenu } from './ObjectSetActionMenu';
 
 /**
@@ -67,7 +66,6 @@ export function ExplorationHeaderActions({
         onPick={onPickAction}
         onPickSet={onPickActionSet}
       />
-      <CopyLinkButton />
       {dirty ? (
         <StatusChip tone="warn" title={t('objectSet.unsavedHint')}>
           {t('objectSet.unsaved')}

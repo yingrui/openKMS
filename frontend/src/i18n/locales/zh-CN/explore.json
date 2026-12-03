@@ -556,7 +556,8 @@
     "copyLink": "复制链接",
     "linkCopied": "已复制链接",
     "saveAsCopy": "另存为新探索",
-    "copySuffix": "副本"
+    "copySuffix": "副本",
+    "linkCopyFailed": "复制链接失败"
   },
   "explorerSections": {
     "explorations": "探索",

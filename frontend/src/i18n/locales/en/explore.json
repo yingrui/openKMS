@@ -557,7 +557,8 @@
     "copyLink": "Copy link",
     "linkCopied": "Link copied",
     "saveAsCopy": "Save as new",
-    "copySuffix": "(copy)"
+    "copySuffix": "(copy)",
+    "linkCopyFailed": "Could not copy the link"
   },
   "explorerSections": {
     "explorations": "Explorations",
