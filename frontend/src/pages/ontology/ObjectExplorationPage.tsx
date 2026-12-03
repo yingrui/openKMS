@@ -117,7 +117,7 @@ export function ObjectExplorationPage() {
   /* Which view of the set is on screen. The address wins; a saved layout or the type's layout supplies the default. */
   const [defaultPerspective, setDefaultPerspective] = useState<Perspective>('explore');
   const perspective = parsePerspective(searchParams.get('p')) ?? defaultPerspective;
-  /* The rail has its own order: "which objects" is a different question from the table's. */
+  /* The rail orders itself: "which objects" is a different question from the table's. */
   const previewSort = searchParams.get('ps') ?? '';
   const rows = useExplorationRows({
     typeId,
@@ -129,8 +129,7 @@ export function ObjectExplorationPage() {
     rowLimit,
   });
   const { instances, total } = rows;
-  /* Explore's results rail: put away while reading a set's shape, remembered next time. */
-  const [railOpen, setRailOpen] = usePreviewRailOpen();
+  const [railOpen, setRailOpen] = usePreviewRailOpen(); // put away while reading a set's shape, remembered next time
   /* `?o=<typeId>:<objectId>`: the object a reader opened — Back closes it. Memoised on the address: a fresh object
      each render would re-run the read each render. */
   const objectRef = useMemo(() => parseObjectRef(searchParams.get('o')), [searchParams]);
@@ -625,6 +624,7 @@ export function ObjectExplorationPage() {
           filters={filters}
           total={total}
           specs={specs}
+          chartsReady={Boolean(objectType)}
           chartOptions={chartOptions}
           compareSet={compareSet}
           onCompare={(next) =>

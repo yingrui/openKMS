@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchObjectInstances } from '../../data/ontologyApi';
 import type { LinkTypeResponse, ObjectTypeResponse } from '../../data/ontologyApi';
+import { referenceColumns } from './referenceColumns';
 
 /**
  * A column that holds another object's id shows that object's name.
@@ -30,11 +31,15 @@ export function useLinkedColumnLabels({
 }): Record<string, Record<string, string>> {
   const [labels, setLabels] = useState<Record<string, Record<string, string>>>({});
 
-  /* The links that go from this type to another, keyed by the foreign-key property they carry. */
+  /* The links that go from this type to another, keyed by the foreign-key property they carry. `referenceColumns`
+     leaves many-to-many links out: their "source key" is the junction's foreign key to *this* type's identity, so an
+     `id` column was being resolved against the far side (`id IN (product ids)` on Disease) — which answers nothing,
+     which the effect below then asked again, forever. */
   const byColumn = useMemo(() => {
     const out: Record<string, { targetId: string; key: string; display: string }> = {};
+    const reference = referenceColumns(links, typeId);
     for (const link of links) {
-      if (link.source_object_type_id !== typeId || !link.source_key_property) continue;
+      if (!link.source_key_property || !reference.has(link.source_key_property)) continue;
       if (!columns.includes(link.source_key_property)) continue;
       if (rawColumns?.has(link.source_key_property)) continue;
       const target = typeById[link.target_object_type_id];
@@ -48,19 +53,30 @@ export function useLinkedColumnLabels({
     return out;
   }, [columns, links, rawColumns, typeById, typeId]);
 
+  /* Ids already asked for. A lookup that answered nothing would otherwise be retried on every render: "unknown" was
+     recomputed from the label map, which stays empty for an id the other side does not have. */
+  const attempted = useRef<Map<string, Set<string>>>(new Map());
   useEffect(() => {
-    const missing = Object.entries(byColumn).filter(([column]) => {
-      const ids = new Set(rows.map((row) => row.data?.[column]).filter(Boolean).map(String));
+    attempted.current = new Map();
+  }, [typeId]);
+
+  useEffect(() => {
+    const wanted: [string, { targetId: string; key: string; display: string }, string[]][] = [];
+    for (const [column, spec] of Object.entries(byColumn)) {
+      const tried = attempted.current.get(column) ?? new Set<string>();
       const known = labels[column] ?? {};
-      return [...ids].some((id) => known[id] === undefined);
-    });
-    if (missing.length === 0) return;
+      const ids = [
+        ...new Set(rows.map((row) => row.data?.[column]).filter(Boolean).map(String)),
+      ].filter((id) => known[id] === undefined && !tried.has(id));
+      if (ids.length === 0) continue;
+      ids.forEach((id) => tried.add(id));
+      attempted.current.set(column, tried);
+      wanted.push([column, spec, ids]);
+    }
+    if (wanted.length === 0) return;
     let cancelled = false;
     void Promise.all(
-      missing.map(async ([column, spec]) => {
-        const values = [
-          ...new Set(rows.map((row) => row.data?.[column]).filter(Boolean).map(String)),
-        ];
+      wanted.map(async ([column, spec, values]) => {
         if (values.length === 0) return null;
         const res = await fetchObjectInstances(spec.targetId, {
           filters: [`${spec.key}:in:${values.join(',')}`],

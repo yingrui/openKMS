@@ -20,6 +20,7 @@ export function ExplorationExploreView({
   filters,
   total,
   specs,
+  chartsReady,
   chartOptions,
   compareSet,
   onCompare,
@@ -44,6 +45,7 @@ export function ExplorationExploreView({
   filters: string[];
   total: number | null;
   specs: ChartSpec[];
+  chartsReady: boolean;
   chartOptions: { value: string; label: string }[];
   compareSet: CompareSet | null;
   onCompare: (next: string | null) => void;
@@ -85,6 +87,7 @@ export function ExplorationExploreView({
         search={search}
         filters={filters}
         chartSpecs={specs}
+        chartsReady={chartsReady}
         chartOptions={chartOptions}
         chartLabels={Object.fromEntries(chartOptions.map((option) => [option.value, option.label]))}
         compare={compareSet ?? undefined}

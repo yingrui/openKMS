@@ -44,6 +44,7 @@ describe('adding a chart', () => {
         search=""
         filters={[]}
         specs={[]}
+        typeReady
         options={OPTIONS}
         onPick={() => undefined}
       />

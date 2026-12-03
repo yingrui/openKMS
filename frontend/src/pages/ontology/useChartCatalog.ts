@@ -65,10 +65,15 @@ export function useChartCatalog({
 
   const known = useMemo(() => new Set(options.map((option) => option.value)), [options]);
 
-  const chartProperties = useMemo(() => {
-    const source = chartProps ?? builtinCharts;
-    return source.filter((name) => known.has(name));
-  }, [chartProps, builtinCharts, known]);
+  /* Keyed by **content**, not by the arrays that produce it: `links` and `typeById` arrive a second apart, each
+     rebuilding `hiddenProps`/`known`, and a fresh array identity here made the chart list "change" — so the charts were
+     fetched again with the very same properties (four aggregate calls on a page with nothing to load). */
+  const chartNames = (chartProps ?? builtinCharts).filter((name) => known.has(name));
+  const chartNamesKey = chartNames.join('\u0000');
+  const chartProperties = useMemo(
+    () => (chartNamesKey ? chartNamesKey.split('\u0000') : []),
+    [chartNamesKey]
+  );
 
   const addable = useMemo(
     () => options.filter((option) => !chartProperties.includes(option.value)),

@@ -50,6 +50,7 @@ export function ObjectSetCharts({
   search,
   filters,
   specs,
+  typeReady,
   options,
   labels,
   compare,
@@ -68,6 +69,7 @@ export function ObjectSetCharts({
   filters: string[];
   /** The charts to draw, in order. Each one carries its own metric/measure/split. */
   specs: ChartSpec[];
+  typeReady: boolean;
   /** Properties a chart may measure or split by — the type's own and its neighbours'. */
   options: { value: string; label: string }[];
   /** `@link/prop` → what a reader calls it ("经销商 · tier"), so a title is not a query fragment. */
@@ -98,10 +100,10 @@ export function ObjectSetCharts({
   /* `refreshKey` only means "read again": it is not part of the request, so it is read through a ref and used as a
      cache-buster instead of a dependency of the request itself. */
   const refresh = useRef(refreshKey ?? 0);
-  /* Each drawn chart carries the spec it came from: two charts may read one property with different settings, and
-     the settings are what tell them apart. */
+  /* Each drawn chart carries its spec: two charts may read one property with different settings. */
   const [rows, setRows] = useState<{ spec: ChartSpec; chart: ObjectAggregateChart }[]>([]);
-  /* Which charts are showing all their values rather than the first dozen. */
+  const lastDrawn = useRef<typeof rows>([]); // a reload must not blank the grid while it is in flight
+  /* Which charts show all their values rather than the first dozen. */
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   /* A typed interval per histogram: the documented alternative to dragging across buckets. */
   const [ranges, setRanges] = useState<Record<string, { from: string; to: string }>>({});
@@ -158,11 +160,12 @@ export function ObjectSetCharts({
       const drawn = ready
         .map((spec) => ({ spec, chart: byKey.get(chartKey(spec)) }))
         .filter((row): row is { spec: ChartSpec; chart: ObjectAggregateChart } => Boolean(row.chart));
+      lastDrawn.current = drawn;
       setRows(drawn);
       loadedRef.current?.(drawn.map((row) => row.chart));
     } catch (error) {
-      setRows([]);
-      /* The message names what actually happened: "graph unavailable" was the answer for a refused request too,
+      /* The previous charts stay: a failed reload is no reason to throw away a picture that was right a moment ago.
+         The message names what actually happened: "graph unavailable" was the answer for a refused request too,
          which sent the reader looking at the wrong component. */
       setFailed(error instanceof Error ? error.message : '');
     } finally {
@@ -193,20 +196,19 @@ export function ObjectSetCharts({
     return out;
   }, [filters]);
 
-  if (loading) return <Loading label={t('objectSet.chartsLoading')} />;
-  if (failed !== null) {
-    return (
-      <EmptyState
-        title={t('objectSet.chartsFailed')}
-        description={failed || undefined}
-      />
-    );
+  const shown = rows.length > 0 ? rows : lastDrawn.current;
+  if ((shown.length === 0 && loading) || (specs.length === 0 && !typeReady)) {
+    return <Loading label={t('objectSet.chartsLoading')} />;
   }
-  if (rows.length === 0) return <EmptyState title={t('objectSet.chartsEmpty')} />;
+  if (shown.length === 0) {
+    return failed !== null
+      ? <EmptyState title={t('objectSet.chartsFailed')} description={failed || undefined} />
+      : <EmptyState title={t('objectSet.chartsEmpty')} />;
+  }
 
   return (
     <div className="object-set-charts">
-      {rows.map(({ spec, chart }) => {
+      {shown.map(({ spec, chart }) => {
         const chartSettings: ChartSettings = spec;
         const key = chartKey(spec);
         const title = labels?.[chart.prop] ?? chart.prop;

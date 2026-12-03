@@ -27,6 +27,7 @@ export function ObjectSetChartBoard({
   search,
   filters,
   chartSpecs,
+  chartsReady,
   chartOptions,
   chartLabels,
   compare,
@@ -51,6 +52,8 @@ export function ObjectSetChartBoard({
   search: string;
   filters: string[];
   chartSpecs: ChartSpec[];
+  /** The type has loaded: an empty spec list before that means "unknown", not "nothing to chart". */
+  chartsReady: boolean;
   chartOptions: { value: string; label: string }[];
   chartLabels: Record<string, string>;
   compare?: { filters: string[]; label: string };
@@ -106,6 +109,7 @@ export function ObjectSetChartBoard({
         search={search}
         filters={filters}
         specs={chartSpecs}
+        typeReady={chartsReady}
         options={chartOptions}
         labels={chartLabels}
         compare={compare}
