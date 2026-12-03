@@ -32,8 +32,8 @@ from app.services.data.dataset_rows import query_dataset_summary
 from app.services.ontology.rules.scoping import restricted_models_for_dataset, run_entity_scope
 from app.services.data.query import QueryError, run_query
 from app.services.data.semantic_model_fields import is_temporal_datatype
-from app.services.identity.acl.resource_acl_constants import PERM_READ
-from app.services.workspace.evaluations.dataset_scope import load_dataset_scoped
+from app.services.identity.acl.resource_acl_constants import PERM_READ, RT_DATASET
+from app.services.identity.acl.resource_guard import load_scoped_resource
 from app.services.ontology.rules.relations import (
     RelationError,
     residual,
@@ -261,8 +261,10 @@ async def _dataset_agg_value(
     run_filters: list[dict] | None = None,
 ) -> tuple[float | None | dict[str, float | None], str]:
     dataset_id = str(spec.get("dataset_id"))
-    # Same resource gate as the data grid: a rule may only read what the runner may read.
-    await load_dataset_scoped(db, request, dataset_id, PERM_READ)
+    # Same resource gate as the data grid: a rule may only read what the runner may read. Named here rather than
+    # through the workspace's dataset alias: that package imports this one, and a cycle between two service packages
+    # is a design fact, not a detail.
+    await load_scoped_resource(db, request, RT_DATASET, dataset_id, PERM_READ)
     restricted = await restricted_models_for_dataset(db, dataset_id)
     if restricted:
         # A dataset aggregate has no row policy (policies live on a model's data resources), so a rule over
