@@ -13,11 +13,14 @@ export function ObjectSetComparePicker({
   label,
   explorations,
   onChange,
+  /** Why comparing is not on offer right now, or null when it is. */
+  reason,
 }: {
   /** `null` when nothing is being compared; otherwise the baseline's name, shown on the button. */
   label: string | null;
   explorations: ExplorationResponse[];
   onChange: (target: string) => void;
+  reason?: string | null;
 }) {
   const { t } = useTranslation('explore');
   const [open, setOpen] = useState(false);
@@ -49,13 +52,15 @@ export function ObjectSetComparePicker({
       <button
         type="button"
         className="btn btn-secondary btn-sm"
-        aria-expanded={open}
+        aria-expanded={reason ? undefined : open}
+        disabled={Boolean(reason)}
+        title={reason ?? undefined}
         onClick={() => setOpen((value) => !value)}
       >
         <GitCompareArrows size={14} aria-hidden />
         {label ? t('objectSet.compareWith', { name: label }) : t('objectSet.compare')}
       </button>
-      {open ? (
+      {open && !reason ? (
         <div className="object-set-compare__panel" role="menu">
           <button type="button" role="menuitem" onClick={() => pick('')}>
             {t('objectSet.compareNone')}

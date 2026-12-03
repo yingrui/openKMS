@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { FormField } from '../../styles/design-system';
-import { DEFAULT_BUCKETS, type ChartSettings } from './objectSetChartsModel';
+import { DEFAULT_BUCKETS, isComparableMetric, type ChartSettings } from './objectSetChartsModel';
 
 /**
  * One chart's question, edited **in the card**: how many, or how much — split by what, drawn how.
@@ -16,6 +16,7 @@ export function ObjectSetChartSettingsForm({
   settings,
   prop,
   numeric,
+  comparing,
   options,
   onChange,
   onDone,
@@ -25,6 +26,8 @@ export function ObjectSetChartSettingsForm({
   numeric?: boolean;
   /** The charted property: only a linked one can count the objects on the other side. */
   prop: string;
+  /** A baseline is in play, so only the metrics that combine across two sets are on offer. */
+  comparing?: boolean;
   options: { value: string; label: string }[];
   onChange: (next: ChartSettings) => void;
   onDone: () => void;
@@ -56,15 +59,19 @@ export function ObjectSetChartSettingsForm({
             {prop.startsWith('@') ? <option value="linked">{t('objectSet.metricLinked')}</option> : null}
             <option value="sum">{t('objectSet.metricSum')}</option>
             <option value="avg">{t('objectSet.metricAvg')}</option>
-            <option value="min">{t('objectSet.metricMin')}</option>
-            <option value="max">{t('objectSet.metricMax')}</option>
+            {/* Compared numbers must be combinable across two sets: counts add, sums add, means re-weight. */}
+            <option value="min" disabled={comparing}>{t('objectSet.metricMin')}</option>
+            <option value="max" disabled={comparing}>{t('objectSet.metricMax')}</option>
             {/* A percentile is the answer to "where is it worst" when a mean hides the tail. */}
-            <option value="p50">{t('objectSet.metricP50')}</option>
-            <option value="p90">{t('objectSet.metricP90')}</option>
+            <option value="p50" disabled={comparing}>{t('objectSet.metricP50')}</option>
+            <option value="p90" disabled={comparing}>{t('objectSet.metricP90')}</option>
             {/* How many different values: a fact about the set, so it belongs to the single value above. */}
             {kind === 'stat' ? <option value="unique">{t('objectSet.metricUnique')}</option> : null}
           </select>
         </FormField>
+        {comparing && !isComparableMetric(metric) ? (
+          <p className="object-set-chart-settings__note">{t('objectSet.compareNeedsSummable')}</p>
+        ) : null}
         {measured ? (
           <FormField label={t('objectSet.chartMeasure')}>
             <select

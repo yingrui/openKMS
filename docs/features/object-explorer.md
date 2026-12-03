@@ -176,7 +176,9 @@ made three plain charts read `product_type~~~~~~~;premium_range~~~~~~~;…`.
 
 `metric` is `count | sum | avg | min | max | p50 | p90 | linked | unique`. `unique` counts the property's distinct values
 and is a fact about the set, so it is offered only on the single-value chart. Comparison (a second set) is limited to
-`count | sum | avg`: a percentile or an extreme of two sets cannot be combined into one number.
+`count | sum | avg`: a percentile or an extreme of two sets cannot be combined into one number, and `unique`/`linked`
+count things that exist inside one set only. Rather than answering such a request with a 400, the compare control is
+disabled while a chart asks for one of them, and with a baseline in play those metrics are not offered.
 
 Clicking a value filters — **keeps** it or **excludes** it, chosen once in the charts header — and holding ⌘/ctrl adds the
 value to the same property's `in` condition rather than a second `eq` chip (two of those would be an impossible AND).

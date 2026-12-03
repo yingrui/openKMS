@@ -10,6 +10,7 @@ import {
   isIdentifierChart,
   showsValueList,
   cleanChartSpec,
+  isComparableMetric,
   DEFAULT_BUCKETS,
   looksLikeAnIdentifier,
   chartObjects,
@@ -250,5 +251,17 @@ describe('what a setting change stores', () => {
     expect(cleanChartSpec('region', { measure: 'x' })).toEqual({ prop: 'region' });
     /* The default interval count is "not stated", which is what `chartKey` assumes too. */
     expect(cleanChartSpec('qty', { buckets: DEFAULT_BUCKETS })).toEqual({ prop: 'qty' });
+  });
+});
+
+describe('what a second set can be compared with', () => {
+  it('allows only the metrics that combine across two sets', () => {
+    for (const metric of ['count', 'sum', 'avg', undefined] as const) {
+      expect(isComparableMetric(metric)).toBe(true);
+    }
+    /* A percentile, an extreme, and two counts of things that exist in one set only. */
+    for (const metric of ['p50', 'p90', 'min', 'max', 'unique', 'linked'] as const) {
+      expect(isComparableMetric(metric)).toBe(false);
+    }
   });
 });

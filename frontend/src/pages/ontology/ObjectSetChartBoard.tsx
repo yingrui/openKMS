@@ -7,7 +7,7 @@ import { EmptyState } from '../../styles/design-system/EmptyState';
 import { ObjectSetActionOutcome } from './ObjectSetActionOutcome';
 import { ObjectSetCharts } from './ObjectSetCharts';
 import { ObjectSetComparePicker } from './ObjectSetComparePicker';
-import type { ChartSettings, ChartSpec } from './objectSetChartsModel';
+import { isComparableMetric, type ChartSettings, type ChartSpec } from './objectSetChartsModel';
 import type { ActionOutcome } from './useObjectSetOutcome';
 
 /**
@@ -104,6 +104,11 @@ export function ObjectSetChartBoard({
             label={compareLabel}
             explorations={explorations}
             onChange={onCompare}
+            reason={
+              chartSpecs.every((spec) => isComparableMetric(spec.metric))
+                ? null
+                : t('objectSet.compareNeedsSummable')
+            }
           />
           <button
             type="button"

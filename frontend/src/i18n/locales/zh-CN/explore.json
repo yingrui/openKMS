@@ -536,7 +536,8 @@
     "pickKeep": "保留",
     "pickExclude": "排除",
     "kindTable": "表格",
-    "chartSummary": "合计"
+    "chartSummary": "合计",
+    "compareNeedsSummable": "对比只支持能合并的数值：数量、求和、平均。"
   },
   "explorerSections": {
     "explorations": "探索",

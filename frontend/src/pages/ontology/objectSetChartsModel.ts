@@ -103,6 +103,20 @@ export interface ChartSpec extends ChartSettings {
 }
 
 /**
+ * Which metrics a second set can be compared with.
+ *
+ * Comparing sends the same chart twice, one branch per set, and puts the two numbers side by side: counts add, sums add,
+ * a mean is re-combined from sum and count. A percentile or an extreme of two sets cannot be combined this way, and
+ * `unique`/`linked` count things that only exist inside one set. Asking anyway is a 400, so the offer is narrowed
+ * rather than the request failing later.
+ */
+export const COMPARABLE_METRICS = ['count', 'sum', 'avg'] as const;
+
+export function isComparableMetric(metric: ChartSettings['metric'] | undefined): boolean {
+  return COMPARABLE_METRICS.includes((metric ?? 'count') as (typeof COMPARABLE_METRICS)[number]);
+}
+
+/**
  * A chart's identity is what it asks, not which property it asks about.
  *
  * "Fill rate per plan" and "waste per plan" are two charts over the same property; keying them by the property

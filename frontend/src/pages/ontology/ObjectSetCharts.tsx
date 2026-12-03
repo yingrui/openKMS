@@ -306,8 +306,7 @@ export function ObjectSetCharts({
                       type="button"
                       className="object-set-chart__action"
                       aria-expanded={Boolean(editing[key])}
-                      aria-label={t('objectSet.chartSettings')}
-                      title={t('objectSet.chartSettings')}
+                      aria-label={t('objectSet.chartSettings')} title={t('objectSet.chartSettings')}
                       onClick={() => setEditing((current) => ({ ...current, [key]: !current[key] }))}
                     >
                       <SlidersHorizontal size={13} aria-hidden />
@@ -351,6 +350,7 @@ export function ObjectSetCharts({
                 settings={chartSettings}
                 prop={chart.prop}
                 numeric={isHistogram(chart)}
+                comparing={Boolean(compare)}
                 options={options}
                 onChange={(next) => onSettings(key, next)}
                 onDone={() => setEditing((current) => ({ ...current, [key]: false }))}

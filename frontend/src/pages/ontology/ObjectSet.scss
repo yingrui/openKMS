@@ -824,6 +824,12 @@
   }
 }
 
+.object-set-chart-settings__note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
 .object-set-pick-mode {
   display: inline-flex;
   align-items: center;

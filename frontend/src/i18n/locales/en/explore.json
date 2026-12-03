@@ -537,7 +537,8 @@
     "pickKeep": "keeps it",
     "pickExclude": "excludes it",
     "kindTable": "Table",
-    "chartSummary": "Summary"
+    "chartSummary": "Summary",
+    "compareNeedsSummable": "Comparing needs a number that combines: count, sum or average."
   },
   "explorerSections": {
     "explorations": "Explorations",
