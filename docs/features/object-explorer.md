@@ -229,6 +229,25 @@ One subject per address:
 | A saved exploration | `/object-explorer/explorations/saved/<id>` |
 | The explorer's home (types, my explorations, object search) | `/object-explorer/explorations` |
 
+### The link is the API
+
+Everything the page shows is in its query string, so an external system builds a link by writing the parameters it wants
+and the page obeys — no serialisation step, no "generate URL" endpoint. The header's copy-link button hands over the
+current one.
+
+| Parameter | Means |
+|---|---|
+| `q` | the keyword search (the documented syntax, `AND`/`OR`/`NOT`/`"phrase"`/`( )`/`term*`) |
+| `f` | one condition, repeatable: `<prop>:<op>:<value>`, `@link/<prop>:<op>:<value>`, or `@link:is_null` |
+| `c` | one chart, repeatable: `prop~metric~measure~split~buckets~order~kind~span~valueQuery`, trailing unset fields dropped |
+| `cols` | the Results table's columns, comma-separated; present-but-empty means "none" |
+| `sort`, `ps`, `p` | the table's sort, the preview rail's sort, and `explore` / `results` |
+| `o` | the object panel: `<typeId>:<objectId>` |
+| `vs` | the set the charts are compared against (a saved exploration's id or `all`) |
+
+A link that opens a **saved** exploration is `…/saved/<id>`; its own stored layout is the starting point, and a `c`/`cols`
+already in the link wins over it (a shared link, or a chart added after arriving).
+
 A saved exploration used to be `?saved=<id>` on the type address — one address naming two subjects. The two ids could
 disagree (another type's layout applied to this one's rows), and a tool that strips the query string silently changed the
 subject from "my saved view" to "this type's default view". `?saved=` links still work: the page redirects them to the

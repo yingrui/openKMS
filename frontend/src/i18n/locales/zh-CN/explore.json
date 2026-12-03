@@ -551,7 +551,9 @@
     "filterValuesNone": "这里没有可选的取值，请直接输入。",
     "filterValuesMore": "只显示前 50 个取值。",
     "linkHas": "有",
-    "linkHasNot": "没有"
+    "linkHasNot": "没有",
+    "copyLink": "复制链接",
+    "linkCopied": "已复制链接"
   },
   "explorerSections": {
     "explorations": "探索",

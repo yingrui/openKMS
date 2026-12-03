@@ -552,7 +552,9 @@
     "filterValuesNone": "No value to pick here — type one.",
     "filterValuesMore": "Showing the first 50 values.",
     "linkHas": "has one",
-    "linkHasNot": "has none"
+    "linkHasNot": "has none",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied"
   },
   "explorerSections": {
     "explorations": "Explorations",
