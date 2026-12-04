@@ -33,7 +33,9 @@ export function savedExplorationSummary(
     owner_name?: string | null;
     mine?: boolean;
   },
-  t: (key: string, options?: Record<string, unknown>) => string
+  t: (key: string, options?: Record<string, unknown>) => string,
+  /** What the charts were compared against, when the row stores a baseline. Resolved by the caller. */
+  compareLabel?: string | null
 ): string {
   const charts = Array.isArray(row.layout?.charts) ? row.layout.charts.length : 0;
   const columns = Array.isArray(row.layout?.columns) ? row.layout.columns.length : 0;
@@ -43,6 +45,7 @@ export function savedExplorationSummary(
     t('objects.savedConditions', { count: row.filters.length }),
     /* The day, not the second: this is a card, and "8:46:41 PM" pushes the useful part out of view. */
     row.updated_at ? t('objects.savedUpdated', { time: new Date(row.updated_at).toLocaleDateString() }) : null,
+    compareLabel ? t('objects.savedCompare', { name: compareLabel }) : null,
     /* Whose it is only matters when it is not mine: on my own rows the fact is the list I am looking at. */
     !row.mine && row.owner_name ? t('objects.savedOwner', { name: row.owner_name }) : null,
   ];

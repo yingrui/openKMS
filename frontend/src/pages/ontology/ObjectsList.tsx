@@ -222,6 +222,15 @@ export function ObjectsList() {
     count: group.object_type_ids.length,
   }));
 
+  /* A saved comparison stores the id of its baseline; the card says the name, so the list is the lookup: it holds every
+     saved exploration of every type on this page anyway. */
+  const compareName = (row: (typeof saved)[number]) => {
+    const stored = row.layout?.compare;
+    if (typeof stored !== 'string') return null;
+    if (stored === 'all') return t('objectSet.compareAll');
+    return saved.find((candidate) => candidate.id === stored)?.name ?? null;
+  };
+
   /* A query searches the whole home: matching explorations stay visible even while a group is selected, because the
      group narrows *types* and the caller is looking for a name. */
   const showSaved =
@@ -344,7 +353,7 @@ export function ObjectsList() {
                       {/* A saved exploration is conditions + layout, not just a name: two of them over the same type
                           are otherwise indistinguishable. */}
                       <span className="ontology-home-card__meta">
-                        {savedExplorationSummary(row, t)}
+                        {savedExplorationSummary(row, t, compareName(row))}
                       </span>
                     </span>
                     {row.mine ? (

@@ -30,6 +30,10 @@ describe('adding a chart', () => {
         onAddChart={() => undefined}
         perspective="explore"
         onPerspective={() => undefined}
+        compareLabel={null}
+        compareChoices={[]}
+        compareBlockedReason={null}
+        onCompare={() => undefined}
       />
     );
     const toolbar = container.querySelector('.object-set-toolbar');

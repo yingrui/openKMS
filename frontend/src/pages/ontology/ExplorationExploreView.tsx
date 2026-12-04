@@ -23,7 +23,7 @@ export function ExplorationExploreView({
   chartsReady,
   chartOptions,
   compareSet,
-  onCompare,
+
   outcome,
   charts,
   instances,
@@ -48,7 +48,6 @@ export function ExplorationExploreView({
   chartsReady: boolean;
   chartOptions: { value: string; label: string }[];
   compareSet: CompareSet | null;
-  onCompare: (next: string | null) => void;
   outcome: {
     result: ActionOutcome | null;
     dismiss: () => void;
@@ -78,9 +77,6 @@ export function ExplorationExploreView({
       <div className="object-set-explore__charts">
       <ObjectSetChartBoard
         total={total}
-        compareLabel={compareSet?.label ?? null}
-        explorations={charts.explorations}
-        onCompare={onCompare}
         outcome={outcome.result}
         onDismissOutcome={outcome.dismiss}
         typeId={typeId}

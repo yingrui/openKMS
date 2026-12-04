@@ -320,7 +320,8 @@
     "savedColumns": "{{count}} 列",
     "savedConditions": "{{count}} 个条件",
     "savedUpdated": "更新于 {{time}}",
-    "savedOwner": "{{name}} 保存"
+    "savedOwner": "{{name}} 保存",
+    "savedCompare": "对比 {{name}}"
   },
   "links": {
     "title": "关联",

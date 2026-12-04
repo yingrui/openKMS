@@ -207,7 +207,9 @@ a link the type does not have is a 400 naming it.
 ### Comparing two sets
 
 `vs` names the baseline: `all` (every set's widest question, "is this group unusual?") or a saved exploration's id ("is
-this scenario better than last week's?"). Every chart is asked twice and drawn as a pair, with the delta; the Results
+this scenario better than last week's?"). The **Compare** control sits in the controls row under the search box, so it is
+reachable from both perspectives — the Results view shows the baseline's rows, and a comparison you cannot turn off from
+there is a trap. The `vs` in the address is the state; the picker writes it. Every chart is asked twice and drawn as a pair, with the delta; the Results
 table shows the baseline's rows beside the current set's.
 
 What crosses over and what does not:

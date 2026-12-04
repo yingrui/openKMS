@@ -1,4 +1,5 @@
 import type { PropertyDef } from '../../data/ontologyApi';
+import type { ExplorationResponse } from '../../data/explorationsApi';
 import { ObjectSetFilters } from './ObjectSetFilters';
 import { ObjectSetToolbar, type FollowLinkOption } from './ObjectSetToolbar';
 import type { Perspective } from './objectSetUrl';
@@ -21,6 +22,10 @@ export function ExplorationControls({
   onAddChart,
   perspective,
   onPerspective,
+  compareLabel,
+  compareChoices,
+  compareBlockedReason,
+  onCompare,
   filters,
   properties,
   options,
@@ -39,6 +44,10 @@ export function ExplorationControls({
   onAddChart: (prop: string) => void;
   perspective: Perspective;
   onPerspective: (next: Perspective) => void;
+  compareLabel: string | null;
+  compareChoices: ExplorationResponse[];
+  compareBlockedReason: string | null;
+  onCompare: (target: string) => void;
   filters: string[];
   properties: PropertyDef[];
   options: { value: string; label: string }[];
@@ -60,6 +69,10 @@ export function ExplorationControls({
         onAddChart={onAddChart}
         perspective={perspective}
         onPerspective={onPerspective}
+        compareLabel={compareLabel}
+        compareChoices={compareChoices}
+        compareBlockedReason={compareBlockedReason}
+        onCompare={onCompare}
       />
       <ObjectSetFilters
         filters={filters}

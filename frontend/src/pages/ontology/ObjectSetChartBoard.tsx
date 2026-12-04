@@ -2,12 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelRight } from 'lucide-react';
 import type { ObjectAggregateChart } from '../../data/ontologyApi';
-import type { ExplorationResponse } from '../../data/explorationsApi';
 import { EmptyState } from '../../styles/design-system/EmptyState';
 import { ObjectSetActionOutcome } from './ObjectSetActionOutcome';
 import { ObjectSetCharts } from './ObjectSetCharts';
-import { ObjectSetComparePicker } from './ObjectSetComparePicker';
-import { isComparableMetric, type ChartSettings, type ChartSpec } from './objectSetChartsModel';
+import type { ChartSettings, ChartSpec } from './objectSetChartsModel';
 import type { ActionOutcome } from './useObjectSetOutcome';
 
 /**
@@ -19,9 +17,6 @@ import type { ActionOutcome } from './useObjectSetOutcome';
  */
 export function ObjectSetChartBoard({
   total,
-  compareLabel,
-  explorations,
-  onCompare,
   outcome,
   onDismissOutcome,
   typeId,
@@ -44,9 +39,6 @@ export function ObjectSetChartBoard({
   onToggleRail,
 }: {
   total: number | null;
-  compareLabel: string | null;
-  explorations: ExplorationResponse[];
-  onCompare: (target: string) => void;
   outcome: ActionOutcome | null;
   onDismissOutcome: () => void;
   typeId: string;
@@ -100,16 +92,6 @@ export function ObjectSetChartBoard({
               <option value="exclude">{t('objectSet.pickExclude')}</option>
             </select>
           </label>
-          <ObjectSetComparePicker
-            label={compareLabel}
-            explorations={explorations}
-            onChange={onCompare}
-            reason={
-              chartSpecs.every((spec) => isComparableMetric(spec.metric))
-                ? null
-                : t('objectSet.compareNeedsSummable')
-            }
-          />
           <button
             type="button"
             className="btn btn-secondary btn-sm"

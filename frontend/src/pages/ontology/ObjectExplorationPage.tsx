@@ -32,6 +32,7 @@ import { ExplorationExploreView } from './ExplorationExploreView';
 import { formatObjectRef, parseObjectRef, useObjectView } from './useObjectView';
 import { savedExplorationPath } from './explorationPath';
 import { ExplorationControls } from './ExplorationControls';
+import { isComparableMetric } from './objectSetChartsModel';
 import { useObjectSetCompare } from './useObjectSetCompare';
 
 import { explorationSubtitle } from './explorationSubtitle';
@@ -479,6 +480,8 @@ export function ObjectExplorationPage() {
     compare: compareTarget || undefined,
   }), [columnLayout, compareTarget, perspective, specs, sort, visibleColumns]);
   const dirty = hasUnsavedLayout(saved, currentLayout());
+  const compareBlocked = specs.every((spec) => isComparableMetric(spec.metric)) ? null : t('objectSet.compareNeedsSummable');
+  const setCompare = (next: string) => updateParams((params) => (next ? params.set('vs', next) : params.delete('vs')));
 
   const layoutSaver = useLayoutSaving({
     typeId,
@@ -603,6 +606,10 @@ export function ObjectExplorationPage() {
         onAddChart={(prop) => setChartSpecs(addSpec(specs, { prop }))}
         perspective={perspective}
         onPerspective={setPerspective}
+        compareLabel={compareSet?.label ?? null}
+        compareChoices={charts.explorations}
+        compareBlockedReason={compareBlocked}
+        onCompare={setCompare}
         filters={filters}
         properties={properties}
         options={filterOptions}
@@ -622,9 +629,6 @@ export function ObjectExplorationPage() {
           chartsReady={Boolean(objectType)}
           chartOptions={chartOptions}
           compareSet={compareSet}
-          onCompare={(next) =>
-            updateParams((params) => (next ? params.set('vs', next) : params.delete('vs')))
-          }
           outcome={outcome}
           charts={charts}
           instances={instances}

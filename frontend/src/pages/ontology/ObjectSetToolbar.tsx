@@ -2,9 +2,11 @@ import { useCallback, useRef, useState } from 'react';
 import { useDismissable } from '../../hooks/useDismissable';
 import { useTranslation } from 'react-i18next';
 import { ObjectSetChartAdd } from './ObjectSetChartAdd';
+import { ObjectSetComparePicker } from './ObjectSetComparePicker';
 import { ObjectSetSearch } from './ObjectSetSearch';
 import { ResourceViewToggle } from '../../styles/design-system/ResourceViewToggle';
 import type { Perspective } from './objectSetUrl';
+import type { ExplorationResponse } from '../../data/explorationsApi';
 
 export interface FollowLinkOption {
   key: string;
@@ -31,6 +33,10 @@ export function ObjectSetToolbar({
   onAddChart,
   perspective,
   onPerspective,
+  compareLabel,
+  compareChoices,
+  compareBlockedReason,
+  onCompare,
 }: {
   search: string;
   onSearch: (next: string) => void;
@@ -43,6 +49,13 @@ export function ObjectSetToolbar({
   onAddChart: (prop: string) => void;
   perspective: Perspective;
   onPerspective: (next: Perspective) => void;
+  /** The baseline's name, or null when the charts are not compared with anything. */
+  compareLabel: string | null;
+  /** Saved explorations of this type: the baselines that can be picked. */
+  compareChoices: ExplorationResponse[];
+  /** Why comparing is not on offer right now, or null when it is. */
+  compareBlockedReason: string | null;
+  onCompare: (target: string) => void;
 }) {
   const { t } = useTranslation('explore');
   const [open, setOpen] = useState(false);
@@ -63,6 +76,12 @@ export function ObjectSetToolbar({
           explore: t('objectSet.perspectiveExplore'),
           results: t('objectSet.perspectiveResults'),
         }}
+      />
+      <ObjectSetComparePicker
+        label={compareLabel}
+        explorations={compareChoices}
+        onChange={onCompare}
+        reason={compareBlockedReason}
       />
       {followLinks.length > 0 ? (
         <div className="object-set-follow-link" ref={rootRef}>

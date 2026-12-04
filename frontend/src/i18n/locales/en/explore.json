@@ -316,11 +316,15 @@
     "objectHitVia": "Matched on {{field}}",
     "objectHitsAllCapped": "First {{count}}",
     "startFromType": "Start from an object type",
-    "savedCharts": "{{count}} charts",
-    "savedColumns": "{{count}} columns",
-    "savedConditions": "{{count}} conditions",
     "savedUpdated": "updated {{time}}",
-    "savedOwner": "by {{name}}"
+    "savedOwner": "by {{name}}",
+    "savedCompare": "vs {{name}}",
+    "savedCharts_one": "{{count}} chart",
+    "savedCharts_other": "{{count}} charts",
+    "savedColumns_one": "{{count}} column",
+    "savedColumns_other": "{{count}} columns",
+    "savedConditions_one": "{{count}} condition",
+    "savedConditions_other": "{{count}} conditions"
   },
   "links": {
     "title": "Links",
