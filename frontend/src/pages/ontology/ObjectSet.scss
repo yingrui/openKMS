@@ -289,11 +289,25 @@
 }
 
 .object-set-toolbar {
+  /* One row, one control height. The buttons carried `btn-sm` (which a page sheet had shrunk to 29px), the view
+     toggle pins 41px because it normally sits in a page header, and the search field drew itself at 36px: three
+     heights in one line. The toolbar decides the height here, as the header does for its own actions. */
+  --toolbar-control-height: 2rem;
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   margin-bottom: var(--space-2);
+
+  /* In the header the switch is as tall as a button there; here the row is the toolbar's size. */
+  .btn,
+  .ds-view-toggle,
+  .ds-control {
+    min-height: var(--toolbar-control-height);
+    height: var(--toolbar-control-height);
+    font-size: var(--text-sm);
+  }
 }
 
 
