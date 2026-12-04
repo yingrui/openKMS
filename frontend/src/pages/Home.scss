@@ -11,6 +11,15 @@
   padding: var(--space-12) var(--space-6) calc(var(--space-12) + var(--space-2));
 }
 
+.home-hero-eyebrow {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
 .home-hero-title {
   font-size: var(--text-page-title);
   font-weight: 700;
@@ -152,7 +161,16 @@
     padding: 32px 16px 40px;
   }
 
-  .home-hero-title {
+  .home-hero-eyebrow {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.home-hero-title {
     font-size: 1.5rem;
   }
 

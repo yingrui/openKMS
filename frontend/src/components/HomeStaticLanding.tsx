@@ -35,6 +35,7 @@ export function HomeStaticLanding({ onSignIn }: { onSignIn: () => void }) {
     <div>
       <div className="home-landing">
         <section className="home-hero">
+          <p className="home-hero-eyebrow">{t('heroEyebrow')}</p>
           <h1 className="home-hero-title">{t('heroTitle')}</h1>
           <p className="home-hero-subtitle">{t('heroSubtitle')}</p>
         </section>
