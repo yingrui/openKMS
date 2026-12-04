@@ -57,10 +57,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-.home-card-pain {
-  border-left: 3px solid var(--color-error);
-}
-
 .home-card-benefit {
   border-left: 3px solid var(--color-accent);
 }
@@ -73,11 +69,6 @@
   justify-content: center;
   border-radius: var(--radius-md);
   margin-bottom: var(--space-3);
-}
-
-.home-card-pain .home-card-icon {
-  background: rgba(185, 28, 28, 0.1);
-  color: var(--color-error);
 }
 
 .home-card-benefit .home-card-icon {
@@ -105,6 +96,12 @@
   gap: var(--space-5);
 }
 
+/* A pipeline is read left to right, so its five steps share a row when there is room; the default 200px minimum fitted
+   four and left the fifth alone on its own line. */
+.home-func-grid--flow {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
 .home-func-card {
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
@@ -126,28 +123,6 @@
   font-weight: 600;
   margin: 0;
   color: var(--color-text);
-}
-
-.home-func-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  color: var(--color-text-secondary);
-}
-
-.home-func-list li {
-  position: relative;
-  padding-left: 14px;
-  margin-bottom: 6px;
-}
-
-.home-func-list li::before {
-  content: '•';
-  position: absolute;
-  left: 0;
-  color: var(--color-accent);
 }
 
 .home-cta {

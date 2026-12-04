@@ -1,84 +1,32 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileStack, FileText, Database, Search, Layers, Zap, Presentation, Network, Bot, LogIn } from 'lucide-react';
+import { FileSearch, Layers, LogIn, ShieldCheck } from 'lucide-react';
 
+/**
+ * The page a signed-out visitor lands on. It is the only surface someone sees without opening the docs, so it states
+ * the product's category — a decision system, not a document store or a chat window — and what makes its output
+ * dependable. Three properties and one pipeline, not a feature inventory: a list of modules tells a visitor which
+ * buttons exist, not whether the answers can be trusted.
+ */
 export function HomeStaticLanding({ onSignIn }: { onSignIn: () => void }) {
   const { t } = useTranslation('landing');
 
-  const painPoints = useMemo(
+  const pillars = useMemo(
     () => [
-      {
-        icon: Search,
-        title: t('pain1Title'),
-        text: t('pain1Text'),
-      },
-      {
-        icon: Layers,
-        title: t('pain2Title'),
-        text: t('pain2Text'),
-      },
-      {
-        icon: Zap,
-        title: t('pain3Title'),
-        text: t('pain3Text'),
-      },
+      { icon: FileSearch, title: t('pillar1Title'), text: t('pillar1Text') },
+      { icon: Layers, title: t('pillar2Title'), text: t('pillar2Text') },
+      { icon: ShieldCheck, title: t('pillar3Title'), text: t('pillar3Text') },
     ],
     [t],
   );
 
-  const benefits = useMemo(
+  const steps = useMemo(
     () => [
-      {
-        icon: FileStack,
-        title: t('ben1Title'),
-        text: t('ben1Text'),
-      },
-      {
-        icon: Database,
-        title: t('ben2Title'),
-        text: t('ben2Text'),
-      },
-      {
-        icon: Presentation,
-        title: t('ben3Title'),
-        text: t('ben3Text'),
-      },
-    ],
-    [t],
-  );
-
-  const functionalities = useMemo(
-    () => [
-      {
-        icon: FileStack,
-        title: t('funcDocTitle'),
-        items: [t('funcDoc1'), t('funcDoc2'), t('funcDoc3'), t('funcDoc4'), t('funcDoc5')],
-      },
-      {
-        icon: FileText,
-        title: t('funcArtTitle'),
-        items: [t('funcArt1'), t('funcArt2'), t('funcArt3')],
-      },
-      {
-        icon: Database,
-        title: t('funcKbTitle'),
-        items: [t('funcKb1'), t('funcKb2'), t('funcKb3')],
-      },
-      {
-        icon: Network,
-        title: t('funcOntTitle'),
-        items: [t('funcOnt1'), t('funcOnt2'), t('funcOnt3')],
-      },
-      {
-        icon: Bot,
-        title: t('funcAgentTitle'),
-        items: [t('funcAgent1'), t('funcAgent2'), t('funcAgent3')],
-      },
-      {
-        icon: Layers,
-        title: t('funcPipeTitle'),
-        items: [t('funcPipe1'), t('funcPipe2'), t('funcPipe3')],
-      },
+      { name: t('step1Name'), text: t('step1Text') },
+      { name: t('step2Name'), text: t('step2Text') },
+      { name: t('step3Name'), text: t('step3Text') },
+      { name: t('step4Name'), text: t('step4Text') },
+      { name: t('step5Name'), text: t('step5Text') },
     ],
     [t],
   );
@@ -92,26 +40,10 @@ export function HomeStaticLanding({ onSignIn }: { onSignIn: () => void }) {
         </section>
 
         <section className="home-section">
-          <h2 className="home-section-title">{t('painTitle')}</h2>
-          <p className="home-section-desc">{t('painDesc')}</p>
+          <h2 className="home-section-title">{t('pillarsTitle')}</h2>
+          <p className="home-section-desc">{t('pillarsDesc')}</p>
           <div className="home-cards">
-            {painPoints.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="home-card home-card-pain">
-                <div className="home-card-icon">
-                  <Icon size={24} strokeWidth={1.75} />
-                </div>
-                <h3 className="home-card-title">{title}</h3>
-                <p className="home-card-text">{text}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="home-section">
-          <h2 className="home-section-title">{t('benefitsTitle')}</h2>
-          <p className="home-section-desc">{t('benefitsDesc')}</p>
-          <div className="home-cards">
-            {benefits.map(({ icon: Icon, title, text }) => (
+            {pillars.map(({ icon: Icon, title, text }) => (
               <div key={title} className="home-card home-card-benefit">
                 <div className="home-card-icon">
                   <Icon size={24} strokeWidth={1.75} />
@@ -124,23 +56,22 @@ export function HomeStaticLanding({ onSignIn }: { onSignIn: () => void }) {
         </section>
 
         <section className="home-section">
-          <h2 className="home-section-title">{t('funcTitle')}</h2>
-          <p className="home-section-desc">{t('funcDesc')}</p>
-          <div className="home-func-grid">
-            {functionalities.map(({ icon: Icon, title, items }) => (
-              <div key={title} className="home-func-card">
+          <h2 className="home-section-title">{t('flowTitle')}</h2>
+          <p className="home-section-desc">{t('flowDesc')}</p>
+          <div className="home-func-grid home-func-grid--flow">
+            {steps.map(({ name, text }) => (
+              <div key={name} className="home-func-card">
                 <div className="home-func-header">
-                  <Icon size={22} strokeWidth={1.75} />
-                  <h3 className="home-func-title">{title}</h3>
+                  <h3 className="home-func-title">{name}</h3>
                 </div>
-                <ul className="home-func-list">
-                  {items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
+                <p className="home-card-text">{text}</p>
               </div>
             ))}
           </div>
+        </section>
+
+        <section className="home-section">
+          <p className="home-section-desc">{t('alsoIncludes')}</p>
         </section>
 
         <section className="home-cta">
