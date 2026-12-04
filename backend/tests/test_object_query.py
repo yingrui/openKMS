@@ -380,3 +380,16 @@ def test_a_link_existence_condition_still_needs_a_link():
 def test_a_link_without_a_property_is_not_a_comparison():
     with pytest.raises(QueryError, match="needs a property"):
         parse_filter("@distributors:eq:x")
+
+
+def test_a_baseline_with_no_conditions_is_every_object_not_no_comparison():
+    """"Compare with everyone" is a set whose condition list is empty, and it must still be a second branch.
+
+    The endpoint used to turn an empty list into None, so the query had no baseline at all and the charts drew a single
+    series: the reader picked a baseline and saw nothing change.
+    """
+    cypher = aggregate_query("Distributor", "", "tier", limit=10, compare_where="")
+
+    assert "UNION ALL" in cypher
+    # Two labelled branches: this set, and the baseline.
+    assert cypher.count("RETURN value") >= 2

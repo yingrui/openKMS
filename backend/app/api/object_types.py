@@ -1123,6 +1123,10 @@ async def aggregate_objects(
         description="Conditions of a **second set** to compare against: the same chart, both numbers per value",
     ),
     compare_search: str | None = Query(None, description="Text search for that second set"),
+    compare_all: bool = Query(
+        False,
+        description="Compare against every object of the type: a baseline with no conditions of its own",
+    ),
     order: str = Query(
         "count-desc",
         description="count-desc | count-asc | value-asc | value-desc — how a listogram sorts its values",
@@ -1198,8 +1202,12 @@ async def aggregate_objects(
                 metric=metric,
                 measure=measure,
                 split=split,
+                # An empty condition list is a real baseline ("every object"), not "no comparison": the caller asked
+                # for a comparison and said the other side has no conditions.
                 compare_filters=(
-                    parse_object_filters(compare_f, []) if compare_f else None
+                    parse_object_filters(compare_f, [])
+                    if compare_f
+                    else ([] if compare_all else None)
                 ),
                 compare_search=compare_search,
                 chronological=name in timeline,

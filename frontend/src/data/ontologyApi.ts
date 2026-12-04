@@ -458,10 +458,17 @@ export async function fetchObjectAggregate(
   if (params.order && params.order !== 'count-desc') usp.set('order', params.order);
   if (params.valueQuery?.trim()) usp.set('value_q', params.valueQuery.trim());
   if (params.compare) {
+    let conditions = 0;
     for (const filter of params.compare.filters) {
-      if (filter.trim()) usp.append('compare_f', filter);
+      if (filter.trim()) {
+        usp.append('compare_f', filter);
+        conditions += 1;
+      }
     }
     if (params.compare.search) usp.set('compare_search', params.compare.search);
+    /* "Every object" is a set with no conditions of its own. Without this the request carries no comparison at all
+       and the charts quietly draw a single series — the reader picked a baseline and saw nothing happen. */
+    if (conditions === 0) usp.set('compare_all', '1');
   }
   if (params.search) usp.set('search', params.search);
   for (const filter of params.filters ?? []) {

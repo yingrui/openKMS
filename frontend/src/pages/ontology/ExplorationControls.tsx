@@ -4,6 +4,7 @@ import { CompareSetDialog } from './CompareSetDialog';
 import { formatCustomCompare } from './compareSet';
 import { ObjectSetFilters } from './ObjectSetFilters';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ObjectSetToolbar, type FollowLinkOption } from './ObjectSetToolbar';
 import type { Perspective } from './objectSetUrl';
 
@@ -59,6 +60,7 @@ export function ExplorationControls({
   onFilters: (next: string[]) => void;
   rowsError: string | null;
 }) {
+  const { t } = useTranslation('explore');
   const [compareOpen, setCompareOpen] = useState(false);
   return (
     <>
@@ -78,6 +80,9 @@ export function ExplorationControls({
         compareBlockedReason={compareBlockedReason}
         onCompare={onCompare}
         onCustomCompare={() => setCompareOpen(true)}
+        compareEveryoneReason={
+          filters.length === 0 && search.trim() === '' ? t('objectSet.compareEveryoneIsSet') : null
+        }
       />
       <ObjectSetFilters
         filters={filters}

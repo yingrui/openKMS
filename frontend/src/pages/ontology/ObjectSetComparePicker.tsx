@@ -18,6 +18,8 @@ export function ObjectSetComparePicker({
   reason,
   /** Open the editor for a set written on the spot. */
   onCustom,
+  /** Why "everyone" answers nothing right now (the set already *is* everyone), or null. */
+  everyoneReason,
 }: {
   /** `null` when nothing is being compared; otherwise the baseline's name, shown on the button. */
   label: string | null;
@@ -25,6 +27,7 @@ export function ObjectSetComparePicker({
   onChange: (target: string) => void;
   reason?: string | null;
   onCustom?: () => void;
+  everyoneReason?: string | null;
 }) {
   const { t } = useTranslation('explore');
   const [open, setOpen] = useState(false);
@@ -56,7 +59,13 @@ export function ObjectSetComparePicker({
           <button type="button" role="menuitem" onClick={() => pick('')}>
             {t('objectSet.compareNone')}
           </button>
-          <button type="button" role="menuitem" onClick={() => pick('all')}>
+          <button
+            type="button"
+            role="menuitem"
+            disabled={Boolean(everyoneReason)}
+            title={everyoneReason ?? undefined}
+            onClick={() => pick('all')}
+          >
             {t('objectSet.compareAll')}
           </button>
           {explorations.length > 0 ? (

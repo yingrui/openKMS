@@ -38,6 +38,7 @@ export function ObjectSetToolbar({
   compareBlockedReason,
   onCompare,
   onCustomCompare,
+  compareEveryoneReason,
 }: {
   search: string;
   onSearch: (next: string) => void;
@@ -58,6 +59,7 @@ export function ObjectSetToolbar({
   compareBlockedReason: string | null;
   onCompare: (target: string) => void;
   onCustomCompare?: () => void;
+  compareEveryoneReason?: string | null;
 }) {
   const { t } = useTranslation('explore');
   const [open, setOpen] = useState(false);
@@ -85,6 +87,7 @@ export function ObjectSetToolbar({
         onChange={onCompare}
         reason={compareBlockedReason}
         onCustom={onCustomCompare}
+        everyoneReason={compareEveryoneReason}
       />
       {followLinks.length > 0 ? (
         <div className="object-set-follow-link" ref={rootRef}>

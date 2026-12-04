@@ -572,7 +572,8 @@
     "compareCustomNew": "New set to compare with…",
     "compareCustomTitle": "Write the other set",
     "compareCustomApply": "Compare with it",
-    "compareCustomHint": "These conditions describe the set the charts are measured against. They do not change the set you are looking at."
+    "compareCustomHint": "These conditions describe the set the charts are measured against. They do not change the set you are looking at.",
+    "compareEveryoneIsSet": "This set is every object already — add a condition or a keyword first"
   },
   "explorerSections": {
     "explorations": "Explorations",
