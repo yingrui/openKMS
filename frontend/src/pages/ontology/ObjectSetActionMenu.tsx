@@ -42,6 +42,13 @@ export function ObjectSetActionMenu({
     if (count > 0 && action.per_object && action.selected_eligible === 0) {
       return t('objectSet.actionSelectionIneligible');
     }
+    /* The executor refuses more than this many objects; saying so when the form opens is a refusal after the fact. */
+    if (count > action.batch_limit) {
+      return t('objectSet.actionTooMany', { count, limit: action.batch_limit });
+    }
+    if (count === 0 && action.eligible > action.batch_limit) {
+      return t('objectSet.actionSetTooLarge', { count: action.eligible, limit: action.batch_limit });
+    }
     return null;
   };
 

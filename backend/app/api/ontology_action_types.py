@@ -877,6 +877,7 @@ async def applicable_actions(
                 exclusive=selects_one_of_a_set(action.parameters),
                 batch=may_run_over_a_set(action.parameters),
                 inline_edit=inline_edit_spec(action.parameters),
+                batch_limit=BATCH_MAX,
             )
         )
     return out

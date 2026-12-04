@@ -117,6 +117,8 @@ export interface ActionApplicability {
   selected_eligible: number;
   /** Applies to each selected object (modify/delete, or a function that names it) rather than running once. */
   per_object: boolean;
+  /** The most objects one run may cover; the executor refuses more. */
+  batch_limit: number;
   /** The property this action edits in place, when it declares one — that cell gets a pen. */
   inline_edit?: { prop: string; param: string } | null;
   /** Picks one member of a set; never a batch, whatever is selected. */

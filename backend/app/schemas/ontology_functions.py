@@ -341,6 +341,9 @@ class ActionApplicability(BaseModel):
     batch: bool = False
     #: The property this action edits in place, when it declares one.
     inline_edit: dict | None = None
+    #: The most objects one run may cover. The executor refuses more, so the menu has to say so *before* the form is
+    #: filled in rather than after it is submitted.
+    batch_limit: int = 0
 
 
 class OntologyActionBatchRequest(BaseModel):

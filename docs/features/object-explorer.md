@@ -204,6 +204,24 @@ written `@lineOfDistributor:is_not_null` / `:is_null`. It compiles to `EXISTS { 
 negation), so it narrows charts the way any other condition does. Measured on `Distributor`: 180 have lines, 0 do not;
 a link the type does not have is a 400 naming it.
 
+### Actions on a set
+
+The header's **Actions** lists the action types of this object type, each with the submission criteria it declares (or
+its description). What the menu offers depends on what is ticked:
+
+| Ticked | Offered |
+|---|---|
+| one object | every action that applies to it: per-object runs, `exclusive` ones (pick one of a set), inline edits |
+| several objects | the per-object ones that apply to all of them; the count of ineligible objects is the reason shown |
+| none | only actions whose author allowed **running over the whole set** (`batch`) — acting on 180 objects because nothing was ticked is not a mistake you can undo |
+
+An action that cannot run now is listed *disabled with its reason* rather than hidden: a vanished capability is one nobody
+discovers. Parameters that name a selected object are prefilled from the ticked rows; when several objects are ticked and
+the parameter takes one, nothing is prefilled — the reader says which.
+
+One run covers at most **200 objects** (the executor writes one audit row per object, sequentially). The menu says so
+before the form opens, with the set's size and the limit, instead of answering 400 after the parameters are filled in.
+
 ### Comparing two sets
 
 `vs` names the baseline. Three shapes: `all` (every set's widest question, "is this group unusual?"), a saved
