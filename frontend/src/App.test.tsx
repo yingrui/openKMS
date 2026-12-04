@@ -10,7 +10,7 @@ describe('App', () => {
     // Wait for async provider effects (e.g. Auth public-config) so React act warnings do not clutter CI output
     await waitFor(() => {
       expect(
-        screen.getByRole('heading', { name: /Every conclusion comes with its basis/i }),
+        screen.getByRole('heading', { name: /A conclusion you can explain is one you can act on/i }),
       ).toBeInTheDocument();
     });
   }, 20_000);

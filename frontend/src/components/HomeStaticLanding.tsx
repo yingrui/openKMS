@@ -70,10 +70,6 @@ export function HomeStaticLanding({ onSignIn }: { onSignIn: () => void }) {
           </div>
         </section>
 
-        <section className="home-trust">
-          <p>{t('trustLine')}</p>
-        </section>
-
         <section className="home-cta">
           <p>{t('ctaReady')}</p>
           <p className="home-cta-hint">{t('ctaHint')}</p>
