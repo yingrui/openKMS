@@ -282,7 +282,6 @@
     }
   },
   "objects": {
-    "title": "探索数据",
     "subtitle": "选择下面的对象类型，开始一次探索（图表）或直接看结果（列表）。",
     "loadFailed": "无法加载对象类型",
     "empty": "暂无对象类型。请在控制台 → 对象类型 中添加。",
@@ -321,7 +320,8 @@
     "savedConditions": "{{count}} 个条件",
     "savedUpdated": "更新于 {{time}}",
     "savedOwner": "{{name}} 保存",
-    "savedCompare": "对比 {{name}}"
+    "savedCompare": "对比 {{name}}",
+    "title": "对象浏览器"
   },
   "links": {
     "title": "关联",

@@ -144,8 +144,10 @@ Reuse patterns (colors, layout select UI, zoom controls) but **not** the schema 
 
 ## Getting back
 
-Every exploration page carries a link back to the list (`← 探索数据`) above its title — the same `ListPage back` slot the
-rest of the app uses. A saved exploration's title is its own name, so its subtitle leads with the **type** it is built on:
+Every exploration page carries a link back to the list (`← 对象浏览器`) above its title — the same `ListPage back` slot
+the rest of the app uses. Both the link and the list's own heading name the **area** (对象浏览器 / Object Explorer, the
+name in the navigation), not a task: "探索数据" as a page title read as an invitation while you were already exploring, and
+as a back link it read as an instruction rather than a destination. A saved exploration's title is its own name, so its subtitle leads with the **type** it is built on:
 without that, the page says "需求分布 · 2026-W46" and never which object type it is a view of.
 
 There is no breadcrumb trail beyond that one level: the explorer has two levels (list → exploration), and the third level

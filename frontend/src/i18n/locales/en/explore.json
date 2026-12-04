@@ -282,7 +282,6 @@
     }
   },
   "objects": {
-    "title": "Explore your data",
     "subtitle": "Pick an object type below to explore it as charts, or read it as results.",
     "loadFailed": "Failed to load object types",
     "empty": "No object types yet. Add them in Console → Object Types.",
@@ -324,7 +323,8 @@
     "savedColumns_one": "{{count}} column",
     "savedColumns_other": "{{count}} columns",
     "savedConditions_one": "{{count}} condition",
-    "savedConditions_other": "{{count}} conditions"
+    "savedConditions_other": "{{count}} conditions",
+    "title": "Object Explorer"
   },
   "links": {
     "title": "Links",
