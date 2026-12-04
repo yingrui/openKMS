@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bot, FileSearch, Layers, LogIn, Network } from 'lucide-react';
+import { Database, FileStack, GitBranch, LogIn, Network } from 'lucide-react';
 
 /**
  * The page a signed-out visitor lands on. It states the product's category — the foundation for an AI-ready
@@ -12,10 +12,10 @@ export function HomeStaticLanding({ onSignIn }: { onSignIn: () => void }) {
 
   const foundations = useMemo(
     () => [
-      { icon: Network, title: t('found1Title'), text: t('found1Text') },
-      { icon: Layers, title: t('found2Title'), text: t('found2Text') },
-      { icon: FileSearch, title: t('found3Title'), text: t('found3Text') },
-      { icon: Bot, title: t('found4Title'), text: t('found4Text') },
+      { icon: FileStack, title: t('found1Title'), text: t('found1Text') },
+      { icon: Database, title: t('found2Title'), text: t('found2Text') },
+      { icon: Network, title: t('found3Title'), text: t('found3Text') },
+      { icon: GitBranch, title: t('found4Title'), text: t('found4Text') },
     ],
     [t],
   );
