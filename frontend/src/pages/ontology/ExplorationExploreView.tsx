@@ -71,10 +71,7 @@ export function ExplorationExploreView({
   onToggleRail: () => void;
 }) {
   return (
-    <div className={`object-set-explore${railOpen ? '' : ' object-set-explore--solo'}`}>
-      {/* The board is a fragment (an empty-state, the section header, the grid), so the two columns of this layout
-          need it wrapped: as siblings of the rail it would take the rail's column. */}
-      <div className="object-set-explore__charts">
+    <div className="object-set-explore">
       <ObjectSetChartBoard
         total={total}
         outcome={outcome.result}
@@ -97,24 +94,26 @@ export function ExplorationExploreView({
         onMove={charts.moveChart}
         railOpen={railOpen}
         onToggleRail={onToggleRail}
+        rail={
+          railOpen ? (
+            <ObjectSetResultsPreview
+              instances={instances}
+              total={total}
+              properties={properties}
+              displayProperty={displayProperty}
+              sort={previewSort}
+              onSort={onPreviewSort}
+              headers={columnHeaders}
+              labels={columnLabels}
+              selected={selected}
+              onToggle={onToggle}
+              onOpen={onOpenObject}
+              onViewAll={onViewAll}
+              onCollapse={onToggleRail}
+            />
+          ) : null
+        }
       />
-      </div>
-      {railOpen ? (
-      <ObjectSetResultsPreview
-        instances={instances}
-        total={total}
-        properties={properties}
-        displayProperty={displayProperty}
-        sort={previewSort}
-        onSort={onPreviewSort}
-        headers={columnHeaders}
-        labels={columnLabels}
-        selected={selected}
-        onToggle={onToggle}
-        onOpen={onOpenObject}
-        onViewAll={onViewAll}
-      />
-      ) : null}
     </div>
   );
 }

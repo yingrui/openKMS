@@ -1285,25 +1285,55 @@
 /* Explore: the charts, and beside them the objects they describe. The rail is the answer to "which ones" that a
    chart can never give — without leaving the shape behind. */
 .object-set-explore {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 19rem;
-  gap: var(--space-4);
-  align-items: start;
-
-  /* Narrower screens: the rail moves under the charts instead of squeezing them — it is still the answer to "which
-     ones", so hiding it would take away the point of the view. */
-  @include max-width(ds.$bp-wide-max) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.object-set-explore__charts {
   min-width: 0;
 }
 
-/* Rail put away: the charts take the whole width. */
-.object-set-explore--solo {
+/* The section label says CHARTS and carries chart-only controls, so it sits above the charts column only: the panel
+   starts on the same line as the charts, not on the label's. */
+/* The label row carries chart-only controls; with the panel open it stops where the charts stop, so the controls do
+   not sit over a column they do not describe. */
+.object-set-section--split {
+  padding-right: calc(19rem + var(--space-4));
+
+  @include max-width(ds.$bp-wide-max) {
+    padding-right: 0;
+  }
+}
+
+.object-set-section__body {
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+
+  &--split {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+
+    /* Narrower screens: the panel moves under the charts instead of squeezing them — it is still the answer to "which
+       ones", so hiding it would take away the point of the view. */
+    @include max-width(ds.$bp-wide-max) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.object-set-preview-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-1) var(--space-2);
+
+  /* The panel itself is hidden on the narrowest screens, so its toggle goes with it rather than offering nothing. */
+  @include max-width(ds.$bp-md-min) {
+    display: none;
+  }
+
+  /* Icon-only, so the open state is the only thing telling the reader the panel is showing. */
+  &[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent-subtle);
+    color: var(--color-accent);
+  }
 }
 
 .object-set-preview {

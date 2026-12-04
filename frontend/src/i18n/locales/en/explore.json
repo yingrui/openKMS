@@ -517,7 +517,7 @@
     "showAllColumns": "Show all",
     "hideAllColumns": "Hide all",
     "shownColumns": "Shown ({{count}})",
-    "previewTitle": "Preview",
+    "previewTitle": "Preview results",
     "previewSort": "Sort by",
     "previewAll": "View all results",
     "objectView": "Object",
@@ -572,8 +572,7 @@
     "compareCustomNew": "New set to compare with…",
     "compareCustomTitle": "Write the other set",
     "compareCustomApply": "Compare with it",
-    "compareCustomHint": "These conditions describe the set the charts are measured against. They do not change the set you are looking at.",
-    "previewHint": "The first 20 objects, beside the charts"
+    "compareCustomHint": "These conditions describe the set the charts are measured against. They do not change the set you are looking at."
   },
   "explorerSections": {
     "explorations": "Explorations",

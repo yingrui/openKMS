@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PanelRight } from 'lucide-react';
 import type { ObjectAggregateChart } from '../../data/ontologyApi';
 import { EmptyState } from '../../styles/design-system/EmptyState';
 import { ObjectSetActionOutcome } from './ObjectSetActionOutcome';
 import { ObjectSetCharts } from './ObjectSetCharts';
+import { PreviewToggle } from './PreviewToggle';
 import type { ChartSettings, ChartSpec } from './objectSetChartsModel';
 import type { ActionOutcome } from './useObjectSetOutcome';
 
@@ -37,6 +38,7 @@ export function ObjectSetChartBoard({
   onMove,
   railOpen,
   onToggleRail,
+  rail,
 }: {
   total: number | null;
   outcome: ActionOutcome | null;
@@ -67,6 +69,9 @@ export function ObjectSetChartBoard({
   /** The results rail: shown/hidden from the charts it sits beside. */
   railOpen: boolean;
   onToggleRail: () => void;
+  /** The preview panel, when open. Rendered beside the charts, below the section label, so both columns start at the
+   *  same line — the label says CHARTS, and a panel that starts on the label's line claims to be part of it. */
+  rail?: ReactNode;
 }) {
   const { t } = useTranslation('explore');
   /* What clicking a value means. Palantir keeps this per chart; one switch for the board is the same choice with one
@@ -77,7 +82,7 @@ export function ObjectSetChartBoard({
       {total === 0 ? (
         <EmptyState title={t('objectSet.setEmpty')} description={t('objectSet.setEmptyHint')} />
       ) : null}
-      <div className="object-set-section">
+      <div className={`object-set-section${rail ? ' object-set-section--split' : ''}`}>
         <h2 className="object-set-section__title">{t('objectSet.chartsTitle')}</h2>
         {/* The rail belongs to what it describes: the way to it sits with the charts, next to Compare. */}
         <div className="object-set-section__controls">
@@ -92,18 +97,8 @@ export function ObjectSetChartBoard({
               <option value="exclude">{t('objectSet.pickExclude')}</option>
             </select>
           </label>
-          {/* "Results" is the whole view; this is the same rows as a strip beside the charts, so it says so. Two
-              controls with one word is how a reader learns to try both and trust neither. */}
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            aria-pressed={railOpen}
-            title={t('objectSet.previewHint')}
-            onClick={onToggleRail}
-          >
-            <PanelRight size={14} aria-hidden />
-            {t('objectSet.previewTitle')}
-          </button>
+          {/* Closed: the way in. Open: the same control lives in the panel's header, next to what it controls. */}
+          {railOpen ? null : <PreviewToggle open={false} onToggle={onToggleRail} />}
         </div>
       </div>
       {outcome ? (
@@ -115,6 +110,7 @@ export function ObjectSetChartBoard({
         />
       ) : null}
       {total === 0 ? null : (
+      <div className={`object-set-section__body${rail ? ' object-set-section__body--split' : ''}`}>
       <ObjectSetCharts
         typeId={typeId}
         search={search}
@@ -136,6 +132,8 @@ export function ObjectSetChartBoard({
         onMove={onMove}
         canMove={chartSpecs.length > 1}
       />
+      {rail}
+      </div>
       )}
     </>
   );

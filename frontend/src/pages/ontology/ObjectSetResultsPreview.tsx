@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
 import type { ObjectInstanceResponse, PropertyDef } from '../../data/ontologyApi';
 import { cellText } from './cellText';
+import { PreviewToggle } from './PreviewToggle';
 
 /**
  * The Explore view's right rail: the objects the charts are describing.
@@ -23,6 +24,7 @@ export function ObjectSetResultsPreview({
   onToggle,
   onOpen,
   onViewAll,
+  onCollapse,
 }: {
   instances: ObjectInstanceResponse[];
   total: number | null;
@@ -38,6 +40,8 @@ export function ObjectSetResultsPreview({
   /** Read one object on its own: the rail selects for actions, and opens for looking. */
   onOpen: (id: string) => void;
   onViewAll: () => void;
+  /** The toggle lives here while the panel is open: a control belongs beside what it controls. */
+  onCollapse: () => void;
 }) {
   const { t } = useTranslation('explore');
   const sorting = sort.replace(/^-/, '');
@@ -53,11 +57,12 @@ export function ObjectSetResultsPreview({
   const isId = (text: string) => /^[0-9a-f]{8}-[0-9a-f]{4}/i.test(text);
   return (
     <aside className="object-set-preview" aria-label={t('objectSet.previewTitle')}>
-      <div className="object-set-preview__head" title={t('objectSet.previewHint')}>
+      <div className="object-set-preview__head">
         <span className="object-set-preview__title">
           {t('objectSet.previewTitle')}
           {total !== null ? <span className="object-set-preview__count">{total}</span> : null}
         </span>
+        <PreviewToggle open onToggle={onCollapse} />
       </div>
       <label className="object-set-preview__sort">
         <span>{t('objectSet.previewSort')}</span>
