@@ -22,6 +22,15 @@
   margin-bottom: var(--space-6);
 }
 
+/* The title block gives way before the actions do. Its flex-basis is what decides the wrap: with `auto` a long
+   subtitle (an object type's description) made the block wider than the room left beside the buttons, so the whole
+   row wrapped and the actions dropped to a second line — the header grew a row because of one sentence. A small basis
+   keeps them side by side and lets the sentence wrap inside its own column instead. */
+.ds-page .page-header > div:first-child {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
 .ds-page .page-header__title-row {
   display: flex;
   align-items: center;
