@@ -25,6 +25,19 @@ import './ObjectSet.scss';
 
 type Section = { key: string; title: string; count: number; types: ObjectTypeResponse[] };
 
+/**
+ * What the index showed last time.
+ *
+ * The explorer's home is re-entered constantly (look at a type, come back, look at another). Without this the page
+ * threw its whole content away on every unmount and painted nothing until three requests answered — a blank, a
+ * spinner, then the header, then the list. A revisit now paints what it saw and revalidates behind it.
+ */
+let lastIndex: {
+  types: ObjectTypeResponse[];
+  groups: OntologyGroupResponse[];
+  saved: ExplorationResponse[];
+} | null = null;
+
 /** Why a card matched: the property whose name hit the query, when the type name and description did not. */
 type MatchedProperties = Record<string, string>;
 
@@ -39,10 +52,10 @@ type MatchedProperties = Record<string, string>;
 export function ObjectsList() {
   const { t } = useTranslation('explore');
   const [searchParams, setSearchParams] = useSearchParams();
-  const [types, setTypes] = useState<ObjectTypeResponse[]>([]);
-  const [groups, setGroups] = useState<OntologyGroupResponse[]>([]);
-  const [saved, setSaved] = useState<ExplorationResponse[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [types, setTypes] = useState<ObjectTypeResponse[]>(lastIndex?.types ?? []);
+  const [groups, setGroups] = useState<OntologyGroupResponse[]>(lastIndex?.groups ?? []);
+  const [saved, setSaved] = useState<ExplorationResponse[]>(lastIndex?.saved ?? []);
+  const [loading, setLoading] = useState(lastIndex === null);
   const [query, setQuery] = useState('');
 
   const scope = useMemo(
@@ -79,6 +92,7 @@ export function ObjectsList() {
     ])
       .then(([typePage, groupRows, savedRows]) => {
         if (cancelled) return;
+        lastIndex = { types: typePage.items, groups: groupRows, saved: savedRows };
         setTypes(typePage.items);
         setGroups(groupRows);
         setSaved(savedRows);
@@ -249,6 +263,10 @@ export function ObjectsList() {
       subtitle={t('objects.subtitle')}
       actions={<ExplorerMenu />}
     >
+      {loading ? (
+        /* Nothing to keep on a first visit: the whole body is the wait, not a header over an empty page. */
+        <Loading label={t('shared.loading')} />
+      ) : (
       <div className="ontology-home">
         <nav className="ontology-home__nav" aria-label={t('objects.groupNav')}>
           <button
@@ -310,8 +328,6 @@ export function ObjectsList() {
               aria-label={t('objects.searchPlaceholder')}
             />
           </div>
-
-          {loading ? <Loading label={t('shared.loading')} /> : null}
 
           {showSaved && savedHits.length > 0 ? (
             <section className="ontology-home-group">
@@ -440,6 +456,7 @@ export function ObjectsList() {
             : null}
         </div>
       </div>
+      )}
     </ListPage>
   );
 }
