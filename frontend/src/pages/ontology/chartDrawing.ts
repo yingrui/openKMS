@@ -6,9 +6,15 @@
  */
 import { formatMeasure } from './objectSetChartsModel';
 
-/** Charts do not animate: recharts replays the entry animation whenever the plotted data is a new array, and the board
- *  re-renders for reasons unrelated to the numbers (a row ticked, the rail opened, an outcome). The bars redraw and the
- *  value labels fade in again — read as the numbers blinking. */
+/**
+ * Charts do not animate.
+ *
+ * recharts feeds the entrance animation its **own** rectangle array, recomputed on every render, so it replays whenever
+ * the card re-renders — and while animating it hides the value labels (`showLabels: !isAnimating`), which is what made
+ * the numbers vanish and come back. Measured: ticking one row in the preview made the labels go 2 → 0 → 2 without a
+ * single refetch, even with the plotted array memoised. Keeping the animation therefore needs the card to be re-mounted
+ * only when its numbers change; until then, a chart is a reading, not a performance.
+ */
 export const NO_ANIMATION = { isAnimationActive: false } as const;
 
 /** One height for every plot: a row of charts is read as a row, so it is drawn as one. */
@@ -26,8 +32,3 @@ export function fillFor(selected: boolean): string {
   return selected ? 'var(--color-accent)' : 'var(--color-accent-muted)';
 }
 
-/** recharts hands the row datum and the mouse event back; the datum carries the bar's own handler. */
-export function pickFromDatum(entry: unknown, event?: { metaKey?: boolean; ctrlKey?: boolean }): void {
-  const raw = entry as { payload?: { pick?: (extend?: boolean) => void } };
-  raw?.payload?.pick?.(Boolean(event?.metaKey || event?.ctrlKey));
-}

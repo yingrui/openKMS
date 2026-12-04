@@ -21,7 +21,8 @@ import { Loading } from '../../styles/design-system/Loading';
 import { ObjectSetChartNoDimension } from './ObjectSetChartNoDimension';
 import { ObjectSetChartMeta } from './ObjectSetChartMeta';
 import { ObjectSetChartTable } from './ObjectSetChartTable';
-import { NO_ANIMATION, PLOT_HEIGHT, countTooltip, fillFor, pickFromDatum } from './chartDrawing';
+import { NO_ANIMATION, PLOT_HEIGHT, countTooltip, fillFor } from './chartDrawing';
+import { chartBars, chartSlices, selectedBars, type ChartDatum } from './chartData';
 import { ObjectSetChartSettingsForm } from './ObjectSetChartSettings';
 import {
   chartKey,
@@ -29,7 +30,6 @@ import {
   formatMeasure,
   DEFAULT_BUCKETS,
   groupBySettings,
-  intervalLabel,
   setTotal,
   isHistogram,
   isIdentifierChart,
@@ -222,34 +222,23 @@ export function ObjectSetCharts({
               : null;
         /* "Show all" and the truncation note only mean something when the card draws a list of values. */
         const list = showsValueList(chart);
-        /* One bar list for every shape: a value bar narrows to one value, an interval bar to a range. */
-        const data = isHistogram(chart)
-          ? (chart.buckets ?? []).map((bucket) => {
-              const selected =
-                applied.has(`${chart.prop}\u0000ge\u0000${bucket.from}`) &&
-                applied.has(`${chart.prop}\u0000lt\u0000${bucket.to}`);
-              return {
-                key: String(bucket.from),
-                /* The axis shows where an interval starts; the full range belongs in the tooltip, where there is
-                   room for it. Eight rotated ranges overlap into noise at this width. */
-                label: formatMeasure(bucket.from),
-                range: intervalLabel(bucket.from, bucket.to),
-                count: bucket.count,
-                selected,
-                pick: () => onPickRange?.(chart.prop, bucket.from, bucket.to),
-              };
-            })
-          : (chart.values ?? [])
-              .slice(0, expanded[chartKey(spec)] ? 40 : 12)
-              .map((value) => ({
-              key: value.value,
-              label: value.value,
-              range: value.value,
-              count: value.measure ?? value.count,
-              baseline: value.baseline_measure ?? value.baseline,
-              selected: applied.has(`${chart.prop}\u0000${value.value}`),
-              pick: (extend?: boolean) => onPick(chart.prop, value.value, extend),
-            }));
+        /* One bar list for every shape: a value bar narrows to one value, an interval bar to a range. Memoised on the
+           chart object, so an unrelated re-render does not look like new data to recharts (which hides the value labels
+           while it animates). */
+        const data = chartBars(chart, Boolean(expanded[key]));
+        const slices = chartSlices(chart);
+        const selected = selectedBars(chart, applied);
+        /* A click reads the datum's own key instead of a closure parked in it: a closure is a new object every render,
+           which is exactly what made the array a new reference. */
+        const pickEntry = (entry: unknown, event?: { metaKey?: boolean; ctrlKey?: boolean }) => {
+          const payload = (entry as { payload?: ChartDatum }).payload;
+          if (!payload) return;
+          if (payload.from !== undefined && payload.to !== undefined) {
+            onPickRange?.(chart.prop, payload.from, payload.to);
+            return;
+          }
+          onPick(chart.prop, payload.key, Boolean(event?.metaKey || event?.ctrlKey));
+        };
         return (
           <figure
             key={key}
@@ -383,16 +372,16 @@ export function ObjectSetCharts({
                     formatter={(value, name) => countTooltip(value, String(name))}
                   />
                   <Pie
-                    data={data.slice(0, 8)}
+                    data={slices}
                     {...NO_ANIMATION}
                     dataKey="count"
                     nameKey="label"
                     innerRadius={36}
                     outerRadius={72}
-                    onClick={(data, _index, event) => pickFromDatum(data, event)}
+                    onClick={(data, _index, event) => pickEntry(data, event)}
                   >
-                    {data.slice(0, 8).map((entry) => (
-                      <Cell key={entry.key} cursor="pointer" fill={fillFor(entry.selected)} />
+                    {slices.map((entry) => (
+                      <Cell key={entry.key} cursor="pointer" fill={fillFor(selected.has(entry.key))} />
                     ))}
                   </Pie>
                 </PieChart>
@@ -438,7 +427,7 @@ export function ObjectSetCharts({
                     activeDot={{
                       r: 5,
                       onClick: (entry: unknown, _index: unknown, event?: unknown) =>
-                        pickFromDatum(entry, event as { metaKey?: boolean; ctrlKey?: boolean }),
+                        pickEntry(entry, event as { metaKey?: boolean; ctrlKey?: boolean }),
                     }}
                   />
                 </LineChart>
@@ -466,10 +455,10 @@ export function ObjectSetCharts({
                     dataKey="count"
                     radius={[3, 3, 0, 0]}
                     {...NO_ANIMATION}
-                    onClick={(data, _index, event) => pickFromDatum(data, event)}
+                    onClick={(data, _index, event) => pickEntry(data, event)}
                   >
                     {data.map((entry) => (
-                      <Cell key={entry.key} cursor="pointer" fill={fillFor(entry.selected)} />
+                      <Cell key={entry.key} cursor="pointer" fill={fillFor(selected.has(entry.key))} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -564,12 +553,12 @@ export function ObjectSetCharts({
                   <Bar
                     dataKey="count"
                     radius={[0, 4, 4, 0]}
-                    maxBarSize={18}
                     {...NO_ANIMATION}
-                    onClick={(data, _index, event) => pickFromDatum(data, event)}
+                    maxBarSize={18}
+                    onClick={(data, _index, event) => pickEntry(data, event)}
                   >
                     {data.map((entry) => (
-                      <Cell key={entry.key} cursor="pointer" fill={fillFor(entry.selected)} />
+                      <Cell key={entry.key} cursor="pointer" fill={fillFor(selected.has(entry.key))} />
                     ))}
                     <LabelList
                       dataKey="count"
@@ -582,11 +571,11 @@ export function ObjectSetCharts({
                   {compare ? (
                     <Bar
                       dataKey="baseline"
+                      {...NO_ANIMATION}
                       fill="var(--color-border)"
                       radius={[0, 4, 4, 0]}
                       maxBarSize={18}
-                      {...NO_ANIMATION}
-                    />
+                      />
                   ) : null}
                 </BarChart>
               </ResponsiveContainer>
