@@ -567,7 +567,12 @@
     "linkCopyFailed": "Could not copy the link",
     "followLink": "Follow link",
     "followVia": "via {{name}}",
-    "followNeedsPlainSet": "This set already crosses a relationship; following another link is not supported yet"
+    "followNeedsPlainSet": "This set already crosses a relationship; following another link is not supported yet",
+    "compareCustom": "Custom set",
+    "compareCustomNew": "New set to compare with…",
+    "compareCustomTitle": "Write the other set",
+    "compareCustomApply": "Compare with it",
+    "compareCustomHint": "These conditions describe the set the charts are measured against. They do not change the set you are looking at."
   },
   "explorerSections": {
     "explorations": "Explorations",

@@ -228,6 +228,7 @@ export function ObjectsList() {
     const stored = row.layout?.compare;
     if (typeof stored !== 'string') return null;
     if (stored === 'all') return t('objectSet.compareAll');
+    if (stored.startsWith('c:')) return t('objectSet.compareCustom');
     return saved.find((candidate) => candidate.id === stored)?.name ?? null;
   };
 

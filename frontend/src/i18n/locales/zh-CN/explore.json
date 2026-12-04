@@ -563,7 +563,12 @@
     "linkCopyFailed": "复制链接失败",
     "followLink": "沿关系跳到",
     "followVia": "经 {{name}}",
-    "followNeedsPlainSet": "当前集合已经跨过关系，暂不支持再跳"
+    "followNeedsPlainSet": "当前集合已经跨过关系，暂不支持再跳",
+    "compareCustom": "自定义对比集",
+    "compareCustomNew": "新建对比集…",
+    "compareCustomTitle": "写下要对比的那一组",
+    "compareCustomApply": "用它对比",
+    "compareCustomHint": "这里的条件描述的是图表拿来对照的那个集合，不会改动你正在看的这个集合。"
   },
   "explorerSections": {
     "explorations": "探索",

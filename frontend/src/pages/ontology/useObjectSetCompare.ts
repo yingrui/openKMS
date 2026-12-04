@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { fetchExploration, filterTexts } from '../../data/explorationsApi';
+import { parseCustomCompare } from './compareSet';
 
 export interface CompareSet {
   filters: string[];
@@ -42,6 +43,11 @@ export function useObjectSetCompare(): { target: string; set: CompareSet | null 
   if (!target) return { target, set: null };
   if (target === 'all') {
     return { target, set: { filters: [], label: t('objectSet.compareAll') } };
+  }
+  /* A set written on the spot travels in the address, so it needs no fetch and no row. */
+  const custom = parseCustomCompare(target);
+  if (custom) {
+    return { target, set: { filters: custom, label: t('objectSet.compareCustom') } };
   }
   return { target, set: fetched?.id === target ? fetched.set : null };
 }

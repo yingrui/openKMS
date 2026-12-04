@@ -1,6 +1,9 @@
 import type { PropertyDef } from '../../data/ontologyApi';
 import type { ExplorationResponse } from '../../data/explorationsApi';
+import { CompareSetDialog } from './CompareSetDialog';
+import { formatCustomCompare } from './compareSet';
 import { ObjectSetFilters } from './ObjectSetFilters';
+import { useState } from 'react';
 import { ObjectSetToolbar, type FollowLinkOption } from './ObjectSetToolbar';
 import type { Perspective } from './objectSetUrl';
 
@@ -56,6 +59,7 @@ export function ExplorationControls({
   onFilters: (next: string[]) => void;
   rowsError: string | null;
 }) {
+  const [compareOpen, setCompareOpen] = useState(false);
   return (
     <>
       <ObjectSetToolbar
@@ -73,6 +77,7 @@ export function ExplorationControls({
         compareChoices={compareChoices}
         compareBlockedReason={compareBlockedReason}
         onCompare={onCompare}
+        onCustomCompare={() => setCompareOpen(true)}
       />
       <ObjectSetFilters
         filters={filters}
@@ -85,6 +90,16 @@ export function ExplorationControls({
         onChange={onFilters}
       />
       {rowsError ? <p className="object-set-refusal">{rowsError}</p> : null}
+      <CompareSetDialog
+        open={compareOpen}
+        typeId={typeId ?? null}
+        search={search}
+        properties={properties}
+        options={options}
+        labels={labels}
+        onClose={() => setCompareOpen(false)}
+        onApply={(next) => onCompare(formatCustomCompare(next))}
+      />
     </>
   );
 }

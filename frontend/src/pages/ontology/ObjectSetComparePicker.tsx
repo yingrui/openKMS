@@ -16,12 +16,15 @@ export function ObjectSetComparePicker({
   onChange,
   /** Why comparing is not on offer right now, or null when it is. */
   reason,
+  /** Open the editor for a set written on the spot. */
+  onCustom,
 }: {
   /** `null` when nothing is being compared; otherwise the baseline's name, shown on the button. */
   label: string | null;
   explorations: ExplorationResponse[];
   onChange: (target: string) => void;
   reason?: string | null;
+  onCustom?: () => void;
 }) {
   const { t } = useTranslation('explore');
   const [open, setOpen] = useState(false);
@@ -67,6 +70,18 @@ export function ObjectSetComparePicker({
               </span>
             </button>
           ))}
+          {onCustom ? (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                onCustom();
+              }}
+            >
+              <span className="object-set-compare__name">{t('objectSet.compareCustomNew')}</span>
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>

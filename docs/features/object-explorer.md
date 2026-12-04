@@ -206,8 +206,12 @@ a link the type does not have is a 400 naming it.
 
 ### Comparing two sets
 
-`vs` names the baseline: `all` (every set's widest question, "is this group unusual?") or a saved exploration's id ("is
-this scenario better than last week's?"). The **Compare** control sits in the controls row under the search box, so it is
+`vs` names the baseline. Three shapes: `all` (every set's widest question, "is this group unusual?"), a saved
+exploration's id ("is this scenario better than last week's?"), or **a set written on the spot** —
+`c:` followed by the conditions, each URL-encoded and joined by `;` (`vs=c:above_max%3Aeq%3Afalse`). The third is the
+documentation's "create a new set of objects for comparison": the Compare menu's last item opens the same condition
+builder the current set uses, and what it writes never touches the address's `f` — a baseline is not a filter on the set
+you are looking at. The **Compare** control sits in the controls row under the search box, so it is
 reachable from both perspectives — the Results view shows the baseline's rows, and a comparison you cannot turn off from
 there is a trap. The `vs` in the address is the state; the picker writes it. Every chart is asked twice and drawn as a pair, with the delta; the Results
 table shows the baseline's rows beside the current set's.
