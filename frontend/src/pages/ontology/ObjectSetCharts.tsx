@@ -21,6 +21,7 @@ import { Loading } from '../../styles/design-system/Loading';
 import { ObjectSetChartNoDimension } from './ObjectSetChartNoDimension';
 import { ObjectSetChartMeta } from './ObjectSetChartMeta';
 import { ObjectSetChartTable } from './ObjectSetChartTable';
+import { NO_ANIMATION, PLOT_HEIGHT, countTooltip, fillFor, pickFromDatum } from './chartDrawing';
 import { ObjectSetChartSettingsForm } from './ObjectSetChartSettings';
 import {
   chartKey,
@@ -379,10 +380,11 @@ export function ObjectSetCharts({
               <ResponsiveContainer width="100%" height={PLOT_HEIGHT}>
                 <PieChart>
                   <Tooltip
-                    formatter={(value, name) => [formatMeasure(Number(value)), String(name)]}
+                    formatter={(value, name) => countTooltip(value, String(name))}
                   />
                   <Pie
                     data={data.slice(0, 8)}
+                    {...NO_ANIMATION}
                     dataKey="count"
                     nameKey="label"
                     innerRadius={36}
@@ -424,14 +426,12 @@ export function ObjectSetCharts({
                   <YAxis hide />
                   <Tooltip
                     cursor={{ stroke: 'var(--color-border)' }}
-                    formatter={(value) => [
-                      formatMeasure(Number(value)),
-                      measureLabel ?? t('objectSet.chartCount'),
-                    ]}
+                    formatter={(value) => countTooltip(value, measureLabel)}
                   />
                   <Line
                     type="monotone"
                     dataKey="count"
+                    {...NO_ANIMATION}
                     stroke="var(--color-accent)"
                     strokeWidth={2}
                     dot={{ r: 3, fill: 'var(--color-accent)' }}
@@ -460,11 +460,12 @@ export function ObjectSetCharts({
                   <YAxis hide />
                   <Tooltip
                     cursor={{ fill: 'var(--color-bg-muted)' }}
-                    formatter={(value) => [formatMeasure(Number(value)), t('objectSet.chartCount')]}
+                    formatter={(value) => countTooltip(value)}
                   />
                   <Bar
                     dataKey="count"
                     radius={[3, 3, 0, 0]}
+                    {...NO_ANIMATION}
                     onClick={(data, _index, event) => pickFromDatum(data, event)}
                   >
                     {data.map((entry) => (
@@ -564,6 +565,7 @@ export function ObjectSetCharts({
                     dataKey="count"
                     radius={[0, 4, 4, 0]}
                     maxBarSize={18}
+                    {...NO_ANIMATION}
                     onClick={(data, _index, event) => pickFromDatum(data, event)}
                   >
                     {data.map((entry) => (
@@ -583,6 +585,7 @@ export function ObjectSetCharts({
                       fill="var(--color-border)"
                       radius={[0, 4, 4, 0]}
                       maxBarSize={18}
+                      {...NO_ANIMATION}
                     />
                   ) : null}
                 </BarChart>
@@ -598,21 +601,6 @@ export function ObjectSetCharts({
 
 /** A chart on screen, its spec, and which card it is: the card survives a settings change, the key does not. */
 type DrawnChart = { spec: ChartSpec; slot: number; chart: ObjectAggregateChart };
-
-/** One height for every plot: a row of charts is read as a row, so it is drawn as one. */
-const PLOT_HEIGHT = 180;
-
-/* `--color-accent-subtle` is #f0fdfa — a bar in it is invisible on a card. `accent-muted` reads as a bar while
-   leaving the selected one clearly stronger. */
-function fillFor(selected: boolean) {
-  return selected ? 'var(--color-accent)' : 'var(--color-accent-muted)';
-}
-
-/** recharts hands the row datum and the mouse event back; the datum carries the bar's own handler. */
-function pickFromDatum(entry: unknown, event?: { metaKey?: boolean; ctrlKey?: boolean }) {
-  const raw = entry as { payload?: { pick?: (extend?: boolean) => void } };
-  raw?.payload?.pick?.(Boolean(event?.metaKey || event?.ctrlKey));
-}
 
 /**
  * A cross-tab: primary values as rows, the split values as columns. Stacked bars were the alternative and they lie at
