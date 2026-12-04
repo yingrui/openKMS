@@ -92,10 +92,13 @@ export function ObjectSetChartBoard({
               <option value="exclude">{t('objectSet.pickExclude')}</option>
             </select>
           </label>
+          {/* "Results" is the whole view; this is the same rows as a strip beside the charts, so it says so. Two
+              controls with one word is how a reader learns to try both and trust neither. */}
           <button
             type="button"
             className="btn btn-secondary btn-sm"
             aria-pressed={railOpen}
+            title={t('objectSet.previewHint')}
             onClick={onToggleRail}
           >
             <PanelRight size={14} aria-hidden />

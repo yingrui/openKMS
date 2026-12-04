@@ -514,7 +514,7 @@
     "showAllColumns": "全部显示",
     "hideAllColumns": "全部隐藏",
     "shownColumns": "已显示（{{count}}）",
-    "previewTitle": "结果",
+    "previewTitle": "预览",
     "previewSort": "排序",
     "previewAll": "查看全部结果",
     "objectView": "对象",
@@ -568,7 +568,8 @@
     "compareCustomNew": "新建对比集…",
     "compareCustomTitle": "写下要对比的那一组",
     "compareCustomApply": "用它对比",
-    "compareCustomHint": "这里的条件描述的是图表拿来对照的那个集合，不会改动你正在看的这个集合。"
+    "compareCustomHint": "这里的条件描述的是图表拿来对照的那个集合，不会改动你正在看的这个集合。",
+    "previewHint": "在图表旁预览前 20 个对象"
   },
   "explorerSections": {
     "explorations": "探索",
