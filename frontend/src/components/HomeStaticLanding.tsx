@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Database, FileStack, GitBranch, LogIn, Network } from 'lucide-react';
+import { AppWindow, Bot, Database, FileStack, GitBranch, LogIn, MessageSquare, Network } from 'lucide-react';
 
 /**
  * The page a signed-out visitor lands on. It states the product's category — the foundation for an AI-ready
@@ -9,6 +9,15 @@ import { Database, FileStack, GitBranch, LogIn, Network } from 'lucide-react';
  */
 export function HomeStaticLanding({ onSignIn }: { onSignIn: () => void }) {
   const { t } = useTranslation('landing');
+
+  const apps = useMemo(
+    () => [
+      { icon: MessageSquare, title: t('app1Title'), text: t('app1Text') },
+      { icon: Bot, title: t('app2Title'), text: t('app2Text') },
+      { icon: AppWindow, title: t('app3Title'), text: t('app3Text') },
+    ],
+    [t],
+  );
 
   const foundations = useMemo(
     () => [
@@ -34,6 +43,22 @@ export function HomeStaticLanding({ onSignIn }: { onSignIn: () => void }) {
           <p className="home-section-desc">{t('foundationsDesc')}</p>
           <div className="home-cards">
             {foundations.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="home-card home-card-benefit">
+                <div className="home-card-icon">
+                  <Icon size={24} strokeWidth={1.75} />
+                </div>
+                <h3 className="home-card-title">{title}</h3>
+                <p className="home-card-text">{text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="home-section">
+          <h2 className="home-section-title">{t('appsTitle')}</h2>
+          <p className="home-section-desc">{t('appsDesc')}</p>
+          <div className="home-cards">
+            {apps.map(({ icon: Icon, title, text }) => (
               <div key={title} className="home-card home-card-benefit">
                 <div className="home-card-icon">
                   <Icon size={24} strokeWidth={1.75} />

@@ -15,5 +15,13 @@
   "trustLine": "A conclusion you can explain is one you can act on.",
   "ctaReady": "Put a case in. See what it rests on.",
   "ctaHint": "Sign in with your account to use the full application.",
-  "signIn": "Sign in"
+  "signIn": "Sign in",
+  "appsTitle": "Applications that support decisions",
+  "appsDesc": "These grow on top of the four foundations.",
+  "app1Title": "Answers with sources",
+  "app1Text": "Ask a knowledge base and get an answer with its citations.",
+  "app2Title": "Digital employees",
+  "app2Text": "Agents that work with permissions, knowledge and tools.",
+  "app3Title": "Decision centre",
+  "app3Text": "Register and run decision applications; identity and permissions are handled by the platform, so they need no login of their own."
 }
