@@ -91,7 +91,7 @@ export function ObjectSetFilters({
             {label}
             <button
               type="button"
-              className="object-set-filters__remove"
+              className="ds-icon-button"
               aria-label={t("objectSet.removeFilter", { name: label })}
               onClick={() => onChange(filters.filter((f) => f !== filter))}
             >

@@ -490,22 +490,6 @@
   border-radius: var(--radius-md);
 }
 
-.document-detail-labels-pill button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  background: none;
-  border: none;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  border-radius: calc(var(--space-1) / 2);
-}
-
-.document-detail-labels-pill button:hover {
-  color: var(--color-error);
-}
-
 .document-detail-metadata-body {
   margin-top: 0;
   padding: var(--space-4);

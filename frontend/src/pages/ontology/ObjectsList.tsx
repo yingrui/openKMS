@@ -346,7 +346,7 @@ export function ObjectsList() {
                     {row.mine ? (
                       <button
                         type="button"
-                        className="ontology-home-card__remove"
+                        className="ds-icon-button ds-icon-button--danger"
                         aria-label={t('objects.deleteExploration', { name: row.name })}
                         onClick={() => void removeExploration(row.id)}
                       >

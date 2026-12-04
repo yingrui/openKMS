@@ -144,6 +144,12 @@
   gap: var(--space-2);
 }
 
+/* A search that is the page's main control (the exploration's) takes the room, not the 360px a list toolbar
+   reserves for it. */
+.ds-search--fill {
+  max-width: none;
+}
+
 .ds-search--compact input {
   font-size: var(--text-sm);
 }
@@ -161,6 +167,17 @@
 
 .ds-search input:focus {
   outline: none;
+}
+
+/* "Apply the query I just typed", inside the field's own padding: the row does not grow a second box beside the
+   search. Clearing is the plain `.ds-icon-button`. */
+.ds-search__apply {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
 }
 
 .ds-filter {

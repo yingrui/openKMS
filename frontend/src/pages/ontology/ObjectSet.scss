@@ -30,21 +30,6 @@
   color: var(--color-text);
 }
 
-.object-set-filters__remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: none;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  padding: 0;
-}
-
-.object-set-filters__remove:hover {
-  color: var(--color-text);
-}
-
 .object-set-filters__hint {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
@@ -408,22 +393,6 @@
   background: var(--color-bg-muted);
   color: var(--color-text-muted);
   font-size: var(--text-xs);
-}
-
-.ontology-home-card__remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-
-.ontology-home-card__remove:hover {
-  color: var(--color-error);
 }
 
 /* Group title: a small label with its count, not a section heading — several of these stack. */
@@ -2119,27 +2088,5 @@
   input {
     width: 6.5rem;
   }
-}
-
-/* The set's search: a field with an icon, and applying on Enter rather than per keystroke. */
-.object-set-search {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.object-set-search__icon {
-  color: var(--color-text-muted);
-}
-
-.object-set-search__input {
-  flex: 1;
-  min-width: 0;
-}
-
-.object-set-search__clear {
-  color: var(--color-text-muted);
 }
 

@@ -608,6 +608,7 @@ export function DocumentDetailInfoPanel({
                                               {display}
                                               <button
                                                 type="button"
+                                                className="ds-icon-button ds-icon-button--danger"
                                                 onClick={() => {
                                                   const arr = Array.isArray(currentVal) ? currentVal.filter((x: string) => x !== pk) : [];
                                                   onSetEditMetaField(key, arr);

@@ -4,7 +4,7 @@
  * Seven pages wrote `ds-list-toolbar` by hand (named after the datasets page that first needed
  * it), and their search fields and filters were copied with it. They are one design-system object.
  */
-import type { ReactNode } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { useDsFieldId } from './dsFieldId';
 
@@ -28,6 +28,9 @@ export function SearchField({
   disabled,
   autoFocus,
   compact,
+  fill,
+  trailing,
+  onKeyDown,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -38,11 +41,16 @@ export function SearchField({
   disabled?: boolean;
   autoFocus?: boolean;
   compact?: boolean;
+  /** Take the room it is given instead of the 360px a list toolbar leaves for search. */
+  fill?: boolean;
+  /** A control that belongs inside the field: clearing it, or applying a query that is not applied yet. */
+  trailing?: ReactNode;
+  onKeyDown?: (event: ReactKeyboardEvent<HTMLInputElement>) => void;
 }) {
   const id = useDsFieldId('search');
   return (
     <div
-      className={['ds-search', compact ? 'ds-search--compact' : '', className]
+      className={['ds-search', compact ? 'ds-search--compact' : '', fill ? 'ds-search--fill' : '', className]
         .filter(Boolean)
         .join(' ')}
     >
@@ -55,9 +63,11 @@ export function SearchField({
         placeholder={placeholder ?? label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
         disabled={disabled}
         autoFocus={autoFocus}
       />
+      {trailing}
     </div>
   );
 }
