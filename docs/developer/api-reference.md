@@ -345,13 +345,16 @@ The bundled **openkms-skill** CLI wraps **lifecycle** and **relationships** the 
 | PATCH | `/api/ontology/action-types/{id}` | Update Action; switching `rule_type` to built-in clears `function_id` when omitted. `webhook_service_id` + `webhook_path` + `webhook_method` (POST/PUT/PATCH/DELETE/GET) + `webhook_body` (`envelope`\|`object`) register the destination (path must be inside the service's allowlist, `{field}` placeholders allowed; `null` detaches). Responses also carry `function_external_services` (services the bound Function calls) and `last_webhook` (`{ok, status, error, at}` — the newest delivery attempt) |
 | POST | `/api/ontology/action-types` | Create Action (`ontology:write`); optional `webhook_service_id` / `webhook_path` |
 | DELETE | `/api/ontology/action-types/{id}` | Delete Action (frees `api_name`; archive alone does not) |
-| GET | `/api/ontology/external-services` | External HTTP services a Function may call (`client.external("name")`). Secrets are never returned — only `has_secret` (`ontology:read`) |
-| POST | `/api/ontology/external-services` | Register one (`ontology:write`): `{api_name, display_name, kind: http\|k8s_service, base_url? (http; **400** for a `*.svc.cluster.local` origin — use `k8s_service`), cluster_id?/namespace?/service?/port?/base_path? (k8s_service), auth_kind: none\|bearer\|header\|hmac, auth_header_name?, secret?, allowed_paths[], timeout_seconds?}` |
-| PATCH | `/api/ontology/external-services/{id}` | Update; omit `secret` to keep it, send `""` to clear |
-| DELETE | `/api/ontology/external-services/{id}` | Remove |
-| GET | `/api/ontology/external-services/k8s-clusters` | Clusters a `k8s_service` entry can point at (`ontology:read`) |
-| POST | `/api/ontology/external-services/by-api-name/{api_name}/resolve` | Runtime-only: `kind` + `transport` (`direct`/`backend`), URL + decrypted secret for `http`, allowed paths (caller token required; recorded by the audit middleware) |
-| POST | `/api/ontology/external-services/by-api-name/{api_name}/call` | Relays a `k8s_service` call through the cluster's kubeconfig: `{method, path, query?, body?}` → `{status, body}`. Allowlist re-checked server-side; credential applied here; **502** when the cluster call fails |
+| GET | `/api/ontology/domain-services` | Domain Services a Function may call (`client.external("name")`), grouped by bounded context. Secrets are never returned — only `has_secret` (`ontology:read`) |
+| POST | `/api/ontology/domain-services` | Register one (`ontology:write`): `{api_name, display_name, context_id?, kind: http\|k8s_service, base_url? (http; **400** for a `*.svc.cluster.local` origin — use `k8s_service`), cluster_id?/namespace?/service?/port?/base_path? (k8s_service), auth_kind: none\|bearer\|header\|hmac, auth_header_name?, secret?, allowed_paths[], timeout_seconds?}` |
+| PATCH | `/api/ontology/domain-services/{id}` | Update identity, bounded context, or deployment; omit `secret` to keep it, send `""` to clear |
+| DELETE | `/api/ontology/domain-services/{id}` | Remove |
+| GET | `/api/ontology/domain-services/contexts` | List bounded contexts and their Domain Service counts (`ontology:read`) |
+| POST | `/api/ontology/domain-services/contexts` | Create a bounded context (`ontology:write`) |
+| PATCH | `/api/ontology/domain-services/contexts/{id}` | Rename or describe a bounded context (`ontology:write`) |
+| GET | `/api/ontology/domain-services/k8s-clusters` | Clusters a `k8s_service` entry can point at (`ontology:read`) |
+| POST | `/api/ontology/domain-services/by-api-name/{api_name}/resolve` | Runtime-only: `kind` + `transport` (`direct`/`backend`), URL + decrypted secret for `http`, allowed paths (caller token required; recorded by the audit middleware) |
+| POST | `/api/ontology/domain-services/by-api-name/{api_name}/call` | Relays a `k8s_service` call through the cluster's kubeconfig: `{method, path, query?, body?}` → `{status, body}`. Allowlist re-checked server-side; credential applied here; **502** when the cluster call fails |
 | GET | `/api/chamber/apps` | List **Chamber** apps; `ontology:read` |
 | POST | `/api/chamber/apps` | Create Chamber app (`bindings.k8s` required; registration is the only state; needs `console:kubernetes` + `ontology:write`) |
 | GET | `/api/chamber/apps/{id}` | One registered app — the run page's document (404 when unknown) |

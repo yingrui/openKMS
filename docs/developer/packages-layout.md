@@ -25,7 +25,7 @@ backend/app/services/           38 top-level names → 7 areas
 
 ```
 frontend/src/pages/
-  ontology-manager/  17  object types, link types, groups, actions, functions, external services
+  ontology-manager/  17  object types, link types, groups, actions, functions, domain services
   catalog/           30  datasets, quality rules, versions, file data, sources, sharing
   catalog/model/     27  semantic model: fields, metrics, relationships, playground, YAML, data resources
   insights/          29  stories, reports, findings, charts, CSV

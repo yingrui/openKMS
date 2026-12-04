@@ -142,7 +142,7 @@ def test_external_service_is_resolved_once_and_sends_the_credential(monkeypatch)
     c = _C("http://example.test", "tok")
     out = c.external("turtle").post("/api/jobs", {"type": "simulation"})
     assert out == {"ok": True, "id": "job-1"}
-    assert len(calls) == 1 and "/external-services/by-api-name/turtle/resolve" in calls[0][1]
+    assert len(calls) == 1 and "/domain-services/by-api-name/turtle/resolve" in calls[0][1]
     assert sent[0].full_url == "http://backend:8200/api/jobs"
     assert sent[0].get_header("Authorization") == "Bearer s3cret"
     # Second use reuses the resolution.

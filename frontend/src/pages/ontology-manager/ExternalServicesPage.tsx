@@ -6,19 +6,20 @@ import { toast } from "sonner";
 import { EmptyState } from "../../styles/design-system";
 import { useConfirm } from "../../contexts/ConfirmContext";
 import {
-  deleteExternalService,
+  deleteDomainService,
   fetchClusterOptions,
-  fetchExternalServices,
-  type ExternalServiceResponse,
+  fetchDomainServices,
+  type DomainServiceResponse,
   type K8sClusterOption,
 } from "../../data/externalServicesApi";
 import { ExternalServiceFormDialog } from "./ExternalServiceFormDialog";
+import { DomainContextFormDialog } from "./DomainContextFormDialog";
 import { ListPage } from "../../styles/design-system";
 import "../ontology/ontology-admin.scss";
 import "../catalog/external-services.scss";
 
 /**
- * The external services the ontology may call — registered and governed with the rest of the ontology.
+ * The Domain Services the ontology may call — registered and governed with the rest of the ontology.
  *
  * Two consumers: a Function's `client.external("name")` and an **Action's webhook**. That makes it
  * integration configuration, not Function tooling, so it sits under Ontology Manager; the Function
@@ -27,17 +28,18 @@ import "../catalog/external-services.scss";
 export function ExternalServicesPage() {
   const { t } = useTranslation("ontology");
   const confirm = useConfirm();
-  const [services, setServices] = useState<ExternalServiceResponse[]>([]);
+  const [services, setServices] = useState<DomainServiceResponse[]>([]);
   const [clusters, setClusters] = useState<K8sClusterOption[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editing, setEditing] = useState<ExternalServiceResponse | null>(null);
+  const [editing, setEditing] = useState<DomainServiceResponse | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [contextFormOpen, setContextFormOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const [rows, clusterRows] = await Promise.all([
-        fetchExternalServices(),
+        fetchDomainServices(),
         fetchClusterOptions(),
       ]);
       setServices(rows);
@@ -60,12 +62,12 @@ export function ExternalServicesPage() {
     setFormOpen(true);
   };
 
-  const openEdit = (service: ExternalServiceResponse) => {
+  const openEdit = (service: DomainServiceResponse) => {
     setEditing(service);
     setFormOpen(true);
   };
 
-  const onDelete = async (service: ExternalServiceResponse) => {
+  const onDelete = async (service: DomainServiceResponse) => {
     // Deleting a service that a Function's source mentions breaks that call, so say so first.
     const users = service.used_by.map((f) => f.api_name).join(", ");
     const message = users
@@ -82,7 +84,7 @@ export function ExternalServicesPage() {
       return;
     }
     try {
-      await deleteExternalService(service.id);
+      await deleteDomainService(service.id);
       toast.success(t("editor.external.deleted"));
       await load();
     } catch (e: unknown) {
@@ -98,10 +100,18 @@ export function ExternalServicesPage() {
   return (
     <>
       <ListPage
-          title={t("editor.external.title")}
+        title={t("editor.external.title")}
         subtitle={t("editor.external.pageSubtitle")}
         actions={
           <>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setContextFormOpen(true)}
+            >
+              <Plus size={16} aria-hidden />
+              {t("editor.external.addContext")}
+            </button>
             <button
               type="button"
               className="btn btn-primary"
@@ -130,10 +140,9 @@ export function ExternalServicesPage() {
               <thead>
                 <tr>
                   <th>{t("editor.external.apiName")}</th>
-                  <th>{t("editor.external.kind")}</th>
+                  <th>{t("editor.external.displayName")}</th>
+                  <th>{t("editor.external.context")}</th>
                   <th>{t("editor.external.target")}</th>
-                  <th>{t("editor.external.auth")}</th>
-                  <th>{t("editor.external.allowedPaths")}</th>
                   <th>{t("editor.external.usedBy")}</th>
                   <th className="ds-table-actions">{t("shared.actions")}</th>
                 </tr>
@@ -142,50 +151,34 @@ export function ExternalServicesPage() {
                 {services.map((service) => (
                   <tr key={service.id}>
                     <td>
-                      <code>{service.api_name}</code>
-                      <div className="external-services__name">
-                        {service.display_name}
-                      </div>
-                    </td>
-                    <td>
-                      <span
-                        className={`external-services__kind external-services__kind--${service.kind}`}
-                      >
-                        {service.kind === "k8s_service"
-                          ? t("editor.external.kindK8s")
-                          : t("editor.external.kindHttp")}
+                      <span className="ontology-manager-list__api-link">
+                        {service.api_name}
                       </span>
                     </td>
-                    <td>
-                      {service.kind === "k8s_service" ? (
-                        <code title={service.cluster_id || undefined}>
-                          {clusterName(service.cluster_id)}:{service.namespace}/
-                          {service.service}:{service.port}
-                          {service.base_path || ""}
-                        </code>
-                      ) : (
-                        <code>
-                          {(service.base_url || "—") +
-                            (service.base_path || "")}
-                        </code>
-                      )}
-                    </td>
-                    <td>
-                      {service.auth_kind === "none" ? "—" : service.auth_kind}
-                    </td>
-                    <td>
-                      <code>{service.allowed_paths.join(" ")}</code>
+                    <td>{service.display_name}</td>
+                    <td className="ds-table-muted">{service.context_name}</td>
+                    <td className="ds-table-muted">
+                      {service.kind === "k8s_service"
+                        ? `${clusterName(service.cluster_id)}:${service.namespace}/${service.service}:${service.port}${service.base_path || ""}`
+                        : (service.base_url || "—") + (service.base_path || "")}
                     </td>
                     <td>
                       {service.used_by.length === 0 ? (
-                        <span className="external-services__name">
+                        <span className="ds-table-muted">
                           {t("editor.external.usedByNone")}
                         </span>
                       ) : (
                         service.used_by.map((fn, i) => (
                           <span key={fn.id}>
                             {i > 0 ? ", " : ""}
-                            <Link to={`/function-editor/${fn.id}`}>
+                            <Link
+                              className="ds-table-link"
+                              to={
+                                fn.kind === "action"
+                                  ? `/ontology-manager/action-types/${fn.id}`
+                                  : `/function-editor/${fn.id}`
+                              }
+                            >
                               {fn.api_name}
                             </Link>
                           </span>
@@ -196,19 +189,19 @@ export function ExternalServicesPage() {
                       <div className="ds-table-btns">
                         <button
                           type="button"
-                          className="btn btn-secondary btn-sm"
                           onClick={() => openEdit(service)}
                           aria-label={t("shared.edit")}
+                          title={t("shared.edit")}
                         >
-                          <Pencil size={14} aria-hidden />
+                          <Pencil size={16} aria-hidden />
                         </button>
                         <button
                           type="button"
-                          className="btn btn-secondary btn-sm"
                           onClick={() => void onDelete(service)}
                           aria-label={t("shared.delete")}
+                          title={t("shared.delete")}
                         >
-                          <Trash2 size={14} aria-hidden />
+                          <Trash2 size={16} aria-hidden />
                         </button>
                       </div>
                     </td>
@@ -225,6 +218,13 @@ export function ExternalServicesPage() {
         service={editing}
         onClose={() => setFormOpen(false)}
         onSaved={load}
+      />
+      <DomainContextFormDialog
+        open={contextFormOpen}
+        onClose={() => setContextFormOpen(false)}
+        onSaved={async () => {
+          await load();
+        }}
       />
     </>
   );

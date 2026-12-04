@@ -38,7 +38,7 @@ def cmd_get(ns: argparse.Namespace) -> None:
 def _resolve_service_id(api_name: str) -> str:
     """External services are referenced by id; the CLI takes the readable api_name."""
     with client() as s:
-        r = s.get("/api/ontology/external-services")
+        r = s.get("/api/ontology/domain-services")
     r.raise_for_status()
     for service in r.json():
         if service.get("api_name") == api_name:

@@ -199,10 +199,10 @@ All write subcommands accept `--yes` / `--dry-run`. Without `--yes` on non-TTY s
 | `ontology functions execute-by-api-name` *(write)* | POST | `/api/ontology/functions/by-api-name/{api_name}/execute` | Published only. |
 | `ontology functions executions` | GET | `/api/ontology/functions/{id}/executions` | |
 | `ontology functions delete` *(write)* | DELETE | `/api/ontology/functions/{id}` |
-| `ontology external-services list` | GET | `/api/ontology/external-services` | Services a Function can call with `client.external("name")`. Secrets are never returned (`has_secret` only). |
-| `ontology external-services create` | POST | `/api/ontology/external-services` | `{api_name, display_name, kind: http\|k8s_service, base_url? (http), cluster_id?/namespace?/service?/port?/base_path? (k8s_service), auth_kind: none\|bearer\|header\|hmac, auth_header_name?, secret?, allowed_paths[], timeout_seconds?}`. `k8s_service` is called by the backend through the cluster — use it when the target is a cluster Service. |
-| `ontology external-services clusters` | GET | `/api/ontology/external-services/k8s-clusters` | Cluster ids usable by a `k8s_service` entry |
-| `ontology external-services resolve` | POST | `/api/ontology/external-services/by-api-name/{api_name}/resolve` | Runtime use only — the Function client calls it. |
+| `ontology domain-services list` | GET | `/api/ontology/domain-services` | Domain Services a Function can call with `client.external("name")`. Secrets are never returned (`has_secret` only). |
+| `ontology domain-services create` | POST | `/api/ontology/domain-services` | `{api_name, display_name, context_id?, kind: http\|k8s_service, base_url? (http), cluster_id?/namespace?/service?/port?/base_path? (k8s_service), auth_kind: none\|bearer\|header\|hmac, auth_header_name?, secret?, allowed_paths[], timeout_seconds?}`. `k8s_service` is called by the backend through the cluster — use it when the target is a cluster Service. |
+| `ontology domain-services clusters` | GET | `/api/ontology/domain-services/k8s-clusters` | Cluster ids usable by a `k8s_service` entry |
+| `ontology domain-services resolve` | POST | `/api/ontology/domain-services/by-api-name/{api_name}/resolve` | Runtime use only — the Function client calls it. |
 | `ontology action-types list` | GET | `/api/ontology/action-types` | All statuses (including archived). Response carries `webhook_service_id` / `webhook_service_name` / `webhook_path`. |
 | `ontology action-types create` *(write)* | POST | `/api/ontology/action-types` | `--webhook-service turtle --webhook-path /api/webhooks/…` registers an **Action webhook**: after a successful run the platform POSTs a fixed envelope (action, the object it acted on, input, applied ids, caller, log id). Best-effort after commit; path must be inside the service's allowlist. Works for built-in and function rules — the destination is not code. |
 | `ontology action-types get` | GET | `/api/ontology/action-types/{id}` | |

@@ -1,11 +1,13 @@
-/** External HTTP services a Function may call via `client.external("name")`. */
+/** Domain Services a Function may call via `client.external("name")`. */
 import { request } from './apiClient';
 
-export interface ExternalServiceResponse {
+export interface DomainServiceResponse {
   id: string;
   api_name: string;
   display_name: string;
   description?: string | null;
+  context_id: string;
+  context_name: string;
   /** `http` = a URL the sandbox calls; `k8s_service` = relayed by the backend via the cluster. */
   kind: 'http' | 'k8s_service';
   base_url?: string | null;
@@ -20,8 +22,8 @@ export interface ExternalServiceResponse {
   has_secret: boolean;
   allowed_paths: string[];
   timeout_seconds: number;
-  /** Functions whose source calls `external("<api_name>")` — what a removal would break. */
-  used_by: { id: string; api_name: string; display_name: string }[];
+  /** Functions and Actions that use this Domain Service. */
+  used_by: { id: string; api_name: string; display_name: string; kind: 'function' | 'action' }[];
   created_at: string;
   updated_at: string;
 }
@@ -32,18 +34,43 @@ export interface K8sClusterOption {
   default_namespace: string;
 }
 
-export async function fetchExternalServices(): Promise<ExternalServiceResponse[]> {
-  return request<ExternalServiceResponse[]>('/api/ontology/external-services');
+export interface DomainContextResponse {
+  id: string;
+  api_name: string;
+  display_name: string;
+  description?: string | null;
+  service_count: number;
 }
 
-export async function fetchClusterOptions(): Promise<K8sClusterOption[]> {
-  return request<K8sClusterOption[]>('/api/ontology/external-services/k8s-clusters');
+export async function fetchDomainServices(): Promise<DomainServiceResponse[]> {
+  return request<DomainServiceResponse[]>('/api/ontology/domain-services');
 }
 
-export async function createExternalService(data: {
+export async function fetchDomainContexts(): Promise<DomainContextResponse[]> {
+  return request<DomainContextResponse[]>('/api/ontology/domain-services/contexts');
+}
+
+export async function createDomainContext(data: {
   api_name: string;
   display_name: string;
   description?: string;
+}): Promise<DomainContextResponse> {
+  return request<DomainContextResponse>('/api/ontology/domain-services/contexts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+}
+
+export async function fetchClusterOptions(): Promise<K8sClusterOption[]> {
+  return request<K8sClusterOption[]>('/api/ontology/domain-services/k8s-clusters');
+}
+
+export async function createDomainService(data: {
+  api_name: string;
+  display_name: string;
+  description?: string;
+  context_id?: string;
   kind: 'http' | 'k8s_service';
   base_url?: string;
   cluster_id?: string;
@@ -56,19 +83,20 @@ export async function createExternalService(data: {
   secret?: string;
   allowed_paths: string[];
   timeout_seconds?: number;
-}): Promise<ExternalServiceResponse> {
-  return request<ExternalServiceResponse>('/api/ontology/external-services', {
+}): Promise<DomainServiceResponse> {
+  return request<DomainServiceResponse>('/api/ontology/domain-services', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
 }
 
-export async function updateExternalService(
+export async function updateDomainService(
   id: string,
   data: {
     display_name?: string;
     description?: string;
+    context_id?: string;
     kind?: 'http' | 'k8s_service';
     base_url?: string;
     cluster_id?: string;
@@ -83,14 +111,14 @@ export async function updateExternalService(
     allowed_paths?: string[];
     timeout_seconds?: number;
   }
-): Promise<ExternalServiceResponse> {
-  return request<ExternalServiceResponse>(`/api/ontology/external-services/${encodeURIComponent(id)}`, {
+): Promise<DomainServiceResponse> {
+  return request<DomainServiceResponse>(`/api/ontology/domain-services/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
 }
 
-export async function deleteExternalService(id: string): Promise<void> {
-  await request<void>(`/api/ontology/external-services/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export async function deleteDomainService(id: string): Promise<void> {
+  await request<void>(`/api/ontology/domain-services/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }

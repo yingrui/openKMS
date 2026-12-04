@@ -15,18 +15,18 @@ from typing import Any
 
 import httpx
 
-from app.models.external_service import ExternalService
+from app.models.external_service import DomainService
 from app.models.kubernetes_cluster import KubernetesCluster
 from app.services.platform.credentials.credential_encryption import decrypt
 from app.services.runtime.kubernetes.cluster_service_proxy import join_proxy_path, proxy_service_async
 from app.services.ontology.constants import EXTERNAL_CALL_TIMEOUT_SECONDS
 
 
-def path_allowed(service: ExternalService, path: str) -> bool:
+def path_allowed(service: DomainService, path: str) -> bool:
     return any(path.startswith(prefix) for prefix in (service.allowed_paths or []))
 
 
-def auth_headers(service: ExternalService, raw_body: bytes) -> dict[str, str]:
+def auth_headers(service: DomainService, raw_body: bytes) -> dict[str, str]:
     """The credential the service expects. `hmac` signs these exact bytes."""
     if not service.secret_encrypted:
         return {}
@@ -42,7 +42,7 @@ def auth_headers(service: ExternalService, raw_body: bytes) -> dict[str, str]:
 
 
 async def call_service(
-    service: ExternalService,
+    service: DomainService,
     cluster: KubernetesCluster | None,
     *,
     method: str,

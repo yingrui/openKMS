@@ -1,4 +1,4 @@
-"""Named external services an Ontology Function may call (`client.external("turtle")`).
+"""Domain Services an Ontology Function may call (`client.external("turtle")`).
 
 Two kinds, because two things can be true about where the service lives:
 
@@ -20,15 +20,16 @@ from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth import require_any_permission, require_auth
 from app.api.ontology.deps import validate_api_name
 from app.database import get_db
-from app.models.external_service import AUTH_KINDS, SERVICE_KINDS, ExternalService
+from app.models.domain_context import DomainContext
+from app.models.external_service import AUTH_KINDS, SERVICE_KINDS, DomainService
 from app.models.kubernetes_cluster import KubernetesCluster
-from app.models.ontology_function import OntologyFunction
+from app.models.ontology_function import OntologyActionType, OntologyFunction
 from app.services.platform.credentials.credential_encryption import decrypt, encrypt
 from app.services.ontology.function_external_usage import external_service_names, function_sources
 from app.services.runtime.kubernetes.cluster_service_proxy import (
@@ -40,8 +41,8 @@ from app.services.runtime.kubernetes.cluster_config import validate_resource_nam
 from app.services.identity.permissions.permission_catalog import PERM_ONTOLOGY_READ, PERM_ONTOLOGY_WRITE
 
 router = APIRouter(
-    prefix="/ontology/external-services",
-    tags=["ontology-external-services"],
+    prefix="/ontology/domain-services",
+    tags=["ontology-domain-services"],
     dependencies=[Depends(require_auth)],
 )
 
@@ -49,10 +50,11 @@ MAX_TIMEOUT_SECONDS = 60
 CALL_METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE")
 
 
-class ExternalServiceCreate(BaseModel):
+class DomainServiceCreate(BaseModel):
     api_name: str = Field(min_length=1, max_length=128)
     display_name: str = Field(min_length=1, max_length=256)
     description: str | None = None
+    context_id: str | None = None
     kind: str = "http"
     #: `http` only.
     base_url: str | None = None
@@ -69,9 +71,10 @@ class ExternalServiceCreate(BaseModel):
     timeout_seconds: int = 10
 
 
-class ExternalServiceUpdate(BaseModel):
+class DomainServiceUpdate(BaseModel):
     display_name: str | None = None
     description: str | None = None
+    context_id: str | None = None
     kind: str | None = None
     base_url: str | None = None
     cluster_id: str | None = None
@@ -87,17 +90,20 @@ class ExternalServiceUpdate(BaseModel):
     timeout_seconds: int | None = None
 
 
-class ExternalServiceFunctionRef(BaseModel):
+class DomainServiceConsumerRef(BaseModel):
     id: str
     api_name: str
     display_name: str
+    kind: str
 
 
-class ExternalServiceResponse(BaseModel):
+class DomainServiceResponse(BaseModel):
     id: str
     api_name: str
     display_name: str
     description: str | None = None
+    context_id: str
+    context_name: str
     kind: str
     base_url: str | None = None
     cluster_id: str | None = None
@@ -112,12 +118,12 @@ class ExternalServiceResponse(BaseModel):
     timeout_seconds: int
     #: Functions whose (published or latest) source mentions `client.external("<api_name>")` —
     #: a source scan, so it answers "is it safe to rotate/delete this?" rather than being a graph.
-    used_by: list[ExternalServiceFunctionRef] = []
+    used_by: list[DomainServiceConsumerRef] = []
     created_at: object
     updated_at: object
 
 
-class ExternalServiceResolveResponse(BaseModel):
+class DomainServiceResolveResponse(BaseModel):
     """What the function runtime needs. `transport` says who sends the request."""
 
     api_name: str
@@ -132,7 +138,7 @@ class ExternalServiceResolveResponse(BaseModel):
     timeout_seconds: int
 
 
-class ExternalServiceCallRequest(BaseModel):
+class DomainServiceCallRequest(BaseModel):
     method: str
     path: str
     query: dict | None = None
@@ -140,7 +146,7 @@ class ExternalServiceCallRequest(BaseModel):
     body: object | None = None
 
 
-class ExternalServiceCallResponse(BaseModel):
+class DomainServiceCallResponse(BaseModel):
     status: int
     body: object | None = None
 
@@ -149,6 +155,25 @@ class K8sClusterOption(BaseModel):
     id: str
     name: str
     default_namespace: str
+
+
+class DomainContextCreate(BaseModel):
+    api_name: str = Field(min_length=1, max_length=128)
+    display_name: str = Field(min_length=1, max_length=256)
+    description: str | None = None
+
+
+class DomainContextUpdate(BaseModel):
+    display_name: str | None = None
+    description: str | None = None
+
+
+class DomainContextResponse(BaseModel):
+    id: str
+    api_name: str
+    display_name: str
+    description: str | None = None
+    service_count: int
 
 
 CLUSTER_DNS_SUFFIXES = (".svc", ".svc.cluster.local")
@@ -276,33 +301,59 @@ async def _validate_kind_fields(
     }
 
 
-async def _function_references(db: AsyncSession) -> dict[str, list[ExternalServiceFunctionRef]]:
+async def _function_references(db: AsyncSession) -> dict[str, list[DomainServiceConsumerRef]]:
     """api_name -> functions whose source calls `external(api_name)`.
 
     Both the published version and the newest version are scanned: a draft that drops the call does
     not make the published Function stop using the service.
     """
     functions = (await db.execute(select(OntologyFunction))).scalars().all()
-    refs: dict[str, list[ExternalServiceFunctionRef]] = {}
+    refs: dict[str, list[DomainServiceConsumerRef]] = {}
     for fn in functions:
         for name in external_service_names(*await function_sources(db, fn)):
             refs.setdefault(name, []).append(
-                ExternalServiceFunctionRef(
-                    id=fn.id, api_name=fn.api_name, display_name=fn.display_name
+                DomainServiceConsumerRef(
+                    id=fn.id, api_name=fn.api_name, display_name=fn.display_name, kind="function"
                 )
             )
     return refs
 
 
-def _to_response(
-    service: ExternalService,
-    used_by: list[ExternalServiceFunctionRef] | None = None,
-) -> ExternalServiceResponse:
-    return ExternalServiceResponse(
+async def _action_references(
+    db: AsyncSession,
+) -> dict[str, list[DomainServiceConsumerRef]]:
+    rows = (
+        await db.execute(
+            select(OntologyActionType).where(OntologyActionType.webhook_service_id.isnot(None))
+        )
+    ).scalars().all()
+    refs: dict[str, list[DomainServiceConsumerRef]] = {}
+    for action in rows:
+        if action.webhook_service_id:
+            refs.setdefault(action.webhook_service_id, []).append(
+                DomainServiceConsumerRef(
+                    id=action.id,
+                    api_name=action.api_name,
+                    display_name=action.display_name,
+                    kind="action",
+                )
+            )
+    return refs
+
+
+async def _to_response(
+    db: AsyncSession,
+    service: DomainService,
+    used_by: list[DomainServiceConsumerRef] | None = None,
+) -> DomainServiceResponse:
+    context = await db.get(DomainContext, service.context_id)
+    return DomainServiceResponse(
         id=service.id,
         api_name=service.api_name,
         display_name=service.display_name,
         description=service.description,
+        context_id=service.context_id,
+        context_name=context.display_name if context else "未归类",
         kind=service.kind,
         base_url=service.base_url,
         cluster_id=service.cluster_id,
@@ -321,27 +372,27 @@ def _to_response(
     )
 
 
-async def _get_service(db: AsyncSession, service_id: str) -> ExternalService:
-    service = await db.get(ExternalService, service_id)
+async def _get_service(db: AsyncSession, service_id: str) -> DomainService:
+    service = await db.get(DomainService, service_id)
     if not service:
-        raise HTTPException(status_code=404, detail="External service not found")
+        raise HTTPException(status_code=404, detail="Domain Service not found")
     return service
 
 
-async def _get_service_by_name(db: AsyncSession, api_name: str) -> ExternalService:
+async def _get_service_by_name(db: AsyncSession, api_name: str) -> DomainService:
     service = (
-        await db.execute(select(ExternalService).where(ExternalService.api_name == api_name))
+        await db.execute(select(DomainService).where(DomainService.api_name == api_name))
     ).scalar_one_or_none()
     if not service:
-        raise HTTPException(status_code=404, detail=f"External service not found: {api_name}")
+        raise HTTPException(status_code=404, detail=f"Domain Service not found: {api_name}")
     return service
 
 
-def _path_allowed(service: ExternalService, path: str) -> bool:
+def _path_allowed(service: DomainService, path: str) -> bool:
     return any(path.startswith(prefix) for prefix in (service.allowed_paths or []))
 
 
-def _auth_headers(service: ExternalService, raw_body: bytes) -> dict[str, str]:
+def _auth_headers(service: DomainService, raw_body: bytes) -> dict[str, str]:
     """The credential the service expects, applied by whoever sends the request."""
     if service.auth_kind == "bearer" and service.secret_encrypted:
         return {"Authorization": f"Bearer {decrypt(service.secret_encrypted)}"}
@@ -359,16 +410,114 @@ def _auth_headers(service: ExternalService, raw_body: bytes) -> dict[str, str]:
     return {}
 
 
-@router.get("", response_model=list[ExternalServiceResponse])
-async def list_external_services(
+@router.get("/contexts", response_model=list[DomainContextResponse])
+async def list_domain_contexts(
     db: AsyncSession = Depends(get_db),
     _: None = Depends(require_any_permission(PERM_ONTOLOGY_READ)),
 ):
     rows = (
-        await db.execute(select(ExternalService).order_by(ExternalService.api_name))
+        await db.execute(
+            select(
+                DomainContext,
+                func.count(DomainService.id).label("service_count"),
+            )
+            .outerjoin(DomainService, DomainService.context_id == DomainContext.id)
+            .group_by(DomainContext.id)
+            .order_by(DomainContext.display_name)
+        )
+    ).all()
+    return [
+        DomainContextResponse(
+            id=context.id,
+            api_name=context.api_name,
+            display_name=context.display_name,
+            description=context.description,
+            service_count=int(service_count),
+        )
+        for context, service_count in rows
+    ]
+
+
+@router.post("/contexts", response_model=DomainContextResponse, status_code=201)
+async def create_domain_context(
+    body: DomainContextCreate,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_any_permission(PERM_ONTOLOGY_WRITE)),
+):
+    validate_api_name(body.api_name)
+    if (
+        await db.execute(select(DomainContext).where(DomainContext.api_name == body.api_name))
+    ).scalar_one_or_none():
+        raise HTTPException(status_code=400, detail=f"api_name {body.api_name!r} is already registered")
+    payload = request.state.openkms_jwt_payload
+    context = DomainContext(
+        id=str(uuid.uuid4()),
+        api_name=body.api_name,
+        display_name=body.display_name.strip(),
+        description=(body.description or "").strip() or None,
+        created_by=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
+        created_by_name=str(payload.get("preferred_username") or payload.get("name") or "")[:256] or None,
+    )
+    db.add(context)
+    await db.commit()
+    await db.refresh(context)
+    return DomainContextResponse(
+        id=context.id,
+        api_name=context.api_name,
+        display_name=context.display_name,
+        description=context.description,
+        service_count=0,
+    )
+
+
+@router.patch("/contexts/{context_id}", response_model=DomainContextResponse)
+async def update_domain_context(
+    context_id: str,
+    body: DomainContextUpdate,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_any_permission(PERM_ONTOLOGY_WRITE)),
+):
+    context = await db.get(DomainContext, context_id)
+    if not context:
+        raise HTTPException(status_code=404, detail="Domain context not found")
+    if body.display_name is not None:
+        context.display_name = body.display_name.strip()
+    if body.description is not None:
+        context.description = body.description.strip() or None
+    await db.commit()
+    count = (
+        await db.execute(
+            select(func.count(DomainService.id)).where(DomainService.context_id == context.id)
+        )
+    ).scalar_one()
+    return DomainContextResponse(
+        id=context.id,
+        api_name=context.api_name,
+        display_name=context.display_name,
+        description=context.description,
+        service_count=int(count),
+    )
+
+
+@router.get("", response_model=list[DomainServiceResponse])
+async def list_domain_services(
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_any_permission(PERM_ONTOLOGY_READ)),
+):
+    rows = (
+        await db.execute(select(DomainService).order_by(DomainService.api_name))
     ).scalars().all()
     references = await _function_references(db)
-    return [_to_response(r, references.get(r.api_name)) for r in rows]
+    action_references = await _action_references(db)
+    return [
+        await _to_response(
+            db,
+            row,
+            [*(references.get(row.api_name) or []), *(action_references.get(row.id) or [])],
+        )
+        for row in rows
+    ]
 
 
 @router.get("/k8s-clusters", response_model=list[K8sClusterOption])
@@ -386,16 +535,16 @@ async def list_cluster_options(
     ]
 
 
-@router.post("", response_model=ExternalServiceResponse, status_code=201)
-async def create_external_service(
-    body: ExternalServiceCreate,
+@router.post("", response_model=DomainServiceResponse, status_code=201)
+async def create_domain_service(
+    body: DomainServiceCreate,
     request: Request,
     db: AsyncSession = Depends(get_db),
     _: None = Depends(require_any_permission(PERM_ONTOLOGY_WRITE)),
 ):
     validate_api_name(body.api_name)
     existing = await db.execute(
-        select(ExternalService).where(ExternalService.api_name == body.api_name)
+        select(DomainService).where(DomainService.api_name == body.api_name)
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
@@ -409,11 +558,19 @@ async def create_external_service(
     p = request.state.openkms_jwt_payload
     sub = p.get("sub")
     uname = p.get("preferred_username") or p.get("name")
-    service = ExternalService(
+    context = await db.get(DomainContext, body.context_id) if body.context_id else (
+        await db.execute(
+            select(DomainContext).where(DomainContext.api_name == "unassigned")
+        )
+    ).scalar_one_or_none()
+    if not context:
+        raise HTTPException(status_code=400, detail="Unknown domain context")
+    service = DomainService(
         id=str(uuid.uuid4()),
         api_name=body.api_name,
         display_name=body.display_name.strip(),
         description=(body.description or "").strip() or None,
+        context_id=context.id,
         auth_kind=body.auth_kind,
         auth_header_name=auth_header_name,
         secret_encrypted=encrypt(body.secret.strip()) if (body.secret or "").strip() else None,
@@ -426,13 +583,13 @@ async def create_external_service(
     db.add(service)
     await db.commit()
     await db.refresh(service)
-    return _to_response(service)
+    return await _to_response(db, service)
 
 
-@router.patch("/{service_id}", response_model=ExternalServiceResponse)
-async def update_external_service(
+@router.patch("/{service_id}", response_model=DomainServiceResponse)
+async def update_domain_service(
     service_id: str,
-    body: ExternalServiceUpdate,
+    body: DomainServiceUpdate,
     db: AsyncSession = Depends(get_db),
     _: None = Depends(require_any_permission(PERM_ONTOLOGY_WRITE)),
 ):
@@ -441,6 +598,10 @@ async def update_external_service(
         service.display_name = body.display_name.strip()
     if body.description is not None:
         service.description = body.description.strip() or None
+    if body.context_id is not None:
+        if not await db.get(DomainContext, body.context_id):
+            raise HTTPException(status_code=400, detail="Unknown domain context")
+        service.context_id = body.context_id
 
     target_fields = {
         "kind",
@@ -487,20 +648,21 @@ async def update_external_service(
         service.timeout_seconds = _validate_timeout(body.timeout_seconds)
     await db.commit()
     await db.refresh(service)
-    return _to_response(service)
+    return await _to_response(db, service)
 
 
 @router.delete("/{service_id}", status_code=204)
-async def delete_external_service(
+async def delete_domain_service(
     service_id: str,
     db: AsyncSession = Depends(get_db),
     _: None = Depends(require_any_permission(PERM_ONTOLOGY_WRITE)),
 ):
     service = await _get_service(db, service_id)
     await db.delete(service)
+    await db.commit()
 
 
-@router.post("/by-api-name/{api_name}/resolve", response_model=ExternalServiceResolveResponse)
+@router.post("/by-api-name/{api_name}/resolve", response_model=DomainServiceResolveResponse)
 async def resolve_external_service(
     api_name: str,
     db: AsyncSession = Depends(get_db),
@@ -512,7 +674,7 @@ async def resolve_external_service(
     Service's DNS exists inside the cluster and the sandbox has no route to it.
     """
     service = await _get_service_by_name(db, api_name)
-    return ExternalServiceResolveResponse(
+    return DomainServiceResolveResponse(
         api_name=service.api_name,
         kind=service.kind,
         transport="direct" if service.kind == "http" else "backend",
@@ -530,10 +692,10 @@ async def resolve_external_service(
     )
 
 
-@router.post("/by-api-name/{api_name}/call", response_model=ExternalServiceCallResponse)
+@router.post("/by-api-name/{api_name}/call", response_model=DomainServiceCallResponse)
 async def call_external_service(
     api_name: str,
-    body: ExternalServiceCallRequest,
+    body: DomainServiceCallRequest,
     request: Request,
     db: AsyncSession = Depends(get_db),
     _: None = Depends(require_any_permission(PERM_ONTOLOGY_READ)),
@@ -599,4 +761,4 @@ async def call_external_service(
         parsed = json.loads(payload) if payload else None
     except json.JSONDecodeError:
         parsed = {"text": payload.decode("utf-8", errors="replace")[:4000]}
-    return ExternalServiceCallResponse(status=status, body=parsed)
+    return DomainServiceCallResponse(status=status, body=parsed)

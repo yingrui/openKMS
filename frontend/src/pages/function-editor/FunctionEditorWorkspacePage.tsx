@@ -123,7 +123,7 @@ export function FunctionEditorWorkspacePage() {
         <div className="function-editor-workspace__actions">
           {isLogic ? null : (
             <Link
-              to="/external-services"
+              to="/domain-services"
               className="btn btn-secondary btn-sm"
               title={t('editor.external.pageSubtitle')}
             >

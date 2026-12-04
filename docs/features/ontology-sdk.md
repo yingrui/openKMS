@@ -42,7 +42,7 @@ print(client("helloGreeting").execute_function({"name": "openKMS"}))
 
 Use a personal API key (`Authorization: Bearer`). The Client talks to existing REST endpoints (`/api/object-types/…`, `/api/ontology/functions/by-api-name/…/execute`).
 
-## External services
+## Domain services
 
 ```python
 @function()
@@ -50,7 +50,7 @@ def execute(input: dict, client) -> dict:
     return client.external("turtle").post("/api/jobs", {"type": "simulation", "portfolio": input.get("portfolio")})
 ```
 
-`client.external(name)` resolves a service registered in the **External services** app (`/external-services`) and returns a
+`client.external(name)` resolves a Domain Service registered in the **Domain services** app (`/domain-services`) and returns a
 small HTTP client: `get/post/put/patch/delete`. Absolute URLs are refused and the path must match a
 registered prefix — the registry decides where a Function may reach. The credential never appears in the
 source.

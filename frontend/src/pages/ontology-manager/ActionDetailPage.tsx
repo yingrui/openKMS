@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { fetchObjectTypes, type ObjectTypeResponse } from '../../data/ontologyApi';
-import { fetchExternalServices, type ExternalServiceResponse } from '../../data/externalServicesApi';
+import { fetchDomainServices, type DomainServiceResponse } from '../../data/externalServicesApi';
 import {
   fetchOntologyActionLogs,
   fetchOntologyActionType,
@@ -73,10 +73,10 @@ function allPropertyNames(ot: ObjectTypeResponse | null): string[] {
 }
 
 /** The services a webhook can point at: registered external services (no secrets in this list). */
-function useExternalServicesForWebhook(): { services: ExternalServiceResponse[] } {
-  const [services, setServices] = useState<ExternalServiceResponse[]>([]);
+function useDomainServicesForWebhook(): { services: DomainServiceResponse[] } {
+  const [services, setServices] = useState<DomainServiceResponse[]>([]);
   useEffect(() => {
-    fetchExternalServices()
+    fetchDomainServices()
       .then(setServices)
       .catch(() => setServices([]));
   }, []);
@@ -384,7 +384,7 @@ export function ActionWebhookTab() {
     saving,
     onSave,
   } = useActionDetail();
-  const { services } = useExternalServicesForWebhook();
+  const { services } = useDomainServicesForWebhook();
   const last = action.last_webhook;
 
   return (
@@ -443,7 +443,7 @@ export function ActionWebhookTab() {
                   </option>
                 ))}
               </select>
-              <Link to="/external-services" className="btn btn-secondary btn-sm">
+              <Link to="/domain-services" className="btn btn-secondary btn-sm">
                 {t('actions.webhookManageServices')}
               </Link>
             </div>

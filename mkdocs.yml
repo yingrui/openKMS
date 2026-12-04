@@ -189,6 +189,7 @@ nav:
       - Ontology — objects, links, datasets: features/ontology.md
       - Datasets — file datasets and versions: features/datasets-files.md
       - Ontology Functions: features/ontology-functions.md
+      - Domain services: features/domain-services.md
       - Chamber: features/app-builder.md
       - Ontology Function Client: features/ontology-sdk.md
       - Object Explorer: features/object-explorer.md

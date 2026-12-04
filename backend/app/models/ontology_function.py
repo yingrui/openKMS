@@ -119,7 +119,7 @@ class OntologyActionType(Base):
     #: After a successful run the platform posts a standard envelope to this service + path.
     #: Registered on the Action, not written into a Function: the destination is visible here.
     webhook_service_id: Mapped[str | None] = mapped_column(
-        String(64), ForeignKey("external_services.id", ondelete="SET NULL"), nullable=True, index=True
+        String(64), ForeignKey("domain_services.id", ondelete="SET NULL"), nullable=True, index=True
     )
     webhook_path: Mapped[str | None] = mapped_column(String(512), nullable=True)
     #: The receiver's verb: a removal is `DELETE /things/{id}`, not a POST that happens to work.

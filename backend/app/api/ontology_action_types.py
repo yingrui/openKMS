@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.auth import holds_permission, require_any_permission, require_auth
 from app.api.ontology.deps import jwt_user_from_request, require_caller_token, validate_api_name
 from app.database import get_db
-from app.models.external_service import ExternalService
+from app.models.external_service import DomainService
 from app.models.link_type import LinkType
 from app.models.object_type import ObjectType
 from app.models.ontology_function import OntologyActionLog, OntologyActionType
@@ -153,7 +153,7 @@ def _caller_name(request: Request) -> str | None:
 async def _webhook_service_name(db: AsyncSession, service_id: str | None) -> str | None:
     if not service_id:
         return None
-    service = await db.get(ExternalService, service_id)
+    service = await db.get(DomainService, service_id)
     return service.api_name if service else None
 
 
@@ -165,7 +165,7 @@ async def _validate_webhook(
         return
     if not service_id:
         raise HTTPException(status_code=400, detail="webhook_path needs webhook_service_id")
-    service = await db.get(ExternalService, service_id)
+    service = await db.get(DomainService, service_id)
     if not service:
         raise HTTPException(status_code=400, detail="Unknown webhook service")
     if not path:

@@ -501,19 +501,19 @@ def test_audit_list_narrows_by_what_changed(mock_api):
 
 def test_external_services_list_returns_services(mock_api):
     recorded, responses = mock_api
-    responses[("GET", "/api/ontology/external-services")] = (
+    responses[("GET", "/api/ontology/domain-services")] = (
         200,
         [{"id": "es1", "api_name": "turtle", "has_secret": True, "allowed_paths": ["/api/jobs"]}],
     )
     from openkms.commands.external_services import cmd_list
 
     cmd_list(argparse.Namespace())
-    assert recorded[-1].url.path == "/api/ontology/external-services"
+    assert recorded[-1].url.path == "/api/ontology/domain-services"
 
 
 def test_external_services_create_sends_allowlist_and_write_gate(mock_api):
     recorded, responses = mock_api
-    responses[("POST", "/api/ontology/external-services")] = (201, {"id": "es1", "api_name": "turtle"})
+    responses[("POST", "/api/ontology/domain-services")] = (201, {"id": "es1", "api_name": "turtle"})
     from openkms.commands.external_services import cmd_create
 
     cmd_create(
@@ -545,7 +545,7 @@ def test_external_services_create_sends_allowlist_and_write_gate(mock_api):
 
 def test_external_services_create_k8s_service_sends_coordinates(mock_api):
     recorded, responses = mock_api
-    responses[("POST", "/api/ontology/external-services")] = (201, {"id": "es2", "api_name": "turtle"})
+    responses[("POST", "/api/ontology/domain-services")] = (201, {"id": "es2", "api_name": "turtle"})
     from openkms.commands.external_services import cmd_create
 
     cmd_create(
@@ -594,7 +594,7 @@ def test_object_sync_needs_an_explicit_prune_flag(mock_api):
 
 def test_action_type_create_resolves_the_webhook_service_by_name(mock_api):
     recorded, responses = mock_api
-    responses[("GET", "/api/ontology/external-services")] = (
+    responses[("GET", "/api/ontology/domain-services")] = (
         200,
         [{"id": "es1", "api_name": "turtle"}],
     )

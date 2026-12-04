@@ -1,4 +1,4 @@
-"""ontology external-services — the HTTP endpoints a Function may call."""
+"""ontology domain-services — the business operations a Function may call."""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ from .._confirm import add_write_flags, confirm_or_abort
 from ..client import client
 from .._io import print_json
 
-PATH = "/api/ontology/external-services"
+PATH = "/api/ontology/domain-services"
 
 
 def _parse_json_arg(label: str, value: str) -> Any:
@@ -32,6 +32,7 @@ def cmd_create(ns: argparse.Namespace) -> None:
     body: dict[str, Any] = {
         "api_name": ns.api_name,
         "display_name": ns.display_name,
+        "context_id": getattr(ns, "context_id", "") or None,
         "kind": ns.kind,
         "auth_kind": ns.auth_kind,
         "allowed_paths": ns.allowed_paths,
@@ -56,7 +57,7 @@ def cmd_create(ns: argparse.Namespace) -> None:
         body["timeout_seconds"] = ns.timeout_seconds
 
     confirm_or_abort(
-        action=f"register external service {ns.api_name!r}",
+        action=f"register domain service {ns.api_name!r}",
         method="POST",
         path=PATH,
         body=body,
@@ -73,6 +74,7 @@ def cmd_update(ns: argparse.Namespace) -> None:
     body: dict[str, Any] = {}
     for key in (
         "display_name",
+        "context_id",
         "base_url",
         "kind",
         "cluster_id",
@@ -95,7 +97,7 @@ def cmd_update(ns: argparse.Namespace) -> None:
         sys.exit(2)
     path = f"{PATH}/{ns.id}"
     confirm_or_abort(
-        action=f"update external service {ns.id}",
+        action=f"update domain service {ns.id}",
         method="PATCH",
         path=path,
         body=body,
@@ -108,10 +110,38 @@ def cmd_update(ns: argparse.Namespace) -> None:
     print_json(r.json())
 
 
+def cmd_contexts_list(_: argparse.Namespace) -> None:
+    with client() as s:
+        r = s.get(f"{PATH}/contexts")
+    r.raise_for_status()
+    print_json(r.json())
+
+
+def cmd_contexts_create(ns: argparse.Namespace) -> None:
+    body: dict[str, Any] = {
+        "api_name": ns.api_name,
+        "display_name": ns.display_name,
+    }
+    if ns.description:
+        body["description"] = ns.description
+    confirm_or_abort(
+        action=f"create bounded context {ns.api_name!r}",
+        method="POST",
+        path=f"{PATH}/contexts",
+        body=body,
+        yes=ns.yes,
+        dry_run=ns.dry_run,
+    )
+    with client() as s:
+        r = s.post(f"{PATH}/contexts", json=body)
+    r.raise_for_status()
+    print_json(r.json())
+
+
 def cmd_delete(ns: argparse.Namespace) -> None:
     path = f"{PATH}/{ns.id}"
     confirm_or_abort(
-        action=f"delete external service {ns.id}",
+        action=f"delete domain service {ns.id}",
         method="DELETE",
         path=path,
         body=None,
@@ -125,7 +155,7 @@ def cmd_delete(ns: argparse.Namespace) -> None:
 
 
 def add_subparser(sub) -> None:
-    p = sub.add_parser("external-services", help="External HTTP services a Function may call")
+    p = sub.add_parser("domain-services", help="Domain Services a Function may call")
     sp = p.add_subparsers(dest="ext_cmd", required=True)
 
     sp.add_parser("list", help="List registered services (secrets are never returned)").set_defaults(
@@ -135,6 +165,7 @@ def add_subparser(sub) -> None:
     cr = sp.add_parser("create", help="Register a service")
     cr.add_argument("--api-name", required=True, help='name the Function uses: client.external("NAME")')
     cr.add_argument("--display-name", required=True)
+    cr.add_argument("--context-id", default="", help="bounded context id; defaults to unassigned")
     cr.add_argument("--kind", default="http", choices=("http", "k8s_service"))
     cr.add_argument("--base-url", default="", help="http only: origin, e.g. http://backend:8200")
     cr.add_argument("--cluster-id", default="", help="k8s_service only")
@@ -161,6 +192,7 @@ def add_subparser(sub) -> None:
     up = sp.add_parser("update", help="Update a service (omit --secret to keep it)")
     up.add_argument("--id", required=True)
     up.add_argument("--display-name", default=None)
+    up.add_argument("--context-id", default=None)
     up.add_argument("--base-url", default=None)
     up.add_argument("--kind", default=None, choices=("http", "k8s_service"))
     up.add_argument("--cluster-id", default=None)
@@ -180,3 +212,13 @@ def add_subparser(sub) -> None:
     dl.add_argument("--id", required=True)
     add_write_flags(dl)
     dl.set_defaults(fn=cmd_delete)
+
+    contexts = sp.add_parser("contexts", help="Bounded contexts that group Domain Services")
+    contexts_sp = contexts.add_subparsers(dest="context_cmd", required=True)
+    contexts_sp.add_parser("list", help="List bounded contexts").set_defaults(fn=cmd_contexts_list)
+    context_create = contexts_sp.add_parser("create", help="Create a bounded context")
+    context_create.add_argument("--api-name", required=True)
+    context_create.add_argument("--display-name", required=True)
+    context_create.add_argument("--description", default="")
+    add_write_flags(context_create)
+    context_create.set_defaults(fn=cmd_contexts_create)

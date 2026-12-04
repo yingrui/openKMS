@@ -52,7 +52,7 @@ class Client:
     def resolve_external_service(self, api_name: str) -> dict:
         data = self._request(
             "POST",
-            f"/api/ontology/external-services/by-api-name/{urllib.parse.quote(api_name, safe='')}/resolve",
+            f"/api/ontology/domain-services/by-api-name/{urllib.parse.quote(api_name, safe='')}/resolve",
         )
         if not isinstance(data, dict):
             raise OntologyApiError(f"Invalid external service resolution for {api_name!r}")

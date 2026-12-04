@@ -9,13 +9,13 @@ Author and run **Python Ontology Functions** — Palantir-style logic on top of 
 | App | Route | Role |
 |-----|-------|------|
 | **Ontology Manager** | `/ontology-manager/functions` | Registry (the same Functions), optional primary object type, Usage (bound action types), Observability |
-| **External services** | `/external-services` | The endpoints the ontology may call — a Function's `client.external(…)` **and** an Action's webhook share one registry: kind, target, credential, allowed paths, timeout, who uses it |
-| **Function Editor** | `/function-editor` | Create (optional primary object type), edit, validate, Live Preview. The workspace links to the **External services** app, so an author can register one without leaving the flow |
+| **Domain services** | `/domain-services` | The business operations the ontology may call — a Function's `client.external(…)` **and** an Action's webhook share one governed deployment: bounded context, target, credential, allowed paths, timeout, who uses it |
+| **Function Editor** | `/function-editor` | Create (optional primary object type), edit, validate, Live Preview. The workspace links to the **Domain services** app, so an author can register one without leaving the flow |
 | **Object Explorer** | — | Instance browse; Action triggers |
 
 Legacy `/ontology/*` redirects to `/ontology-manager/*`. Optional `object_type_id` on a Function is an affiliation for Groups related resources and Overview Graph — execution still may call any type via `Client`.
 
-**Manager → Functions → Overview** shows **External services**: the names its source calls with `client.external(…)`, scanned from the published and latest versions, each linking to the registry. A name that is not registered is marked `(!)` — that Function will fail on that line at run time.
+**Manager → Functions → Overview** shows **Domain services**: the names its source calls with `client.external(…)`, scanned from the published and latest versions, each linking to the registry. A name that is not registered is marked `(!)` — that Function will fail on that line at run time.
 
 ## Authoring with SDK
 
@@ -40,7 +40,7 @@ Backend logic: `function_service.py`, `execution_service.py`, `ontology_io_schem
 
 ## Action webhooks (telling the app behind the data)
 
-An Action changes objects and links; the application that owns those rows needs to hear about it. Registering the destination **on the Action** — an external service + path — makes that a platform behaviour instead of a bespoke Function, and keeps the URL out of source:
+An Action changes objects and links; the application that owns those rows needs to hear about it. Registering the destination **on the Action** — a Domain Service + path — makes that a platform behaviour instead of a bespoke Function, and keeps the URL out of source:
 
 ```json
 POST <service base><path>
@@ -78,10 +78,10 @@ The webhook is **not** a Function: no `client.external(...)` in source, no per-i
 
 **Whether the app adopts that id is the app's decision.** A dataset-backed type requires only its key columns; a surrogate `id` is just another property a caller may pass or leave for the app to generate. An app may store `object.id`, ignore it, or keep its own primary key — the ontology identifies the object by its key either way. (If an app both ignores it *and* ends up with a different row identity, the next prune removes the ontology's copy — that is the "table wins" rule.)
 
-## External services (calling another system)
+## Domain services (calling an enterprise operation)
 
 A Function's only vocabulary was the openKMS API, so anything that needed another system had to be wired
-outside the ontology. **External services** (`/external-services`) registers the endpoint — one registry for both consumers, a Function's `client.external(…)` and an Action's webhook — and gives the author a name:
+outside the ontology. **Domain services** (`/domain-services`) registers the business operation and its deployment — one registry for both consumers, a Function's `client.external(…)` and an Action's webhook — and gives the author a stable domain name:
 
 ```python
 @function()
@@ -93,6 +93,7 @@ def execute(input: dict, client) -> dict:
 | Field | Meaning |
 |-------|---------|
 | `api_name` | what the source writes (`client.external("turtle")`); fixed at creation |
+| `context_id` | the bounded context that owns the business operation |
 | `kind` | `http` — the sandbox calls the URL itself. `k8s_service` — the **backend** calls the Service through that cluster's kubeconfig, because the Service's DNS only resolves inside the cluster |
 | `base_url` | `http` only: origin (`http://backend:8200`) — the Function supplies the path. A cluster DNS name (`*.svc.cluster.local`) is refused here with a pointer to `k8s_service`, because the sandbox cannot resolve it |
 | `cluster_id` / `namespace` / `service` / `port` / `base_path` | `k8s_service` only: the coordinates (and an optional mount prefix) the backend dials |
@@ -148,7 +149,7 @@ see `tmp/plan/function-logic.md` and [Palantir's LLM functions](../research/pala
 | POST | `/api/ontology/functions/by-api-name/{apiName}/execute` | Run published by api name |
 | GET | `/api/ontology/functions/{id}/executions` | Observability, including the per-node `trace` of a Logic run |
 
-External services: `/api/ontology/external-services` (CRUD + `POST …/by-api-name/{api_name}/resolve`).
+Domain services: `/api/ontology/domain-services` (bounded contexts, CRUD + `POST …/by-api-name/{api_name}/resolve`).
 Groups: `/api/ontology/groups` (related resources: `GET /api/ontology/groups/{id}/related`). Action types: `/api/ontology/action-types` (honor optional pinned `function_version`). **Built-in** rules `object_create` / `object_modify` / `object_delete` apply edits directly (no Function). **Function** rule type runs the bound Function, audits, and **applies `output.edits` `create` / `modify` / `delete` ops** onto resolvable object instances (`applied.created_ids` / `modified_ids` / `deleted_ids`). Dataset/Neo4j synthetic `object_id` remains deferred ([alignment](../research/ontology_manager_alignment.md#product-decision-action-write-back-b1)). Object list supports `prop.<name>=` equality; link list supports `source_object_id`. Domain object types and Function source remain tenant content, not platform seeds.
 
 ## Logic functions (flow, not source)
@@ -190,7 +191,7 @@ batch with the same builder the built-in action path uses. The flow's output the
 applied only when an Action calls the function — the same invariant code functions have, now true in the flow shape too.
 A dry run shows the batch and writes nothing. **Function-backed actions work, with one boundary.** For a `rule_type='function'` action the flow runs the bound
 function (code → ofs, logic → the flow executor, with the same depth/cycle guard) and takes the ontology edits it
-returns. An action whose function writes through an **external service** instead — calling out to another system rather
+returns. An action whose function writes through a **Domain Service** instead — calling out to another system rather
 than returning edits — is refused with a message that says so: a preview must not perform that write, and a flow's
 output is edits, not outward calls. Those actions stay callable as Actions, just not as flow nodes.
 

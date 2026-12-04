@@ -112,8 +112,8 @@
   "dataInsights": "Data Insights",
   "appTaglineDataInsights": "Saved analyses of your data",
   "auditLog": "Audit log",
-  "externalServices": "External services",
-  "appTaglineExternalServices": "Endpoints the ontology may call: Functions, and Action webhooks",
+  "domainServices": "Domain services",
+  "appTaglineDomainServices": "Business operations the ontology can call, with their deployments",
   "ontologyRules": "Rules",
   "exploreHome": "Explorations",
   "logicFunctions": "Logic functions"

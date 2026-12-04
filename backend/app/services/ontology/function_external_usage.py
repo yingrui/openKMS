@@ -15,7 +15,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.external_service import ExternalService
+from app.models.external_service import DomainService
 from app.models.ontology_function import OntologyFunction, OntologyFunctionVersion
 
 EXTERNAL_CALLS_RE = re.compile(r"external\(\s*['\"]([A-Za-z][A-Za-z0-9_]*)['\"]")
@@ -75,6 +75,6 @@ async def function_external_service_status(
     if not names:
         return []
     registered = set(
-        (await db.execute(select(ExternalService.api_name))).scalars().all()
+        (await db.execute(select(DomainService.api_name))).scalars().all()
     )
     return [(name, name in registered) for name in names]

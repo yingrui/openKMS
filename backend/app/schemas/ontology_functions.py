@@ -49,7 +49,7 @@ class OntologyFunctionSchemaRelations(BaseModel):
 
 class OntologyFunctionExternalService(BaseModel):
     api_name: str
-    #: False when the source calls a name that is not in the external-services registry.
+    #: False when the source calls a name that is not in the Domain Services registry.
     registered: bool = True
 
 

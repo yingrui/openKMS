@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Dialog, FormField } from '../../styles/design-system';
 import {
-  createExternalService,
+  createDomainService,
+  fetchDomainContexts,
   fetchClusterOptions,
-  updateExternalService,
-  type ExternalServiceResponse,
+  updateDomainService,
+  type DomainContextResponse,
+  type DomainServiceResponse,
   type K8sClusterOption,
 } from '../../data/externalServicesApi';
 
@@ -14,14 +16,15 @@ type Draft = {
   api_name: string;
   display_name: string;
   description: string;
-  kind: ExternalServiceResponse['kind'];
+  context_id: string;
+  kind: DomainServiceResponse['kind'];
   base_url: string;
   cluster_id: string;
   namespace: string;
   service: string;
   port: string;
   base_path: string;
-  auth_kind: ExternalServiceResponse['auth_kind'];
+  auth_kind: DomainServiceResponse['auth_kind'];
   auth_header_name: string;
   secret: string;
   allowed_paths: string;
@@ -32,6 +35,7 @@ const EMPTY: Draft = {
   api_name: '',
   display_name: '',
   description: '',
+  context_id: '',
   kind: 'http',
   base_url: '',
   cluster_id: '',
@@ -46,11 +50,12 @@ const EMPTY: Draft = {
   timeout_seconds: '10',
 };
 
-function toDraft(service: ExternalServiceResponse): Draft {
+function toDraft(service: DomainServiceResponse): Draft {
   return {
     api_name: service.api_name,
     display_name: service.display_name,
     description: service.description || '',
+    context_id: service.context_id,
     kind: service.kind,
     base_url: service.base_url || '',
     cluster_id: service.cluster_id || '',
@@ -75,7 +80,7 @@ function pathsFrom(text: string): string[] {
 }
 
 /**
- * Create or edit one external service.
+ * Create or edit one Domain Service.
  *
  * The kind decides where the service lives, and that decides who sends the request: a URL is called
  * by the function sandbox; a cluster Service is called by openKMS through that cluster's kubeconfig,
@@ -88,21 +93,31 @@ export function ExternalServiceFormDialog({
   onSaved,
 }: {
   open: boolean;
-  service: ExternalServiceResponse | null;
+  service: DomainServiceResponse | null;
   onClose: () => void;
   onSaved: () => void | Promise<void>;
 }) {
   const { t } = useTranslation('ontology');
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [clusters, setClusters] = useState<K8sClusterOption[]>([]);
+  const [contexts, setContexts] = useState<DomainContextResponse[]>([]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setDraft(service ? toDraft(service) : EMPTY);
-    fetchClusterOptions()
-      .then(setClusters)
-      .catch(() => setClusters([]));
+    Promise.all([fetchClusterOptions(), fetchDomainContexts()])
+      .then(([clusterRows, contextRows]) => {
+        setClusters(clusterRows);
+        setContexts(contextRows);
+        if (!service && !draft.context_id && contextRows.length > 0) {
+          setDraft((current) => ({ ...current, context_id: contextRows[0].id }));
+        }
+      })
+      .catch(() => {
+        setClusters([]);
+        setContexts([]);
+      });
   }, [open, service]);
 
   const targetReady =
@@ -114,6 +129,7 @@ export function ExternalServiceFormDialog({
         Number(draft.port) > 0;
   const canSave =
     draft.display_name.trim().length > 0 &&
+    draft.context_id.trim().length > 0 &&
     targetReady &&
     pathsFrom(draft.allowed_paths).length > 0 &&
     (service !== null || /^[a-zA-Z][a-zA-Z0-9_]*$/.test(draft.api_name.trim())) &&
@@ -142,9 +158,10 @@ export function ExternalServiceFormDialog({
     };
     try {
       if (service) {
-        await updateExternalService(service.id, {
+        await updateDomainService(service.id, {
           display_name: draft.display_name.trim(),
           description: draft.description.trim(),
+          context_id: draft.context_id,
           kind: draft.kind,
           ...target,
           base_path: draft.base_path.trim(),
@@ -154,10 +171,11 @@ export function ExternalServiceFormDialog({
         });
         toast.success(t('editor.external.saved'));
       } else {
-        await createExternalService({
+        await createDomainService({
           api_name: draft.api_name.trim(),
           display_name: draft.display_name.trim(),
           description: draft.description.trim() || undefined,
+          context_id: draft.context_id,
           kind: draft.kind,
           ...target,
           base_path: draft.base_path.trim(),
@@ -222,6 +240,20 @@ export function ExternalServiceFormDialog({
             value={draft.display_name}
             onChange={(e) => setDraft({ ...draft, display_name: e.target.value })}
           />
+        </FormField>
+        <FormField label={t('editor.external.context')}>
+          <select
+            className="ds-control"
+            value={draft.context_id}
+            onChange={(e) => setDraft({ ...draft, context_id: e.target.value })}
+          >
+            <option value="">{t('editor.external.contextNone')}</option>
+            {contexts.map((context) => (
+              <option key={context.id} value={context.id}>
+                {context.display_name}
+              </option>
+            ))}
+          </select>
         </FormField>
         <FormField label={t('editor.external.kind')} hint={t('editor.external.kindHint')}>
           <select

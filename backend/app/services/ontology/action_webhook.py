@@ -34,7 +34,7 @@ from urllib.parse import quote
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.external_service import ExternalService
+from app.models.external_service import DomainService
 from app.models.kubernetes_cluster import KubernetesCluster
 from app.models.ontology_function import OntologyActionType
 from app.services.platform.boundaries import boundary
@@ -161,7 +161,7 @@ async def deliver(
     """
     if not action.webhook_service_id or not action.webhook_path:
         return None
-    service = await db.get(ExternalService, action.webhook_service_id)
+    service = await db.get(DomainService, action.webhook_service_id)
     if not service:
         return {"ok": False, "error": "the registered webhook service no longer exists"}
     mode = getattr(action, "webhook_body", BODY_ENVELOPE) or BODY_ENVELOPE

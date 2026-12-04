@@ -71,8 +71,8 @@ const functionEditorActive = (pathname: string) =>
   pathname === '/function-editor' || pathname.startsWith('/function-editor/');
 
 const externalServicesActive = (pathname: string) =>
-  pathname === '/external-services' ||
-  pathname.startsWith('/external-services/') ||
+  pathname === '/domain-services' ||
+  pathname.startsWith('/domain-services/') ||
   pathname.startsWith('/ontology-manager/external-services');
 
 /**
@@ -279,19 +279,19 @@ export const APP_MODULES: AppModule[] = [
     isActive: functionEditorActive,
   },
   {
-    id: 'external-services',
+    id: 'domain-services',
     kind: 'suite_app',
     layer: 'ontology',
     order: 83,
-    homePath: '/external-services',
+    homePath: '/domain-services',
     icon: Plug,
-    labelKey: 'externalServices',
-    taglineKey: 'appTaglineExternalServices',
+    labelKey: 'domainServices',
+    taglineKey: 'appTaglineDomainServices',
     showInLauncher: true,
     showInMainSidebar: true,
     showInConsoleNav: false,
     // The old homes: Function Editor first, then the Manager rail.
-    accessPaths: ['/function-editor/external-services', '/ontology-manager/external-services'],
+    accessPaths: ['/function-editor/external-services', '/ontology-manager/external-services', '/domain-services'],
     isActive: externalServicesActive,
   },
   {

@@ -229,7 +229,7 @@ const FunctionEditorListPage = lazy(() =>
 const FunctionEditorWorkspacePage = lazy(() =>
   import('./pages/function-editor/FunctionEditorWorkspacePage').then((m) => ({ default: m.FunctionEditorWorkspacePage })),
 );
-const ExternalServicesPage = lazy(() =>
+const DomainServicesPage = lazy(() =>
   import('./pages/ontology-manager/ExternalServicesPage').then((m) => ({ default: m.ExternalServicesPage })),
 );
 const ChamberGalleryPage = lazy(() =>
@@ -597,14 +597,15 @@ function App() {
             />
             <Route path="explore" element={<ObjectExplorer />} />
           </Route>
-          <Route path="ontology-manager/external-services" element={<Navigate to="/external-services" replace />} />
-          <Route path="function-editor/external-services" element={<Navigate to="/external-services" replace />} />
-          <Route path="external-services" element={<ExternalServicesPage />} />
+          <Route path="ontology-manager/external-services" element={<Navigate to="/domain-services" replace />} />
+          <Route path="function-editor/external-services" element={<Navigate to="/domain-services" replace />} />
+          <Route path="external-services" element={<Navigate to="/domain-services" replace />} />
+          <Route path="domain-services" element={<DomainServicesPage />} />
           <Route path="function-editor" element={<Outlet />}>
             <Route index element={<FunctionEditorListPage />} />
             <Route path="logic" element={<FunctionEditorListPage />} />
             <Route path="new" element={<FunctionEditorWorkspacePage />} />
-            <Route path="external-services" element={<Navigate to="/external-services" replace />} />
+            <Route path="external-services" element={<Navigate to="/domain-services" replace />} />
             <Route path=":functionId" element={<FunctionEditorWorkspacePage />} />
           </Route>
           <Route path="app-builder" element={<Navigate to="/chamber" replace />} />

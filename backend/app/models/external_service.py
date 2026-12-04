@@ -1,4 +1,4 @@
-"""A named external HTTP endpoint an Ontology Function may call.
+"""A named Domain Service an Ontology Function may call.
 
 Functions run in a sandbox whose only vocabulary used to be the openKMS API itself, so anything
 that needed another system (a backtester, a pricing service) had to be wired outside the ontology.
@@ -26,13 +26,16 @@ AUTH_KINDS = ("none", "bearer", "header", "hmac")
 SERVICE_KINDS = ("http", "k8s_service")
 
 
-class ExternalService(Base):
-    __tablename__ = "external_services"
+class DomainService(Base):
+    __tablename__ = "domain_services"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     api_name: Mapped[str] = mapped_column(String(128), nullable=False, unique=True, index=True)
     display_name: Mapped[str] = mapped_column(String(256), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    context_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("domain_contexts.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
     kind: Mapped[str] = mapped_column(
         String(16), nullable=False, default="http", server_default="http"
     )

@@ -113,7 +113,7 @@ class ExternalService:
         """Ask the openKMS backend to make the call (cluster Service: no route from the sandbox)."""
         payload = self._client._request(  # noqa: SLF001 - the registry client is the only caller
             "POST",
-            f"/api/ontology/external-services/by-api-name/"
+            f"/api/ontology/domain-services/by-api-name/"
             f"{urllib.parse.quote(self.api_name, safe='')}/call",
             body={
                 "method": method.upper(),
