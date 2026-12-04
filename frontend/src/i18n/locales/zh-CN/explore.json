@@ -315,7 +315,12 @@
     "objectHitsSearching": "正在搜索对象…",
     "objectHitVia": "命中字段：{{field}}",
     "objectHitsAllCapped": "前 {{count}} 个",
-    "startFromType": "从对象类型新建"
+    "startFromType": "从对象类型新建",
+    "savedCharts": "{{count}} 张图",
+    "savedColumns": "{{count}} 列",
+    "savedConditions": "{{count}} 个条件",
+    "savedUpdated": "更新于 {{time}}",
+    "savedOwner": "{{name}} 保存"
   },
   "links": {
     "title": "关联",
@@ -386,9 +391,6 @@
     "layoutReset": "已恢复为内置布局",
     "layoutFailed": "保存布局失败",
     "layoutTitle": "布局",
-    "pivot": "沿关系跳到",
-    "pivotVia": "经 {{name}}",
-    "pivotNeedsPlainSet": "当前集合已经跨过关系，暂不支持再跳",
     "layoutAvailable": "选择布局",
     "layoutUseMine": "我的布局",
     "layoutUseGlobal": "全局布局",
@@ -557,7 +559,10 @@
     "linkCopied": "已复制链接",
     "saveAsCopy": "另存为新探索",
     "copySuffix": "副本",
-    "linkCopyFailed": "复制链接失败"
+    "linkCopyFailed": "复制链接失败",
+    "followLink": "沿关系跳到",
+    "followVia": "经 {{name}}",
+    "followNeedsPlainSet": "当前集合已经跨过关系，暂不支持再跳"
   },
   "explorerSections": {
     "explorations": "探索",

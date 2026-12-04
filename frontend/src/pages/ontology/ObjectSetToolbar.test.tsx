@@ -22,10 +22,10 @@ describe('adding a chart', () => {
       <ObjectSetToolbar
         search=""
         onSearch={() => undefined}
-        pivots={[]}
-        canPivot
-        pivotBlockedReason=""
-        onPivot={() => undefined}
+        followLinks={[]}
+        canFollow
+        followBlockedReason=""
+        onFollowLink={() => undefined}
         addable={OPTIONS}
         onAddChart={() => undefined}
         perspective="explore"

@@ -315,7 +315,12 @@
     "objectHitsSearching": "Searching objects…",
     "objectHitVia": "Matched on {{field}}",
     "objectHitsAllCapped": "First {{count}}",
-    "startFromType": "Start from an object type"
+    "startFromType": "Start from an object type",
+    "savedCharts": "{{count}} charts",
+    "savedColumns": "{{count}} columns",
+    "savedConditions": "{{count}} conditions",
+    "savedUpdated": "updated {{time}}",
+    "savedOwner": "by {{name}}"
   },
   "links": {
     "title": "Links",
@@ -386,9 +391,6 @@
     "layoutReset": "Back to the built-in layout",
     "layoutFailed": "Could not save the layout",
     "layoutTitle": "Layout",
-    "pivot": "Pivot to",
-    "pivotVia": "via {{name}}",
-    "pivotNeedsPlainSet": "This set already crosses a relationship; pivoting again is not supported yet",
     "layoutAvailable": "Choose a layout",
     "layoutUseMine": "My layout",
     "layoutUseGlobal": "Global layout",
@@ -558,7 +560,10 @@
     "linkCopied": "Link copied",
     "saveAsCopy": "Save as new",
     "copySuffix": "(copy)",
-    "linkCopyFailed": "Could not copy the link"
+    "linkCopyFailed": "Could not copy the link",
+    "followLink": "Follow link",
+    "followVia": "via {{name}}",
+    "followNeedsPlainSet": "This set already crosses a relationship; following another link is not supported yet"
   },
   "explorerSections": {
     "explorations": "Explorations",

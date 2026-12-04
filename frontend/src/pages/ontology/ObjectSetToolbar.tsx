@@ -6,7 +6,7 @@ import { ObjectSetSearch } from './ObjectSetSearch';
 import { ResourceViewToggle } from '../../styles/design-system/ResourceViewToggle';
 import type { Perspective } from './objectSetUrl';
 
-export interface PivotOption {
+export interface FollowLinkOption {
   key: string;
   label: string;
   viaName: string;
@@ -17,16 +17,16 @@ export interface PivotOption {
 /**
  * The exploration's controls: take back the last change, search the set, or change its subject through a link.
  *
- * Undo sits first because it is the one control a reader reaches for mid-thought; the pivot menu is last because
+ * Undo sits first because it is the one control a reader reaches for mid-thought; the link menu is last because
  * changing the subject is a different question, not another filter.
  */
 export function ObjectSetToolbar({
   search,
   onSearch,
-  pivots,
-  canPivot,
-  pivotBlockedReason,
-  onPivot,
+  followLinks,
+  canFollow,
+  followBlockedReason,
+  onFollowLink,
   addable,
   onAddChart,
   perspective,
@@ -34,10 +34,10 @@ export function ObjectSetToolbar({
 }: {
   search: string;
   onSearch: (next: string) => void;
-  pivots: PivotOption[];
-  canPivot: boolean;
-  pivotBlockedReason: string;
-  onPivot: (targetTypeId: string, link: string) => void;
+  followLinks: FollowLinkOption[];
+  canFollow: boolean;
+  followBlockedReason: string;
+  onFollowLink: (targetTypeId: string, link: string) => void;
   /** Properties a chart can be added for, and the handler. The action lives here, not inside the chart grid. */
   addable: { value: string; label: string }[];
   onAddChart: (prop: string) => void;
@@ -64,33 +64,33 @@ export function ObjectSetToolbar({
           results: t('objectSet.perspectiveResults'),
         }}
       />
-      {pivots.length > 0 ? (
-        <div className="object-set-pivot" ref={rootRef}>
+      {followLinks.length > 0 ? (
+        <div className="object-set-follow-link" ref={rootRef}>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
             aria-expanded={open}
-            disabled={!canPivot}
-            title={canPivot ? undefined : pivotBlockedReason}
+            disabled={!canFollow}
+            title={canFollow ? undefined : followBlockedReason}
             onClick={() => setOpen((value) => !value)}
           >
-            {t('objectSet.pivot')}
+            {t('objectSet.followLink')}
           </button>
-          {open && canPivot ? (
-            <div className="object-set-pivot__panel" role="menu">
-              {pivots.map((pivot) => (
+          {open && canFollow ? (
+            <div className="object-set-follow-link__panel" role="menu">
+              {followLinks.map((target) => (
                 <button
-                  key={pivot.key}
+                  key={target.key}
                   type="button"
                   role="menuitem"
                   onClick={() => {
                     setOpen(false);
-                    onPivot(pivot.targetTypeId, pivot.link);
+                    onFollowLink(target.targetTypeId, target.link);
                   }}
                 >
-                  <span>{pivot.label}</span>
-                  <span className="object-set-pivot__via">
-                    {t('objectSet.pivotVia', { name: pivot.viaName })}
+                  <span>{target.label}</span>
+                  <span className="object-set-follow-link__via">
+                    {t('objectSet.followVia', { name: target.viaName })}
                   </span>
                 </button>
               ))}

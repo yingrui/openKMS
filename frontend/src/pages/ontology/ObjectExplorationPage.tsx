@@ -423,8 +423,8 @@ export function ObjectExplorationPage() {
 
   const charts = useChartBoardActions({ specs, setSpecs: setChartSpecs, filters, setFilters, allSaved, saved });
 
-  /* Pivot targets: every link touching this type, pointing at the object on the other side. */
-  const pivots = useMemo(
+  /* What the link menu offers: every link touching this type, pointing at the object on the other side. */
+  const followLinks = useMemo(
     () =>
       links
         .filter(
@@ -446,10 +446,10 @@ export function ObjectExplorationPage() {
     [links, typeId]
   );
 
-  /* A pivot keeps the caller's conditions by moving them one hop out; a set that already crossed a link cannot be
+  /* Following a link keeps the caller's conditions by moving them one hop out; a set already across a link cannot be
      expressed on the other side without a second hop, so it is refused rather than widened. */
-  const canPivot = filters.every((filter) => !filter.startsWith('@'));
-  const pivotTo = (targetTypeId: string, linkName: string) => {
+  const canFollow = filters.every((filter) => !filter.startsWith('@'));
+  const followLinkTo = (targetTypeId: string, linkName: string) => {
     const params = new URLSearchParams();
     for (const filter of filters) {
       const [prop, op, ...rest] = filter.split(':');
@@ -588,10 +588,10 @@ export function ObjectExplorationPage() {
       <ExplorationControls
         search={search}
         onSearch={setSearch}
-        pivots={pivots}
-        canPivot={canPivot}
-        pivotBlockedReason={t('objectSet.pivotNeedsPlainSet')}
-        onPivot={pivotTo}
+        followLinks={followLinks}
+        canFollow={canFollow}
+        followBlockedReason={t('objectSet.followNeedsPlainSet')}
+        onFollowLink={followLinkTo}
         addable={addable}
         onAddChart={(prop) => setChartSpecs(addSpec(specs, { prop }))}
         perspective={perspective}

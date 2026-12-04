@@ -1,10 +1,11 @@
 import type { PropertyDef } from '../../data/ontologyApi';
 import { ObjectSetFilters } from './ObjectSetFilters';
-import { ObjectSetToolbar, type PivotOption } from './ObjectSetToolbar';
+import { ObjectSetToolbar, type FollowLinkOption } from './ObjectSetToolbar';
 import type { Perspective } from './objectSetUrl';
 
 /**
- * The exploration's control strip: take a change back, search, pivot, add a chart, switch view — and the conditions.
+ * The exploration's control strip: take a change back, search, follow a link, add a chart, switch view — and the
+ * conditions.
  *
  * One component because they are one strip: the toolbar acts on the set, the chips say what the set is, and a page
  * that owns an exploration should not be assembling either.
@@ -12,10 +13,10 @@ import type { Perspective } from './objectSetUrl';
 export function ExplorationControls({
   search,
   onSearch,
-  pivots,
-  canPivot,
-  pivotBlockedReason,
-  onPivot,
+  followLinks,
+  canFollow,
+  followBlockedReason,
+  onFollowLink,
   addable,
   onAddChart,
   perspective,
@@ -30,10 +31,10 @@ export function ExplorationControls({
 }: {
   search: string;
   onSearch: (next: string) => void;
-  pivots: PivotOption[];
-  canPivot: boolean;
-  pivotBlockedReason: string;
-  onPivot: (targetTypeId: string, link: string) => void;
+  followLinks: FollowLinkOption[];
+  canFollow: boolean;
+  followBlockedReason: string;
+  onFollowLink: (targetTypeId: string, link: string) => void;
   addable: { value: string; label: string }[];
   onAddChart: (prop: string) => void;
   perspective: Perspective;
@@ -51,10 +52,10 @@ export function ExplorationControls({
       <ObjectSetToolbar
         search={search}
         onSearch={onSearch}
-        pivots={pivots}
-        canPivot={canPivot}
-        pivotBlockedReason={pivotBlockedReason}
-        onPivot={onPivot}
+        followLinks={followLinks}
+        canFollow={canFollow}
+        followBlockedReason={followBlockedReason}
+        onFollowLink={onFollowLink}
         addable={addable}
         onAddChart={onAddChart}
         perspective={perspective}

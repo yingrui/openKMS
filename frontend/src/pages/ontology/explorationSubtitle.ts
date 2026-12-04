@@ -19,3 +19,32 @@ export function explorationSubtitle(
     .filter(Boolean)
     .join(' · ');
 }
+
+/**
+ * What a **saved** exploration holds, in one line: the conditions and the layout it stores, when it last changed, and
+ * who may open it. A saved exploration is more than a name, and two of them over the same type are otherwise
+ * indistinguishable in a list.
+ */
+export function savedExplorationSummary(
+  row: {
+    filters: unknown[];
+    layout: Record<string, unknown>;
+    updated_at: string | null;
+    owner_name?: string | null;
+    mine?: boolean;
+  },
+  t: (key: string, options?: Record<string, unknown>) => string
+): string {
+  const charts = Array.isArray(row.layout?.charts) ? row.layout.charts.length : 0;
+  const columns = Array.isArray(row.layout?.columns) ? row.layout.columns.length : 0;
+  const parts = [
+    t('objects.savedCharts', { count: charts }),
+    t('objects.savedColumns', { count: columns }),
+    t('objects.savedConditions', { count: row.filters.length }),
+    /* The day, not the second: this is a card, and "8:46:41 PM" pushes the useful part out of view. */
+    row.updated_at ? t('objects.savedUpdated', { time: new Date(row.updated_at).toLocaleDateString() }) : null,
+    /* Whose it is only matters when it is not mine: on my own rows the fact is the list I am looking at. */
+    !row.mine && row.owner_name ? t('objects.savedOwner', { name: row.owner_name }) : null,
+  ];
+  return parts.filter(Boolean).join(' · ');
+}

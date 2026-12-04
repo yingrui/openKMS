@@ -24,7 +24,7 @@ export function ObjectSetSearch({
   const [draft, setDraft] = useState(search);
   const [lastApplied, setLastApplied] = useState(search);
 
-  /* The applied value can change from outside (a pivot, a shared link): follow it, without fighting the draft. */
+  /* The applied value can change from outside (following a link, a shared link): follow it, without fighting it. */
   if (search !== lastApplied) {
     setLastApplied(search);
     setDraft(search);

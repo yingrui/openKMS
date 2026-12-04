@@ -16,6 +16,7 @@ import { Loading } from '../../styles/design-system/Loading';
 import { ExplorerMenu } from '../../components/ontology/ExplorerMenu';
 import { OntologyScopePicker } from './OntologyScopePicker';
 import { ObjectSearchResults } from './ObjectSearchResults';
+import { savedExplorationSummary } from './explorationSubtitle';
 import { isSearchableQuery, useObjectSearch } from './useObjectSearch';
 import { queryTerms } from './searchTerms';
 import { explorationTypePath, savedExplorationPath } from './explorationPath';
@@ -338,9 +339,12 @@ export function ObjectsList() {
                           row.visibility === 'shared'
                             ? t('objects.sharedExploration')
                             : t('objects.privateExploration'),
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
+                        ].join(' · ')}
+                      </span>
+                      {/* A saved exploration is conditions + layout, not just a name: two of them over the same type
+                          are otherwise indistinguishable. */}
+                      <span className="ontology-home-card__meta">
+                        {savedExplorationSummary(row, t)}
                       </span>
                     </span>
                     {row.mine ? (

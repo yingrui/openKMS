@@ -210,6 +210,20 @@ value to the same property's `in` condition rather than a second `eq` chip (two 
 A chart's settings open in its card and stay open while they change: the open panel is keyed by the card, not by the
 chart's identity, which move together with every setting.
 
+## Following a link
+
+An exploration is about one type. **沿关系跳到 / Follow link** changes the subject to a type on the other side of a link,
+keeping the conditions by moving them one hop out: `tier in B,C` on Distributor becomes `@lineOfDistributor/tier in B,C`
+on AllocationLine (measured: 152 of 180 distributors → 10,944 of 12,960 lines). The word the reader typed travels too —
+the question stays, the subject changes.
+
+Two deliberate limits. The control is disabled when a condition already crosses a link (`@plan/cycle eq W46`): moving it
+out again is *two* hops, and refusing beats silently widening the set to "any cycle". And the charts do not travel: they
+are about the previous type's properties, so the target opens with its own.
+
+The word is **not** "pivot": a pivot table is the cross-tab this page already draws (`split`), and one word for two
+different things in the same product is how a reader learns to distrust both.
+
 ## Saving an exploration
 
 An exploration is a view of **one type's** objects, so there is no empty "new exploration" form: a reader picks a type
@@ -219,7 +233,8 @@ header. On 我的探索 the same route starts from the section's 从对象类型
 The dialog asks for a name and for who may open it (private, or shared with anyone who can already read the data —
 sharing never widens access to the objects). On a saved exploration the same button reads **更新探索** and offers a second
 write, **另存为新探索**: the current state as a new row while the original stays as it was. A copy that keeps the name
-gets a suffix, because two identical rows in a list are indistinguishable. Deleting stays on the card in 我的探索.
+gets a suffix, because two identical rows in a list are indistinguishable. Deleting stays on the card in 我的探索, and the card states what the row holds — `4 张图 · 7 列 · 1 个条件 · 更新于 …` —
+because two explorations over the same type are otherwise the same two lines of text.
 
 What is stored is the **state**, not just the name: the keyword, the conditions, the sort, the charts and the columns.
 The layout a *type* opens with (charts, columns, widths, perspective) is a different thing and has its own menu.

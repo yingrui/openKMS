@@ -386,6 +386,14 @@
   white-space: nowrap;
 }
 
+.ontology-home-card__meta {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .ontology-home-card__count {
   flex: 0 0 auto;
   padding: 0 var(--space-1);
@@ -713,11 +721,11 @@
 }
 
 /* Pivot: the adjacent types this set can be carried to. */
-.object-set-pivot {
+.object-set-follow-link {
   position: relative;
 }
 
-.object-set-pivot__panel {
+.object-set-follow-link__panel {
   position: absolute;
   z-index: 30;
   top: calc(100% + var(--space-1));
@@ -730,7 +738,7 @@
   box-shadow: var(--shadow-lg);
 }
 
-.object-set-pivot__panel button {
+.object-set-follow-link__panel button {
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -746,11 +754,11 @@
   cursor: pointer;
 }
 
-.object-set-pivot__panel button:hover {
+.object-set-follow-link__panel button:hover {
   background: var(--color-bg-muted);
 }
 
-.object-set-pivot__via {
+.object-set-follow-link__via {
   color: var(--color-text-muted);
   font-size: var(--text-xs);
 }

@@ -15,7 +15,7 @@ repository's code — every claim below points at a route or a file, so it can b
 
 | | **Palantir Object Explorer** | **openKMS Explorer** |
 |---|---|---|
-| **Identity** | Analysis surface over an ontology: object sets, charts, pivots, comparison, saved explorations | The same shape, over the ontology this platform already has (`object_types`, `link_types`, actions) |
+| **Identity** | Analysis surface over an ontology: object sets, charts, link hops, comparison, saved explorations | The same shape, over the ontology this platform already has (`object_types`, `link_types`, actions) |
 | **Entry point** | Home search → an object type → exploration | Explorer home (groups + my explorations) → a type, or a saved exploration |
 | **Unit** | An object set: a type + conditions, optionally compared with another set | The same, plus an explicit `scope` union when the reader widens it |
 | **Write path** | Action types, offered per set/selection; inline edit in the results table | Action types, offered per selection or per set; inline edit; submission criteria and permissions |
@@ -69,7 +69,7 @@ Status: **yes** = implemented and used in this deployment; **partial** = the mec
 | Cross-tab (two dimensions) | Not in the charts page | `split=<prop>` → heat matrix, cells clickable | different (an addition) |
 | Measures | Aggregation type per chart | `metric=count\|sum\|avg\|min\|max\|p50\|p90` × `measure` | yes |
 | Compare two sets | Compare button; a saved exploration or a fresh set; all charts become two-series | `vs=<id>` or `vs=all`; paired bars, cells with a delta | yes — but only same-type baselines |
-| Pivot to a linked type | Explicit | `pivotTo` moves every condition one hop | yes |
+| Pivot to a linked type (their name; we call it following a link) | Explicit | `followLinkTo` moves every condition one hop | yes |
 | Saved exploration | Stores search parameters and layout | `explorations` + `exploration_layouts`; conditions + charts + columns + sorts, never results | yes |
 | Personal / global layout | Documented with an admin default | `exploration_layouts.owner_sub=''` for global, personal wins | yes |
 | Column configuration | Order, hide, freeze, resize | Choose and order, multi-sort with precedence | partial — no resize or freeze |
@@ -92,7 +92,7 @@ Status: **yes** = implemented and used in this deployment; **partial** = the mec
 | Difference | Why |
 |---|---|
 | **Lists and CRUD live in Ontology Manager**, not the Explorer | Their Explorer also carries the object page; we have a Manager that already owns it. Two places for one list is two behaviours to keep equal. |
-| **One type per exploration, with pivot to change the subject** | Palantir is the same; we made it explicit by redirecting `/object-explorer/objects` and `/links` to the Manager. |
+| **One type per exploration, following a link to change the subject** | Palantir is the same; we made it explicit by redirecting `/object-explorer/objects` and `/links` to the Manager. |
 | **"All objects" is an explicit choice, never the default** | Acting on 1,620 objects because nothing was ticked is not a mistake you can undo. Their ≤1000 cap is a bound, not a safeguard. |
 | **Batch cap 200** | Each object writes its own audit row; sequential, so the cap is honest about the cost. |
 | **Charts and rows are always both on screen** | We removed a Charts/Table mode switch: twice it was reported as "there is no table". |
