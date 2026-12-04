@@ -99,39 +99,14 @@
   margin: 0;
 }
 
-.home-func-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-5);
-}
-
-/* A pipeline is read left to right, so its five steps share a row when there is room; the default 200px minimum fitted
-   four and left the fifth alone on its own line. */
-.home-func-grid--flow {
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-}
-
-.home-func-card {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
-}
-
-.home-func-header {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--space-2) + var(--space-1) / 2);
-  margin-bottom: var(--space-3);
-  color: var(--color-accent);
-}
-
-.home-func-title {
-  font-size: var(--text-base);
+.home-trust {
+  text-align: center;
+  margin: 0 0 var(--space-12);
+  padding: var(--space-6) var(--space-4);
+  font-size: var(--text-lg);
   font-weight: 600;
-  margin: 0;
   color: var(--color-text);
+  border-block: 1px solid var(--color-border);
 }
 
 .home-cta {
@@ -178,9 +153,6 @@
     grid-template-columns: 1fr;
   }
 
-  .home-func-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Knowledge operations hub (signed-in) */

@@ -1,32 +1,21 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileSearch, Layers, LogIn, ShieldCheck } from 'lucide-react';
+import { Bot, FileSearch, Layers, LogIn, Network } from 'lucide-react';
 
 /**
- * The page a signed-out visitor lands on. It is the only surface someone sees without opening the docs, so it states
- * the product's category — a decision system, not a document store or a chat window — and what makes its output
- * dependable. Three properties and one pipeline, not a feature inventory: a list of modules tells a visitor which
- * buttons exist, not whether the answers can be trusted.
+ * The page a signed-out visitor lands on. It states the product's category — the foundation for an AI-ready
+ * enterprise — and names the four layers that make it up. The trust line at the end carries the substance behind
+ * the claim: three properties, none of them something the model gives you.
  */
 export function HomeStaticLanding({ onSignIn }: { onSignIn: () => void }) {
   const { t } = useTranslation('landing');
 
-  const pillars = useMemo(
+  const foundations = useMemo(
     () => [
-      { icon: FileSearch, title: t('pillar1Title'), text: t('pillar1Text') },
-      { icon: Layers, title: t('pillar2Title'), text: t('pillar2Text') },
-      { icon: ShieldCheck, title: t('pillar3Title'), text: t('pillar3Text') },
-    ],
-    [t],
-  );
-
-  const steps = useMemo(
-    () => [
-      { name: t('step1Name'), text: t('step1Text') },
-      { name: t('step2Name'), text: t('step2Text') },
-      { name: t('step3Name'), text: t('step3Text') },
-      { name: t('step4Name'), text: t('step4Text') },
-      { name: t('step5Name'), text: t('step5Text') },
+      { icon: Network, title: t('found1Title'), text: t('found1Text') },
+      { icon: Layers, title: t('found2Title'), text: t('found2Text') },
+      { icon: FileSearch, title: t('found3Title'), text: t('found3Text') },
+      { icon: Bot, title: t('found4Title'), text: t('found4Text') },
     ],
     [t],
   );
@@ -41,10 +30,10 @@ export function HomeStaticLanding({ onSignIn }: { onSignIn: () => void }) {
         </section>
 
         <section className="home-section">
-          <h2 className="home-section-title">{t('pillarsTitle')}</h2>
-          <p className="home-section-desc">{t('pillarsDesc')}</p>
+          <h2 className="home-section-title">{t('foundationsTitle')}</h2>
+          <p className="home-section-desc">{t('foundationsDesc')}</p>
           <div className="home-cards">
-            {pillars.map(({ icon: Icon, title, text }) => (
+            {foundations.map(({ icon: Icon, title, text }) => (
               <div key={title} className="home-card home-card-benefit">
                 <div className="home-card-icon">
                   <Icon size={24} strokeWidth={1.75} />
@@ -56,23 +45,8 @@ export function HomeStaticLanding({ onSignIn }: { onSignIn: () => void }) {
           </div>
         </section>
 
-        <section className="home-section">
-          <h2 className="home-section-title">{t('flowTitle')}</h2>
-          <p className="home-section-desc">{t('flowDesc')}</p>
-          <div className="home-func-grid home-func-grid--flow">
-            {steps.map(({ name, text }) => (
-              <div key={name} className="home-func-card">
-                <div className="home-func-header">
-                  <h3 className="home-func-title">{name}</h3>
-                </div>
-                <p className="home-card-text">{text}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="home-section">
-          <p className="home-section-desc">{t('alsoIncludes')}</p>
+        <section className="home-trust">
+          <p>{t('trustLine')}</p>
         </section>
 
         <section className="home-cta">
