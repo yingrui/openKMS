@@ -1290,16 +1290,6 @@
 
 /* The section label says CHARTS and carries chart-only controls, so it sits above the charts column only: the panel
    starts on the same line as the charts, not on the label's. */
-/* The label row carries chart-only controls; with the panel open it stops where the charts stop, so the controls do
-   not sit over a column they do not describe. */
-.object-set-section--split {
-  padding-right: calc(19rem + var(--space-4));
-
-  @include max-width(ds.$bp-wide-max) {
-    padding-right: 0;
-  }
-}
-
 .object-set-section__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

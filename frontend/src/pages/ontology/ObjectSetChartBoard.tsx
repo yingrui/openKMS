@@ -82,7 +82,7 @@ export function ObjectSetChartBoard({
       {total === 0 ? (
         <EmptyState title={t('objectSet.setEmpty')} description={t('objectSet.setEmptyHint')} />
       ) : null}
-      <div className={`object-set-section${rail ? ' object-set-section--split' : ''}`}>
+      <div className="object-set-section">
         <h2 className="object-set-section__title">{t('objectSet.chartsTitle')}</h2>
         {/* The rail belongs to what it describes: the way to it sits with the charts, next to Compare. */}
         <div className="object-set-section__controls">
