@@ -51,6 +51,21 @@ def runs_per_object(at_rule_type: str, parameters: object | None) -> bool:
     return bool(object_param_map(parameters))
 
 
+def concerns_a_set(at_rule_type: str, parameters: object | None) -> bool:
+    """Whether this action has anything to do with the objects on screen.
+
+    An exploration's Actions menu offers what acts on *this set or selection*. An action that runs neither per object
+    nor over the set — and whose form does not name a selected object — is not about them: it creates one object from
+    plain fields ("录入分货假设"), and listing it next to "Actions (7 selected)" promises to do that seven times.
+    Creating a single object has its own surface (the manager's Instances tab), where it is a form and not an action.
+    """
+    return (
+        runs_per_object(at_rule_type, parameters)
+        or may_run_over_a_set(parameters)
+        or bool(object_param_map(parameters))
+    )
+
+
 def inline_edit_spec(parameters: object | None) -> dict[str, str] | None:
     """The property this action edits in place, and the parameter that carries the new value.
 

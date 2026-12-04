@@ -114,3 +114,25 @@ def test_exclusive_must_name_a_property_and_a_group():
             _validate_exclusive({"exclusive": bad}, None)
     with pytest.raises(HTTPException):
         _validate_exclusive({"exclusive": {"prop": "nope"}}, {"is_selected"})
+
+
+def test_an_action_is_offered_in_an_exploration_only_if_it_concerns_the_set():
+    """A create-from-fields action is not about the objects on screen.
+
+    Creating one object while seven rows are ticked reads as "do this to those seven"; it creates one. The manager's
+    Instances tab is where a single object is created from a form.
+    """
+    from app.services.ontology.builtin_action_service import concerns_a_set
+
+    assert concerns_a_set("object_modify", None) is True
+    assert concerns_a_set("object_delete", None) is True
+    # `addHolding`: a create whose form is a plain field list.
+    assert concerns_a_set("object_create", {"fields": ["id", "portfolio_id"]}) is False
+    # A create that names a selected object is about the selection: the form is prefilled from it.
+    assert (
+        concerns_a_set("object_create", {"object_params": {"distributor_id": "id"}}) is True
+    )
+    # A function action with no object parameter creates from fields too.
+    assert concerns_a_set("function", {"fields": ["cycle", "effect"]}) is False
+    # …unless the author allowed running it over the whole set.
+    assert concerns_a_set("function", {"batch": True, "fields": ["cycle"]}) is True

@@ -36,6 +36,7 @@ from app.services.ontology.function_external_usage import function_external_serv
 from app.services.ontology.searchable import search_fields
 from app.services.ontology.builtin_action_service import (
     input_schema_for_action,
+    concerns_a_set,
     object_param_map,
     object_ref_params,
     inline_edit_spec,
@@ -839,6 +840,11 @@ async def applicable_actions(
                 # Not offered at all: an action a caller may not use is not a disabled button, it is none of their
                 # business.
                 continue
+        # An action that is not about the objects on screen is not offered here: see `concerns_a_set`.
+        if not concerns_a_set(action.rule_type, action.parameters):
+            continue
+        per_object = runs_per_object(action.rule_type, action.parameters)
+        batch = may_run_over_a_set(action.parameters)
         criteria = submission_criteria(action.parameters)
         if not criteria:
             eligible = await count_set(set_filters)
@@ -873,9 +879,9 @@ async def applicable_actions(
                 parameters=action.parameters,
                 eligible=eligible,
                 selected_eligible=selected_eligible,
-                per_object=runs_per_object(action.rule_type, action.parameters),
+                per_object=per_object,
                 exclusive=selects_one_of_a_set(action.parameters),
-                batch=may_run_over_a_set(action.parameters),
+                batch=batch,
                 inline_edit=inline_edit_spec(action.parameters),
                 batch_limit=BATCH_MAX,
             )
