@@ -74,6 +74,11 @@ select.ds-control {
    editors) keeps its local skin; the compact modifier only removes `.ds-control`'s fixed height. */
 .ds-control.ds-control--compact {
   height: auto;
+  /* Compact is compact in type too. It used to change only the height, so a "compact" select sat at 16px inside rows
+     whose text is 12–13px — the largest thing in the row, and the one control that looked like it belonged elsewhere. */
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line);
+  padding-inline: var(--space-2);
 }
 
 /* `.ds-control` is a block because a form field stacks label over control. A custom `<label>` that puts text
