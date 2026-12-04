@@ -176,9 +176,11 @@ export function ObjectSetFilters({
               onText={setValue}
             />
           )}
+          {/* Secondary: the page's one primary action is saving the exploration, and a filled button in a control
+              row competes with it. */}
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-secondary"
             disabled={!canAdd}
             onClick={() => {
               onChange([...filters, conditionFor(prop, op, picked, value)]);

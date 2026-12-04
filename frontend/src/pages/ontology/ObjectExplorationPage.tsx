@@ -426,7 +426,7 @@ export function ObjectExplorationPage() {
   }, [properties, storedColumns]);
 
 
-  const charts = useChartBoardActions({ specs, setSpecs: setChartSpecs, filters, setFilters, allSaved, saved });
+  const charts = useChartBoardActions({ specs, setSpecs: setChartSpecs, filters, setFilters, allSaved, saved, typeId });
 
   /* What the link menu offers: every link touching this type, pointing at the object on the other side. */
   const followLinks = useMemo(

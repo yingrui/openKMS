@@ -12,6 +12,16 @@
   align-items: center;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
+
+  /* The conditions row is the same band of controls as the toolbar above it, so it uses the same height: an "add
+     condition" button at the default 43px sat taller than every control it belongs with — and taller than Save. */
+  .btn,
+  .ds-control,
+  .ds-search {
+    height: var(--toolbar-control-height, 2rem);
+    min-height: var(--toolbar-control-height, 2rem);
+    font-size: var(--text-sm);
+  }
 }
 
 .object-set-filters__clear {
@@ -273,11 +283,14 @@
   margin-top: 2px;
 }
 
-.object-set-toolbar {
+.object-exploration {
   /* One row, one control height. The buttons carried `btn-sm` (which a page sheet had shrunk to 29px), the view
      toggle pins 41px because it normally sits in a page header, and the search field drew itself at 36px: three
-     heights in one line. The toolbar decides the height here, as the header does for its own actions. */
+     heights in one line. The strip decides the height here, as the header does for its own actions. */
   --toolbar-control-height: 2rem;
+}
+
+.object-set-toolbar {
 
   display: flex;
   flex-wrap: wrap;

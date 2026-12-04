@@ -21,6 +21,7 @@ export function useChartBoardActions({
   setFilters,
   allSaved,
   saved,
+  typeId,
 }: {
   specs: ChartSpec[];
   setSpecs: (next: ChartSpec[]) => void;
@@ -28,6 +29,8 @@ export function useChartBoardActions({
   setFilters: (next: string[]) => void;
   allSaved: ExplorationResponse[];
   saved: ExplorationResponse | null;
+  /** The type on screen: a baseline has to be the same kind of thing, saved or not. */
+  typeId: string | null;
 }) {
   const { moveChart } = useChartOrder(specs, setSpecs);
 
@@ -90,10 +93,11 @@ export function useChartBoardActions({
         formatFilter(prop, "ge", String(from)),
         formatFilter(prop, "lt", String(to)),
       ]),
-    /* A baseline is the same set of things measured differently: another type's conditions cannot apply. */
+    /* A baseline is the same set of things measured differently: another type's conditions cannot apply. Keyed by the
+       type on screen, not by the saved row's: on a type's own exploration there is no row, and the menu offered
+       nothing but "everyone". */
     explorations: allSaved.filter(
-      (row) =>
-        row.object_type_id === saved?.object_type_id && row.id !== saved?.id,
+      (row) => row.object_type_id === typeId && row.id !== saved?.id
     ),
   };
 }
