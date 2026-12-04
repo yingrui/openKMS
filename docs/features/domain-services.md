@@ -36,8 +36,10 @@ Action consumers, so changing or deleting a service exposes its impact.
 ## Bounded contexts
 
 A bounded context is a lightweight first-class grouping with a display name, stable API name, and
-description. Every Domain Service belongs to one context. Existing registrations are migrated to a
-`未归类` / `unassigned` context so the migration does not invent an ownership decision.
+description. Every Domain Service belongs to one context. The Domain services page lists every
+context, including one that has no service yet. Existing registrations are migrated to a
+`未归类` / `unassigned` context so the migration does not invent an ownership decision. An empty
+`未归类` context is not shown.
 
 Catalog datasets and semantic models are evidence for FDE work, not an automatic context generator.
 Foreign-key edges describe data joins, not necessarily ownership or a service boundary. A future

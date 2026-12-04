@@ -89,11 +89,14 @@ function pathsFrom(text: string): string[] {
 export function ExternalServiceFormDialog({
   open,
   service,
+  contextId,
   onClose,
   onSaved,
 }: {
   open: boolean;
   service: DomainServiceResponse | null;
+  /** Context to preselect when creating a service from that context's section. */
+  contextId?: string | null;
   onClose: () => void;
   onSaved: () => void | Promise<void>;
 }) {
@@ -105,20 +108,17 @@ export function ExternalServiceFormDialog({
 
   useEffect(() => {
     if (!open) return;
-    setDraft(service ? toDraft(service) : EMPTY);
+    setDraft(service ? toDraft(service) : { ...EMPTY, context_id: contextId ?? '' });
     Promise.all([fetchClusterOptions(), fetchDomainContexts()])
       .then(([clusterRows, contextRows]) => {
         setClusters(clusterRows);
         setContexts(contextRows);
-        if (!service && !draft.context_id && contextRows.length > 0) {
-          setDraft((current) => ({ ...current, context_id: contextRows[0].id }));
-        }
       })
       .catch(() => {
         setClusters([]);
         setContexts([]);
       });
-  }, [open, service]);
+  }, [open, service, contextId]);
 
   const targetReady =
     draft.kind === 'http'

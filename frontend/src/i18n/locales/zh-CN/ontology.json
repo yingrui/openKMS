@@ -1326,6 +1326,7 @@
       "contextCreated": "限界上下文已创建",
       "contextApiName": "代码中的上下文名称",
       "contextDisplayName": "上下文显示名称",
+      "contextEmpty": "还没有领域服务。",
       "baseUrl": "基础地址",
       "auth": "认证方式",
       "authNone": "无",

@@ -1,6 +1,41 @@
 @use '../../styles/design-system/mixins' as *;
 @use '../../styles/design-system/tokens' as ds;
 
+.domain-services-contexts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.domain-services-context__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.domain-services-context__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: var(--text-lg--line);
+}
+
+.domain-services-context__api {
+  margin-left: var(--space-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.domain-services-context__description,
+.domain-services-context__empty {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
 .external-services__name {
   color: var(--color-text-muted);
   font-size: 0.8125rem;

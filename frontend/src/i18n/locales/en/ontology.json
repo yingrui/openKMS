@@ -1333,6 +1333,7 @@
       "contextCreated": "Bounded context created",
       "contextApiName": "Context name in code",
       "contextDisplayName": "Context display name",
+      "contextEmpty": "No domain services yet.",
       "baseUrl": "Base URL",
       "auth": "Auth",
       "authNone": "None",
