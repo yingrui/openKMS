@@ -204,6 +204,23 @@ written `@lineOfDistributor:is_not_null` / `:is_null`. It compiles to `EXISTS { 
 negation), so it narrows charts the way any other condition does. Measured on `Distributor`: 180 have lines, 0 do not;
 a link the type does not have is a 400 naming it.
 
+### Comparing two sets
+
+`vs` names the baseline: `all` (every set's widest question, "is this group unusual?") or a saved exploration's id ("is
+this scenario better than last week's?"). Every chart is asked twice and drawn as a pair, with the delta; the Results
+table shows the baseline's rows beside the current set's.
+
+What crosses over and what does not:
+
+| | crosses to the baseline | why |
+|---|---|---|
+| the keyword (`q`) | yes | it is the same question asked of both sets |
+| the conditions (`f`) | **no** | a condition is how a set is defined, and two compared sets exist *because* their conditions differ — carrying `cycle eq W47` onto a set already filtered to W46 would empty it |
+| charts | no | they are about the current set's properties |
+
+The baseline travels with the view: `layout.compare` stores it, opening a saved exploration restores it, and changing it
+counts as an unsaved change. Sharing a comparison does not widen access to either set's objects.
+
 Clicking a value filters — **keeps** it or **excludes** it, chosen once in the charts header — and holding ⌘/ctrl adds the
 value to the same property's `in` condition rather than a second `eq` chip (two of those would be an impossible AND).
 
@@ -272,7 +289,7 @@ current one.
 | `cols` | the Results table's columns, comma-separated; present-but-empty means "none" |
 | `sort`, `ps`, `p` | the table's sort, the preview rail's sort, and `explore` / `results` |
 | `o` | the object panel: `<typeId>:<objectId>` |
-| `vs` | the set the charts are compared against (a saved exploration's id or `all`) |
+| `vs` | the baseline the charts are compared against (a saved exploration's id or `all`); stored in the layout too |
 
 A link that opens a **saved** exploration is `…/saved/<id>`; its own stored layout is the starting point, and a `c`/`cols`
 already in the link wins over it (a shared link, or a chart added after arriving).

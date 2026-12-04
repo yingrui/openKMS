@@ -9,6 +9,8 @@ export interface ExplorationLayoutOnScreen {
   widths: ColumnWidths;
   frozen: number;
   wrap: boolean;
+  /** The baseline the charts are compared against, when one is on screen. */
+  compare?: string;
 }
 
 /**
@@ -25,6 +27,7 @@ const comparable = (layout: ExplorationLayoutOnScreen) =>
     widths: Object.entries(layout.widths).sort(([a], [b]) => a.localeCompare(b)),
     frozen: layout.frozen,
     wrap: layout.wrap,
+    compare: layout.compare ?? '',
   });
 
 /**
@@ -49,6 +52,7 @@ export function hasUnsavedLayout(
       widths: (stored.widths as ColumnWidths | undefined) ?? {},
       frozen: typeof stored.frozen === 'number' ? stored.frozen : 0,
       wrap: stored.wrap === true,
+      compare: typeof stored.compare === 'string' ? stored.compare : '',
     })
   );
 }

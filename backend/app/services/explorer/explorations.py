@@ -15,8 +15,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.exploration import VISIBILITIES, ExplorationLayout
 from app.services.ontology.object_query import METRICS, OPS, QueryError, parse_filter
 
-#: What a layout can carry. `perspective` decides which view an exploration opens on.
-LAYOUT_KEYS = ("charts", "columns", "widths", "frozen", "wrap", "tables", "sorts", "perspective")
+#: What a layout can carry. `perspective` decides which view an exploration opens on; `compare` is the baseline the
+#: charts are measured against (`all`, or a saved exploration's id) — a comparison view saved without it is a
+#: different view.
+LAYOUT_KEYS = (
+    "charts",
+    "columns",
+    "widths",
+    "frozen",
+    "wrap",
+    "tables",
+    "sorts",
+    "perspective",
+    "compare",
+)
 PERSPECTIVES = ("explore", "results")
 
 
@@ -171,6 +183,11 @@ def normalize_layout(raw: dict | None) -> dict:
         if perspective not in PERSPECTIVES:
             raise ExplorationError(f"layout.perspective must be one of: {', '.join(PERSPECTIVES)}")
         out["perspective"] = perspective
+    compare = raw.get("compare")
+    if compare is not None:
+        if not isinstance(compare, str) or not compare.strip():
+            raise ExplorationError("layout.compare must be `all` or a saved exploration's id")
+        out["compare"] = compare.strip()[:64]
     return out
 
 

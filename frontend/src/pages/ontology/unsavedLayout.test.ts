@@ -42,3 +42,23 @@ describe('unsaved layout', () => {
     expect(hasUnsavedLayout(null, onScreen())).toBe(false);
   });
 });
+
+describe('a comparison is part of the view', () => {
+  const base = {
+    charts: [],
+    columns: [],
+    sorts: [],
+    widths: {},
+    frozen: 0,
+    wrap: false,
+  };
+
+  it('says there is something to save when the baseline changed', () => {
+    /* Saving a comparison view and reopening it without its baseline is a different view. */
+    const saved = { layout: { ...base, compare: 'row-1' } } as never;
+
+    expect(hasUnsavedLayout(saved, { ...base, compare: 'row-1' })).toBe(false);
+    expect(hasUnsavedLayout(saved, { ...base, compare: 'all' })).toBe(true);
+    expect(hasUnsavedLayout(saved, { ...base })).toBe(true);
+  });
+});

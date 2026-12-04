@@ -139,7 +139,9 @@ export function ObjectSetCharts({
             buckets: group.settings.buckets ?? DEFAULT_BUCKETS,
             limit: 20,
             ...group.settings,
-            compare: compare ? { filters: compare.filters, search: compare.search } : undefined,
+            /* The keyword asks the same question of both sets, so it reaches both (the table already did). Conditions
+               do not: they are how a set is defined, and two compared sets exist *because* those differ. */
+            compare: compare ? { filters: compare.filters, search: search.trim() || undefined } : undefined,
           })
         )
       );

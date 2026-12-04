@@ -156,7 +156,7 @@ export function ObjectExplorationPage() {
   const [layoutOpen, setLayoutOpen] = useState(false);
   const [layoutChoices, setLayoutChoices] = useState<ExplorationLayoutChoice[]>([]);
   const [allSaved, setAllSaved] = useState<ExplorationResponse[]>([]);
-  const { set: compareSet } = useObjectSetCompare();
+  const { target: compareTarget, set: compareSet } = useObjectSetCompare();
   const { isAdmin } = useAuth();
 
   /**
@@ -383,6 +383,11 @@ export function ObjectExplorationPage() {
               for (const text of filterTexts(row.filters)) params.append('f', text);
             }
             if (layoutSort) params.set('sort', `${layoutSort.desc ? '-' : ''}${layoutSort.prop}`);
+            /* The baseline is part of the view; a link that already names one is the reader's. */
+            const storedCompare = row.layout?.compare;
+            if (typeof storedCompare === 'string' && !params.get('vs')) {
+              params.set('vs', storedCompare);
+            }
             seedMissing(params, charts, columns, view);
             return params;
           },
@@ -470,7 +475,9 @@ export function ObjectExplorationPage() {
     frozen: columnLayout.frozen,
     wrap: columnLayout.wrap,
     sorts: parseSortList(sort).map((term) => ({ prop: term.prop, desc: term.desc })),
-  }), [columnLayout, perspective, specs, sort, visibleColumns]);
+    /* A comparison view is a view: saving one and reopening it with no baseline is a different view. */
+    compare: compareTarget || undefined,
+  }), [columnLayout, compareTarget, perspective, specs, sort, visibleColumns]);
   const dirty = hasUnsavedLayout(saved, currentLayout());
 
   const layoutSaver = useLayoutSaving({
