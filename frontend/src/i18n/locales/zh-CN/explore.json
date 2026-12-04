@@ -571,7 +571,9 @@
     "compareCustomHint": "这里的条件描述的是图表拿来对照的那个集合，不会改动你正在看的这个集合。",
     "compareEveryoneIsSet": "当前集合已经是全部对象——先加条件或关键词再对比",
     "actionTooMany": "选了 {{count}} 个对象，一次最多 {{limit}} 个",
-    "actionSetTooLarge": "这个集合有 {{count}} 个对象，一次最多 {{limit}} 个——先筛小一点"
+    "actionSetTooLarge": "这个集合有 {{count}} 个对象，一次最多 {{limit}} 个——先筛小一点",
+    "actionCreateCategory": "新建",
+    "actionCreateOne": "新建一条 · {{name}}"
   },
   "explorerSections": {
     "explorations": "探索",

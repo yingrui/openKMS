@@ -213,7 +213,10 @@ its description). What the menu offers depends on what is ticked:
 |---|---|
 | one object | every action that applies to it: per-object runs, `exclusive` ones (pick one of a set), inline edits |
 | several objects | the per-object ones that apply to all of them; the count of ineligible objects is the reason shown |
-| none | only actions whose author allowed **running over the whole set** (`batch`) — acting on 180 objects because nothing was ticked is not a mistake you can undo |
+| none | actions that **create one object** from their own form (under a *New* heading), and actions whose author allowed **running over the whole set** (`batch`) — acting on 180 objects because nothing was ticked is not a mistake you can undo |
+
+A create is never offered while rows are ticked: "Actions (1 selected)" beside it would promise to create one per
+row, and it creates one. It appears only with nothing ticked, where "new" is the whole question.
 
 An action that cannot run now is listed *disabled with its reason* rather than hidden: a vanished capability is one nobody
 discovers. Parameters that name a selected object are prefilled from the ticked rows; when several objects are ticked and

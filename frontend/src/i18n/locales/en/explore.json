@@ -575,7 +575,9 @@
     "compareCustomHint": "These conditions describe the set the charts are measured against. They do not change the set you are looking at.",
     "compareEveryoneIsSet": "This set is every object already — add a condition or a keyword first",
     "actionTooMany": "{{count}} objects selected; one run covers at most {{limit}}",
-    "actionSetTooLarge": "{{count}} objects in this set; one run covers at most {{limit}} — narrow it first"
+    "actionSetTooLarge": "{{count}} objects in this set; one run covers at most {{limit}} — narrow it first",
+    "actionCreateCategory": "New",
+    "actionCreateOne": "New {{name}}"
   },
   "explorerSections": {
     "explorations": "Explorations",

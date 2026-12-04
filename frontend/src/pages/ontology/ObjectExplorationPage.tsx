@@ -582,10 +582,9 @@ export function ObjectExplorationPage() {
           }}
           actions={actions}
           selectedCount={selected.size}
-          onPickAction={(picked) =>
-            action.openFor(picked, picked.per_object ? 'selection' : 'single')
-          }
+          onPickAction={(picked) => action.openFor(picked, picked.per_object ? 'selection' : 'single')}
           onPickActionSet={(picked) => action.openFor(picked, 'set')}
+          onCreateAction={(picked) => action.openFor(picked, 'single')}
           onOpenSave={() => {
             setSaveName(saved?.name ?? objectType.name);
             setSaveOpen(true);

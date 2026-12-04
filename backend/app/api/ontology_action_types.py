@@ -840,11 +840,11 @@ async def applicable_actions(
                 # Not offered at all: an action a caller may not use is not a disabled button, it is none of their
                 # business.
                 continue
-        # An action that is not about the objects on screen is not offered here: see `concerns_a_set`.
-        if not concerns_a_set(action.rule_type, action.parameters):
-            continue
         per_object = runs_per_object(action.rule_type, action.parameters)
         batch = may_run_over_a_set(action.parameters)
+        # Not about the objects on screen (a create from plain fields): the menu offers it as "new", never as
+        # something to do to a selection or the set.
+        creates = not concerns_a_set(action.rule_type, action.parameters)
         criteria = submission_criteria(action.parameters)
         if not criteria:
             eligible = await count_set(set_filters)
@@ -884,6 +884,7 @@ async def applicable_actions(
                 batch=batch,
                 inline_edit=inline_edit_spec(action.parameters),
                 batch_limit=BATCH_MAX,
+                creates=creates,
             )
         )
     return out

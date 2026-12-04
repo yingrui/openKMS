@@ -19,12 +19,15 @@ export function ObjectSetActionMenu({
   count,
   onPick,
   onPickSet,
+  onCreate,
 }: {
   actions: ActionApplicability[];
   count: number;
   onPick: (action: ActionApplicability) => void;
   /** Run over the whole set — offered only for an action that declares `batch`. */
   onPickSet: (action: ActionApplicability) => void;
+  /** A create: one object from a form, with nothing from the screen as input. */
+  onCreate: (action: ActionApplicability) => void;
 }) {
   const { t } = useTranslation('explore');
   const [open, setOpen] = useState(false);
@@ -51,6 +54,9 @@ export function ObjectSetActionMenu({
     }
     return null;
   };
+
+  const creates = actions.filter((action) => action.creates);
+  const setWide = actions.filter((action) => !action.creates);
 
   const describe = (action: ActionApplicability): string =>
     action.submission_criteria.length > 0
@@ -83,7 +89,30 @@ export function ObjectSetActionMenu({
           ) : (
             <p className="object-set-action-menu__label">{t('objectSet.actionCategory')}</p>
           )}
-          {actions.map((action) => {
+          {/* A create is about this type, not about the objects on screen: with a selection it would read as "do
+              this to those", so it is only offered when nothing is ticked. */}
+          {count === 0 && creates.length > 0 ? (
+            <p className="object-set-action-menu__label">{t('objectSet.actionCreateCategory')}</p>
+          ) : null}
+          {count === 0
+            ? creates.map((action) => (
+                <button
+                  key={`new-${action.id}`}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpen(false);
+                    onCreate(action);
+                  }}
+                >
+                  <span className="object-set-action-menu__name">
+                    {t('objectSet.actionCreateOne', { name: action.display_name })}
+                  </span>
+                  <span className="object-set-action-menu__desc">{action.description ?? ''}</span>
+                </button>
+              ))
+            : null}
+          {setWide.map((action) => {
             const blocked = blockedBy(action);
             /* With nothing selected, an action is offered over the set **only** if its author said it may be. */
             if (count === 0) {

@@ -25,6 +25,7 @@ export function ExplorationHeaderActions({
   selectedCount,
   onPickAction,
   onPickActionSet,
+  onCreateAction,
   onOpenSave,
   savingNew,
   dirty,
@@ -41,6 +42,8 @@ export function ExplorationHeaderActions({
   selectedCount: number;
   onPickAction: (action: ActionApplicability) => void;
   onPickActionSet: (action: ActionApplicability) => void;
+  /** A create action: runs once, from its own form. */
+  onCreateAction: (action: ActionApplicability) => void;
   onOpenSave: () => void;
   savingNew: boolean;
   /** The screen has changes the exploration does not hold yet. */
@@ -65,6 +68,7 @@ export function ExplorationHeaderActions({
         count={selectedCount}
         onPick={onPickAction}
         onPickSet={onPickActionSet}
+        onCreate={onCreateAction}
       />
       {dirty ? (
         <StatusChip tone="warn" title={t('objectSet.unsavedHint')}>

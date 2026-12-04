@@ -344,6 +344,9 @@ class ActionApplicability(BaseModel):
     #: The most objects one run may cover. The executor refuses more, so the menu has to say so *before* the form is
     #: filled in rather than after it is submitted.
     batch_limit: int = 0
+    #: Creates one object from a form of plain fields: it acts on nothing on screen, so it is offered as "new", never
+    #: as something to do to the selection or the set.
+    creates: bool = False
 
 
 class OntologyActionBatchRequest(BaseModel):

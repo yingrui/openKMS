@@ -119,6 +119,8 @@ export interface ActionApplicability {
   per_object: boolean;
   /** The most objects one run may cover; the executor refuses more. */
   batch_limit: number;
+  /** Creates one object from a form of plain fields: offered as "new", never as something to do to the selection. */
+  creates: boolean;
   /** The property this action edits in place, when it declares one — that cell gets a pen. */
   inline_edit?: { prop: string; param: string } | null;
   /** Picks one member of a set; never a batch, whatever is selected. */
