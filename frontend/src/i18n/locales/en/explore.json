@@ -333,7 +333,7 @@
     "empty": "No link types yet. Add them in Console → Link Types."
   },
   "graphRead": {
-    "notIndexed": "This type has rows to index but none in the graph yet. Index it from Ontology Manager, then reload.",
+    "notIndexed": "This type has objects to index but none in the graph yet. Index it from Ontology Manager, then reload.",
     "notIndexedCta": "Open in Ontology Manager",
     "failed": "Could not read from the ontology graph."
   },

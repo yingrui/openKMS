@@ -166,7 +166,7 @@
   "ontology": {
     "title": "本体",
     "subtitle": "浏览对象类型、关联类型、函数与操作类型。请在 Ontology Manager 中管理。",
-    "loadFailed": "无法加载本体数据",
+    "loadFailed": "无法加载本体",
     "objectTypesHeading": "对象类型",
     "linkTypesHeading": "关联类型",
     "functionsHeading": "函数",
@@ -330,9 +330,9 @@
     "empty": "暂无关联类型。请在控制台 → 关联类型 中添加。"
   },
   "graphRead": {
-    "notIndexed": "该类型已有数据待索引，但图中还没有。请先在本体管理器中索引，然后刷新。",
+    "notIndexed": "该类型已有对象待索引，但图中还没有。请先在本体管理器中索引，然后刷新。",
     "notIndexedCta": "前往本体管理器",
-    "failed": "无法从本体图读取数据。"
+    "failed": "无法从本体图读取对象。"
   },
   "treeEmpty": "这个空间还没有页面。",
   "treeAria": "该 wiki 空间的页面",

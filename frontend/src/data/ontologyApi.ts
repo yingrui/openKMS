@@ -347,7 +347,7 @@ export interface ObjectInstanceListResponse {
   items: ObjectInstanceResponse[];
   total: number;
   /**
-   * `false` when the type has rows to index but the graph shows none (never indexed), `null`
+   * `false` when the type has objects to index but the graph shows none (never indexed), `null`
    * when no verdict was made. Objects are read from the graph only.
    */
   indexed?: boolean | null;
@@ -627,7 +627,7 @@ export interface LinkInstanceListResponse {
   items: LinkInstanceResponse[];
   total: number;
   /**
-   * `false` when the link type has source rows to index but the graph shows no edges, `null`
+   * `false` when the link type has source objects to index but the graph shows no edges, `null`
    * when no verdict was made. Links are read from the graph only.
    */
   indexed?: boolean | null;
