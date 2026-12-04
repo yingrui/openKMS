@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { fetchExploration, filterTexts } from '../../data/explorationsApi';
@@ -40,14 +40,17 @@ export function useObjectSetCompare(): { target: string; set: CompareSet | null 
     };
   }, [target]);
 
+  /* Memoised, not written inline: the charts' request depends on this object, and a fresh literal each render made
+     every render a new request — 94 aggregate calls in three seconds, with recharts animating each answer. */
+  const everyone = useMemo<CompareSet>(() => ({ filters: [], label: t('objectSet.compareAll') }), [t]);
+  const custom = useMemo<CompareSet | null>(() => {
+    const parsed = parseCustomCompare(target);
+    return parsed ? { filters: parsed, label: t('objectSet.compareCustom') } : null;
+  }, [target, t]);
+
   if (!target) return { target, set: null };
-  if (target === 'all') {
-    return { target, set: { filters: [], label: t('objectSet.compareAll') } };
-  }
+  if (target === 'all') return { target, set: everyone };
   /* A set written on the spot travels in the address, so it needs no fetch and no row. */
-  const custom = parseCustomCompare(target);
-  if (custom) {
-    return { target, set: { filters: custom, label: t('objectSet.compareCustom') } };
-  }
+  if (custom) return { target, set: custom };
   return { target, set: fetched?.id === target ? fetched.set : null };
 }
