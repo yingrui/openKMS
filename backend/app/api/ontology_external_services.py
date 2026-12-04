@@ -20,13 +20,20 @@ from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth import require_any_permission, require_auth
 from app.api.ontology.deps import validate_api_name
 from app.database import get_db
-from app.models.domain_context import DomainContext
+from app.models.domain_context import (
+    RELATION_KINDS,
+    SYMMETRIC_RELATION_KINDS,
+    DomainContext,
+    DomainContextObject,
+    DomainContextRelation,
+)
 from app.models.external_service import AUTH_KINDS, SERVICE_KINDS, DomainService
 from app.models.kubernetes_cluster import KubernetesCluster
 from app.models.ontology_function import OntologyActionType, OntologyFunction
@@ -168,15 +175,86 @@ class DomainContextUpdate(BaseModel):
     description: str | None = None
 
 
+class DomainContextObjectCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=256)
+    description: str | None = None
+
+
+class DomainContextObjectUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=256)
+    description: str | None = None
+
+
+class DomainContextObjectRef(BaseModel):
+    id: str
+    name: str
+    description: str | None = None
+
+
 class DomainContextResponse(BaseModel):
     id: str
     api_name: str
     display_name: str
     description: str | None = None
     service_count: int
+    domain_object_count: int = 0
+    domain_objects: list[DomainContextObjectRef] = Field(default_factory=list)
+
+
+class DomainContextRelationCreate(BaseModel):
+    kind: str
+    from_context_id: str
+    to_context_id: str
+    description: str | None = None
+
+
+class DomainContextRelationUpdate(BaseModel):
+    kind: str | None = None
+    from_context_id: str | None = None
+    to_context_id: str | None = None
+    description: str | None = None
+
+
+class DomainContextRelationResponse(BaseModel):
+    id: str
+    kind: str
+    from_context_id: str
+    from_context_name: str
+    to_context_id: str
+    to_context_name: str
+    description: str | None = None
+    created_at: object
+    updated_at: object
 
 
 CLUSTER_DNS_SUFFIXES = (".svc", ".svc.cluster.local")
+
+
+def _normalize_relation_pair(kind: str, from_id: str, to_id: str) -> tuple[str, str]:
+    if from_id == to_id:
+        raise HTTPException(status_code=400, detail="A context cannot relate to itself")
+    if kind in SYMMETRIC_RELATION_KINDS:
+        left, right = sorted((from_id, to_id))
+        return left, right
+    return from_id, to_id
+
+
+async def _to_relation_response(
+    db: AsyncSession, row: DomainContextRelation
+) -> DomainContextRelationResponse:
+    from_ctx = await db.get(DomainContext, row.from_context_id)
+    to_ctx = await db.get(DomainContext, row.to_context_id)
+    return DomainContextRelationResponse(
+        id=row.id,
+        kind=row.kind,
+        from_context_id=row.from_context_id,
+        from_context_name=from_ctx.display_name if from_ctx else row.from_context_id,
+        to_context_id=row.to_context_id,
+        to_context_name=to_ctx.display_name if to_ctx else row.to_context_id,
+        description=row.description,
+        created_at=row.created_at,
+        updated_at=row.updated_at,
+    )
 
 
 def _validate_base_url(value: str) -> str:
@@ -410,32 +488,93 @@ def _auth_headers(service: DomainService, raw_body: bytes) -> dict[str, str]:
     return {}
 
 
+async def _domain_objects_for_context(
+    db: AsyncSession, context_id: str
+) -> list[DomainContextObjectRef]:
+    rows = (
+        await db.execute(
+            select(DomainContextObject)
+            .where(DomainContextObject.context_id == context_id)
+            .order_by(DomainContextObject.name)
+        )
+    ).scalars().all()
+    return [
+        DomainContextObjectRef(id=row.id, name=row.name, description=row.description)
+        for row in rows
+    ]
+
+
+async def _domain_object_count(db: AsyncSession, context_id: str) -> int:
+    return int(
+        (
+            await db.execute(
+                select(func.count())
+                .select_from(DomainContextObject)
+                .where(DomainContextObject.context_id == context_id)
+            )
+        ).scalar_one()
+    )
+
+
+async def _service_count(db: AsyncSession, context_id: str) -> int:
+    return int(
+        (
+            await db.execute(
+                select(func.count(DomainService.id)).where(
+                    DomainService.context_id == context_id
+                )
+            )
+        ).scalar_one()
+    )
+
+
+async def _to_context_response(
+    db: AsyncSession, context: DomainContext, *, include_domain_objects: bool = True
+) -> DomainContextResponse:
+    domain_objects = (
+        await _domain_objects_for_context(db, context.id) if include_domain_objects else []
+    )
+    domain_object_count = (
+        len(domain_objects)
+        if include_domain_objects
+        else await _domain_object_count(db, context.id)
+    )
+    return DomainContextResponse(
+        id=context.id,
+        api_name=context.api_name,
+        display_name=context.display_name,
+        description=context.description,
+        service_count=await _service_count(db, context.id),
+        domain_object_count=domain_object_count,
+        domain_objects=domain_objects,
+    )
+
+
 @router.get("/contexts", response_model=list[DomainContextResponse])
 async def list_domain_contexts(
     db: AsyncSession = Depends(get_db),
     _: None = Depends(require_any_permission(PERM_ONTOLOGY_READ)),
 ):
-    rows = (
-        await db.execute(
-            select(
-                DomainContext,
-                func.count(DomainService.id).label("service_count"),
-            )
-            .outerjoin(DomainService, DomainService.context_id == DomainContext.id)
-            .group_by(DomainContext.id)
-            .order_by(DomainContext.display_name)
-        )
-    ).all()
+    contexts = (
+        await db.execute(select(DomainContext).order_by(DomainContext.display_name))
+    ).scalars().all()
+    # List cards need counts, not the full domain-object payload.
     return [
-        DomainContextResponse(
-            id=context.id,
-            api_name=context.api_name,
-            display_name=context.display_name,
-            description=context.description,
-            service_count=int(service_count),
-        )
-        for context, service_count in rows
+        await _to_context_response(db, context, include_domain_objects=False)
+        for context in contexts
     ]
+
+
+@router.get("/contexts/{context_id}", response_model=DomainContextResponse)
+async def get_domain_context(
+    context_id: str,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_any_permission(PERM_ONTOLOGY_READ)),
+):
+    context = await db.get(DomainContext, context_id)
+    if not context:
+        raise HTTPException(status_code=404, detail="Domain context not found")
+    return await _to_context_response(db, context)
 
 
 @router.post("/contexts", response_model=DomainContextResponse, status_code=201)
@@ -462,13 +601,7 @@ async def create_domain_context(
     db.add(context)
     await db.commit()
     await db.refresh(context)
-    return DomainContextResponse(
-        id=context.id,
-        api_name=context.api_name,
-        display_name=context.display_name,
-        description=context.description,
-        service_count=0,
-    )
+    return await _to_context_response(db, context)
 
 
 @router.patch("/contexts/{context_id}", response_model=DomainContextResponse)
@@ -486,18 +619,235 @@ async def update_domain_context(
     if body.description is not None:
         context.description = body.description.strip() or None
     await db.commit()
-    count = (
+    await db.refresh(context)
+    return await _to_context_response(db, context)
+
+
+@router.post(
+    "/contexts/{context_id}/objects",
+    response_model=DomainContextObjectRef,
+    status_code=201,
+)
+async def create_domain_context_object(
+    context_id: str,
+    body: DomainContextObjectCreate,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_any_permission(PERM_ONTOLOGY_WRITE)),
+):
+    if not await db.get(DomainContext, context_id):
+        raise HTTPException(status_code=404, detail="Domain context not found")
+    name = body.name.strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="name is required")
+    existing = (
         await db.execute(
-            select(func.count(DomainService.id)).where(DomainService.context_id == context.id)
+            select(DomainContextObject).where(
+                DomainContextObject.context_id == context_id,
+                DomainContextObject.name == name,
+            )
         )
-    ).scalar_one()
-    return DomainContextResponse(
-        id=context.id,
-        api_name=context.api_name,
-        display_name=context.display_name,
-        description=context.description,
-        service_count=int(count),
+    ).scalar_one_or_none()
+    if existing:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Domain object {name!r} already exists in this context",
+        )
+    payload = request.state.openkms_jwt_payload
+    row = DomainContextObject(
+        id=str(uuid.uuid4()),
+        context_id=context_id,
+        name=name,
+        description=(body.description or "").strip() or None,
+        created_by=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
+        created_by_name=str(payload.get("preferred_username") or payload.get("name") or "")[:256]
+        or None,
     )
+    db.add(row)
+    await db.commit()
+    await db.refresh(row)
+    return DomainContextObjectRef(id=row.id, name=row.name, description=row.description)
+
+
+@router.patch(
+    "/contexts/{context_id}/objects/{object_id}",
+    response_model=DomainContextObjectRef,
+)
+async def update_domain_context_object(
+    context_id: str,
+    object_id: str,
+    body: DomainContextObjectUpdate,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_any_permission(PERM_ONTOLOGY_WRITE)),
+):
+    row = await db.get(DomainContextObject, object_id)
+    if not row or row.context_id != context_id:
+        raise HTTPException(status_code=404, detail="Domain object not found")
+    if body.name is not None:
+        name = body.name.strip()
+        if not name:
+            raise HTTPException(status_code=400, detail="name is required")
+        clash = (
+            await db.execute(
+                select(DomainContextObject).where(
+                    DomainContextObject.context_id == context_id,
+                    DomainContextObject.name == name,
+                    DomainContextObject.id != object_id,
+                )
+            )
+        ).scalar_one_or_none()
+        if clash:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Domain object {name!r} already exists in this context",
+            )
+        row.name = name
+    if body.description is not None:
+        row.description = body.description.strip() or None
+    await db.commit()
+    await db.refresh(row)
+    return DomainContextObjectRef(id=row.id, name=row.name, description=row.description)
+
+
+@router.delete("/contexts/{context_id}/objects/{object_id}", status_code=204)
+async def delete_domain_context_object(
+    context_id: str,
+    object_id: str,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_any_permission(PERM_ONTOLOGY_WRITE)),
+):
+    row = await db.get(DomainContextObject, object_id)
+    if not row or row.context_id != context_id:
+        raise HTTPException(status_code=404, detail="Domain object not found")
+    await db.delete(row)
+    await db.commit()
+
+
+@router.get("/relations", response_model=list[DomainContextRelationResponse])
+async def list_domain_context_relations(
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_any_permission(PERM_ONTOLOGY_READ)),
+):
+    rows = (
+        await db.execute(select(DomainContextRelation).order_by(DomainContextRelation.created_at))
+    ).scalars().all()
+    return [await _to_relation_response(db, row) for row in rows]
+
+
+@router.get(
+    "/contexts/{context_id}/relations",
+    response_model=list[DomainContextRelationResponse],
+)
+async def list_context_relations(
+    context_id: str,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_any_permission(PERM_ONTOLOGY_READ)),
+):
+    if not await db.get(DomainContext, context_id):
+        raise HTTPException(status_code=404, detail="Domain context not found")
+    rows = (
+        await db.execute(
+            select(DomainContextRelation)
+            .where(
+                or_(
+                    DomainContextRelation.from_context_id == context_id,
+                    DomainContextRelation.to_context_id == context_id,
+                )
+            )
+            .order_by(DomainContextRelation.created_at)
+        )
+    ).scalars().all()
+    return [await _to_relation_response(db, row) for row in rows]
+
+
+@router.post("/relations", response_model=DomainContextRelationResponse, status_code=201)
+async def create_domain_context_relation(
+    body: DomainContextRelationCreate,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_any_permission(PERM_ONTOLOGY_WRITE)),
+):
+    if body.kind not in RELATION_KINDS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"kind must be one of: {', '.join(RELATION_KINDS)}",
+        )
+    from_id, to_id = _normalize_relation_pair(body.kind, body.from_context_id, body.to_context_id)
+    if not await db.get(DomainContext, from_id) or not await db.get(DomainContext, to_id):
+        raise HTTPException(status_code=400, detail="Unknown domain context")
+    payload = request.state.openkms_jwt_payload
+    row = DomainContextRelation(
+        id=str(uuid.uuid4()),
+        kind=body.kind,
+        from_context_id=from_id,
+        to_context_id=to_id,
+        description=(body.description or "").strip() or None,
+        created_by=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
+        created_by_name=str(payload.get("preferred_username") or payload.get("name") or "")[:256]
+        or None,
+    )
+    db.add(row)
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail="This relation already exists for the same pair and kind",
+        ) from None
+    await db.refresh(row)
+    return await _to_relation_response(db, row)
+
+
+@router.patch("/relations/{relation_id}", response_model=DomainContextRelationResponse)
+async def update_domain_context_relation(
+    relation_id: str,
+    body: DomainContextRelationUpdate,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_any_permission(PERM_ONTOLOGY_WRITE)),
+):
+    row = await db.get(DomainContextRelation, relation_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Relation not found")
+    kind = body.kind if body.kind is not None else row.kind
+    if kind not in RELATION_KINDS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"kind must be one of: {', '.join(RELATION_KINDS)}",
+        )
+    from_id = body.from_context_id if body.from_context_id is not None else row.from_context_id
+    to_id = body.to_context_id if body.to_context_id is not None else row.to_context_id
+    from_id, to_id = _normalize_relation_pair(kind, from_id, to_id)
+    if not await db.get(DomainContext, from_id) or not await db.get(DomainContext, to_id):
+        raise HTTPException(status_code=400, detail="Unknown domain context")
+    row.kind = kind
+    row.from_context_id = from_id
+    row.to_context_id = to_id
+    if body.description is not None:
+        row.description = body.description.strip() or None
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail="This relation already exists for the same pair and kind",
+        ) from None
+    await db.refresh(row)
+    return await _to_relation_response(db, row)
+
+
+@router.delete("/relations/{relation_id}", status_code=204)
+async def delete_domain_context_relation(
+    relation_id: str,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_any_permission(PERM_ONTOLOGY_WRITE)),
+):
+    row = await db.get(DomainContextRelation, relation_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Relation not found")
+    await db.delete(row)
+    await db.commit()
 
 
 @router.get("", response_model=list[DomainServiceResponse])

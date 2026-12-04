@@ -113,7 +113,7 @@
   "appTaglineDataInsights": "Saved analyses of your data",
   "auditLog": "Audit log",
   "domainServices": "Domain services",
-  "appTaglineDomainServices": "Business operations the ontology can call, with their deployments",
+  "appTaglineDomainServices": "Business boundaries, how they collaborate, and the operations each exposes",
   "ontologyRules": "Rules",
   "exploreHome": "Explorations",
   "logicFunctions": "Logic functions"

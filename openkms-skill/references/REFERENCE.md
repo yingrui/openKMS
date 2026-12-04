@@ -201,6 +201,11 @@ All write subcommands accept `--yes` / `--dry-run`. Without `--yes` on non-TTY s
 | `ontology functions delete` *(write)* | DELETE | `/api/ontology/functions/{id}` |
 | `ontology domain-services list` | GET | `/api/ontology/domain-services` | Domain Services a Function can call with `client.external("name")`. Secrets are never returned (`has_secret` only). |
 | `ontology domain-services create` | POST | `/api/ontology/domain-services` | `{api_name, display_name, context_id?, kind: http\|k8s_service, base_url? (http), cluster_id?/namespace?/service?/port?/base_path? (k8s_service), auth_kind: none\|bearer\|header\|hmac, auth_header_name?, secret?, allowed_paths[], timeout_seconds?}`. `k8s_service` is called by the backend through the cluster — use it when the target is a cluster Service. |
+| `ontology domain-services objects create` | POST | `/api/ontology/domain-services/contexts/{id}/objects` | `{name, description?}` — aggregate-level ubiquitous-language noun (not an Object Type) |
+| `ontology domain-services objects delete` | DELETE | `/api/ontology/domain-services/contexts/{id}/objects/{object_id}` | Remove a domain object |
+| `ontology domain-services relations list` | GET | `/api/ontology/domain-services/relations` (or `…/contexts/{id}/relations`) | Strategic Context Map edges. Runtime resolve/call does not read them. |
+| `ontology domain-services relations create` | POST | `/api/ontology/domain-services/relations` | `{kind: partnership\|shared_kernel\|upstream_downstream\|customer_supplier, from_context_id, to_context_id, description?}` |
+| `ontology domain-services relations delete` | DELETE | `/api/ontology/domain-services/relations/{id}` | Remove a Context Map edge |
 | `ontology domain-services clusters` | GET | `/api/ontology/domain-services/k8s-clusters` | Cluster ids usable by a `k8s_service` entry |
 | `ontology domain-services resolve` | POST | `/api/ontology/domain-services/by-api-name/{api_name}/resolve` | Runtime use only — the Function client calls it. |
 | `ontology action-types list` | GET | `/api/ontology/action-types` | All statuses (including archived). Response carries `webhook_service_id` / `webhook_service_name` / `webhook_path`. |

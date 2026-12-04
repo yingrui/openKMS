@@ -232,6 +232,12 @@ const FunctionEditorWorkspacePage = lazy(() =>
 const DomainServicesPage = lazy(() =>
   import('./pages/ontology-manager/ExternalServicesPage').then((m) => ({ default: m.ExternalServicesPage })),
 );
+const DomainContextDetailPage = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextDetailPage })));
+const DomainContextOverviewTab = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextOverviewTab })));
+const DomainContextObjectsTab = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextObjectsTab })));
+const DomainContextServicesTab = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextServicesTab })));
+const DomainContextRelationsTab = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextRelationsTab })));
+const DomainContextConsumersTab = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextConsumersTab })));
 const ChamberGalleryPage = lazy(() =>
   import('./pages/chamber/ChamberGalleryPage').then((m) => ({ default: m.ChamberGalleryPage })),
 );
@@ -531,6 +537,14 @@ function App() {
               <Route path="runs/:runId" element={<EvaluationRunDetailPage />} />
               <Route path="settings" element={<EvaluationDatasetSettings />} />
               <Route path="sharing" element={<EvaluationSharingTab />} />
+            </Route>
+            <Route path="domain-services/contexts/:contextId" element={<DomainContextDetailPage />}>
+              <Route index element={<DomainContextOverviewTab />} />
+              <Route path="objects" element={<DomainContextObjectsTab />} />
+              <Route path="model" element={<Navigate to="../objects" relative="path" replace />} />
+              <Route path="services" element={<DomainContextServicesTab />} />
+              <Route path="relations" element={<DomainContextRelationsTab />} />
+              <Route path="consumers" element={<DomainContextConsumersTab />} />
             </Route>
           </Route>
           <Route path="data-insights" element={<DataInsightsPage />} />

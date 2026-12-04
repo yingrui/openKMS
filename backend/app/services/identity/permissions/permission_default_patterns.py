@@ -355,6 +355,8 @@ DEFAULT_PATTERNS_BY_KEY: dict[str, tuple[list[str], list[str]]] = {
             "/object-explorer/*",
             "/function-editor",
             "/function-editor/*",
+            "/domain-services",
+            "/domain-services/*",
             "/chamber",
             "/chamber/*",
             # Legacy redirect-only routes; /chamber is canonical.
@@ -392,6 +394,8 @@ DEFAULT_PATTERNS_BY_KEY: dict[str, tuple[list[str], list[str]]] = {
             "POST /api/ontology/functions/*/execute",
             "POST /api/ontology/domain-services",
             "POST /api/ontology/domain-services/contexts",
+            "POST /api/ontology/domain-services/contexts/*/objects",
+            "POST /api/ontology/domain-services/relations",
             "PATCH /api/ontology/domain-services/*",
             "DELETE /api/ontology/domain-services/*",
             "POST /api/ontology/groups",

@@ -349,9 +349,18 @@ The bundled **openkms-skill** CLI wraps **lifecycle** and **relationships** the 
 | POST | `/api/ontology/domain-services` | Register one (`ontology:write`): `{api_name, display_name, context_id?, kind: http\|k8s_service, base_url? (http; **400** for a `*.svc.cluster.local` origin — use `k8s_service`), cluster_id?/namespace?/service?/port?/base_path? (k8s_service), auth_kind: none\|bearer\|header\|hmac, auth_header_name?, secret?, allowed_paths[], timeout_seconds?}` |
 | PATCH | `/api/ontology/domain-services/{id}` | Update identity, bounded context, or deployment; omit `secret` to keep it, send `""` to clear |
 | DELETE | `/api/ontology/domain-services/{id}` | Remove |
-| GET | `/api/ontology/domain-services/contexts` | List bounded contexts and their Domain Service counts (`ontology:read`) |
+| GET | `/api/ontology/domain-services/contexts` | List bounded contexts with service and domain-object counts (`ontology:read`) |
+| GET | `/api/ontology/domain-services/contexts/{id}` | One context with its domain objects (`ontology:read`) |
 | POST | `/api/ontology/domain-services/contexts` | Create a bounded context (`ontology:write`) |
-| PATCH | `/api/ontology/domain-services/contexts/{id}` | Rename or describe a bounded context (`ontology:write`) |
+| PATCH | `/api/ontology/domain-services/contexts/{id}` | Rename or describe (`ontology:write`) |
+| POST | `/api/ontology/domain-services/contexts/{id}/objects` | Add a domain object `{name, description?}` — aggregate-level ubiquitous-language noun, not an Object Type (`ontology:write`) |
+| PATCH | `/api/ontology/domain-services/contexts/{id}/objects/{object_id}` | Rename or describe a domain object |
+| DELETE | `/api/ontology/domain-services/contexts/{id}/objects/{object_id}` | Remove a domain object |
+| GET | `/api/ontology/domain-services/contexts/{id}/relations` | Context Map edges touching this context (`ontology:read`) |
+| GET | `/api/ontology/domain-services/relations` | All Context Map edges (`ontology:read`) |
+| POST | `/api/ontology/domain-services/relations` | Create an edge: `{kind: partnership\|shared_kernel\|upstream_downstream\|customer_supplier, from_context_id, to_context_id, description?}`. Symmetric kinds normalize `from_id < to_id`. Runtime resolve/call does not read this table (`ontology:write`) |
+| PATCH | `/api/ontology/domain-services/relations/{id}` | Update kind, endpoints, or description |
+| DELETE | `/api/ontology/domain-services/relations/{id}` | Remove an edge |
 | GET | `/api/ontology/domain-services/k8s-clusters` | Clusters a `k8s_service` entry can point at (`ontology:read`) |
 | POST | `/api/ontology/domain-services/by-api-name/{api_name}/resolve` | Runtime-only: `kind` + `transport` (`direct`/`backend`), URL + decrypted secret for `http`, allowed paths (caller token required; recorded by the audit middleware) |
 | POST | `/api/ontology/domain-services/by-api-name/{api_name}/call` | Relays a `k8s_service` call through the cluster's kubeconfig: `{method, path, query?, body?}` → `{status, body}`. Allowlist re-checked server-side; credential applied here; **502** when the cluster call fails |

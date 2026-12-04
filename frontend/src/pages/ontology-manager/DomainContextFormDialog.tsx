@@ -86,11 +86,12 @@ export function DomainContextFormDialog({
           onChange={(event) => setDisplayName(event.target.value)}
         />
       </FormField>
-      <FormField label={t('editor.external.description')}>
-        <input
+      <FormField label={t('editor.external.contextVision')} hint={t('editor.external.contextVisionHint')}>
+        <textarea
           className="ds-control"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
+          rows={3}
         />
       </FormField>
     </Dialog>

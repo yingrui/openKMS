@@ -113,7 +113,7 @@
   "appTaglineDataInsights": "已保存的分析与报告",
   "auditLog": "审计日志",
   "domainServices": "领域服务",
-  "appTaglineDomainServices": "本体可以调用的企业业务操作及其接入",
+  "appTaglineDomainServices": "企业业务边界、边界如何协作，以及对外可调用的操作",
   "ontologyRules": "规则",
   "exploreHome": "探索",
   "logicFunctions": "逻辑函数"

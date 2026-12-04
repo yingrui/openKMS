@@ -34,12 +34,20 @@ export interface K8sClusterOption {
   default_namespace: string;
 }
 
+export interface DomainContextObjectRef {
+  id: string;
+  name: string;
+  description?: string | null;
+}
+
 export interface DomainContextResponse {
   id: string;
   api_name: string;
   display_name: string;
   description?: string | null;
   service_count: number;
+  domain_object_count: number;
+  domain_objects: DomainContextObjectRef[];
 }
 
 export async function fetchDomainServices(): Promise<DomainServiceResponse[]> {
@@ -48,6 +56,12 @@ export async function fetchDomainServices(): Promise<DomainServiceResponse[]> {
 
 export async function fetchDomainContexts(): Promise<DomainContextResponse[]> {
   return request<DomainContextResponse[]>('/api/ontology/domain-services/contexts');
+}
+
+export async function fetchDomainContext(id: string): Promise<DomainContextResponse> {
+  return request<DomainContextResponse>(
+    `/api/ontology/domain-services/contexts/${encodeURIComponent(id)}`,
+  );
 }
 
 export async function createDomainContext(data: {
@@ -60,6 +74,62 @@ export async function createDomainContext(data: {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
+}
+
+export async function updateDomainContext(
+  id: string,
+  data: {
+    display_name?: string;
+    description?: string;
+  },
+): Promise<DomainContextResponse> {
+  return request<DomainContextResponse>(
+    `/api/ontology/domain-services/contexts/${encodeURIComponent(id)}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    },
+  );
+}
+
+export async function createDomainContextObject(
+  contextId: string,
+  data: { name: string; description?: string },
+): Promise<DomainContextObjectRef> {
+  return request<DomainContextObjectRef>(
+    `/api/ontology/domain-services/contexts/${encodeURIComponent(contextId)}/objects`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    },
+  );
+}
+
+export async function updateDomainContextObject(
+  contextId: string,
+  objectId: string,
+  data: { name?: string; description?: string },
+): Promise<DomainContextObjectRef> {
+  return request<DomainContextObjectRef>(
+    `/api/ontology/domain-services/contexts/${encodeURIComponent(contextId)}/objects/${encodeURIComponent(objectId)}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    },
+  );
+}
+
+export async function deleteDomainContextObject(
+  contextId: string,
+  objectId: string,
+): Promise<void> {
+  await request<void>(
+    `/api/ontology/domain-services/contexts/${encodeURIComponent(contextId)}/objects/${encodeURIComponent(objectId)}`,
+    { method: 'DELETE' },
+  );
 }
 
 export async function fetchClusterOptions(): Promise<K8sClusterOption[]> {
@@ -121,4 +191,54 @@ export async function updateDomainService(
 
 export async function deleteDomainService(id: string): Promise<void> {
   await request<void>(`/api/ontology/domain-services/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+export type DomainContextRelationKind =
+  | 'partnership'
+  | 'shared_kernel'
+  | 'upstream_downstream'
+  | 'customer_supplier';
+
+export interface DomainContextRelationResponse {
+  id: string;
+  kind: DomainContextRelationKind;
+  from_context_id: string;
+  from_context_name: string;
+  to_context_id: string;
+  to_context_name: string;
+  description?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function fetchDomainContextRelations(): Promise<DomainContextRelationResponse[]> {
+  return request<DomainContextRelationResponse[]>('/api/ontology/domain-services/relations');
+}
+
+export async function fetchContextRelations(
+  contextId: string,
+): Promise<DomainContextRelationResponse[]> {
+  return request<DomainContextRelationResponse[]>(
+    `/api/ontology/domain-services/contexts/${encodeURIComponent(contextId)}/relations`,
+  );
+}
+
+export async function createDomainContextRelation(data: {
+  kind: DomainContextRelationKind;
+  from_context_id: string;
+  to_context_id: string;
+  description?: string;
+}): Promise<DomainContextRelationResponse> {
+  return request<DomainContextRelationResponse>('/api/ontology/domain-services/relations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteDomainContextRelation(id: string): Promise<void> {
+  await request<void>(
+    `/api/ontology/domain-services/relations/${encodeURIComponent(id)}`,
+    { method: 'DELETE' },
+  );
 }

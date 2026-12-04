@@ -117,6 +117,13 @@ def cmd_contexts_list(_: argparse.Namespace) -> None:
     print_json(r.json())
 
 
+def cmd_contexts_get(ns: argparse.Namespace) -> None:
+    with client() as s:
+        r = s.get(f"{PATH}/contexts/{ns.id}")
+    r.raise_for_status()
+    print_json(r.json())
+
+
 def cmd_contexts_create(ns: argparse.Namespace) -> None:
     body: dict[str, Any] = {
         "api_name": ns.api_name,
@@ -138,10 +145,119 @@ def cmd_contexts_create(ns: argparse.Namespace) -> None:
     print_json(r.json())
 
 
+def cmd_contexts_update(ns: argparse.Namespace) -> None:
+    body: dict[str, Any] = {}
+    if ns.display_name is not None:
+        body["display_name"] = ns.display_name
+    if ns.description is not None:
+        body["description"] = ns.description
+    if not body:
+        print("nothing to update", file=sys.stderr)
+        sys.exit(2)
+    path = f"{PATH}/contexts/{ns.id}"
+    confirm_or_abort(
+        action=f"update domain context {ns.id}",
+        method="PATCH",
+        path=path,
+        body=body,
+        yes=ns.yes,
+        dry_run=ns.dry_run,
+    )
+    with client() as s:
+        r = s.patch(path, json=body)
+    r.raise_for_status()
+    print_json(r.json())
+
+
+def cmd_objects_create(ns: argparse.Namespace) -> None:
+    body: dict[str, Any] = {"name": ns.name}
+    if ns.description:
+        body["description"] = ns.description
+    path = f"{PATH}/contexts/{ns.context_id}/objects"
+    confirm_or_abort(
+        action=f"add domain object {ns.name!r}",
+        method="POST",
+        path=path,
+        body=body,
+        yes=ns.yes,
+        dry_run=ns.dry_run,
+    )
+    with client() as s:
+        r = s.post(path, json=body)
+    r.raise_for_status()
+    print_json(r.json())
+
+
+def cmd_objects_delete(ns: argparse.Namespace) -> None:
+    path = f"{PATH}/contexts/{ns.context_id}/objects/{ns.id}"
+    confirm_or_abort(
+        action=f"delete domain object {ns.id}",
+        method="DELETE",
+        path=path,
+        body=None,
+        yes=ns.yes,
+        dry_run=ns.dry_run,
+    )
+    with client() as s:
+        r = s.delete(path)
+    r.raise_for_status()
+    print_json({"deleted": ns.id})
+
+
 def cmd_delete(ns: argparse.Namespace) -> None:
     path = f"{PATH}/{ns.id}"
     confirm_or_abort(
         action=f"delete domain service {ns.id}",
+        method="DELETE",
+        path=path,
+        body=None,
+        yes=ns.yes,
+        dry_run=ns.dry_run,
+    )
+    with client() as s:
+        r = s.delete(path)
+    r.raise_for_status()
+    print_json({"deleted": ns.id})
+
+
+def cmd_relations_list(ns: argparse.Namespace) -> None:
+    path = (
+        f"{PATH}/contexts/{ns.context_id}/relations"
+        if getattr(ns, "context_id", None)
+        else f"{PATH}/relations"
+    )
+    with client() as s:
+        r = s.get(path)
+    r.raise_for_status()
+    print_json(r.json())
+
+
+def cmd_relations_create(ns: argparse.Namespace) -> None:
+    body: dict[str, Any] = {
+        "kind": ns.kind,
+        "from_context_id": ns.from_context_id,
+        "to_context_id": ns.to_context_id,
+    }
+    if ns.description:
+        body["description"] = ns.description
+    confirm_or_abort(
+        action=f"create {ns.kind} relation",
+        method="POST",
+        path=f"{PATH}/relations",
+        body=body,
+        yes=ns.yes,
+        dry_run=ns.dry_run,
+    )
+    with client() as s:
+        r = s.post(f"{PATH}/relations", json=body)
+    r.raise_for_status()
+    print_json(r.json())
+
+
+def cmd_relations_delete(ns: argparse.Namespace) -> None:
+    path = f"{PATH}/relations/{ns.id}"
+    confirm_or_abort(
+        action=f"delete relation {ns.id}",
         method="DELETE",
         path=path,
         body=None,
@@ -216,9 +332,68 @@ def add_subparser(sub) -> None:
     contexts = sp.add_parser("contexts", help="Bounded contexts that group Domain Services")
     contexts_sp = contexts.add_subparsers(dest="context_cmd", required=True)
     contexts_sp.add_parser("list", help="List bounded contexts").set_defaults(fn=cmd_contexts_list)
+    context_get = contexts_sp.add_parser("get", help="Get one bounded context with domain objects")
+    context_get.add_argument("--id", required=True)
+    context_get.set_defaults(fn=cmd_contexts_get)
     context_create = contexts_sp.add_parser("create", help="Create a bounded context")
     context_create.add_argument("--api-name", required=True)
     context_create.add_argument("--display-name", required=True)
     context_create.add_argument("--description", default="")
     add_write_flags(context_create)
     context_create.set_defaults(fn=cmd_contexts_create)
+    context_update = contexts_sp.add_parser("update", help="Update a bounded context")
+    context_update.add_argument("--id", required=True)
+    context_update.add_argument("--display-name", default=None)
+    context_update.add_argument("--description", default=None)
+    add_write_flags(context_update)
+    context_update.set_defaults(fn=cmd_contexts_update)
+
+    objects = sp.add_parser(
+        "objects",
+        help="Domain objects in a context's ubiquitous language (aggregate-level nouns)",
+    )
+    objects_sp = objects.add_subparsers(dest="object_cmd", required=True)
+    object_create = objects_sp.add_parser("create", help="Add a domain object")
+    object_create.add_argument("--context-id", required=True)
+    object_create.add_argument("--name", required=True)
+    object_create.add_argument("--description", default="")
+    add_write_flags(object_create)
+    object_create.set_defaults(fn=cmd_objects_create)
+    object_delete = objects_sp.add_parser("delete", help="Remove a domain object")
+    object_delete.add_argument("--context-id", required=True)
+    object_delete.add_argument("--id", required=True)
+    add_write_flags(object_delete)
+    object_delete.set_defaults(fn=cmd_objects_delete)
+
+    relations = sp.add_parser("relations", help="Strategic Context Map edges between contexts")
+    relations_sp = relations.add_subparsers(dest="relation_cmd", required=True)
+    relations_list = relations_sp.add_parser("list", help="List Context Map edges")
+    relations_list.add_argument(
+        "--context-id",
+        default="",
+        help="when set, only edges touching this context",
+    )
+    relations_list.set_defaults(fn=cmd_relations_list)
+    relations_create = relations_sp.add_parser("create", help="Add a Context Map edge")
+    relations_create.add_argument(
+        "--kind",
+        required=True,
+        choices=("partnership", "shared_kernel", "upstream_downstream", "customer_supplier"),
+    )
+    relations_create.add_argument(
+        "--from-context-id",
+        required=True,
+        help="upstream for asymmetric kinds; either side for symmetric",
+    )
+    relations_create.add_argument(
+        "--to-context-id",
+        required=True,
+        help="downstream for asymmetric kinds; either side for symmetric",
+    )
+    relations_create.add_argument("--description", default="")
+    add_write_flags(relations_create)
+    relations_create.set_defaults(fn=cmd_relations_create)
+    relations_delete = relations_sp.add_parser("delete", help="Remove a Context Map edge")
+    relations_delete.add_argument("--id", required=True)
+    add_write_flags(relations_delete)
+    relations_delete.set_defaults(fn=cmd_relations_delete)

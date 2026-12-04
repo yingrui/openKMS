@@ -25,7 +25,11 @@ from app.models.dataset_version import DatasetVersion as DatasetVersion
 from app.models.dataset_version import DatasetVersionFile as DatasetVersionFile
 from app.models.connector import Connector
 from app.models.kubernetes_cluster import KubernetesCluster
-from app.models.domain_context import DomainContext
+from app.models.domain_context import (
+    DomainContext,
+    DomainContextObject,
+    DomainContextRelation,
+)
 from app.models.external_service import DomainService
 
 __all__ = [
@@ -33,5 +37,6 @@ __all__ = [
     "KnowledgeBase", "KBDocument", "KBWikiSpace", "FAQ", "Chunk", "Glossary", "GlossaryTerm",
     "WorkforceAgent", "WorkforceAgentKB", "WorkforceAgentSemanticModel",
     "WorkforceAgentOntologyGroup", "WorkforceAgentCredential",
-    "DataSource", "Dataset", "Connector", "KubernetesCluster", "DomainContext", "DomainService",
+    "DataSource", "Dataset", "Connector", "KubernetesCluster",
+    "DomainContext", "DomainContextObject", "DomainContextRelation", "DomainService",
 ]
