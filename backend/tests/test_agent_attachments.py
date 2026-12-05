@@ -6,7 +6,16 @@ from unittest.mock import patch
 import pytest
 from fastapi import HTTPException
 
+from app.config import settings
 from app.services.runtime.agent import attachments as att
+
+
+@pytest.fixture(autouse=True)
+def _enable_storage(monkeypatch):
+    # The S3 calls are mocked, but the code under test gates on settings.storage_enabled —
+    # which depends on ambient AWS credentials (CI has none, a local .env supplies them).
+    monkeypatch.setattr(settings, "aws_access_key_id", "test-access-key")
+    monkeypatch.setattr(settings, "aws_secret_access_key", "test-secret-key")
 
 _PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
