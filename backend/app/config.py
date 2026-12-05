@@ -3,14 +3,17 @@
 Every setting that reads from the environment lists its variable name explicitly in
 ``validation_alias`` (no implicit OPENKMS_ + field name). AWS_* vars keep their standard names.
 """
+import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings
 
-# .env next to backend root (parent of app/)
-_ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
+# .env next to backend root (parent of app/). OPENKMS_ENV_FILE overrides the path;
+# tests/conftest.py sets it to a nonexistent file so the suite never reads a developer's
+# backend/.env (documented local setup flips auth mode and breaks otherwise-hermetic tests).
+_ENV_FILE = Path(os.environ.get("OPENKMS_ENV_FILE") or Path(__file__).resolve().parent.parent / ".env")
 load_dotenv(_ENV_FILE)
 
 
