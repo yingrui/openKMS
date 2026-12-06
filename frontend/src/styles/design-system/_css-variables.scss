@@ -130,6 +130,9 @@
   --text-2xl--line: 1.35;
   --text-page-title: 1.75rem;
   --text-page-title--line: 1.25;
+  /* A number that is the whole content of its card: a single statistic is read from across the room, not skimmed. */
+  --text-display: 2rem;
+  --text-display--line: 1.15;
 
   /* Spacing — 4px grid */
   --space-0: 0;

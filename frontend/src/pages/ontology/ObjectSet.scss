@@ -2106,8 +2106,9 @@
   align-items: center;
   justify-content: center;
   margin: 0;
-  font-size: var(--text-xl);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--text-display);
+  line-height: var(--text-display--line);
+  font-weight: var(--font-weight-semibold, 600);
   font-variant-numeric: tabular-nums;
   color: var(--color-text);
 }
