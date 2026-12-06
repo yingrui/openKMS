@@ -72,6 +72,10 @@ def validate_filters(raw: list[str] | list[dict] | None) -> list[dict]:
 #: One list, shared with the query builder: two lists of metrics drift, and a chart saved with a metric the reader
 #: no longer accepts cannot be opened.
 CHART_METRICS = METRICS
+#: How a chart is drawn, and how its values are ordered. Stored, because a saved pie that reopens as bars is not the
+#: exploration the reader saved — the same rule as the metric and the split.
+CHART_KINDS = ("bars", "pie", "stat", "table")
+CHART_ORDERS = ("count-desc", "count-asc", "value-asc", "value-desc")
 
 
 def _normalize_chart(entry: Any) -> dict:
@@ -100,6 +104,26 @@ def _normalize_chart(entry: Any) -> dict:
         if not isinstance(buckets, int) or not 2 <= buckets <= 40:
             raise ExplorationError("chart buckets must be an integer between 2 and 40")
         out["buckets"] = buckets
+    kind = entry.get("kind")
+    if kind is not None:
+        if kind not in CHART_KINDS:
+            raise ExplorationError(f"chart kind must be one of: {', '.join(CHART_KINDS)}")
+        out["kind"] = kind
+    span = entry.get("span")
+    if span is not None:
+        if span not in (1, 2):
+            raise ExplorationError("chart span must be 1 or 2 columns")
+        out["span"] = span
+    order = entry.get("order")
+    if order is not None:
+        if order not in CHART_ORDERS:
+            raise ExplorationError(f"chart order must be one of: {', '.join(CHART_ORDERS)}")
+        out["order"] = order
+    value_query = entry.get("valueQuery")
+    if value_query is not None:
+        if not isinstance(value_query, str):
+            raise ExplorationError("chart valueQuery must be a string")
+        out["valueQuery"] = value_query.strip()[:120]
     if out.get("metric", "count") not in ("count", "linked", "unique") and not out.get("measure"):
         raise ExplorationError("a chart with a metric needs a `measure`")
     return out

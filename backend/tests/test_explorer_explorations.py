@@ -171,3 +171,42 @@ def test_a_histogram_chart_can_choose_its_interval_count():
         normalize_layout({"charts": [{"prop": "x", "buckets": 1}]})
     with pytest.raises(ExplorationError):
         normalize_layout({"charts": [{"prop": "x", "buckets": "many"}]})
+
+
+def test_a_chart_keeps_how_it_is_drawn_not_only_what_it_asks():
+    """A saved pie that reopening draws as bars is not the exploration the reader saved.
+
+    Only `prop`/`metric`/`measure`/`split`/`buckets` used to survive a save, so the shape, the width, the sort
+    direction and the in-chart keyword were silently dropped — the same class of bug as a setting that lives only in
+    the URL.
+    """
+    layout = normalize_layout(
+        {
+            "charts": [
+                {
+                    "prop": "tier",
+                    "metric": "sum",
+                    "measure": "allocated_qty",
+                    "split": "region",
+                    "kind": "table",
+                    "span": 2,
+                    "order": "value-asc",
+                    "valueQuery": "华",
+                }
+            ]
+        }
+    )
+
+    assert layout["charts"][0] == {
+        "prop": "tier",
+        "metric": "sum",
+        "measure": "allocated_qty",
+        "split": "region",
+        "kind": "table",
+        "span": 2,
+        "order": "value-asc",
+        "valueQuery": "华",
+    }
+    for bad in ({"prop": "tier", "kind": "donut"}, {"prop": "tier", "span": 3}, {"prop": "tier", "order": "size"}):
+        with pytest.raises(ExplorationError):
+            normalize_layout({"charts": [bad]})
