@@ -290,7 +290,7 @@ export function ObjectSetCharts({
                       : t('objectSet.chartShowMore', { count: (chart.values ?? []).length })}
                   </button>
                 ) : null}
-                {list && chart.truncated ? (
+                {list && (chartSettings.kind ?? 'bars') === 'bars' && chart.truncated ? (
                   <span className="object-set-chart__more">
                     {t('objectSet.chartTruncated', { count: (chart.values ?? []).length })}
                   </span>
