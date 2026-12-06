@@ -9,7 +9,7 @@
  * up from a set when the cells are rendered, so a selection change touches the cells and nothing else.
  */
 import type { ObjectAggregateChart } from '../../data/ontologyApi';
-import { formatMeasure, intervalLabel } from './objectSetChartsModel';
+import { DEFAULT_BUCKETS, formatMeasure, intervalLabel, type ChartSettings } from './objectSetChartsModel';
 
 export interface ChartDatum {
   key: string;
@@ -88,4 +88,15 @@ export function selectedBars(chart: ObjectAggregateChart, applied: Set<string>):
     if (applied.has(`${chart.prop}\u0000${value.value}`)) out.add(value.value);
   }
   return out;
+}
+
+/**
+ * How many intervals to ask for — none, when the chart measures instead of counting.
+ *
+ * A chart with a metric groups by the property and measures something else ("average fair rate by tier"). Asking for
+ * buckets as well made the server answer with a histogram instead: the metric was ignored and a single-value card read 0.
+ */
+export function bucketsFor(settings: ChartSettings): number {
+  if (settings.metric && settings.metric !== 'count') return 0;
+  return settings.buckets ?? DEFAULT_BUCKETS;
 }

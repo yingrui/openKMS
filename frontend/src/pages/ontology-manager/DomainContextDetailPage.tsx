@@ -4,18 +4,13 @@ import { useTranslation } from "react-i18next";
 import { Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useConfirm } from "../../contexts/ConfirmContext";
-import { Dialog, FormField } from "../../styles/design-system";
 import {
-  createDomainContextObject,
-  deleteDomainContextObject,
   deleteDomainService,
   fetchContextRelations,
   fetchDomainContext,
   fetchDomainContexts,
   fetchDomainServices,
   updateDomainContext,
-  updateDomainContextObject,
-  type DomainContextObjectRef,
   type DomainContextRelationResponse,
   type DomainContextResponse,
   type DomainServiceResponse,
@@ -35,6 +30,7 @@ import { ExternalServiceFormDialog } from "./ExternalServiceFormDialog";
 import "../ontology/ontology-admin.scss";
 import "../catalog/external-services.scss";
 
+export { DomainContextObjectsTab } from "./DomainContextObjectsTab";
 export { DomainContextRelationsTab } from "./DomainContextRelationsTab";
 
 export function DomainContextDetailPage() {
@@ -151,6 +147,7 @@ export function DomainContextDetailPage() {
             allContexts,
             relations,
             domainObjects: context.domain_objects,
+            associations: context.domain_object_associations,
             displayName,
             setDisplayName,
             description,
@@ -285,196 +282,6 @@ export function DomainContextOverviewTab() {
           </EntityViewField>
         </div>
       </EntityViewPanel>
-    </>
-  );
-}
-
-export function DomainContextObjectsTab() {
-  const { t } = useTranslation("ontology");
-  const confirm = useConfirm();
-  const { contextId, domainObjects, reload } = useDomainContextDetail();
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<DomainContextObjectRef | null>(null);
-  const [name, setName] = useState("");
-  const [objectDescription, setObjectDescription] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  const openCreate = () => {
-    setEditing(null);
-    setName("");
-    setObjectDescription("");
-    setFormOpen(true);
-  };
-
-  const openEdit = (row: DomainContextObjectRef) => {
-    setEditing(row);
-    setName(row.name);
-    setObjectDescription(row.description ?? "");
-    setFormOpen(true);
-  };
-
-  const saveObject = async () => {
-    if (!name.trim()) return;
-    setSaving(true);
-    try {
-      if (editing) {
-        await updateDomainContextObject(contextId, editing.id, {
-          name: name.trim(),
-          description: objectDescription.trim() || undefined,
-        });
-        toast.success(t("editor.external.domainObjectSaved"));
-      } else {
-        await createDomainContextObject(contextId, {
-          name: name.trim(),
-          description: objectDescription.trim() || undefined,
-        });
-        toast.success(t("editor.external.domainObjectCreated"));
-      }
-      setFormOpen(false);
-      await reload();
-    } catch (e: unknown) {
-      toast.error(
-        e instanceof Error ? e.message : t("editor.external.saveFailed"),
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const onDelete = async (row: DomainContextObjectRef) => {
-    if (
-      !(await confirm({
-        title: t("editor.external.domainObjectDeleteTitle", { name: row.name }),
-        message: t("editor.external.domainObjectDeleteConfirm"),
-        confirmLabel: t("shared.delete"),
-        danger: true,
-      }))
-    ) {
-      return;
-    }
-    try {
-      await deleteDomainContextObject(contextId, row.id);
-      toast.success(t("editor.external.domainObjectDeleted"));
-      await reload();
-    } catch (e: unknown) {
-      toast.error(
-        e instanceof Error ? e.message : t("editor.external.deleteFailed"),
-      );
-    }
-  };
-
-  return (
-    <>
-      <EntityViewHeader
-        title={t("editor.external.tabDomainObjects")}
-        subtitle={t("editor.external.domainObjectsSubtitle")}
-        actions={
-          <button type="button" className="btn btn-primary" onClick={openCreate}>
-            <Plus size={16} aria-hidden />
-            {t("editor.external.addDomainObject")}
-          </button>
-        }
-      />
-      {domainObjects.length === 0 ? (
-        <EntityViewPanel>
-          <p className="page-subtitle">{t("editor.external.domainObjectsEmpty")}</p>
-        </EntityViewPanel>
-      ) : (
-        <div className="ds-table-wrap">
-          <table className="ds-table">
-            <thead>
-              <tr>
-                <th>{t("editor.external.domainObjectName")}</th>
-                <th>{t("editor.external.description")}</th>
-                <th className="ds-table-actions">{t("shared.actions")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {domainObjects.map((row) => (
-                <tr key={row.id}>
-                  <td>{row.name}</td>
-                  <td className="ds-table-muted">
-                    {row.description?.trim() || "—"}
-                  </td>
-                  <td className="ds-table-actions">
-                    <div className="ds-table-btns">
-                      <button
-                        type="button"
-                        onClick={() => openEdit(row)}
-                        aria-label={t("shared.edit")}
-                        title={t("shared.edit")}
-                      >
-                        <Pencil size={16} aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void onDelete(row)}
-                        aria-label={t("shared.delete")}
-                        title={t("shared.delete")}
-                      >
-                        <Trash2 size={16} aria-hidden />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <Dialog
-        open={formOpen}
-        onClose={() => setFormOpen(false)}
-        title={
-          editing
-            ? t("editor.external.editDomainObject")
-            : t("editor.external.addDomainObject")
-        }
-        size="md"
-        closeDisabled={saving}
-        closeAriaLabel={t("shared.close")}
-        footer={
-          <>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setFormOpen(false)}
-              disabled={saving}
-            >
-              {t("shared.cancel")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => void saveObject()}
-              disabled={!name.trim() || saving}
-            >
-              {saving ? t("shared.saving") : t("shared.save")}
-            </button>
-          </>
-        }
-      >
-        <FormField
-          label={t("editor.external.domainObjectName")}
-          hint={t("editor.external.domainObjectNameHint")}
-        >
-          <input
-            className="ds-control"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={t("editor.external.domainObjectNamePlaceholder")}
-          />
-        </FormField>
-        <FormField label={t("editor.external.description")}>
-          <textarea
-            className="ds-control"
-            value={objectDescription}
-            onChange={(e) => setObjectDescription(e.target.value)}
-            rows={3}
-          />
-        </FormField>
-      </Dialog>
     </>
   );
 }

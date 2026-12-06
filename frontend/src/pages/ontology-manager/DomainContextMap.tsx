@@ -28,7 +28,8 @@ type MapNode = {
 type MapLink = {
   source: string | MapNode;
   target: string | MapNode;
-  role: "concept";
+  role: "concept" | "association";
+  label?: string;
 };
 
 type Point = { x: number; y: number };
@@ -44,6 +45,7 @@ const CONTEXT_COLORS = [
   "#7c2d12",
 ];
 const CONCEPT_LINK = "rgba(71, 85, 105, 0.85)";
+const ASSOCIATION_LINK = "rgba(100, 116, 139, 0.55)";
 const RELATION_LINK = "rgba(15, 23, 42, 0.72)";
 const HULL_FILL_ALPHA = "18";
 const SYMMETRIC_KINDS = new Set(["partnership", "shared_kernel"]);
@@ -210,6 +212,22 @@ export function DomainContextMap({
       }
     }
 
+    for (const context of details) {
+      for (const assoc of context.domain_object_associations ?? []) {
+        // Self-loops (e.g. Has_Parent on Disease) break the force layout and clutter the region.
+        if (assoc.from_object_id === assoc.to_object_id) continue;
+        const hasFrom = nodes.some((n) => n.id === assoc.from_object_id);
+        const hasTo = nodes.some((n) => n.id === assoc.to_object_id);
+        if (!hasFrom || !hasTo) continue;
+        links.push({
+          source: assoc.from_object_id,
+          target: assoc.to_object_id,
+          role: "association",
+          label: assoc.name,
+        });
+      }
+    }
+
     return { nodes, links };
   }, [colorByContext, details, t]);
 
@@ -272,14 +290,15 @@ export function DomainContextMap({
 
     const charge = g.d3Force("charge");
     if (charge && typeof charge.strength === "function") {
-      charge.strength(-180);
+      charge.strength(-120);
     }
     const linkF = g.d3Force("link");
+    // Keep associations short so a region stays a region; concept bridges may stretch.
     if (linkF && typeof linkF.distance === "function") {
-      linkF.distance(160);
+      linkF.distance((link: MapLink) => (link.role === "association" ? 52 : 180));
     }
     if (linkF && typeof linkF.strength === "function") {
-      linkF.strength(0.15);
+      linkF.strength((link: MapLink) => (link.role === "association" ? 0.55 : 0.08));
     }
 
     g.d3ReheatSimulation?.();
@@ -342,11 +361,17 @@ export function DomainContextMap({
 
         const top = hull.reduce((a, b) => (a.y < b.y ? a : b));
         const fontSize = 13 / globalScale;
+        const label = context.display_name;
         ctx.font = `600 ${fontSize}px sans-serif`;
+        const tw = ctx.measureText(label).width;
+        const lx = top.x;
+        const ly = top.y - 8 / globalScale;
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.fillRect(lx - tw / 2 - 4 / globalScale, ly - fontSize - 2 / globalScale, tw + 8 / globalScale, fontSize + 4 / globalScale);
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
         ctx.fillStyle = color;
-        ctx.fillText(context.display_name, top.x, top.y - 6 / globalScale);
+        ctx.fillText(label, lx, ly);
       }
     },
     [colorByContext, details, graphData.nodes],
@@ -356,57 +381,101 @@ export function DomainContextMap({
     (ctx: CanvasRenderingContext2D, globalScale: number) => {
       const centroids = centroidByContext();
       const known = new Set(details.map((c) => c.id));
-      for (const rel of relations) {
-        if (!known.has(rel.from_context_id) || !known.has(rel.to_context_id)) {
-          continue;
-        }
-        const from = centroids.get(rel.from_context_id);
-        const to = centroids.get(rel.to_context_id);
-        if (!from || !to) continue;
+      const visible = relations.filter(
+        (rel) => known.has(rel.from_context_id) && known.has(rel.to_context_id),
+      );
 
-        const dx = to.x - from.x;
-        const dy = to.y - from.y;
-        const len = Math.hypot(dx, dy) || 1;
-        const ux = dx / len;
-        const uy = dy / len;
-        // Keep endpoints inside the hull padding so arrows don't sit on labels.
-        const inset = 28;
-        const x1 = from.x + ux * inset;
-        const y1 = from.y + uy * inset;
-        const x2 = to.x - ux * inset;
-        const y2 = to.y - uy * inset;
+      // Same context-pair may have several kinds (U/D + customer–supplier). Offset so
+      // labels do not stack into "U Customer-supplier D".
+      const groups = new Map<string, DomainContextRelationResponse[]>();
+      for (const rel of visible) {
+        const key = [rel.from_context_id, rel.to_context_id].sort().join("|");
+        const list = groups.get(key) ?? [];
+        list.push(rel);
+        groups.set(key, list);
+      }
 
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.strokeStyle = RELATION_LINK;
-        ctx.lineWidth = 2 / globalScale;
-        ctx.stroke();
+      for (const group of groups.values()) {
+        group.forEach((rel, index) => {
+          const from = centroids.get(rel.from_context_id);
+          const to = centroids.get(rel.to_context_id);
+          if (!from || !to) return;
 
-        if (!SYMMETRIC_KINDS.has(rel.kind)) {
-          const arrow = 10 / globalScale;
+          const dx = to.x - from.x;
+          const dy = to.y - from.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const ux = dx / len;
+          const uy = dy / len;
+          const px = -uy;
+          const py = ux;
+          const offset =
+            (index - (group.length - 1) / 2) * (22 / globalScale);
+
+          // Start/end near the rim of each region, not on a random interior node.
+          const inset = Math.min(56, len * 0.28);
+          const x1 = from.x + ux * inset + px * offset;
+          const y1 = from.y + uy * inset + py * offset;
+          const x2 = to.x - ux * inset + px * offset;
+          const y2 = to.y - uy * inset + py * offset;
+
           ctx.beginPath();
-          ctx.moveTo(x2, y2);
-          ctx.lineTo(x2 - ux * arrow - uy * arrow * 0.55, y2 - uy * arrow + ux * arrow * 0.55);
-          ctx.lineTo(x2 - ux * arrow + uy * arrow * 0.55, y2 - uy * arrow - ux * arrow * 0.55);
-          ctx.closePath();
-          ctx.fillStyle = RELATION_LINK;
-          ctx.fill();
-        }
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = RELATION_LINK;
+          ctx.lineWidth = 2.4 / globalScale;
+          ctx.stroke();
 
-        const label = t(`editor.external.relationKind.${rel.kind}`);
-        const mx = (x1 + x2) / 2;
-        const my = (y1 + y2) / 2;
-        const fontSize = 11 / globalScale;
-        ctx.font = `500 ${fontSize}px sans-serif`;
-        const tw = ctx.measureText(label).width;
-        const pad = 4 / globalScale;
-        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-        ctx.fillRect(mx - tw / 2 - pad, my - fontSize / 2 - pad, tw + pad * 2, fontSize + pad * 2);
-        ctx.fillStyle = "#0f172a";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(label, mx, my);
+          if (!SYMMETRIC_KINDS.has(rel.kind)) {
+            const arrow = 11 / globalScale;
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(
+              x2 - ux * arrow - uy * arrow * 0.55,
+              y2 - uy * arrow + ux * arrow * 0.55,
+            );
+            ctx.lineTo(
+              x2 - ux * arrow + uy * arrow * 0.55,
+              y2 - uy * arrow - ux * arrow * 0.55,
+            );
+            ctx.closePath();
+            ctx.fillStyle = RELATION_LINK;
+            ctx.fill();
+          }
+
+          const label = t(`editor.external.mapRelationKind.${rel.kind}`);
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2;
+          const fontSize = 11 / globalScale;
+          ctx.font = `600 ${fontSize}px sans-serif`;
+          const tw = ctx.measureText(label).width;
+          const pad = 5 / globalScale;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+          ctx.strokeStyle = RELATION_LINK;
+          ctx.lineWidth = 1 / globalScale;
+          ctx.beginPath();
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(
+              mx - tw / 2 - pad,
+              my - fontSize / 2 - pad,
+              tw + pad * 2,
+              fontSize + pad * 2,
+              3 / globalScale,
+            );
+          } else {
+            ctx.rect(
+              mx - tw / 2 - pad,
+              my - fontSize / 2 - pad,
+              tw + pad * 2,
+              fontSize + pad * 2,
+            );
+          }
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#0f172a";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, mx, my);
+        });
       }
     },
     [centroidByContext, details, relations, t],
@@ -451,10 +520,8 @@ export function DomainContextMap({
               const node = n as MapNode;
               return `${node.contextName} · ${node.name}`;
             }}
-            onRenderFramePre={(ctx, globalScale) => {
-              paintHulls(ctx, globalScale);
-              paintRelations(ctx, globalScale);
-            }}
+            onRenderFramePre={(ctx, globalScale) => paintHulls(ctx, globalScale)}
+            onRenderFramePost={(ctx, globalScale) => paintRelations(ctx, globalScale)}
             nodeCanvasObject={(node, ctx, globalScale) => {
               const n = node as MapNode;
               const x = n.x ?? 0;
@@ -496,9 +563,19 @@ export function DomainContextMap({
               const n = node as MapNode;
               navigate(`/domain-services/contexts/${n.contextId}/objects`);
             }}
-            linkColor={() => CONCEPT_LINK}
-            linkWidth={2.2}
-            linkDirectionalArrowLength={0}
+            linkColor={(link) =>
+              (link as MapLink).role === "association"
+                ? ASSOCIATION_LINK
+                : CONCEPT_LINK
+            }
+            linkWidth={(link) =>
+              (link as MapLink).role === "association" ? 1.2 : 2.2
+            }
+            linkDirectionalArrowLength={(link) =>
+              (link as MapLink).role === "association" ? 4 : 0
+            }
+            linkDirectionalArrowRelPos={1}
+            linkLabel={(link) => (link as MapLink).label ?? ""}
             cooldownTicks={100}
             enableNodeDrag
           />

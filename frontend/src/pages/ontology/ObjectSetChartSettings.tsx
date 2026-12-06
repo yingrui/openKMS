@@ -64,9 +64,14 @@ export function ObjectSetChartSettingsForm({
             {/* Compared numbers must be combinable across two sets: counts add, sums add, means re-weight. */}
             <option value="min" disabled={comparing}>{t('objectSet.metricMin')}</option>
             <option value="max" disabled={comparing}>{t('objectSet.metricMax')}</option>
-            {/* A percentile is the answer to "where is it worst" when a mean hides the tail. */}
-            <option value="p50" disabled={comparing}>{t('objectSet.metricP50')}</option>
-            <option value="p90" disabled={comparing}>{t('objectSet.metricP90')}</option>
+            {/* A percentile is the answer to "where is it worst" when a mean hides the tail — per value. It is not
+                offered on the single-value chart: a set's p50 is not derivable from the p50s of its groups. */}
+            <option value="p50" disabled={comparing || kind === 'stat'}>
+              {t('objectSet.metricP50')}
+            </option>
+            <option value="p90" disabled={comparing || kind === 'stat'}>
+              {t('objectSet.metricP90')}
+            </option>
             {/* How many different values: a fact about the set, so it belongs to the single value above. */}
             {kind === 'stat' ? <option value="unique">{t('objectSet.metricUnique')}</option> : null}
           </select>

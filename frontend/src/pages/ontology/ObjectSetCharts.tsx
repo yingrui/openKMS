@@ -6,6 +6,7 @@ import {
   BarChart,
   Cell,
   LabelList,
+  Legend,
   Line,
   LineChart,
   Pie,
@@ -22,13 +23,12 @@ import { ObjectSetChartNoDimension } from './ObjectSetChartNoDimension';
 import { ObjectSetChartMeta } from './ObjectSetChartMeta';
 import { ObjectSetChartTable } from './ObjectSetChartTable';
 import { NO_ANIMATION, PLOT_HEIGHT, countTooltip, fillFor } from './chartDrawing';
-import { chartBars, chartSlices, selectedBars, type ChartDatum } from './chartData';
+import { bucketsFor, chartBars, chartSlices, selectedBars, type ChartDatum } from './chartData';
 import { ObjectSetChartSettingsForm } from './ObjectSetChartSettings';
 import {
   chartKey,
   deltaLabel,
   formatMeasure,
-  DEFAULT_BUCKETS,
   groupBySettings,
   setTotal,
   isHistogram,
@@ -111,15 +111,17 @@ export function ObjectSetCharts({
   /* A typed interval per histogram: the documented alternative to dragging across buckets. */
   const [ranges, setRanges] = useState<Record<string, { from: string; to: string }>>({});
   const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState<string | null>(null);
+  /* A refused question and an unreachable graph are different failures: one is the request's, the other the
+     server's, and the reader looks in a different place for each. */
+  const [failed, setFailed] = useState<{ message: string; refused: boolean } | null>(null);
 
   /* Settings are part of the request, so charts that share them travel in one call and keep their order. */
   /* A metric without its measure is a half-written chart: asking for it would answer "needs a measure" before the
-     reader has had the chance to pick one. */
-  const ready = useMemo(
-    () => specs.filter((spec) => !spec.metric || spec.metric === 'count' || spec.metric === 'linked' || spec.measure),
-    [specs]
-  );
+     reader has had the chance to pick one. `linked` and `unique` count things that name themselves, so they have no
+     measure to wait for — leaving them out here made a saved "distinct products" card vanish without a word. */
+  const measured = (spec: ChartSpec) =>
+    !spec.metric || spec.metric === 'count' || spec.metric === 'linked' || spec.metric === 'unique' || spec.measure;
+  const ready = useMemo(() => specs.filter(measured), [specs]);
   const groups = useMemo(() => groupBySettings(ready), [ready]);
 
   const load = useCallback(async () => {
@@ -137,7 +139,7 @@ export function ObjectSetCharts({
             props: group.props,
             search: search.trim() || undefined,
             filters,
-            buckets: group.settings.buckets ?? DEFAULT_BUCKETS,
+            buckets: bucketsFor(group.settings),
             limit: 20,
             ...group.settings,
             /* The keyword asks the same question of both sets, so it reaches both (the table already did). Conditions
@@ -171,7 +173,11 @@ export function ObjectSetCharts({
       /* The previous charts stay: a failed reload is no reason to throw away a picture that was right a moment ago.
          The message names what actually happened: "graph unavailable" was the answer for a refused request too,
          which sent the reader looking at the wrong component. */
-      setFailed(error instanceof Error ? error.message : '');
+      const status = (error as { status?: number }).status;
+      setFailed({
+        message: error instanceof Error ? error.message : '',
+        refused: status !== undefined && status < 500,
+      });
     } finally {
       setLoading(false);
     }
@@ -195,9 +201,14 @@ export function ObjectSetCharts({
     return <Loading label={t('objectSet.chartsLoading')} />;
   }
   if (shown.length === 0) {
-    return failed !== null
-      ? <EmptyState title={t('objectSet.chartsFailed')} description={failed || undefined} />
-      : <EmptyState title={t('objectSet.chartsEmpty')} />;
+    return failed !== null ? (
+      <EmptyState
+        title={t(failed.refused ? 'objectSet.chartsRefused' : 'objectSet.chartsFailed')}
+        description={failed.message || undefined}
+      />
+    ) : (
+      <EmptyState title={t('objectSet.chartsEmpty')} />
+    );
   }
 
   return (
@@ -209,7 +220,7 @@ export function ObjectSetCharts({
         const key = chartKey(spec);
         const title = labels?.[chart.prop] ?? chart.prop;
         const metricName = chartSettings.metric
-          ? t(`objectSet.metric_${chartSettings.metric}`)
+          ? t(`objectSet.metric${chartSettings.metric[0].toUpperCase()}${chartSettings.metric.slice(1)}`)
           : null;
         const measureName = chartSettings.measure
           ? (labels?.[chartSettings.measure] ?? chartSettings.measure)
@@ -265,7 +276,8 @@ export function ObjectSetCharts({
             >
               <span className="object-set-chart__name">
                 {title}
-                {list && (chart.values ?? []).length > 12 ? (
+                {/* "Show all" is for a card that lists values. A single value or a pie shows what it decided to show. */}
+                {list && (chartSettings.kind ?? 'bars') === 'bars' && (chart.values ?? []).length > 12 ? (
                   <button
                     type="button"
                     className="btn-link object-set-chart__toggle"
@@ -279,7 +291,9 @@ export function ObjectSetCharts({
                   </button>
                 ) : null}
                 {list && chart.truncated ? (
-                  <span className="object-set-chart__more">{t('objectSet.chartTruncated', { count: (chart.values ?? []).length })}</span>
+                  <span className="object-set-chart__more">
+                    {t('objectSet.chartTruncated', { count: (chart.values ?? []).length })}
+                  </span>
                 ) : null}
                 <ObjectSetChartMeta chart={chart} measureLabel={measureLabel} compareLabel={compare?.label ?? null} />
               </span>
@@ -338,7 +352,7 @@ export function ObjectSetCharts({
               <ObjectSetChartSettingsForm
                 settings={chartSettings}
                 prop={chart.prop}
-                numeric={isHistogram(chart)}
+                numeric={isHistogram(chart) && (chartSettings.kind ?? 'bars') === 'bars'}
                 comparing={Boolean(compare)}
                 options={options}
                 onChange={(next) => onSettings(key, next)}
@@ -368,9 +382,7 @@ export function ObjectSetCharts({
             ) : chartSettings.kind === 'pie' ? (
               <ResponsiveContainer width="100%" height={PLOT_HEIGHT}>
                 <PieChart>
-                  <Tooltip
-                    formatter={(value, name) => countTooltip(value, String(name))}
-                  />
+                  <Tooltip formatter={(value, name) => countTooltip(value, String(name))} />
                   <Pie
                     data={slices}
                     {...NO_ANIMATION}
@@ -380,10 +392,19 @@ export function ObjectSetCharts({
                     outerRadius={72}
                     onClick={(data, _index, event) => pickEntry(data, event)}
                   >
-                    {slices.map((entry) => (
-                      <Cell key={entry.key} cursor="pointer" fill={fillFor(selected.has(entry.key))} />
+                    {slices.map((entry, index) => (
+                      /* A pie's slices are categories, not one measure: each gets its own colour, and "already a
+                         condition" is a ring rather than a fill — two slices in the accent colour say nothing. */
+                      <Cell
+                        key={entry.key}
+                        cursor="pointer"
+                        fill={`var(--finding-series-${(index % 8) + 1})`}
+                        stroke={selected.has(entry.key) ? 'var(--color-text)' : 'none'}
+                        strokeWidth={selected.has(entry.key) ? 2 : 0}
+                      />
                     ))}
                   </Pie>
+                  <Legend verticalAlign="bottom" height={22} iconType="circle" iconSize={7} />
                 </PieChart>
               </ResponsiveContainer>
             ) : isIdentifierChart(chart) || looksLikeAnIdentifier(chart) ? (
@@ -432,7 +453,7 @@ export function ObjectSetCharts({
                   />
                 </LineChart>
               </ResponsiveContainer>
-            ) : isHistogram(chart) ? (
+            ) : isHistogram(chart) && (chartSettings.kind ?? 'bars') === 'bars' ? (
               <>
                 {/* An interval distribution is read across a number line, so it is drawn on one: bars side by side on
                     a category axis of intervals would look exactly like a value distribution. */}

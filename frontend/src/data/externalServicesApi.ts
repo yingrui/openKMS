@@ -40,6 +40,17 @@ export interface DomainContextObjectRef {
   description?: string | null;
 }
 
+export interface DomainContextObjectAssociationRef {
+  id: string;
+  context_id: string;
+  from_object_id: string;
+  from_object_name: string;
+  to_object_id: string;
+  to_object_name: string;
+  name: string;
+  description?: string | null;
+}
+
 export interface DomainContextResponse {
   id: string;
   api_name: string;
@@ -48,6 +59,7 @@ export interface DomainContextResponse {
   service_count: number;
   domain_object_count: number;
   domain_objects: DomainContextObjectRef[];
+  domain_object_associations: DomainContextObjectAssociationRef[];
 }
 
 export async function fetchDomainServices(): Promise<DomainServiceResponse[]> {
@@ -128,6 +140,35 @@ export async function deleteDomainContextObject(
 ): Promise<void> {
   await request<void>(
     `/api/ontology/domain-services/contexts/${encodeURIComponent(contextId)}/objects/${encodeURIComponent(objectId)}`,
+    { method: 'DELETE' },
+  );
+}
+
+export async function createDomainObjectAssociation(
+  contextId: string,
+  data: {
+    from_object_id: string;
+    to_object_id: string;
+    name: string;
+    description?: string;
+  },
+): Promise<DomainContextObjectAssociationRef> {
+  return request<DomainContextObjectAssociationRef>(
+    `/api/ontology/domain-services/contexts/${encodeURIComponent(contextId)}/associations`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    },
+  );
+}
+
+export async function deleteDomainObjectAssociation(
+  contextId: string,
+  associationId: string,
+): Promise<void> {
+  await request<void>(
+    `/api/ontology/domain-services/contexts/${encodeURIComponent(contextId)}/associations/${encodeURIComponent(associationId)}`,
     { method: 'DELETE' },
   );
 }

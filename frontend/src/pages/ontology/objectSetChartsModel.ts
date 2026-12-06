@@ -302,9 +302,12 @@ export function setTotal(chart: ObjectAggregateChart, metric: ChartSettings['met
   const values = chart.values ?? [];
   if (!values.length) return 0;
   if (metric === 'avg') {
+    /* Weighted by how many objects each group holds: an unweighted mean of group means lets a group of two count as
+       much as a group of two thousand. */
     const measured = values.filter((value) => value.measure !== undefined);
-    if (measured.length === 0) return 0;
-    return measured.reduce((sum, value) => sum + (value.measure ?? 0), 0) / measured.length;
+    const objects = measured.reduce((sum, value) => sum + value.count, 0);
+    if (objects === 0) return 0;
+    return measured.reduce((sum, value) => sum + (value.measure ?? 0) * value.count, 0) / objects;
   }
   if (metric === 'min') return Math.min(...values.map((value) => value.measure ?? value.count));
   if (metric === 'max') return Math.max(...values.map((value) => value.measure ?? value.count));

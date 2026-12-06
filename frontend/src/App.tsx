@@ -234,7 +234,7 @@ const DomainServicesPage = lazy(() =>
 );
 const DomainContextDetailPage = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextDetailPage })));
 const DomainContextOverviewTab = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextOverviewTab })));
-const DomainContextObjectsTab = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextObjectsTab })));
+const DomainContextObjectsTab = lazy(() => import('./pages/ontology-manager/DomainContextObjectsTab').then((m) => ({ default: m.DomainContextObjectsTab })));
 const DomainContextServicesTab = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextServicesTab })));
 const DomainContextRelationsTab = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextRelationsTab })));
 const DomainContextConsumersTab = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextConsumersTab })));

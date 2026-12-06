@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import type {
+  DomainContextObjectAssociationRef,
   DomainContextObjectRef,
   DomainContextRelationResponse,
   DomainContextResponse,
@@ -13,6 +14,7 @@ export type DomainContextDetailValue = {
   allContexts: DomainContextResponse[];
   relations: DomainContextRelationResponse[];
   domainObjects: DomainContextObjectRef[];
+  associations: DomainContextObjectAssociationRef[];
   displayName: string;
   setDisplayName: (v: string) => void;
   description: string;
