@@ -51,7 +51,7 @@ export function FunctionsListPage() {
         }
       >
         {loading ? (
-          <Loading label={t("shared.loading")} />
+          <Loading label={t("shared.loading")} page />
         ) : items.length === 0 ? (
           <EmptyState
             icon={<Code2 size={32} aria-hidden />}

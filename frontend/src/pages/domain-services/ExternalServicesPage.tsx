@@ -98,7 +98,7 @@ export function ExternalServicesPage() {
         }
       >
         {loading && !hasLoaded ? (
-          <Loading label={t("shared.loading")} />
+          <Loading label={t("shared.loading")} page />
         ) : viewMode === "graph" ? (
           <DomainContextMap contexts={cards} relations={relations} />
         ) : cards.length === 0 ? (

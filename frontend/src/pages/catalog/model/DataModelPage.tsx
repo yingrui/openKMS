@@ -115,7 +115,7 @@ export function DataModelPage() {
           }}
         />
         {loading && !hasLoaded ? (
-          <Loading label={t("shared.loading")} />
+          <Loading label={t("shared.loading")} page />
         ) : models.length === 0 ? (
           <EmptyState
             icon={<Boxes size={32} aria-hidden />}

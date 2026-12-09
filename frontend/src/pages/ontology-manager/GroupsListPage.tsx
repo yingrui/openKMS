@@ -78,7 +78,7 @@ export function GroupsListPage() {
       }
     >
         {loading && !hasLoaded ? (
-          <Loading label={t('shared.loading')} />
+          <Loading label={t('shared.loading')} page />
         ) : items.length === 0 ? (
           <EmptyState
             icon={<FolderKanban size={32} aria-hidden />}

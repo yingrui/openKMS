@@ -249,7 +249,7 @@ export function AuditLogPage() {
           </div>
 
           {loading && !hasLoaded ? (
-            <Loading label={t('auditLog.loading')} />
+            <Loading label={t('auditLog.loading')} page />
           ) : events.length === 0 ? (
             <>
               <EmptyState title={t('auditLog.empty')} description={t('auditLog.emptyHint')} />

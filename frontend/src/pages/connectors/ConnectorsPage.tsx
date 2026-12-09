@@ -169,7 +169,7 @@ export function ConnectorsPage() {
     >
         <div className="ds-table-wrap">
           {loading && !hasLoaded ? (
-            <Loading label={t('connectors.loading')} />
+            <Loading label={t('connectors.loading')} page />
           ) : (
             <table className="ds-table">
               <thead>

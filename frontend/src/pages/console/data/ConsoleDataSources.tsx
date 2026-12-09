@@ -221,7 +221,7 @@ export function ConsoleDataSources() {
         )}
         <div className="ds-table-wrap">
           {loading && !hasLoaded ? (
-            <Loading label={t("dataSources.loading")} />
+            <Loading label={t("dataSources.loading")} page />
           ) : (
             <table className="ds-table">
               <thead>

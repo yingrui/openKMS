@@ -91,7 +91,7 @@ export function ConnectorDetailPage() {
   if (loading) {
     return (
       <div className="ds-page">
-        <Loading label={t('connectors.loading')} />
+        <Loading label={t('connectors.loading')} page />
       </div>
     );
   }

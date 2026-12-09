@@ -57,7 +57,7 @@ export function ExplorationResultsView({
   onMoveColumn: (from: number, to: number) => void;
 }) {
   const { t } = useTranslation('explore');
-  if (loading) return <Loading label={t('objectSet.rowsLoading')} />;
+  if (loading) return <Loading label={t('objectSet.rowsLoading')} page />;
   if (instances.length === 0) return <EmptyState title={rowsEmpty} />;
   return (
     <ObjectSetResults

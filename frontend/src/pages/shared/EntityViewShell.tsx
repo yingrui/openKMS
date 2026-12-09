@@ -34,7 +34,7 @@ type EntityViewShellProps = {
 };
 
 export function EntityViewLoading({ label }: { label: string }) {
-  return <Loading label={label} inline />;
+  return <Loading label={label} page />;
 }
 
 /** Page-level tab header — uses app-shell `.page-header` (not PanelToolbar split chrome). */

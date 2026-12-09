@@ -118,7 +118,7 @@ export function MetricsListPage() {
       </div>
 
       {loading && !hasLoaded ? (
-        <Loading label={t("shared.loading")} />
+        <Loading label={t("shared.loading")} page />
       ) : shown.length === 0 ? (
         <EmptyState
           title={t("dataModel.metricsEmpty")}

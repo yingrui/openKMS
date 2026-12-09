@@ -169,7 +169,7 @@ export function DatasetColumnsTab() {
             ) : null}
           </div>
           {loading && !hasLoaded ? (
-            <Loading label={t('shared.loading')} />
+            <Loading label={t('shared.loading')} page />
           ) : (
             <div className="ds-table-wrap ds-table-wrap--flush">
               <table className="ds-table">

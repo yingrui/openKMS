@@ -221,7 +221,7 @@ export function ConsoleKubernetes() {
           <ErrorBanner message={error} onDismiss={() => setError(null)} />
         )}
         {loading && !hasLoaded ? (
-          <Loading label={t("kubernetes.loading")} />
+          <Loading label={t("kubernetes.loading")} page />
         ) : showEmptyState ? (
           <EmptyState
             icon={<Server size={32} aria-hidden />}

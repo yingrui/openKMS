@@ -167,7 +167,7 @@ export function GlossaryList() {
         </div>
       </div>
 
-      {loading ? <Loading label={t('shared.loading')} /> : null}
+      {loading ? <Loading label={t('shared.loading')} page /> : null}
 
       {!loading && total === 0 ? (
         <EmptyState icon={<BookOpen size={48} strokeWidth={1} />} title={t('glossary.empty')} />

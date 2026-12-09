@@ -194,7 +194,7 @@ export function ConsoleKubernetesDetail() {
   if (loadingCluster) {
     return (
       <div className="ds-page">
-        <Loading label={t('kubernetes.loading')} />
+        <Loading label={t('kubernetes.loading')} page />
       </div>
     );
   }

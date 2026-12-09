@@ -419,7 +419,7 @@ export function DatasetsListPage() {
         }
       >
         {loading && !hasLoaded ? (
-          <Loading label={t("shared.loading")} />
+          <Loading label={t("shared.loading")} page />
         ) : showEmptyState ? (
           <EmptyState
             icon={<Database size={32} aria-hidden />}

@@ -324,7 +324,7 @@ export function RulesPage() {
     >
       <div className="rules-list-stack">
         {loading && !hasLoaded ? (
-          <Loading label={t("shared.loading")} />
+          <Loading label={t("shared.loading")} page />
         ) : tab === "rules" ? (
           <>
             {rules.length === 0 ? (

@@ -30,3 +30,17 @@
 .ds-loading__spinner {
   animation: ds-spin 1s linear infinite;
 }
+
+/*
+ * A page-level wait is pinned to the content viewport, so it lands in the same place on every page.
+ *
+ * In the flow it sat under whatever chrome a page had — 190px down on a page with a title, 392px on one with tabs and a
+ * filter row — so the same spinner appeared at a different height everywhere, and moved again when the content arrived.
+ * Panel and `inline` loaders keep their place in the flow: they fill a box that is already on screen.
+ */
+.ds-loading--page {
+  position: fixed;
+  inset: var(--header-height, 56px) 0 0 0;
+  justify-content: center;
+  padding: 0;
+}

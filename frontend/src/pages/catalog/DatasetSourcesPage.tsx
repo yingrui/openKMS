@@ -189,7 +189,7 @@ export function DatasetSourcesPage() {
       }
     >
       {loading && !hasLoaded ? (
-        <Loading label={t("shared.loading")} />
+        <Loading label={t("shared.loading")} page />
       ) : sources.length === 0 ? (
         <EmptyState
           icon={<Database size={48} strokeWidth={1} />}

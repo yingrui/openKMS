@@ -217,7 +217,7 @@ export function ObjectTypesPage() {
         }
       >
         {loading && !hasLoaded ? (
-          <Loading label={t("shared.loading")} />
+          <Loading label={t("shared.loading")} page />
         ) : types.length === 0 ? (
           <EmptyState
             icon={<Box size={32} aria-hidden />}

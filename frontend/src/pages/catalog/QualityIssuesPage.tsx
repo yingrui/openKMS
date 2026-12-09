@@ -157,7 +157,7 @@ export function QualityIssuesPage() {
       }
     >
       {loading && !hasLoaded ? (
-        <Loading label={t("shared.loading")} />
+        <Loading label={t("shared.loading")} page />
       ) : issues.length === 0 ? (
         <EmptyState
           icon={<CheckCircle2 size={48} strokeWidth={1} />}

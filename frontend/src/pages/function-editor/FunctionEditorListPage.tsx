@@ -61,7 +61,7 @@ export function FunctionEditorListPage() {
 
       <div className="ds-table-wrap">
         {loading ? (
-          <Loading label={t("shared.loading")} />
+          <Loading label={t("shared.loading")} page />
         ) : (
           <table className="ds-table">
             <thead>

@@ -265,7 +265,7 @@ export function ObjectsList() {
     >
       {loading ? (
         /* Nothing to keep on a first visit: the whole body is the wait, not a header over an empty page. */
-        <Loading label={t('shared.loading')} />
+        <Loading label={t('shared.loading')} page />
       ) : (
       <div className="ontology-home">
         <nav className="ontology-home__nav" aria-label={t('objects.groupNav')}>

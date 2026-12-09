@@ -54,7 +54,7 @@ export function FileDatasetData({ datasetId }: { datasetId: string }) {
 
   if (loading) {
     return (
-      <Loading label={t('shared.loading')} />
+      <Loading label={t('shared.loading')} page />
     );
   }
 

@@ -319,7 +319,7 @@ export function LinkTypesPage() {
         }
       >
         {loading && !hasLoaded ? (
-          <Loading label={t("shared.loading")} />
+          <Loading label={t("shared.loading")} page />
         ) : linkTypes.length === 0 ? (
           <EmptyState
             icon={<Link2 size={32} aria-hidden />}

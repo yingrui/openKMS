@@ -540,7 +540,7 @@ export function ObjectExplorationPage() {
     void action.runInline(picked, row.id, inlineInput(picked, value));
 
 
-  if (loading) return <Loading label={t('objectSet.typeLoading')} />;
+  if (loading) return <Loading label={t('objectSet.typeLoading')} page />;
   if (!objectType) return <EmptyState title={t('objectSet.typeMissing')} />;
 
   return (
