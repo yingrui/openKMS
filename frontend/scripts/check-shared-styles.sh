@@ -24,6 +24,9 @@ python3 scripts/check-undefined-tokens.py || status=1
 python3 scripts/check-surface-imports.py || status=1
 # 页头那一行是一个整体：控件自带 `btn-sm` 就会比邻居矮一截，而调用方只写 `<ExplorerMenu />`，从外面改不了。
 python3 scripts/check-header-action-size.py || status=1
+# 加载状态说没说谎：空状态必须先有"确实读过"的证据，spinner 只能有设计系统那一种。
+# 这条规则来自一周内三个同型 bug（频道树、列表 hook、自绘 spinner），见脚本头部。
+python3 scripts/check-loading-states.py || status=1
 # 一个页面"是否按设计系统"是组成问题，不是观感问题：颜色字面量（token 说得清）、原语导入、重造皮肤，逐页可数。
 python3 scripts/check-ds-adoption.py || status=1
 # 值对了但类名不同 —— 皮肤被抄了一份（`objects-card` 就是 `.ds-resource-list-card`）。按声明比对，逐页冻结。

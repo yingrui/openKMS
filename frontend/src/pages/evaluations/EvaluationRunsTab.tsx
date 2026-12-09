@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Play, RefreshCw, Trash2 } from 'lucide-react';
+import { Loading } from '../../styles/design-system/Loading';
 import { toast } from 'sonner';
 import { deleteEvaluationRun, listEvaluationRuns, type EvaluationRunListItem } from '../../data/evaluationsApi';
 import { useConfirm } from '../../contexts/ConfirmContext';
@@ -38,7 +39,8 @@ export function EvaluationRunsTab() {
   }, [allowedTypes, evaluationType]);
 
   const [runs, setRuns] = useState<EvaluationRunListItem[]>([]);
-  const [runsLoading, setRunsLoading] = useState(false);
+  // Starts true: the tab mounts, asks for its runs, and only then knows whether there are none.
+  const [runsLoading, setRunsLoading] = useState(true);
   const [deletingRunId, setDeletingRunId] = useState<string | null>(null);
 
   const loadRuns = useCallback(async () => {
@@ -153,7 +155,9 @@ export function EvaluationRunsTab() {
           </p>
         ) : null}
 
-        {runs.length === 0 ? (
+        {runsLoading && runs.length === 0 ? (
+          <Loading label={t('evaluationDetail.loadingRuns')} inline />
+        ) : runs.length === 0 ? (
           <EmptyState title={t('evaluationDetail.emptyRuns')} description={t('evaluationDetail.emptyRunsHint')} />
         ) : (
           <div className="ds-table-wrap ds-table-wrap--flush">

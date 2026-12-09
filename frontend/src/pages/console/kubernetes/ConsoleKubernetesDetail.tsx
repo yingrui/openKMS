@@ -52,6 +52,8 @@ export function ConsoleKubernetesDetail() {
   const [logsTail, setLogsTail] = useState(200);
   const [logsText, setLogsText] = useState('');
   const [logsLoading, setLogsLoading] = useState(false);
+  /** The log panel's own first read: until it happens, "no logs" is a guess, not a fact. */
+  const [logsLoaded, setLogsLoaded] = useState(false);
 
   const [applyOpen, setApplyOpen] = useState(false);
   const [applyYaml, setApplyYaml] = useState('');
@@ -158,6 +160,7 @@ export function ConsoleKubernetesDetail() {
       setLogsText('');
       toast.error(e instanceof Error ? e.message : t('kubernetes.toastLogsFailed'));
     } finally {
+      setLogsLoaded(true);
       setLogsLoading(false);
     }
   }, [clusterId, logsPod, namespace, logsTail, t]);
@@ -501,7 +504,7 @@ export function ConsoleKubernetesDetail() {
             onChange={(e) => setLogsTail(Number(e.target.value) || 200)}
           />
         </FormField>
-        <pre className="ds-control--mono console-k8s-logs">{logsLoading ? t('kubernetes.loading') : logsText || t('kubernetes.logsEmpty')}</pre>
+        <pre className="ds-control--mono console-k8s-logs">{logsLoading || !logsLoaded ? t('kubernetes.loading') : logsText || t('kubernetes.logsEmpty')}</pre>
       </Dialog>
 
       <Dialog

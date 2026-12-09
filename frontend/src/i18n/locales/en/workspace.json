@@ -452,7 +452,8 @@
     "functionExpectedHint": "Only these keys are compared. Other keys in the output are ignored; prose that differs in wording is judged.",
     "functionOutput": "Output",
     "functionTrace": "Flow nodes: {{nodes}}",
-    "functionJudge": "Judge: {{verdict}}"
+    "functionJudge": "Judge: {{verdict}}",
+    "loadingRuns": "Loading runs…"
   },
   "models": {
     "title": "Models",

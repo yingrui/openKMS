@@ -452,7 +452,8 @@
     "functionExpectedHint": "只比较这些键，输出里的其他键忽略；措辞不同的散文由判官复核。",
     "functionOutput": "输出",
     "functionTrace": "流程节点：{{nodes}}",
-    "functionJudge": "判官：{{verdict}}"
+    "functionJudge": "判官：{{verdict}}",
+    "loadingRuns": "正在加载运行记录…"
   },
   "models": {
     "title": "模型",

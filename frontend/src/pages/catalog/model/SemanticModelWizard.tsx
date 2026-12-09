@@ -30,7 +30,8 @@ export function SemanticModelWizard({
 
   const [step, setStep] = useState(0);
   const [datasets, setDatasets] = useState<DatasetResponse[]>([]);
-  const [loading, setLoading] = useState(false);
+  // Starts true: the wizard asks for the dataset list as it opens, so "no datasets" is only true after the answer.
+  const [loading, setLoading] = useState(true);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
