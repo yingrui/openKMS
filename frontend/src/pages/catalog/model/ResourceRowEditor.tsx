@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
-import { ROW_OPS, type RowDraft } from '../catalog/model/modelRowPolicy';
+import { ROW_OPS, type RowDraft } from './modelRowPolicy';
 
 /**
  * The row-condition editor.

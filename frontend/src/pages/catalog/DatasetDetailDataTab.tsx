@@ -32,7 +32,7 @@ import {
 } from './datasetRowsFilter';
 import { useDatasetDetail } from './useDatasetDetail';
 import { QuickRangeSelect } from '../shared/QuickRangeSelect';
-import { rangeError, rangeToValues } from './dateRange';
+import { rangeError, rangeToValues } from '../shared/dateRange';
 import { SaveFindingDialog } from '../insights/SaveFindingDialog';
 import { datasetFindingDraft } from '../insights/findingDraft';
 import { EntityViewHeader, EntityViewPanel } from '../shared/EntityViewShell';

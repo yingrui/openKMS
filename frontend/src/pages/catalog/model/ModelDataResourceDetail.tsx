@@ -12,7 +12,7 @@ import {
 import { DataResourceGranteesPanel } from '../../../components/DataResourceGranteesPanel';
 import { useConfirm } from '../../../contexts/ConfirmContext';
 import { EntityViewHeader, EntityViewLoading } from '../../shared/EntityViewShell';
-import { ResourceRowEditor } from '../../shared/ResourceRowEditor';
+import { ResourceRowEditor } from './ResourceRowEditor';
 import { describePolicy, toDrafts, toPolicy, type RowDraft } from './modelRowPolicy';
 // The shared tab + form chrome. Without this import the `settings-page-*` classes below match
 // no rule, which is why the tabs rendered as unstyled buttons with a stray white gap.

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { QUICK_RANGE_IDS, quickRange, type DateRange, type QuickRangeId } from '../catalog/dateRange';
+import { QUICK_RANGE_IDS, quickRange, type DateRange, type QuickRangeId } from './dateRange';
 
 /**
  * "Last month" in one click — the ranges a person actually asks a date filter for.

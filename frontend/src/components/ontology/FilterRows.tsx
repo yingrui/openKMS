@@ -3,7 +3,7 @@ import { Plus, X } from 'lucide-react';
 import type { FilterRow } from '../../pages/catalog/datasetRowsFilter';
 import './FilterRows.scss';
 import { QuickRangeSelect } from '../../pages/shared/QuickRangeSelect';
-import { rangeError, rangeToValues, valuesToRange } from '../../pages/catalog/dateRange';
+import { rangeError, rangeToValues, valuesToRange } from '../../pages/shared/dateRange';
 
 const NO_VALUE = new Set(['is_null', 'is_not_null']);
 

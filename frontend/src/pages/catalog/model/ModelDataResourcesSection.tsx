@@ -12,7 +12,7 @@ import {
 import { useConfirm } from '../../../contexts/ConfirmContext';
 import { Dialog, FormField } from '../../../styles/design-system/index';
 import { EntityViewHeader, EntityViewPanel } from '../../shared/EntityViewShell';
-import { ResourceRowEditor } from '../../shared/ResourceRowEditor';
+import { ResourceRowEditor } from './ResourceRowEditor';
 import { describePolicy, toPolicy, type RowDraft } from './modelRowPolicy';
 import { useSemanticModelDetail } from './useSemanticModelDetail';
 
