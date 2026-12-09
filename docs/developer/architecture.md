@@ -92,7 +92,7 @@ flowchart TB
   Providers --> Pages
 ```
 
-**Object Explorer** (browsing objects and saved explorations) lives under `frontend/src/pages/ontology/`; the **Ontology
+**Object Explorer** (browsing objects and saved explorations) lives under `frontend/src/pages/object-explorer/`; the **Ontology
 Manager** (object types, link types, groups, actions, functions) is `frontend/src/pages/ontology-manager/`. **Chamber**
 lives under `frontend/src/pages/chamber/`. Console admin screens live under `frontend/src/pages/console/`. Which area owns
 what, and which way an import may point between them, is [packages-layout.md](packages-layout.md).

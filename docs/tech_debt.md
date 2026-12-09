@@ -165,8 +165,8 @@ over `src/**/*.{ts,tsx}` (so `data/` and `graph/` cannot hide), with only these 
 | `pages/documents/DocumentDetail.infoPanel.tsx` | 1032 | info / metadata / lifecycle / lineage / versions — one section per file + a hook each |
 | `pages/documents/useDocumentDetail.tsx` | 1016 | the same five sections' state, split with the panel |
 | `pages/knowledge-map/KnowledgeMap.tsx` | 1062 | tree / detail / linkForm / dialogs + `knowledgeMapTree.ts` + `useKnowledgeMap.ts` |
-| `pages/ontology/ObjectExplorer.tsx` | 1059 | query / filters / resultList / graph + `objectExplorerQuery.ts` + a hook |
-| `pages/ontology/LinkTypesPage.tsx` | 835 | list shell + form + index dialogs + `useLinkTypesPage.ts` + `linkTypesModel.ts` |
+| `pages/object-explorer/ObjectExplorer.tsx` | 1059 | query / filters / resultList / graph + `objectExplorerQuery.ts` + a hook |
+| `pages/ontology-manager/LinkTypesPage.tsx` | 835 | list shell + form + index dialogs + `useLinkTypesPage.ts` + `linkTypesModel.ts` |
 | `pages/console/permissions/ConsoleAccessGroups.tsx` | 769 | sidebar / detail / dialogs + `useAccessGroups.ts` + `accessGroupsModel.ts` |
 | `data/knowledgeBasesApi.ts` | 878 | `data/knowledge-bases/{types,crud,documents,scope,faqs,chunks,search,qa,stream,index}.ts` |
 | `graph/ontologySchemaGraphModel.ts` | 717 | `graph/ontology-schema/{types,layout,build,overlay,colors,index}.ts` |

@@ -37,7 +37,7 @@ mode, which is the same mistake as a black one.
 
 ## Graph data pipeline
 
-Implementation lives in `frontend/src/pages/ontology/ObjectExplorer.tsx` (`resultToGraph`, inline).
+Implementation lives in `frontend/src/pages/object-explorer/ObjectExplorer.tsx` (`resultToGraph`, inline).
 
 1. **Execute** posts Cypher to Neo4j; API returns `{ columns, rows }`.
 2. For each row, every column value that looks like a node object (`isNodeLike`: has `id` / `name` / multiple keys) is collected in column order.

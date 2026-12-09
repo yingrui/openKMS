@@ -92,7 +92,7 @@ flowchart TB
   Providers --> Pages
 ```
 
-本体论相关 SPA 源码位于 `frontend/src/pages/ontology/`。Console 管理页位于 `frontend/src/pages/console/`。
+本体论相关 SPA 源码位于 `frontend/src/pages/object-explorer/`。Console 管理页位于 `frontend/src/pages/console/`。
 
 ### 目录布局（`frontend/src/`）
 
