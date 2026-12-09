@@ -1,24 +1,16 @@
 import type { PropertyDef } from '../../data/ontologyApi';
+import { isReservedPropertyName } from '../shared/objectTypeIdentity';
 
 /** Keep in sync with backend ONTOLOGY_PROPERTY_TYPES. */
 export const PROPERTY_TYPES = ['string', 'number', 'boolean', 'date', 'datetime', 'uuid'] as const;
 
 export type FormProperty = PropertyDef & { enabled?: boolean };
 
-/** Platform identity on Neo4j / Explorer — not a configurable schema property. */
-export const SYSTEM_RID_PROPERTY_NAME = '__rid';
-
-/** Names that must not appear in Manager property configuration. */
-
-/** Drop platform identity names from schema edits (legacy `id` + `__rid`). */
+/** Platform identity (`__rid`, legacy `id`) — shared with the Explorer, which shows the value. */
+export { SYSTEM_RID_PROPERTY_NAME } from '../shared/objectTypeIdentity';
 
 /** Prefer ColumnMetadata.ontology_type from the API; fallback for older responses. */
 
-
-export function isReservedPropertyName(name: string): boolean {
-  const n = name.trim();
-  return n === SYSTEM_RID_PROPERTY_NAME || n === 'id';
-}
 export function withoutReservedProperties(properties: FormProperty[]): FormProperty[] {
   return properties.filter((p) => p.name.trim() && !isReservedPropertyName(p.name));
 }

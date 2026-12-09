@@ -31,7 +31,7 @@ import { GraphReadNotice } from '../../components/ontology/GraphReadNotice';
 import {
   isReservedPropertyName,
   SYSTEM_RID_PROPERTY_NAME,
-} from '../ontology-manager/objectTypeFormModel';
+} from '../shared/objectTypeIdentity';
 import '../../styles/ontology-instances.scss';
 
 export function ObjectTypeDetail({ embedded = false }: { embedded?: boolean } = {}) {
