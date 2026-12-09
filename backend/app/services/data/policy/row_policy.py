@@ -13,9 +13,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.services.data.query_errors import REQUEST, QueryFailure
-from app.services.data.sql_build import build_conditions
-from app.services.data.dataset_tables import is_valid_identifier
+from app.services.data.sql.query_errors import REQUEST, QueryFailure
+from app.services.data.sql.sql_build import build_conditions
+from app.services.data.datasets.dataset_tables import is_valid_identifier
 
 #: Ops a resource policy may use. `not_in` is excluded on purpose: a deny-list row filter
 #: silently includes NULLs and new values, which is the wrong default for data access.

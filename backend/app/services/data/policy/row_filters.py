@@ -11,13 +11,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from app.services.data.query_errors import (
+from app.services.data.sql.query_errors import (
     REQUEST,
     QueryFailure,
     QueryFailureKind,
 )
-from app.services.data.sql_build import VALID_OPS, SqlBuildError, build_conditions
-from app.services.data.dataset_tables import is_valid_identifier
+from app.services.data.sql.sql_build import VALID_OPS, SqlBuildError, build_conditions
+from app.services.data.datasets.dataset_tables import is_valid_identifier
 
 #: A filter bar with more than this many conditions is a query, not browsing.
 MAX_FILTERS = 10

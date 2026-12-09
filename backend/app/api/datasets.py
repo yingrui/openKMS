@@ -31,18 +31,18 @@ from app.models.dataset_profile import DatasetProfile
 from app.models.dataset_column import DatasetColumn
 from app.models.semantic_model import SemanticModel
 from app.models.semantic_model_field import SemanticModelField
-from app.services.data.dataset_rows import query_dataset_rows, query_dataset_summary
-from app.services.data.file_datasets import create_file_dataset
-from app.services.data.query import QueryError
-from app.services.data.row_filters import RowFilterError
-from app.services.data.columns import (
+from app.services.data.datasets.dataset_rows import query_dataset_rows, query_dataset_summary
+from app.services.data.datasets.file_datasets import create_file_dataset
+from app.services.data.sql.query import QueryError
+from app.services.data.policy.row_filters import RowFilterError
+from app.services.data.datasets.columns import (
     ColumnError,
     annotation_map,
     invalidate_columns,
     set_annotation,
 )
-from app.services.data.time_role import resolve_time_role
-from app.services.data.profile import (
+from app.services.data.semantic.time_role import resolve_time_role
+from app.services.data.datasets.profile import (
     ProfileError,
     compute_profile,
     list_schema_history,
@@ -66,7 +66,7 @@ from app.schemas.dataset import (
     SchemaSnapshotResponse,
     TableInfo,
 )
-from app.services.data.dataset_tables import (
+from app.services.data.datasets.dataset_tables import (
     is_valid_identifier,
     pg_engine_for_datasource,
 )

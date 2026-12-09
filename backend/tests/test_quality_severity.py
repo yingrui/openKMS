@@ -54,7 +54,7 @@ class TestDatasetLabel:
     def test_a_table_is_named_by_its_table_when_it_has_no_display_name(self):
         from types import SimpleNamespace
 
-        from app.services.data.dataset_tables import dataset_label
+        from app.services.data.datasets.dataset_tables import dataset_label
 
         assert (
             dataset_label(
@@ -68,7 +68,7 @@ class TestDatasetLabel:
     def test_a_display_name_wins(self):
         from types import SimpleNamespace
 
-        from app.services.data.dataset_tables import dataset_label
+        from app.services.data.datasets.dataset_tables import dataset_label
 
         assert (
             dataset_label(
@@ -85,7 +85,7 @@ class TestDatasetLabel:
     def test_a_file_dataset_never_says_null_null(self):
         from types import SimpleNamespace
 
-        from app.services.data.dataset_tables import dataset_label
+        from app.services.data.datasets.dataset_tables import dataset_label
 
         label = dataset_label(
             SimpleNamespace(

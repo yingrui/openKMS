@@ -24,7 +24,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
-from app.services.data.expressions import ANSI, dialect_sql
+from app.services.data.sql.expressions import ANSI, dialect_sql
 
 if TYPE_CHECKING:
     from app.models.metric_definition import MetricDefinition

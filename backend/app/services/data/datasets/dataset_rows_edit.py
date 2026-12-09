@@ -21,8 +21,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.data_source import DataSource
 from app.models.dataset import Dataset
 from app.models.dataset_edit import DatasetEdit
-from app.services.data.sql_build import qualified_table
-from app.services.data.dataset_tables import is_valid_identifier, pg_engine_for_datasource
+from app.services.data.sql.sql_build import qualified_table
+from app.services.data.datasets.dataset_tables import is_valid_identifier, pg_engine_for_datasource
 
 
 class RowEditError(ValueError):

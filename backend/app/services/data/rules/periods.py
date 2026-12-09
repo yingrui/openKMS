@@ -18,7 +18,7 @@ that names the expected format rather than an empty result.
 """
 from __future__ import annotations
 
-from app.services.data.time_role import resolve_time_role
+from app.services.data.semantic.time_role import resolve_time_role
 
 import re
 from datetime import date, timedelta

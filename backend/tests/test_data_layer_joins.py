@@ -4,7 +4,7 @@ import asyncio
 import pytest
 
 from app.models.dataset import Dataset
-from app.services.data.joins import (
+from app.services.data.datasets.joins import (
     JoinValidationError,
     _declared_keys,
     validate_join,
@@ -77,14 +77,14 @@ def _profile(rows, distinct, nulls=0):
 
 def test_join_without_declared_key_needs_a_profile():
     """Uniqueness is what makes a join many-to-one; with nothing declared it can only come from the data."""
-    from app.services.data.joins import _require_unique_target
+    from app.services.data.datasets.joins import _require_unique_target
 
     with pytest.raises(JoinValidationError, match="refresh the dataset's statistics"):
         asyncio.run(_require_unique_target(_StubDb(None), _dataset(display_name="商品"), ["sku_id"]))
 
 
 def test_join_refuses_a_target_column_that_repeats():
-    from app.services.data.joins import _require_unique_target
+    from app.services.data.datasets.joins import _require_unique_target
 
     with pytest.raises(JoinValidationError, match="would multiply rows"):
         asyncio.run(
@@ -94,7 +94,7 @@ def test_join_refuses_a_target_column_that_repeats():
 
 def test_join_accepts_a_unique_column_with_nulls():
     """`count(distinct)` ignores NULLs and a NULL never matches, so nulls do not break uniqueness."""
-    from app.services.data.joins import _require_unique_target
+    from app.services.data.datasets.joins import _require_unique_target
 
     asyncio.run(
         _require_unique_target(
@@ -104,7 +104,7 @@ def test_join_accepts_a_unique_column_with_nulls():
 
 
 def test_join_refuses_a_composite_target_without_a_declared_key():
-    from app.services.data.joins import _require_unique_target
+    from app.services.data.datasets.joins import _require_unique_target
 
     with pytest.raises(JoinValidationError, match="composite"):
         asyncio.run(
@@ -114,7 +114,7 @@ def test_join_refuses_a_composite_target_without_a_declared_key():
 
 def test_one_to_one_checks_the_from_side_too():
     """1:1 claims both directions, so the source columns must be unique as well as the target's."""
-    from app.services.data.joins import _require_unique_target
+    from app.services.data.datasets.joins import _require_unique_target
 
     with pytest.raises(JoinValidationError, match="would multiply rows"):
         asyncio.run(

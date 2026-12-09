@@ -8,7 +8,7 @@ from typing import Any
 
 from app.models.dataset import Dataset
 from app.models.dataset_join import DatasetJoin
-from app.services.data.dataset_tables import is_valid_identifier
+from app.services.data.datasets.dataset_tables import is_valid_identifier
 
 _OP_MAP = {"=": "=", "!=": "<>", ">": ">", ">=": ">=", "<": "<", "<=": "<=", "like": "LIKE"}
 VALID_OPS = tuple(_OP_MAP) + ("in", "not_in", "between", "is_null", "is_not_null")
@@ -24,7 +24,7 @@ def qualified_table(schema: str | None, table: str | None) -> str | None:
     Both callers raise their own error (a bad rule, a bad edit) but must agree on what counts as a table name: a second
     copy of `f'"{schema}"."{table}"'` is how the validation drifts away from the quoting.
     """
-    from app.services.data.dataset_tables import is_valid_identifier
+    from app.services.data.datasets.dataset_tables import is_valid_identifier
 
     if not (schema and table and is_valid_identifier(schema) and is_valid_identifier(table)):
         return None

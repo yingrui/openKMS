@@ -18,10 +18,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.semantic_model import SemanticModel
-from app.services.data.time_role import is_temporal_datatype as _is_temporal
-from app.services.data.time_role import resolve_time_role
+from app.services.data.semantic.time_role import is_temporal_datatype as _is_temporal
+from app.services.data.semantic.time_role import resolve_time_role
 from app.models.semantic_model_field import SemanticModelField
-from app.services.data.expressions import (
+from app.services.data.sql.expressions import (
     ANSI,
     dialect_sql,
     make_expression,

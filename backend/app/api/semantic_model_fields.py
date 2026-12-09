@@ -23,10 +23,10 @@ from app.schemas.semantic_model_field import (
     SemanticModelFieldResponse,
     SemanticModelFieldUpdate,
 )
-from app.services.data.columns import ColumnError, pg_columns
-from app.services.data.expressions import normalize_expression
-from app.services.data.time_role import resolve_time_role
-from app.services.data.semantic_model_fields import (
+from app.services.data.datasets.columns import ColumnError, pg_columns
+from app.services.data.sql.expressions import normalize_expression
+from app.services.data.semantic.time_role import resolve_time_role
+from app.services.data.semantic.semantic_model_fields import (
     FieldError,
     column_expression,
     list_fields,
@@ -34,7 +34,7 @@ from app.services.data.semantic_model_fields import (
     validate_dimension,
     validate_field,
 )
-from app.services.data.semantic_models import member_ids
+from app.services.data.semantic.semantic_models import member_ids
 from app.services.identity.permissions.permission_catalog import PERM_DATA_WRITE
 
 # Reading a model's fields is part of querying it, so it follows the data-plane gate

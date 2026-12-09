@@ -241,7 +241,7 @@ async def refresh_object_type_from_source(
     so without this the screens that just acted report "nothing changed". Built-in edits already merge the ids they
     touched; a Function's effects are invisible to us, which is why the whole (small) type is re-read.
     """
-    from app.services.data.dataset_tables import fetch_dataset_rows, get_dataset_row_count
+    from app.services.data.datasets.dataset_tables import fetch_dataset_rows, get_dataset_row_count
     from app.services.data.neo4j_async import open_neo4j_driver
 
     if not obj_type.dataset_id:

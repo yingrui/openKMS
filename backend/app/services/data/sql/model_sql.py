@@ -17,17 +17,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.data_source import DataSource
 from app.models.dataset import Dataset
-from app.services.data.metrics import DEFAULT_ROW_CAP, DEFAULT_TIMEOUT_MS
-from app.services.data.query import QueryError
-from app.services.data.query_errors import DATA, REQUEST, QueryFailure, classify_sql_error
-from app.services.data.entity_scope import (
+from app.services.data.semantic.metrics import DEFAULT_ROW_CAP, DEFAULT_TIMEOUT_MS
+from app.services.data.sql.query import QueryError
+from app.services.data.sql.query_errors import DATA, REQUEST, QueryFailure, classify_sql_error
+from app.services.data.policy.entity_scope import (
     EntityScope,
     EntityScopeError,
     compile_entity_scope,
 )
-from app.services.data.sql_runner import run_readonly
-from app.services.data.sql_build import quote_identifier
-from app.services.data.sql_scan import (
+from app.services.data.sql.sql_runner import run_readonly
+from app.services.data.sql.sql_build import quote_identifier
+from app.services.data.sql.sql_scan import (
     RelationShapeError,
     _unquote,
     mask_quoted,

@@ -8,7 +8,7 @@ import pytest
 from app.models.dataset import Dataset
 from app.models.dataset_join import DatasetJoin
 from app.models.semantic_model_field import SemanticModelField
-from app.services.data.query import (
+from app.services.data.sql.query import (
     QueryError,
     _reachable_join_ids,
     _order_sql,
@@ -17,7 +17,7 @@ from app.services.data.query import (
     field_sql,
     resolve_field,
 )
-from app.services.data.sql_build import (
+from app.services.data.sql.sql_build import (
     SqlBuildError,
     build_conditions,
     build_joins_sql,
@@ -133,13 +133,13 @@ def test_a_text_period_column_groups_as_written():
 
 
 def _validate_datatype(datatype):
-    from app.services.data.semantic_model_fields import validate_datatype
+    from app.services.data.semantic.semantic_model_fields import validate_datatype
 
     validate_datatype(datatype)
 
 
 def test_datatype_must_be_the_spec_enum():
-    from app.services.data.semantic_model_fields import FieldError
+    from app.services.data.semantic.semantic_model_fields import FieldError
 
     for ok in ("String", "Integer", "Decimal", "Float", "Boolean", "Date", "Time",
                "DateTime", "DateTimeTz", "Opaque", None, ""):
@@ -154,7 +154,7 @@ def test_datatype_must_be_the_spec_enum():
 
 def test_dimension_is_optional_and_may_be_empty():
     """`dimension` may be absent, and `dimension: {}` is valid (no required keys)."""
-    from app.services.data.semantic_model_fields import FieldError, validate_dimension
+    from app.services.data.semantic.semantic_model_fields import FieldError, validate_dimension
 
     validate_dimension(None)
     validate_dimension({})
@@ -449,7 +449,7 @@ def test_duplicate_join_to_same_dataset_is_ambiguous():
 
 
 def test_expression_rejects_select_subquery():
-    from app.services.data.metrics import MetricError, validate_sql_fragment
+    from app.services.data.semantic.metrics import MetricError, validate_sql_fragment
 
     with pytest.raises(MetricError):
         validate_sql_fragment("SUM((SELECT 1))", what="expression")

@@ -27,12 +27,12 @@ from app.models.metric_definition import MetricDefinition
 from app.models.metric_rule import MetricEvent, MetricRule
 from app.models.semantic_model import SemanticModel
 from app.models.semantic_model_field import SemanticModelField
-from app.services.data.catalog_access import can_read_model
-from app.services.data.dataset_rows import query_dataset_summary
+from app.services.data.policy.catalog_access import can_read_model
+from app.services.data.datasets.dataset_rows import query_dataset_summary
 from app.services.identity.acl.caller import Caller
 from app.services.data.rules.scoping import restricted_models_for_dataset, run_entity_scope
-from app.services.data.query import QueryError, run_query
-from app.services.data.semantic_model_fields import is_temporal_datatype
+from app.services.data.sql.query import QueryError, run_query
+from app.services.data.semantic.semantic_model_fields import is_temporal_datatype
 from app.services.identity.acl.resource_acl_constants import PERM_READ, RT_DATASET
 from app.services.identity.acl.resource_guard import load_scoped_resource
 from app.services.data.rules.relations import (

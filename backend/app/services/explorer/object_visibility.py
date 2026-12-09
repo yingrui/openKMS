@@ -26,9 +26,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.data_resource import DataResource
 from app.models.object_type import ObjectType
 from app.models.semantic_model import SemanticModel
-from app.services.data.catalog_access import check_data_resource_access, resolve_catalog_scope
-from app.services.data.entity_scope import EntityScopeError, _owner_of
-from app.services.data.row_policy import RowPolicyError, _claim_value, validate_policy
+from app.services.data.policy.catalog_access import check_data_resource_access, resolve_catalog_scope
+from app.services.data.policy.entity_scope import EntityScopeError, _owner_of
+from app.services.data.policy.row_policy import RowPolicyError, _claim_value, validate_policy
 from app.services.identity.acl.resource_acl_constants import PERM_READ
 from app.services.ontology.object_query import PropertyFilter
 from app.services.data.rules.scoping import restricted_models_for_dataset

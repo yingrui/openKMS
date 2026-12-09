@@ -28,12 +28,12 @@ from app.models.dataset_join import DatasetJoin
 from app.models.metric_definition import MetricDefinition
 from app.models.semantic_model import SemanticModel
 from app.models.semantic_model_field import SemanticModelField
-from app.services.data.expressions import ANSI, dialect_sql, normalize_expression
-from app.services.data.time_role import resolve_time_role
-from app.services.data.metric_refs import metric_references
-from app.services.data.semantic_model_fields import OSSIE_DATATYPES
-from app.services.data.semantic_models import member_ids, set_members
-from app.services.data.dataset_tables import is_valid_identifier
+from app.services.data.sql.expressions import ANSI, dialect_sql, normalize_expression
+from app.services.data.semantic.time_role import resolve_time_role
+from app.services.data.semantic.metric_refs import metric_references
+from app.services.data.semantic.semantic_model_fields import OSSIE_DATATYPES
+from app.services.data.semantic.semantic_models import member_ids, set_members
+from app.services.data.datasets.dataset_tables import is_valid_identifier
 from app.services.platform.dataset_label import dataset_label
 
 OSSIE_VERSION = "0.2.0.dev0"

@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth import require_any_permission, require_auth
 from app.services.identity.permissions.permission_catalog import PERM_CONSOLE_LINK_TYPES, PERM_ONTOLOGY_WRITE
-from app.services.data.dataset_tables import (
+from app.services.data.datasets.dataset_tables import (
     dataset_display_name,
     fetch_dataset_rows,
     get_dataset_row_count,

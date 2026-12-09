@@ -17,8 +17,8 @@ from __future__ import annotations
 from typing import Any
 
 from app.models.metric_definition import MetricDefinition
-from app.services.data.expressions import ANSI, dialect_sql
-from app.services.data.metric_refs import metric_references
+from app.services.data.sql.expressions import ANSI, dialect_sql
+from app.services.data.semantic.metric_refs import metric_references
 
 
 def _indexes(metrics: list[MetricDefinition]) -> tuple[dict[str, MetricDefinition], dict[str, MetricDefinition]]:

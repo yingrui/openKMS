@@ -11,7 +11,7 @@ from typing import Any
 from sqlalchemy import text
 
 from app.models.data_source import DataSource
-from app.services.data.dataset_tables import pg_engine_for_datasource
+from app.services.data.datasets.dataset_tables import pg_engine_for_datasource
 from app.services.data.property_types import serialize_cell_value
 
 

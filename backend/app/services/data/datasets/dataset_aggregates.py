@@ -12,10 +12,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from app.services.data.query_errors import REQUEST, QueryFailure
-from app.services.data.row_filters import RowFilterError
-from app.services.data.sql_build import quote_identifier
-from app.services.data.dataset_tables import is_valid_identifier
+from app.services.data.sql.query_errors import REQUEST, QueryFailure
+from app.services.data.policy.row_filters import RowFilterError
+from app.services.data.sql.sql_build import quote_identifier
+from app.services.data.datasets.dataset_tables import is_valid_identifier
 
 #: Aggregates a summary may use. `count` with no column is `COUNT(*)`.
 AGGREGATE_FNS = ("count", "sum", "avg", "min", "max")

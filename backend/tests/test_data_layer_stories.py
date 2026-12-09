@@ -12,7 +12,7 @@ from app.services.data.stories import (
     finding_source,
     source_failure,
 )
-from app.services.data.query import QueryError
+from app.services.data.sql.query import QueryError
 
 
 def test_a_dataset_finding_needs_a_dataset():
