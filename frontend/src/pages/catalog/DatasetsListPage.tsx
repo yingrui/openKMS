@@ -48,7 +48,7 @@ import {
   Pagination,
   ResourceViewToggle,
 } from "../../styles/design-system/index";
-import "../ontology/ontology-admin.scss";
+import "../../styles/ontology-admin.scss";
 import { datasetLabel } from "./datasetLabel";
 
 export function DatasetsListPage() {

@@ -24,7 +24,7 @@ import {
   type KvRow,
 } from './connectorFormUtils';
 import { Dialog, ListPage } from '../../styles/design-system';
-import '../ontology/ontology-admin.scss';
+import '../../styles/ontology-admin.scss';
 import './connectors.scss';
 
 export function ConnectorsPage() {

@@ -38,7 +38,7 @@ import {
   isValidApiName,
   toPascalCaseApiName,
 } from "../ontology-manager/objectTypeNaming";
-import "./ontology-admin.scss";
+import "../../styles/ontology-admin.scss";
 import { ListPage } from "../../styles/design-system";
 import { datasetLabel } from "../catalog/datasetLabel";
 

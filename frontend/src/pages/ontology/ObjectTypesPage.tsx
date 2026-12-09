@@ -30,7 +30,7 @@ import {
 } from "../../data/ontologyFunctionsApi";
 import { useConfirm } from "../../contexts/ConfirmContext";
 import { ObjectTypeCreateWizard } from "../ontology-manager/ObjectTypeCreateWizard";
-import "./ontology-admin.scss";
+import "../../styles/ontology-admin.scss";
 import { ListPage } from "../../styles/design-system";
 
 export function ObjectTypesPage() {

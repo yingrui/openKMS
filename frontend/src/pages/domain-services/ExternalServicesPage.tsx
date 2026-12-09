@@ -12,15 +12,15 @@ import {
 } from "../../data/externalServicesApi";
 import { DomainContextFormDialog } from "./DomainContextFormDialog";
 import { DomainContextMap } from "./DomainContextMap";
-import "../ontology/ontology-admin.scss";
-import "../catalog/external-services.scss";
+import "../../styles/ontology-admin.scss";
+import "./domain-services.scss";
 
 type ViewMode = "card" | "graph";
 
 /**
  * Home of Domain Services: bounded contexts as the subject.
  *
- * Cards list business boundaries; Map is a classic Context Map (regions of domain objects).
+ * Cards list business boundaries; Map is a classic Context Map (boxes + strategic edges).
  */
 export function ExternalServicesPage() {
   const { t } = useTranslation("ontology");

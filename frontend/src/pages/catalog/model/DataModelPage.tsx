@@ -11,7 +11,7 @@ import {
 import { EmptyState, ListPage } from "../../../styles/design-system/index";
 import { DatasetAppTabs } from "../../../components/ontology/DatasetAppTabs";
 import { SemanticModelWizard } from "./SemanticModelWizard";
-import "../../ontology/ontology-admin.scss";
+import "../../../styles/ontology-admin.scss";
 
 /** Model tab: the list of semantic models. Open one to edit its scope, fields, and metrics. */
 export function DataModelPage() {

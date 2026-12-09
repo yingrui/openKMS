@@ -30,7 +30,7 @@ import { KubernetesDeploymentEnvDialog } from './KubernetesDeploymentEnvDialog';
 import { KubernetesDeploymentDetailDialog } from './KubernetesDeploymentDetailDialog';
 import { KubernetesServiceDetailDialog } from './KubernetesServiceDetailDialog';
 import { KubernetesPodDetailDialog } from './KubernetesPodDetailDialog';
-import '../../ontology/ontology-admin.scss';
+import '../../../styles/ontology-admin.scss';
 
 export function ConsoleKubernetesDetail() {
   const { t } = useTranslation('console');

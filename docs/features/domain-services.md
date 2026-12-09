@@ -12,24 +12,37 @@ the home page.
 The model covers the strategic DDD layer for a microservice landscape:
 
 ```
-bounded context → domain objects (aggregate-level nouns) → domain service → deployment
+bounded context → domain objects ⇄ associations → domain service → deployment
 bounded context ← Context Map edge → bounded context
 ```
 
 Domain objects are **not** Object Types. They are few, hand-picked nouns in the context’s language
-(typically aggregate roots). Value objects, DTOs, table fields, and Ontology Manager types stay
-out. Realization as an Object Type is a later concern with its own readers — not an optional FK on
-the domain object.
+(typically aggregate-level). An optional **`is_root`** role marks the aggregate entry for that
+boundary — not Entity / Value Object / Aggregate as peer kinds. Value objects, DTOs, table fields,
+and Ontology Manager types stay out. Realization as an Object Type is a later concern with its own
+readers — not an optional FK on the domain object.
+
+**Associations** are model edges **inside** one context (how those nouns relate). They are distinct
+from strategic Context Map relations between contexts. When both ends of a Link type already appear
+as domain objects in the same context, the association can be seeded from that Link type; authors
+may add more carefully. Semantic-model joins stay in Catalog — they are not copied here.
 
 It does not model repositories, factories, or domain events. A Domain Service (product sense) is
 not a synonym for an ontology Function or for a DDD domain service: a Function is openKMS-authored
 logic; a Domain Service here is an enterprise operation exposed for governed calls.
 
-**Context Map:** dashed regions are contexts filled with domain objects; thicker lines bridge the
-same domain-object name across contexts; labeled arrows are strategic relations
-(`partnership` / `shared_kernel` / `upstream_downstream` / `customer_supplier`), authored on the
-Relations tab. Runtime `client.external` resolve and call do **not** read relations or domain
-objects.
+**Context Map:** strategic view in the Vernon / Brandolini / [Context Mapper](https://contextmapper.org/docs/examples/)
+sense — an oval per bounded context (name + optional object count), clustered by collaboration
+and draggable. Edge ends carry CML-style roles (`U`/`D`, or `U,S`/`D,C` for customer–supplier —
+roles alone imply the pattern). Symmetric patterns (`Partnership`, `Shared Kernel`) sit on the
+mid-edge.
+Domain objects are **not** listed on the strategic map. Each context’s **Overview** shows a
+read-only domain-model diagram (boxes = objects, arrows = associations, Root = tinted aggregate entry);
+edges are laid out by a deterministic force pass (a two-band layering crossed almost every edge on the
+common three-roots-to-five-dependents shape) and labels are placed beside their line, clear of boxes;
+edit on the Domain objects tab. Runtime `client.external` resolve and call do **not** read
+relations, domain objects, or associations. Upstream/downstream *patterns* (OHS, PL, ACL,
+Conformist) are not modeled yet.
 
 Ontology **groups** remain a Manager browsing aid. They are not merged with bounded contexts.
 
@@ -38,11 +51,12 @@ Ontology **groups** remain a Manager browsing aid. They are not merged with boun
 | Route | Subject |
 |---|---|
 | `/domain-services` | Bounded contexts (cards) or classic Context Map |
-| `/domain-services/contexts/:id` | Overview (vision) |
-| `…/objects` | Domain objects in this context’s language |
+| `/domain-services/contexts/:id` | Overview: domain-model diagram (objects + associations + Root) |
+| `…/objects` | Domain objects and their associations in this context’s language |
 | `…/services` | Domain services in this context |
 | `…/relations` | Strategic Context Map edges touching this context |
 | `…/consumers` | Functions and Actions that call those services |
+| `…/settings` | Settings: name and vision |
 
 ## Context Map relations
 

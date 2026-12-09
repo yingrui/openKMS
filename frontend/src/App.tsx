@@ -230,14 +230,15 @@ const FunctionEditorWorkspacePage = lazy(() =>
   import('./pages/function-editor/FunctionEditorWorkspacePage').then((m) => ({ default: m.FunctionEditorWorkspacePage })),
 );
 const DomainServicesPage = lazy(() =>
-  import('./pages/ontology-manager/ExternalServicesPage').then((m) => ({ default: m.ExternalServicesPage })),
+  import('./pages/domain-services/ExternalServicesPage').then((m) => ({ default: m.ExternalServicesPage })),
 );
-const DomainContextDetailPage = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextDetailPage })));
-const DomainContextOverviewTab = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextOverviewTab })));
-const DomainContextObjectsTab = lazy(() => import('./pages/ontology-manager/DomainContextObjectsTab').then((m) => ({ default: m.DomainContextObjectsTab })));
-const DomainContextServicesTab = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextServicesTab })));
-const DomainContextRelationsTab = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextRelationsTab })));
-const DomainContextConsumersTab = lazy(() => import('./pages/ontology-manager/DomainContextDetailPage').then((m) => ({ default: m.DomainContextConsumersTab })));
+const DomainContextDetailPage = lazy(() => import('./pages/domain-services/DomainContextDetailPage').then((m) => ({ default: m.DomainContextDetailPage })));
+const DomainContextOverviewTab = lazy(() => import('./pages/domain-services/DomainContextDetailPage').then((m) => ({ default: m.DomainContextOverviewTab })));
+const DomainContextSettingsTab = lazy(() => import('./pages/domain-services/DomainContextDetailPage').then((m) => ({ default: m.DomainContextSettingsTab })));
+const DomainContextObjectsTab = lazy(() => import('./pages/domain-services/DomainContextObjectsTab').then((m) => ({ default: m.DomainContextObjectsTab })));
+const DomainContextServicesTab = lazy(() => import('./pages/domain-services/DomainContextDetailPage').then((m) => ({ default: m.DomainContextServicesTab })));
+const DomainContextRelationsTab = lazy(() => import('./pages/domain-services/DomainContextDetailPage').then((m) => ({ default: m.DomainContextRelationsTab })));
+const DomainContextConsumersTab = lazy(() => import('./pages/domain-services/DomainContextDetailPage').then((m) => ({ default: m.DomainContextConsumersTab })));
 const ChamberGalleryPage = lazy(() =>
   import('./pages/chamber/ChamberGalleryPage').then((m) => ({ default: m.ChamberGalleryPage })),
 );
@@ -540,6 +541,7 @@ function App() {
             </Route>
             <Route path="domain-services/contexts/:contextId" element={<DomainContextDetailPage />}>
               <Route index element={<DomainContextOverviewTab />} />
+              <Route path="settings" element={<DomainContextSettingsTab />} />
               <Route path="objects" element={<DomainContextObjectsTab />} />
               <Route path="model" element={<Navigate to="../objects" relative="path" replace />} />
               <Route path="services" element={<DomainContextServicesTab />} />

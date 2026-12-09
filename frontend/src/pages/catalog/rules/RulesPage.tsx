@@ -41,7 +41,7 @@ import { fetchDatasets, type DatasetResponse } from "../../../data/datasetsApi";
 import { datasetLabel } from "../datasetLabel";
 import { DatasetAppTabs } from "../../../components/ontology/DatasetAppTabs";
 import { ListPage } from "../../../styles/design-system";
-import "../../ontology/ontology-admin.scss";
+import "../../../styles/ontology-admin.scss";
 import "../../../styles/rules.scss";
 
 function severityTone(severity: string | null): "warn" | "accent" | "neutral" {

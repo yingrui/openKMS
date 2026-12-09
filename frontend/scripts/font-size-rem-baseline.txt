@@ -22,7 +22,7 @@ src/pages/Home.scss
 src/pages/agents/ProjectList.scss
 src/pages/articles/ArticleDetail.scss
 src/pages/catalog/dataset-detail.scss
-src/pages/catalog/external-services.scss
+src/pages/domain-services/domain-services.scss
 src/pages/chamber/ChamberPages.scss
 src/pages/console/operations/ConsoleOverview.scss
 src/pages/console/operations/ConsoleSettings.scss

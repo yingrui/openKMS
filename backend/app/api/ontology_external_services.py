@@ -23,6 +23,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.api.auth import require_any_permission, require_auth
 from app.api.ontology.deps import validate_api_name
@@ -32,6 +33,7 @@ from app.models.domain_context import (
     SYMMETRIC_RELATION_KINDS,
     DomainContext,
     DomainContextObject,
+    DomainContextObjectAssociation,
     DomainContextRelation,
 )
 from app.models.external_service import AUTH_KINDS, SERVICE_KINDS, DomainService
@@ -178,15 +180,36 @@ class DomainContextUpdate(BaseModel):
 class DomainContextObjectCreate(BaseModel):
     name: str = Field(min_length=1, max_length=256)
     description: str | None = None
+    is_root: bool = False
 
 
 class DomainContextObjectUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=256)
     description: str | None = None
+    is_root: bool | None = None
 
 
 class DomainContextObjectRef(BaseModel):
     id: str
+    name: str
+    description: str | None = None
+    is_root: bool = False
+
+
+class DomainContextObjectAssociationCreate(BaseModel):
+    from_object_id: str
+    to_object_id: str
+    name: str = Field(min_length=1, max_length=256)
+    description: str | None = None
+
+
+class DomainContextObjectAssociationResponse(BaseModel):
+    id: str
+    context_id: str
+    from_object_id: str
+    from_object_name: str
+    to_object_id: str
+    to_object_name: str
     name: str
     description: str | None = None
 
@@ -199,6 +222,9 @@ class DomainContextResponse(BaseModel):
     service_count: int
     domain_object_count: int = 0
     domain_objects: list[DomainContextObjectRef] = Field(default_factory=list)
+    domain_object_associations: list[DomainContextObjectAssociationResponse] = Field(
+        default_factory=list
+    )
 
 
 class DomainContextRelationCreate(BaseModel):
@@ -495,12 +521,46 @@ async def _domain_objects_for_context(
         await db.execute(
             select(DomainContextObject)
             .where(DomainContextObject.context_id == context_id)
-            .order_by(DomainContextObject.name)
+            .order_by(DomainContextObject.is_root.desc(), DomainContextObject.name)
         )
     ).scalars().all()
     return [
-        DomainContextObjectRef(id=row.id, name=row.name, description=row.description)
+        DomainContextObjectRef(
+            id=row.id,
+            name=row.name,
+            description=row.description,
+            is_root=row.is_root,
+        )
         for row in rows
+    ]
+
+
+async def _domain_object_associations_for_context(
+    db: AsyncSession, context_id: str
+) -> list[DomainContextObjectAssociationResponse]:
+    from_obj = aliased(DomainContextObject)
+    to_obj = aliased(DomainContextObject)
+    rows = (
+        await db.execute(
+            select(DomainContextObjectAssociation, from_obj.name, to_obj.name)
+            .join(from_obj, from_obj.id == DomainContextObjectAssociation.from_object_id)
+            .join(to_obj, to_obj.id == DomainContextObjectAssociation.to_object_id)
+            .where(DomainContextObjectAssociation.context_id == context_id)
+            .order_by(DomainContextObjectAssociation.name, from_obj.name, to_obj.name)
+        )
+    ).all()
+    return [
+        DomainContextObjectAssociationResponse(
+            id=row.id,
+            context_id=row.context_id,
+            from_object_id=row.from_object_id,
+            from_object_name=from_name,
+            to_object_id=row.to_object_id,
+            to_object_name=to_name,
+            name=row.name,
+            description=row.description,
+        )
+        for row, from_name, to_name in rows
     ]
 
 
@@ -529,10 +589,19 @@ async def _service_count(db: AsyncSession, context_id: str) -> int:
 
 
 async def _to_context_response(
-    db: AsyncSession, context: DomainContext, *, include_domain_objects: bool = True
+    db: AsyncSession,
+    context: DomainContext,
+    *,
+    include_domain_objects: bool = True,
+    include_associations: bool = True,
 ) -> DomainContextResponse:
     domain_objects = (
         await _domain_objects_for_context(db, context.id) if include_domain_objects else []
+    )
+    associations = (
+        await _domain_object_associations_for_context(db, context.id)
+        if include_associations
+        else []
     )
     domain_object_count = (
         len(domain_objects)
@@ -547,6 +616,7 @@ async def _to_context_response(
         service_count=await _service_count(db, context.id),
         domain_object_count=domain_object_count,
         domain_objects=domain_objects,
+        domain_object_associations=associations,
     )
 
 
@@ -558,9 +628,11 @@ async def list_domain_contexts(
     contexts = (
         await db.execute(select(DomainContext).order_by(DomainContext.display_name))
     ).scalars().all()
-    # List cards need counts, not the full domain-object payload.
+    # Cards + Context Map need domain-object names; associations stay on the detail payload.
     return [
-        await _to_context_response(db, context, include_domain_objects=False)
+        await _to_context_response(
+            db, context, include_domain_objects=True, include_associations=False
+        )
         for context in contexts
     ]
 
@@ -659,6 +731,7 @@ async def create_domain_context_object(
         context_id=context_id,
         name=name,
         description=(body.description or "").strip() or None,
+        is_root=bool(body.is_root),
         created_by=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
         created_by_name=str(payload.get("preferred_username") or payload.get("name") or "")[:256]
         or None,
@@ -666,7 +739,9 @@ async def create_domain_context_object(
     db.add(row)
     await db.commit()
     await db.refresh(row)
-    return DomainContextObjectRef(id=row.id, name=row.name, description=row.description)
+    return DomainContextObjectRef(
+        id=row.id, name=row.name, description=row.description, is_root=row.is_root
+    )
 
 
 @router.patch(
@@ -704,9 +779,13 @@ async def update_domain_context_object(
         row.name = name
     if body.description is not None:
         row.description = body.description.strip() or None
+    if body.is_root is not None:
+        row.is_root = bool(body.is_root)
     await db.commit()
     await db.refresh(row)
-    return DomainContextObjectRef(id=row.id, name=row.name, description=row.description)
+    return DomainContextObjectRef(
+        id=row.id, name=row.name, description=row.description, is_root=row.is_root
+    )
 
 
 @router.delete("/contexts/{context_id}/objects/{object_id}", status_code=204)
@@ -719,6 +798,94 @@ async def delete_domain_context_object(
     row = await db.get(DomainContextObject, object_id)
     if not row or row.context_id != context_id:
         raise HTTPException(status_code=404, detail="Domain object not found")
+    await db.delete(row)
+    await db.commit()
+
+
+@router.post(
+    "/contexts/{context_id}/associations",
+    response_model=DomainContextObjectAssociationResponse,
+    status_code=201,
+)
+async def create_domain_object_association(
+    context_id: str,
+    body: DomainContextObjectAssociationCreate,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_any_permission(PERM_ONTOLOGY_WRITE)),
+):
+    if not await db.get(DomainContext, context_id):
+        raise HTTPException(status_code=404, detail="Domain context not found")
+    name = body.name.strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="name is required")
+    from_obj = await db.get(DomainContextObject, body.from_object_id)
+    to_obj = await db.get(DomainContextObject, body.to_object_id)
+    if (
+        not from_obj
+        or not to_obj
+        or from_obj.context_id != context_id
+        or to_obj.context_id != context_id
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Both domain objects must belong to this context",
+        )
+    clash = (
+        await db.execute(
+            select(DomainContextObjectAssociation).where(
+                DomainContextObjectAssociation.context_id == context_id,
+                DomainContextObjectAssociation.from_object_id == body.from_object_id,
+                DomainContextObjectAssociation.to_object_id == body.to_object_id,
+                DomainContextObjectAssociation.name == name,
+            )
+        )
+    ).scalar_one_or_none()
+    if clash:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Association {name!r} already exists between these objects",
+        )
+    payload = request.state.openkms_jwt_payload
+    row = DomainContextObjectAssociation(
+        id=str(uuid.uuid4()),
+        context_id=context_id,
+        from_object_id=body.from_object_id,
+        to_object_id=body.to_object_id,
+        name=name,
+        description=(body.description or "").strip() or None,
+        created_by=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
+        created_by_name=str(payload.get("preferred_username") or payload.get("name") or "")[:256]
+        or None,
+    )
+    db.add(row)
+    await db.commit()
+    await db.refresh(row)
+    return DomainContextObjectAssociationResponse(
+        id=row.id,
+        context_id=row.context_id,
+        from_object_id=row.from_object_id,
+        from_object_name=from_obj.name,
+        to_object_id=row.to_object_id,
+        to_object_name=to_obj.name,
+        name=row.name,
+        description=row.description,
+    )
+
+
+@router.delete(
+    "/contexts/{context_id}/associations/{association_id}",
+    status_code=204,
+)
+async def delete_domain_object_association(
+    context_id: str,
+    association_id: str,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_any_permission(PERM_ONTOLOGY_WRITE)),
+):
+    row = await db.get(DomainContextObjectAssociation, association_id)
+    if not row or row.context_id != context_id:
+        raise HTTPException(status_code=404, detail="Association not found")
     await db.delete(row)
     await db.commit()
 

@@ -170,7 +170,7 @@ def cmd_contexts_update(ns: argparse.Namespace) -> None:
 
 
 def cmd_objects_create(ns: argparse.Namespace) -> None:
-    body: dict[str, Any] = {"name": ns.name}
+    body: dict[str, Any] = {"name": ns.name, "is_root": bool(ns.is_root)}
     if ns.description:
         body["description"] = ns.description
     path = f"{PATH}/contexts/{ns.context_id}/objects"
@@ -188,10 +188,75 @@ def cmd_objects_create(ns: argparse.Namespace) -> None:
     print_json(r.json())
 
 
+def cmd_objects_update(ns: argparse.Namespace) -> None:
+    body: dict[str, Any] = {}
+    if ns.name is not None:
+        body["name"] = ns.name
+    if ns.description is not None:
+        body["description"] = ns.description
+    if ns.is_root is not None:
+        body["is_root"] = bool(ns.is_root)
+    if not body:
+        print("nothing to update", file=sys.stderr)
+        sys.exit(2)
+    path = f"{PATH}/contexts/{ns.context_id}/objects/{ns.id}"
+    confirm_or_abort(
+        action=f"update domain object {ns.id}",
+        method="PATCH",
+        path=path,
+        body=body,
+        yes=ns.yes,
+        dry_run=ns.dry_run,
+    )
+    with client() as s:
+        r = s.patch(path, json=body)
+    r.raise_for_status()
+    print_json(r.json())
+
+
 def cmd_objects_delete(ns: argparse.Namespace) -> None:
     path = f"{PATH}/contexts/{ns.context_id}/objects/{ns.id}"
     confirm_or_abort(
         action=f"delete domain object {ns.id}",
+        method="DELETE",
+        path=path,
+        body=None,
+        yes=ns.yes,
+        dry_run=ns.dry_run,
+    )
+    with client() as s:
+        r = s.delete(path)
+    r.raise_for_status()
+    print_json({"deleted": ns.id})
+
+
+def cmd_associations_create(ns: argparse.Namespace) -> None:
+    body: dict[str, Any] = {
+        "from_object_id": ns.from_object_id,
+        "to_object_id": ns.to_object_id,
+        "name": ns.name,
+    }
+    if ns.description:
+        body["description"] = ns.description
+    path = f"{PATH}/contexts/{ns.context_id}/associations"
+    confirm_or_abort(
+        action=f"add association {ns.name!r}",
+        method="POST",
+        path=path,
+        body=body,
+        yes=ns.yes,
+        dry_run=ns.dry_run,
+    )
+    with client() as s:
+        r = s.post(path, json=body)
+    r.raise_for_status()
+    print_json(r.json())
+
+
+def cmd_associations_delete(ns: argparse.Namespace) -> None:
+    path = f"{PATH}/contexts/{ns.context_id}/associations/{ns.id}"
+    confirm_or_abort(
+        action=f"delete association {ns.id}",
         method="DELETE",
         path=path,
         body=None,
@@ -357,13 +422,50 @@ def add_subparser(sub) -> None:
     object_create.add_argument("--context-id", required=True)
     object_create.add_argument("--name", required=True)
     object_create.add_argument("--description", default="")
+    object_create.add_argument(
+        "--is-root",
+        action="store_true",
+        help="Mark as the optional aggregate-entry role",
+    )
     add_write_flags(object_create)
     object_create.set_defaults(fn=cmd_objects_create)
+    object_update = objects_sp.add_parser("update", help="Update a domain object")
+    object_update.add_argument("--context-id", required=True)
+    object_update.add_argument("--id", required=True)
+    object_update.add_argument("--name", default=None)
+    object_update.add_argument("--description", default=None)
+    object_update.add_argument(
+        "--is-root",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Set or clear the aggregate-entry role (--is-root / --no-is-root)",
+    )
+    add_write_flags(object_update)
+    object_update.set_defaults(fn=cmd_objects_update)
     object_delete = objects_sp.add_parser("delete", help="Remove a domain object")
     object_delete.add_argument("--context-id", required=True)
     object_delete.add_argument("--id", required=True)
     add_write_flags(object_delete)
     object_delete.set_defaults(fn=cmd_objects_delete)
+
+    associations = sp.add_parser(
+        "associations",
+        help="Associations between domain objects inside one context",
+    )
+    associations_sp = associations.add_subparsers(dest="association_cmd", required=True)
+    association_create = associations_sp.add_parser("create", help="Add an association")
+    association_create.add_argument("--context-id", required=True)
+    association_create.add_argument("--from-object-id", required=True)
+    association_create.add_argument("--to-object-id", required=True)
+    association_create.add_argument("--name", required=True)
+    association_create.add_argument("--description", default="")
+    add_write_flags(association_create)
+    association_create.set_defaults(fn=cmd_associations_create)
+    association_delete = associations_sp.add_parser("delete", help="Remove an association")
+    association_delete.add_argument("--context-id", required=True)
+    association_delete.add_argument("--id", required=True)
+    add_write_flags(association_delete)
+    association_delete.set_defaults(fn=cmd_associations_delete)
 
     relations = sp.add_parser("relations", help="Strategic Context Map edges between contexts")
     relations_sp = relations.add_subparsers(dest="relation_cmd", required=True)

@@ -50,7 +50,7 @@ import {
 } from '../shared/EntityViewShell';
 import { ObjectTypeDetail } from '../ontology/ObjectTypeDetail';
 import { ObjectTypeDetailCtx, useObjectTypeDetail } from './useObjectTypeDetail';
-import '../ontology/ontology-admin.scss';
+import '../../styles/ontology-admin.scss';
 import { datasetLabel } from '../catalog/datasetLabel';
 
 export function ObjectTypeDetailPage() {

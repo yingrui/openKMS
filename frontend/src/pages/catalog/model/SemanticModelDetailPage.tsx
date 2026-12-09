@@ -11,7 +11,7 @@ import {
 import { EntityViewLoading, EntityViewShell } from '../../shared/EntityViewShell';
 import { ModelYamlPanel } from './ModelYamlPanel';
 import { SemanticModelDetailCtx } from './useSemanticModelDetail';
-import '../../ontology/ontology-admin.scss';
+import '../../../styles/ontology-admin.scss';
 
 /**
  * A semantic model — the same shell the dataset detail page uses: identity + nav in the

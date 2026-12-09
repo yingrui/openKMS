@@ -3,6 +3,11 @@
 @use '../../styles/design-system/mixins' as *;
 @use '../../styles/design-system/tokens' as ds;
 
+/* The IDE list reuses the shared list shell; only the width has to be stated. */
+.function-editor-list {
+  width: 100%;
+}
+
 .function-editor-list__api-link {
   color: var(--color-text);
   font-weight: 500;

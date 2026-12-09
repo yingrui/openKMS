@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Pencil, Plus, Search, Trash2, UserPlus, UsersRound } from 'lucide-react';
-import '../../ontology/ontology-admin.scss';
+import '../../../styles/ontology-admin.scss';
 import { toast } from 'sonner';
 import { useAuth } from '../../../contexts/AuthContext';
 import { PERM_CONSOLE_GROUPS } from '../../../config/permissions';

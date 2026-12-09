@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { PERM_ALL, PERM_CONSOLE_PERMISSIONS } from '../../../config/permissions';
-import '../../ontology/ontology-admin.scss';
+import '../../../styles/ontology-admin.scss';
 import {
   Pagination,
   SearchField,

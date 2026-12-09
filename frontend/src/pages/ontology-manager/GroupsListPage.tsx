@@ -5,7 +5,7 @@ import { FolderKanban, Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, EmptyState, FormField, ListPage } from '../../styles/design-system';
 import { createOntologyGroup, fetchOntologyGroups, type OntologyGroupResponse } from '../../data/ontologyFunctionsApi';
-import '../ontology/ontology-admin.scss';
+import '../../styles/ontology-admin.scss';
 
 export function GroupsListPage() {
   const { t } = useTranslation('ontology');

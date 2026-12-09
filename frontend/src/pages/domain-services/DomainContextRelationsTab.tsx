@@ -16,7 +16,7 @@ import {
   EntityViewPanel,
 } from "../shared/EntityViewShell";
 import { useDomainContextDetail } from "./DomainContextDetailContext";
-import "../catalog/external-services.scss";
+import "./domain-services.scss";
 
 const RELATION_KINDS: DomainContextRelationKind[] = [
   "partnership",

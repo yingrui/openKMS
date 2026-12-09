@@ -74,7 +74,7 @@ document-detail-print-title	pages/articles,pages/documents
 document-detail-save-btn	pages/articles,pages/documents
 document-detail-split	pages/articles,pages/documents
 entity-view__back	pages/catalog,pages/shared
-entity-view__form	pages/catalog,pages/evaluation,pages/ontology-manager
+entity-view__form	pages/catalog,pages/domain-services,pages/evaluation,pages/knowledge-bases,pages/ontology-manager,pages/workforce
 entity-view__panel-footer	pages/catalog,pages/shared
 entity-view__readonly	pages/catalog,pages/insights
 files-rail-chip	components/agents,pages/agents,pages/knowledge-bases
@@ -93,7 +93,7 @@ id	pages,pages/agents,pages/articles
 model-scope-add	pages/catalog,pages/shared
 null	pages/console,pages/models
 ontology-danger-zone	pages/catalog,pages/ontology-manager
-ontology-manager-list__api-link	pages/ontology,pages/ontology-manager
+ontology-manager-list__api-link	pages/domain-services,pages/ontology,pages/ontology-manager
 openkms-flex-row-gap	pages/catalog,pages/insights
 openkms-link-spaced	pages/articles,pages/documents,pages/media
 project-settings	components/agents,pages/agents

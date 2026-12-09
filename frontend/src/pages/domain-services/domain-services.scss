@@ -1,0 +1,284 @@
+@use '../../styles/design-system/mixins' as *;
+@use '../../styles/design-system/tokens' as ds;
+
+/* Domain Services: the app's own sheet (contexts, Context Map, per-context model). */
+
+.ds-resource-list-card h3 .domain-services-context__api {
+  margin-left: var(--space-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.external-services__form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+
+  @include max-width(ds.$bp-xs-max) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.external-services-dialog .ds-dialog__body {
+  max-height: min(70vh, 640px);
+  overflow-y: auto;
+}
+
+.domain-services-map {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 28rem;
+}
+
+/* Map view: claim the remaining viewport under the page header (see DomainContextMap measure). */
+.domain-services-map--fill {
+  min-height: 0;
+}
+
+.domain-services-map__canvas {
+  flex: 1 1 auto;
+  min-height: 30rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.domain-services-map__canvas--boxes {
+  position: relative;
+  background: var(--color-surface);
+}
+
+.domain-services-map__edges {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: var(--color-text);
+  overflow: visible;
+}
+
+.domain-services-map__edge-hit {
+  stroke: transparent;
+  stroke-width: 14;
+  fill: none;
+  pointer-events: stroke;
+  cursor: help;
+}
+
+.domain-services-map__edge {
+  stroke: var(--color-text);
+  stroke-width: 2.25;
+  fill: none;
+  pointer-events: none;
+}
+
+.domain-services-map__edge-label-bg {
+  fill: var(--color-bg);
+  stroke: var(--color-text);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.domain-services-map__edge-label {
+  fill: var(--color-text);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.domain-services-map__role-bg {
+  fill: var(--color-bg);
+  stroke: var(--color-text);
+  stroke-width: 1.25;
+  pointer-events: none;
+}
+
+.domain-services-map__role {
+  fill: var(--color-text);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.domain-services-map__tooltip {
+  position: absolute;
+  z-index: 4;
+  max-width: 16rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-bg-elevated, var(--color-bg));
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-text) 12%, transparent);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Context Mapper–style oval: name (+ optional count), no object checklist. */
+.domain-services-map__oval {
+  --map-tone: var(--color-text);
+
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border: 2.5px solid var(--map-tone);
+  border-radius: 999px;
+  background: var(--color-bg-elevated, var(--color-bg));
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text) 8%, transparent);
+  text-align: center;
+  cursor: grab;
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  touch-action: none;
+  user-select: none;
+
+  &:hover {
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--color-text) 12%, transparent);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.domain-services-map__oval-title {
+  display: block;
+  color: var(--map-tone);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.domain-services-map__oval-meta {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.625rem;
+  line-height: 1.2;
+}
+
+.domain-services-map__hint {
+  flex: none;
+  margin: 0;
+}
+
+/* Per-context domain model: one bordered surface, flex-fills `.domain-model-overview`. */
+.domain-model-diagram {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.domain-model-diagram--empty {
+  flex: 0 0 auto;
+  padding: var(--space-3) 0;
+}
+
+.domain-model-diagram__canvas {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface, var(--color-bg));
+  overflow: hidden;
+}
+
+.domain-model-diagram__edges {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: var(--color-text);
+  pointer-events: none;
+}
+
+.domain-model-diagram__edge {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.25;
+  fill: none;
+}
+
+.domain-model-diagram__edge-label-bg {
+  fill: var(--color-surface, var(--color-bg));
+  stroke: none;
+}
+
+.domain-model-diagram__edge-label {
+  fill: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.domain-model-diagram__box {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-bg-elevated, var(--color-bg));
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+
+  &:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+/* Root = the aggregate entry, so it is tinted rather than outlined twice as thick:
+   a 2.5px black frame on four boxes read as four unrelated errors. */
+.domain-model-diagram__box--root {
+  border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-elevated, var(--color-bg)));
+}
+
+.domain-model-diagram__box-title {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.domain-model-diagram__box-role {
+  display: block;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text-muted);
+}

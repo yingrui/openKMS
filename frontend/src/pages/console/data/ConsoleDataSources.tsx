@@ -14,7 +14,7 @@ import {
   type DataSourceResponse,
 } from "../../../data/dataSourcesApi";
 import { useConfirm } from "../../../contexts/ConfirmContext";
-import "../../ontology/ontology-admin.scss";
+import "../../../styles/ontology-admin.scss";
 import { ListPage } from "../../../styles/design-system";
 
 const KINDS = ["postgresql", "neo4j"] as const;

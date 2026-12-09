@@ -28,7 +28,7 @@ import {
   isBuiltinObjectRule,
   writableFieldsFromParameters,
 } from '../shared/actionRuleTypes';
-import '../ontology/ontology-admin.scss';
+import '../../styles/ontology-admin.scss';
 
 type ActionDetailContext = {
   action: OntologyActionTypeResponse;
@@ -658,7 +658,7 @@ export function ActionLogTab() {
                           <>
                             {log.object_label ? <div>{log.object_label}</div> : null}
                             <div
-                              className="external-services__name"
+                              className="ds-table-muted"
                               title={log.object_id ?? undefined}
                             >
                               {objectTypeName}

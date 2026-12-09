@@ -28,6 +28,7 @@ from app.models.kubernetes_cluster import KubernetesCluster
 from app.models.domain_context import (
     DomainContext,
     DomainContextObject,
+    DomainContextObjectAssociation,
     DomainContextRelation,
 )
 from app.models.external_service import DomainService
@@ -38,5 +39,6 @@ __all__ = [
     "WorkforceAgent", "WorkforceAgentKB", "WorkforceAgentSemanticModel",
     "WorkforceAgentOntologyGroup", "WorkforceAgentCredential",
     "DataSource", "Dataset", "Connector", "KubernetesCluster",
-    "DomainContext", "DomainContextObject", "DomainContextRelation", "DomainService",
+    "DomainContext", "DomainContextObject", "DomainContextObjectAssociation",
+    "DomainContextRelation", "DomainService",
 ]

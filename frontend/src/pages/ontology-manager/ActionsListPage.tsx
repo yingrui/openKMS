@@ -18,7 +18,7 @@ import {
 import { useConfirm } from "../../contexts/ConfirmContext";
 import { ActionTypeCreateWizard } from "./ActionTypeCreateWizard";
 import { isBuiltinObjectRule } from "../shared/actionRuleTypes";
-import "../ontology/ontology-admin.scss";
+import "../../styles/ontology-admin.scss";
 
 function statusBadgeClass(status: string): string {
   const normalized = status.toLowerCase();

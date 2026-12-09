@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -30,6 +30,8 @@ class DomainContextObject(Base):
 
     Aggregate-level nouns only — not Object Types, value objects, or DTOs. No link to the
     ontology: realization as an Object Type is a later concern with its own readers.
+
+    ``is_root`` marks the optional aggregate-entry role (not a separate Aggregate type).
     """
 
     __tablename__ = "domain_context_objects"
@@ -44,6 +46,51 @@ class DomainContextObject(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     context_id: Mapped[str] = mapped_column(
         String(64), ForeignKey("domain_contexts.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(256), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_root: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
+    created_by: Mapped[str | None] = mapped_column(String(512), nullable=True, index=True)
+    created_by_name: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class DomainContextObjectAssociation(Base):
+    """An association between two domain objects in the same bounded context.
+
+    Aggregate-level model edges (the interior of the domain model). Distinct from strategic
+    Context Map relations between contexts. Runtime resolve/call does not read these.
+    """
+
+    __tablename__ = "domain_context_object_associations"
+    __table_args__ = (
+        UniqueConstraint(
+            "context_id",
+            "from_object_id",
+            "to_object_id",
+            "name",
+            name="uq_domain_context_object_associations_pair_name",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    context_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("domain_contexts.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    from_object_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("domain_context_objects.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    to_object_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("domain_context_objects.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     name: Mapped[str] = mapped_column(String(256), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)

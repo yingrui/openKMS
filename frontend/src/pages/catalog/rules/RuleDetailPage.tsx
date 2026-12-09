@@ -47,7 +47,7 @@ import {
 import type { RuleDetailCtx } from "./ruleDetailContext";
 import { severityTone } from "./ruleTones";
 import "../../../styles/settings-page.scss";
-import "../../ontology/ontology-admin.scss";
+import "../../../styles/ontology-admin.scss";
 import "../../../styles/rules.scss";
 
 export function RuleDetailPage() {

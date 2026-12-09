@@ -13,7 +13,7 @@ import {
 } from "../../../data/semanticModelsApi";
 import { EmptyState, ListPage } from "../../../styles/design-system/index";
 import { DatasetAppTabs } from "../../../components/ontology/DatasetAppTabs";
-import "../../ontology/ontology-admin.scss";
+import "../../../styles/ontology-admin.scss";
 import "../../../styles/metrics.scss";
 
 /**

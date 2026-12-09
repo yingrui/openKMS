@@ -13,7 +13,7 @@ import {
   type StorageMoveItem,
   type StorageObjectItem,
 } from '../../../data/storageApi';
-import '../../ontology/ontology-admin.scss';
+import '../../../styles/ontology-admin.scss';
 import './ConsoleStorage.scss';
 
 type Row =

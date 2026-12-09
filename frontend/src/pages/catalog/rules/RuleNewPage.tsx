@@ -22,7 +22,7 @@ import { fetchModelFields, type SemanticModelFieldResponse } from '../../../data
 import { DatasetAppTabs } from '../../../components/ontology/DatasetAppTabs';
 import { EntityViewPanel } from '../../shared/EntityViewShell';
 import '../../../styles/settings-page.scss';
-import '../../ontology/ontology-admin.scss';
+import '../../../styles/ontology-admin.scss';
 import '../../../styles/rules.scss';
 
 export function RuleNewPage() {

@@ -38,6 +38,8 @@ export interface DomainContextObjectRef {
   id: string;
   name: string;
   description?: string | null;
+  /** Optional aggregate-entry role — not Entity/VO/Aggregate as peer kinds. */
+  is_root?: boolean;
 }
 
 export interface DomainContextObjectAssociationRef {
@@ -107,7 +109,7 @@ export async function updateDomainContext(
 
 export async function createDomainContextObject(
   contextId: string,
-  data: { name: string; description?: string },
+  data: { name: string; description?: string; is_root?: boolean },
 ): Promise<DomainContextObjectRef> {
   return request<DomainContextObjectRef>(
     `/api/ontology/domain-services/contexts/${encodeURIComponent(contextId)}/objects`,
@@ -122,7 +124,7 @@ export async function createDomainContextObject(
 export async function updateDomainContextObject(
   contextId: string,
   objectId: string,
-  data: { name?: string; description?: string },
+  data: { name?: string; description?: string; is_root?: boolean },
 ): Promise<DomainContextObjectRef> {
   return request<DomainContextObjectRef>(
     `/api/ontology/domain-services/contexts/${encodeURIComponent(contextId)}/objects/${encodeURIComponent(objectId)}`,

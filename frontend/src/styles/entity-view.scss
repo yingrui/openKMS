@@ -196,6 +196,40 @@ body:has(.app-page-pane > .entity-view) .app-main {
 }
 
 /*
+ * Domain-model Overview fills the pane under the header (no main scrollbar).
+ * Shell children sit in `.entity-view__main-inner.account-stack`, so the fill
+ * chain must include that wrapper. Header→diagram gap matches `.account-stack`
+ * (`--space-5`); do not zero it.
+ */
+.entity-view__main:has(.domain-model-overview) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* `.app-page-pane` already owns the bottom gutter; adding another here made the
+     diagram sit 48px above the window edge against 24px below the top bar. */
+  padding-bottom: 0;
+}
+
+.entity-view__main:has(.domain-model-overview) > .entity-view__main-inner {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.domain-model-overview {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 0;
+}
+
+.domain-model-overview > .page-header {
+  flex: none;
+}
+
+/*
  * Phone: the rail goes above the content.
  *
  * A 220px fixed rail beside a 390px viewport left the content ~170px wide — every heading and button

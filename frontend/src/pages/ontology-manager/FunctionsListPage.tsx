@@ -9,7 +9,7 @@ import {
   type ObjectTypeResponse,
 } from "../../data/ontologyApi";
 import { useOntologyFunctionsList } from "../function-editor/useOntologyFunctionsList";
-import "../ontology/ontology-admin.scss";
+import "../../styles/ontology-admin.scss";
 
 function statusBadgeClass(status: string): string {
   const normalized = status.toLowerCase();

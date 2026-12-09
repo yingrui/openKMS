@@ -5,7 +5,7 @@ import { ListPage } from "../../styles/design-system";
 import { BulkModelDialog } from "./BulkModelDialog";
 import { Loader2, Pencil } from "lucide-react";
 import { useOntologyFunctionsList } from "./useOntologyFunctionsList";
-import "../ontology/ontology-admin.scss";
+import "../../styles/ontology-admin.scss";
 import "./function-editor.scss";
 
 type Authoring = 'code' | 'logic';

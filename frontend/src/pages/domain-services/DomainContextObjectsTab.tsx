@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useConfirm } from "../../contexts/ConfirmContext";
-import { Dialog, FormField } from "../../styles/design-system";
+import { CheckRow, Dialog, FormField } from "../../styles/design-system";
 import {
   createDomainContextObject,
   createDomainObjectAssociation,
@@ -18,7 +18,7 @@ import {
   EntityViewPanel,
 } from "../shared/EntityViewShell";
 import { useDomainContextDetail } from "./DomainContextDetailContext";
-import "../catalog/external-services.scss";
+import "./domain-services.scss";
 
 export function DomainContextObjectsTab() {
   const { t } = useTranslation("ontology");
@@ -29,6 +29,7 @@ export function DomainContextObjectsTab() {
   const [editing, setEditing] = useState<DomainContextObjectRef | null>(null);
   const [name, setName] = useState("");
   const [objectDescription, setObjectDescription] = useState("");
+  const [isRoot, setIsRoot] = useState(false);
   const [saving, setSaving] = useState(false);
   const [assocOpen, setAssocOpen] = useState(false);
   const [assocName, setAssocName] = useState("");
@@ -41,6 +42,7 @@ export function DomainContextObjectsTab() {
     setEditing(null);
     setName("");
     setObjectDescription("");
+    setIsRoot(false);
     setFormOpen(true);
   };
 
@@ -48,6 +50,7 @@ export function DomainContextObjectsTab() {
     setEditing(row);
     setName(row.name);
     setObjectDescription(row.description ?? "");
+    setIsRoot(Boolean(row.is_root));
     setFormOpen(true);
   };
 
@@ -59,12 +62,14 @@ export function DomainContextObjectsTab() {
         await updateDomainContextObject(contextId, editing.id, {
           name: name.trim(),
           description: objectDescription.trim() || undefined,
+          is_root: isRoot,
         });
         toast.success(t("editor.external.domainObjectSaved"));
       } else {
         await createDomainContextObject(contextId, {
           name: name.trim(),
           description: objectDescription.trim() || undefined,
+          is_root: isRoot,
         });
         toast.success(t("editor.external.domainObjectCreated"));
       }
@@ -171,6 +176,7 @@ export function DomainContextObjectsTab() {
             <thead>
               <tr>
                 <th>{t("editor.external.domainObjectName")}</th>
+                <th>{t("editor.external.domainObjectRole")}</th>
                 <th>{t("editor.external.description")}</th>
                 <th className="ds-table-actions">{t("shared.actions")}</th>
               </tr>
@@ -179,6 +185,13 @@ export function DomainContextObjectsTab() {
               {domainObjects.map((row) => (
                 <tr key={row.id}>
                   <td>{row.name}</td>
+                  <td>
+                    {row.is_root ? (
+                      t("editor.external.domainObjectRoot")
+                    ) : (
+                      <span className="ds-table-muted">—</span>
+                    )}
+                  </td>
                   <td className="ds-table-muted">
                     {row.description?.trim() || "—"}
                   </td>
@@ -319,6 +332,12 @@ export function DomainContextObjectsTab() {
             rows={3}
           />
         </FormField>
+        <CheckRow
+          checked={isRoot}
+          onChange={setIsRoot}
+          title={t("editor.external.domainObjectRoot")}
+          hint={t("editor.external.domainObjectRootHint")}
+        />
       </Dialog>
 
       <Dialog

@@ -30,7 +30,7 @@ import {
   TableRowActionCell,
   TableRowActions,
 } from "../../../styles/design-system/index";
-import "../../ontology/ontology-admin.scss";
+import "../../../styles/ontology-admin.scss";
 import { ListPage } from "../../../styles/design-system";
 
 export function ConsoleKubernetes() {

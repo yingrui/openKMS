@@ -395,6 +395,7 @@ DEFAULT_PATTERNS_BY_KEY: dict[str, tuple[list[str], list[str]]] = {
             "POST /api/ontology/domain-services",
             "POST /api/ontology/domain-services/contexts",
             "POST /api/ontology/domain-services/contexts/*/objects",
+            "POST /api/ontology/domain-services/contexts/*/associations",
             "POST /api/ontology/domain-services/relations",
             "PATCH /api/ontology/domain-services/*",
             "DELETE /api/ontology/domain-services/*",

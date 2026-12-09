@@ -30,6 +30,9 @@ python3 scripts/check-ds-duplicates.py || status=1
 # Keep this allowlist empty; do not re-introduce page→page SCSS imports.
 CROSS_PAGE_ALLOW=''
 
+# The file name needs `-` in both halves: `[A-Za-z]+\.scss` never matched a hyphenated sheet
+# (`external-services.scss`), so a page→page import of one was invisible to this check for as long
+# as it existed — that is how Domain Services came to import Catalog's sheet.
 while IFS= read -r hit; do
   [ -z "$hit" ] && continue
   file="${hit%%:*}"
@@ -37,7 +40,7 @@ while IFS= read -r hit; do
   if ! grep -qxF "$short" <<<"$CROSS_PAGE_ALLOW"; then
     report "$hit imports another page's stylesheet; move shared rules to src/styles/"
   fi
-done < <(rg -n --no-heading "import '\.\./[a-z-]+/[A-Za-z]+\.scss'" src/pages --glob '*.tsx' || true)
+done < <(rg -n --no-heading "import ['\"]\.\./[a-z-]+/[A-Za-z-]+\.scss['\"]" src/pages --glob '*.tsx' || true)
 
 # --- 2. Viewport checks in JS -------------------------------------------------
 # `src/theme.ts` asks about the *colour scheme* (`prefers-color-scheme`), not a viewport width — the

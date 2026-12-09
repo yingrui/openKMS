@@ -17,7 +17,7 @@ import {
 } from "../../styles/design-system/index";
 import { DatasetAppTabs } from "../../components/ontology/DatasetAppTabs";
 import { ageKey, ageOf } from "../shared/relativeAge";
-import "../ontology/ontology-admin.scss";
+import "../../styles/ontology-admin.scss";
 
 /** The three states worth telling apart: broken, unable to judge, never judged. */
 const TONE: Record<string, StatusTone> = {

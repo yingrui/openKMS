@@ -17,7 +17,7 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { useConfirm } from "../../contexts/ConfirmContext";
 import { EmptyState } from "../../styles/design-system/index";
-import "../ontology/ontology-admin.scss";
+import "../../styles/ontology-admin.scss";
 import { ListPage } from "../../styles/design-system";
 
 const tableKey = (source: string, table: TableInfo) =>

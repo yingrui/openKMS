@@ -21,7 +21,7 @@ import {
   EntityViewPanel,
   EntityViewShell,
 } from '../shared/EntityViewShell';
-import '../ontology/ontology-admin.scss';
+import '../../styles/ontology-admin.scss';
 
 type GroupDetailContext = {
   group: OntologyGroupResponse;

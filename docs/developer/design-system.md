@@ -117,6 +117,18 @@ Do not fight that rule by wrapping the strip in a div: a strip that no longer to
 shape that reads as broken. If a page's header is a real header (Save on the right) and the sections are not siblings of
 one form, make the section a `navItems` entry in the shell's rail instead — that is what Catalog does with Sharing.
 
+**Fill-pane exception (diagram / map under the header).** When the tab *is* a single canvas that must fill the
+pane with **no** `.entity-view__main` scrollbar: wrap `EntityViewHeader` + the canvas in one fill root (e.g.
+`.domain-model-overview`), **do not** put the canvas inside `EntityViewPanel` (that is a second frame on top of
+the canvas border). The shell renders children inside `.entity-view__main-inner.account-stack` — any
+`:has(> …)` on `__main` alone will miss the content. The height chain is
+`__main (overflow: hidden) → __main-inner (flex: 1, min-height: 0) → fill root (flex column, gap: var(--space-5)) → canvas (flex: 1, min-height: 0)`;
+size the drawing from `ResizeObserver` on the canvas's **client** box — never `window.innerHeight - top`
+(that overshoots padding/header and reintroduces the scrollbar). **Bottom gutter belongs to `.app-page-pane`
+alone**: giving `__main` its own `padding-bottom` too put the canvas 48px above the window edge against 24px
+below the top bar. Wrapping header + canvas in one root removes the stack's gap between them — put
+`gap: var(--space-5)` on the fill root so it stays the same as `.account-stack`.
+
 **Section navigation moves the pane, and the rail follows a line.** A `sectionId` item scrolls
 `.entity-view__main` — never `scrollIntoView`, which walks every scrollable ancestor and (with the shell
 pinned at `100dvh`) pushed the document up by hundreds of pixels, taking the header and the rail with it;

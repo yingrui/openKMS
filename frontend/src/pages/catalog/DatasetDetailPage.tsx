@@ -31,7 +31,7 @@ import {
   useDatasetDetail,
   type DatasetDetailContext,
 } from './useDatasetDetail';
-import '../ontology/ontology-admin.scss';
+import '../../styles/ontology-admin.scss';
 import './dataset-detail.scss';
 import { datasetLabel } from './datasetLabel';
 import { fetchDatasetVersions } from '../../data/datasetVersionsApi';

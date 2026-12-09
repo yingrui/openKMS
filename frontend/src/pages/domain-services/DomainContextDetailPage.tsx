@@ -26,9 +26,10 @@ import {
   DomainContextDetailCtx,
   useDomainContextDetail,
 } from "./DomainContextDetailContext";
+import { DomainContextModelDiagram } from "./DomainContextModelDiagram";
 import { ExternalServiceFormDialog } from "./ExternalServiceFormDialog";
-import "../ontology/ontology-admin.scss";
-import "../catalog/external-services.scss";
+import "../../styles/ontology-admin.scss";
+import "./domain-services.scss";
 
 export { DomainContextObjectsTab } from "./DomainContextObjectsTab";
 export { DomainContextRelationsTab } from "./DomainContextRelationsTab";
@@ -214,6 +215,10 @@ export function DomainContextDetailPage() {
             to: `${base}/consumers`,
             label: t("editor.external.tabConsumers"),
           },
+          {
+            to: `${base}/settings`,
+            label: t("editor.external.tabSettings"),
+          },
         ]}
       >
         <Outlet />
@@ -230,7 +235,28 @@ export function DomainContextDetailPage() {
   );
 }
 
+/** Overview: domain-model diagram. */
 export function DomainContextOverviewTab() {
+  const { t } = useTranslation("ontology");
+  const { contextId, domainObjects, associations } = useDomainContextDetail();
+
+  return (
+    <div className="domain-model-overview">
+      <EntityViewHeader
+        title={t("editor.external.tabOverview")}
+        subtitle={t("editor.external.modelDiagramSubtitle")}
+      />
+      <DomainContextModelDiagram
+        contextId={contextId}
+        objects={domainObjects}
+        associations={associations}
+      />
+    </div>
+  );
+}
+
+/** Settings: name, API name, vision. */
+export function DomainContextSettingsTab() {
   const { t } = useTranslation("ontology");
   const {
     context,
@@ -245,8 +271,8 @@ export function DomainContextOverviewTab() {
   return (
     <>
       <EntityViewHeader
-        title={t("editor.external.tabOverview")}
-        subtitle={t("editor.external.overviewSubtitle")}
+        title={t("editor.external.tabSettings")}
+        subtitle={t("editor.external.settingsSubtitle")}
         actions={
           <button
             type="button"
