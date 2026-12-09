@@ -324,7 +324,7 @@ export function GlossaryDetail() {
   if (loading || !glossary) {
     return (
       <div className="glossary-detail">
-        <Loading label={t('glossary.detail.loading')} inline />
+        <Loading label={t('glossary.detail.loading')} page />
       </div>
     );
   }

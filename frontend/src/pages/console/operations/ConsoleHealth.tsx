@@ -130,7 +130,7 @@ export function ConsoleHealth() {
       </div>
 
       {loading && !data ? (
-        <Loading label={t('health.loading')} inline />
+        <Loading label={t('health.loading')} page />
       ) : data ? (
         <>
           <section className="console-health-section" aria-labelledby="console-health-core-heading">

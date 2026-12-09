@@ -712,7 +712,7 @@ export function KnowledgeMap() {
       )}
 
       {loading ? (
-        <Loading label={t('loading')} inline />
+        <Loading label={t('loading')} page />
       ) : (
         <>
           <div className="knowledge-map-view-tabs" role="tablist">
@@ -973,7 +973,7 @@ export function KnowledgeMap() {
               ) : (
                 <Suspense
                   fallback={
-                    <Loading label={t('loading')} inline />
+                    <Loading label={t('loading')} page />
                   }
                 >
                   <KnowledgeMapForceGraph3D

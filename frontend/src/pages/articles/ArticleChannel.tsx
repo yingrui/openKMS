@@ -272,7 +272,7 @@ export function ArticleChannel() {
     return (
       <div className="channel-page">
         <div className="page-header">
-          <Loading label={t('channel.loadingChannels')} inline />
+          <Loading label={t('channel.loadingChannels')} page />
         </div>
       </div>
     );
@@ -400,7 +400,7 @@ export function ArticleChannel() {
         )}
         <div className="ds-table-wrap channel-table-wrap">
           {listLoading ? (
-            <Loading label={t('channel.loading')} inline />
+            <Loading label={t('channel.loading')} page />
           ) : items.length > 0 ? (
             <>
             <table className="channel-table">

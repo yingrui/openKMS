@@ -85,7 +85,7 @@ export function ConsoleSettings() {
     return (
       <div className="console-settings console-settings--loading">
         <Loader2 className="console-settings-loader" size={28} aria-hidden />
-        <Loading label={t('loading')} inline />
+        <Loading label={t('loading')} page />
       </div>
     );
   }

@@ -200,7 +200,7 @@ export function ArticleChannelSettings() {
   if (loading) {
     return (
       <div className="settings-page">
-        <Loading label={t('channelSettings.loading')} inline />
+        <Loading label={t('channelSettings.loading')} page />
       </div>
     );
   }

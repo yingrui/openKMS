@@ -94,7 +94,7 @@ export function GlossarySettings() {
   if (loading) {
     return (
       <div className="glossary-settings settings-page">
-        <Loading label={t('glossary.settings.loading')} inline />
+        <Loading label={t('glossary.settings.loading')} page />
       </div>
     );
   }

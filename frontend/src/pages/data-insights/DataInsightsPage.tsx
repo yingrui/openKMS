@@ -117,7 +117,7 @@ export function DataInsightsPage() {
       >
         {loading && (
           <p className="ds-resource-list-loading">
-            <Loading inline />
+            <Loading page />
             {t("shared.loading")}
           </p>
         )}

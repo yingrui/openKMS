@@ -189,7 +189,7 @@ export function WikiSpaceList() {
       )}
 
       {loading && (
-        <Loading label={t("shared.loading")} inline />
+        <Loading label={t("shared.loading")} page />
       )}
 
       {!loading && total === 0 && (

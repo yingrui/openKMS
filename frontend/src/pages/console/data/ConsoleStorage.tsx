@@ -283,7 +283,7 @@ export function ConsoleStorage() {
 
       {loading ? (
         <p className="console-storage-empty">
-          <Loading label={t('storage.loading')} inline />
+          <Loading label={t('storage.loading')} page />
         </p>
       ) : rows.length === 0 ? (
         <p className="console-storage-empty">{t('storage.empty')}</p>
@@ -363,7 +363,7 @@ export function ConsoleStorage() {
           >
             {loadingMore ? (
               <>
-                <Loading label={t('storage.loading')} inline />
+                <Loading label={t('storage.loading')} page />
               </>
             ) : (
               t('storage.loadMore')

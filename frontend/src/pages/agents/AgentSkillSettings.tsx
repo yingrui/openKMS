@@ -205,7 +205,7 @@ export function AgentSkillSettings() {
   if (loading) {
     return (
       <div className="settings-page">
-        <Loading label={t('skills.settings.loading')} inline />
+        <Loading label={t('skills.settings.loading')} page />
       </div>
     );
   }

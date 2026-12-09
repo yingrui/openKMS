@@ -134,7 +134,7 @@ export function MediaChannel() {
     return (
       <div className="channel-page">
         <div className="page-header">
-          <Loading label={t('channel.loadingChannels')} inline />
+          <Loading label={t('channel.loadingChannels')} page />
         </div>
       </div>
     );

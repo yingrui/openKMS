@@ -81,7 +81,7 @@ export function WorkforceChat() {
     return (
       <div className="ds-page">
         <p className="page-subtitle">
-          <Loading label={t('loading')} inline />
+          <Loading label={t('loading')} page />
         </p>
       </div>
     );
@@ -94,7 +94,7 @@ export function WorkforceChat() {
       return (
         <div className="ds-page">
           <p className="page-subtitle">
-            <Loading label={t('loading')} inline />
+            <Loading label={t('loading')} page />
           </p>
         </div>
       );

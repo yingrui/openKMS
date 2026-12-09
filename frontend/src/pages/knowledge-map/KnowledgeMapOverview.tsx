@@ -311,7 +311,7 @@ export function KnowledgeMapOverview({ canRead, canWrite }: Props) {
 
   if (loading || !view) {
     return (
-      <Loading label={t('loading')} inline />
+      <Loading label={t('loading')} page />
     );
   }
 
