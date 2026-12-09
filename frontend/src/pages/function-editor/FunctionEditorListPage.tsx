@@ -1,9 +1,9 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
-import { ListPage } from "../../styles/design-system";
+import { ListPage, Loading } from "../../styles/design-system";
 import { BulkModelDialog } from "./BulkModelDialog";
-import { Loader2, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { useOntologyFunctionsList } from "./useOntologyFunctionsList";
 import "../../styles/ontology-admin.scss";
 import "./function-editor.scss";
@@ -61,10 +61,7 @@ export function FunctionEditorListPage() {
 
       <div className="ds-table-wrap">
         {loading ? (
-          <div className="ds-loading">
-            <Loader2 size={32} className="ds-loading__spinner" aria-hidden />
-            <p>{t("shared.loading")}</p>
-          </div>
+          <Loading label={t("shared.loading")} />
         ) : (
           <table className="ds-table">
             <thead>

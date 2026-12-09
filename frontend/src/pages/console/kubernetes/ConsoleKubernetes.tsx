@@ -6,7 +6,6 @@ import {
   Pencil,
   Trash2,
   Wifi,
-  Loader2,
   Server,
   ExternalLink,
 } from "lucide-react";
@@ -31,7 +30,7 @@ import {
   TableRowActions,
 } from "../../../styles/design-system/index";
 import "../../../styles/ontology-admin.scss";
-import { ListPage } from "../../../styles/design-system";
+import { ListPage, Loading } from "../../../styles/design-system";
 
 export function ConsoleKubernetes() {
   const { t } = useTranslation("console");
@@ -220,10 +219,7 @@ export function ConsoleKubernetes() {
           <ErrorBanner message={error} onDismiss={() => setError(null)} />
         )}
         {loading ? (
-          <div className="ds-loading">
-            <Loader2 size={32} className="ds-loading__spinner" aria-hidden />
-            <p>{t("kubernetes.loading")}</p>
-          </div>
+          <Loading label={t("kubernetes.loading")} />
         ) : showEmptyState ? (
           <EmptyState
             icon={<Server size={32} aria-hidden />}

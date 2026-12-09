@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   fetchConnectorKinds,
@@ -23,7 +23,7 @@ import {
   settingsRowsForKind,
   type KvRow,
 } from './connectorFormUtils';
-import { Dialog, ListPage } from '../../styles/design-system';
+import { Dialog, ListPage, Loading } from '../../styles/design-system';
 import '../../styles/ontology-admin.scss';
 import './connectors.scss';
 
@@ -167,10 +167,7 @@ export function ConnectorsPage() {
     >
         <div className="ds-table-wrap">
           {loading ? (
-            <div className="ds-loading">
-              <Loader2 size={32} className="ds-loading__spinner" />
-              <p>{t('connectors.loading')}</p>
-            </div>
+            <Loading label={t('connectors.loading')} />
           ) : (
             <table className="ds-table">
               <thead>

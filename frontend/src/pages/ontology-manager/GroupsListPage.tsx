@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FolderKanban, Loader2, Plus } from 'lucide-react';
+import { FolderKanban, Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, EmptyState, FormField, ListPage } from '../../styles/design-system';
+import { Dialog, EmptyState, FormField, ListPage, Loading } from '../../styles/design-system';
 import { createOntologyGroup, fetchOntologyGroups, type OntologyGroupResponse } from '../../data/ontologyFunctionsApi';
 import '../../styles/ontology-admin.scss';
 
@@ -76,10 +76,7 @@ export function GroupsListPage() {
       }
     >
         {loading ? (
-          <div className="ds-loading">
-            <Loader2 size={32} className="ds-loading__spinner" aria-hidden />
-            <p>{t('shared.loading')}</p>
-          </div>
+          <Loading label={t('shared.loading')} />
         ) : items.length === 0 ? (
           <EmptyState
             icon={<FolderKanban size={32} aria-hidden />}

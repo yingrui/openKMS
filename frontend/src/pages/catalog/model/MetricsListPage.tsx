@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Loader2, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import {
   fetchMetrics,
   metricExpressionSql,
@@ -15,6 +15,7 @@ import { EmptyState, ListPage } from "../../../styles/design-system/index";
 import { DatasetAppTabs } from "../../../components/ontology/DatasetAppTabs";
 import "../../../styles/ontology-admin.scss";
 import "../../../styles/metrics.scss";
+import { Loading } from "../../../styles/design-system";
 
 /**
  * Every metric, and the model it belongs to — **read-only on purpose**.
@@ -113,10 +114,7 @@ export function MetricsListPage() {
       </div>
 
       {loading ? (
-        <div className="ds-loading">
-          <Loader2 size={32} className="ds-loading__spinner" aria-hidden />
-          <p>{t("shared.loading")}</p>
-        </div>
+        <Loading label={t("shared.loading")} />
       ) : shown.length === 0 ? (
         <EmptyState
           title={t("dataModel.metricsEmpty")}

@@ -20,6 +20,7 @@ import {
   TableRowActions,
   StatusLine,
   StatusLineNote,
+  Loading,
 } from "../../../styles/design-system";
 import { conditionLabel, relationLabel } from "./rulesLabels";
 import {
@@ -321,14 +322,7 @@ export function RulesPage() {
     >
       <div className="rules-list-stack">
         {loading ? (
-          <div className="ds-loading">
-            <Loader2
-              size={32}
-              className="ds-loading__spinner"
-              aria-hidden
-            />
-            <p>{t("shared.loading")}</p>
-          </div>
+          <Loading label={t("shared.loading")} />
         ) : tab === "rules" ? (
           <>
             {rules.length === 0 ? (

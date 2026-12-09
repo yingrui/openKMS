@@ -31,6 +31,7 @@ import { KubernetesDeploymentDetailDialog } from './KubernetesDeploymentDetailDi
 import { KubernetesServiceDetailDialog } from './KubernetesServiceDetailDialog';
 import { KubernetesPodDetailDialog } from './KubernetesPodDetailDialog';
 import '../../../styles/ontology-admin.scss';
+import { Loading } from "../../../styles/design-system";
 
 export function ConsoleKubernetesDetail() {
   const { t } = useTranslation('console');
@@ -193,10 +194,7 @@ export function ConsoleKubernetesDetail() {
   if (loadingCluster) {
     return (
       <div className="ds-page">
-        <div className="ds-loading">
-          <Loader2 size={32} className="ds-loading__spinner" aria-hidden />
-          <p>{t('kubernetes.loading')}</p>
-        </div>
+        <Loading label={t('kubernetes.loading')} />
       </div>
     );
   }

@@ -14,6 +14,7 @@ import { DatasetColumnsTab } from './DatasetColumnsTab';
 import { DatasetDataTab } from './DatasetDetailDataTab';
 import { useDatasetDetail } from './useDatasetDetail';
 import { formatCell } from './datasetCellFormat';
+import { Loading } from "../../styles/design-system";
 
 /**
  * The **Data** tab of a file dataset: **a sample**, not a query builder.
@@ -54,10 +55,7 @@ export function FileDatasetData({ datasetId }: { datasetId: string }) {
 
   if (loading) {
     return (
-      <div className="ds-loading">
-        <Loader2 size={32} className="ds-loading__spinner" aria-hidden />
-        <p>{t('shared.loading')}</p>
-      </div>
+      <Loading label={t('shared.loading')} />
     );
   }
 

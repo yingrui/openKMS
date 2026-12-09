@@ -18,7 +18,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useConfirm } from "../../contexts/ConfirmContext";
 import { EmptyState } from "../../styles/design-system/index";
 import "../../styles/ontology-admin.scss";
-import { ListPage } from "../../styles/design-system";
+import { ListPage, Loading } from "../../styles/design-system";
 
 const tableKey = (source: string, table: TableInfo) =>
   `${source}/${table.schema_name}.${table.table_name}`;
@@ -185,10 +185,7 @@ export function DatasetSourcesPage() {
       }
     >
       {loading ? (
-        <div className="ds-loading">
-          <Loader2 size={32} className="ds-loading__spinner" aria-hidden />
-          <p>{t("shared.loading")}</p>
-        </div>
+        <Loading label={t("shared.loading")} />
       ) : sources.length === 0 ? (
         <EmptyState
           icon={<Database size={48} strokeWidth={1} />}

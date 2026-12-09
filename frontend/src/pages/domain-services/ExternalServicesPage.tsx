@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
-import { Boxes, Loader2, Plus } from "lucide-react";
+import { Boxes, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { EmptyState, ListPage, ResourceViewToggle } from "../../styles/design-system";
+import { EmptyState, ListPage, ResourceViewToggle, Loading } from "../../styles/design-system";
 import {
   fetchDomainContextRelations,
   fetchDomainContexts,
@@ -96,10 +96,7 @@ export function ExternalServicesPage() {
         }
       >
         {loading ? (
-          <div className="ds-loading">
-            <Loader2 size={32} className="ds-loading__spinner" aria-hidden />
-            <p>{t("shared.loading")}</p>
-          </div>
+          <Loading label={t("shared.loading")} />
         ) : viewMode === "graph" ? (
           <DomainContextMap contexts={cards} relations={relations} />
         ) : cards.length === 0 ? (

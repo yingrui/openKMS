@@ -15,7 +15,7 @@ import {
 } from "../../../data/dataSourcesApi";
 import { useConfirm } from "../../../contexts/ConfirmContext";
 import "../../../styles/ontology-admin.scss";
-import { ListPage } from "../../../styles/design-system";
+import { ListPage, Loading } from "../../../styles/design-system";
 
 const KINDS = ["postgresql", "neo4j"] as const;
 const LAYERS = ["", "data", "ontology"] as const;
@@ -219,10 +219,7 @@ export function ConsoleDataSources() {
         )}
         <div className="ds-table-wrap">
           {loading ? (
-            <div className="ds-loading">
-              <Loader2 size={32} className="ds-loading__spinner" />
-              <p>{t("dataSources.loading")}</p>
-            </div>
+            <Loading label={t("dataSources.loading")} />
           ) : (
             <table className="ds-table">
               <thead>

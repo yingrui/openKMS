@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   fetchAuditEvents,
@@ -11,6 +11,7 @@ import {
 import { EmptyState, Pagination, StatusChip } from '../../../styles/design-system/index';
 import { resourceLabel } from './auditFormat';
 import './AuditLogPage.scss';
+import { Loading } from "../../../styles/design-system";
 
 const EMPTY_FACETS: AuditFacetsResponse = {
   resource_types: [],
@@ -246,10 +247,7 @@ export function AuditLogPage() {
           </div>
 
           {loading ? (
-            <div className="ds-loading">
-              <Loader2 size={32} className="ds-loading__spinner" aria-hidden />
-              <p>{t('auditLog.loading')}</p>
-            </div>
+            <Loading label={t('auditLog.loading')} />
           ) : events.length === 0 ? (
             <>
               <EmptyState title={t('auditLog.empty')} description={t('auditLog.emptyHint')} />

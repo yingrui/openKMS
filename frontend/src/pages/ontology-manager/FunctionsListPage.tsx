@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Code2, ExternalLink, Loader2, Plus } from "lucide-react";
+import { Code2, ExternalLink, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { EmptyState, ListPage } from "../../styles/design-system";
+import { EmptyState, ListPage, Loading } from "../../styles/design-system";
 import {
   fetchObjectTypes,
   type ObjectTypeResponse,
@@ -51,10 +51,7 @@ export function FunctionsListPage() {
         }
       >
         {loading ? (
-          <div className="ds-loading">
-            <Loader2 size={32} className="ds-loading__spinner" aria-hidden />
-            <p>{t("shared.loading")}</p>
-          </div>
+          <Loading label={t("shared.loading")} />
         ) : items.length === 0 ? (
           <EmptyState
             icon={<Code2 size={32} aria-hidden />}

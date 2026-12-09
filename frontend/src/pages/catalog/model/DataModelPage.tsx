@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
-import { Boxes, Loader2, MoreHorizontal, Plus } from "lucide-react";
+import { Boxes, MoreHorizontal, Plus } from "lucide-react";
 import { toast } from "sonner";
 import {
   fetchSemanticModels,
@@ -12,6 +12,7 @@ import { EmptyState, ListPage } from "../../../styles/design-system/index";
 import { DatasetAppTabs } from "../../../components/ontology/DatasetAppTabs";
 import { SemanticModelWizard } from "./SemanticModelWizard";
 import "../../../styles/ontology-admin.scss";
+import { Loading } from "../../../styles/design-system";
 
 /** Model tab: the list of semantic models. Open one to edit its scope, fields, and metrics. */
 export function DataModelPage() {
@@ -112,14 +113,7 @@ export function DataModelPage() {
           }}
         />
         {loading ? (
-          <div className="ds-loading">
-            <Loader2
-              size={32}
-              className="ds-loading__spinner"
-              aria-hidden
-            />
-            <p>{t("shared.loading")}</p>
-          </div>
+          <Loading label={t("shared.loading")} />
         ) : models.length === 0 ? (
           <EmptyState
             icon={<Boxes size={32} aria-hidden />}

@@ -9,7 +9,7 @@ import {
   type ColumnDef,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ArrowUpDown, Copy, Filter as FilterIcon, Loader2, Save, Undo2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Copy, Filter as FilterIcon, Save, Undo2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   applyDatasetRows,
@@ -39,6 +39,7 @@ import { EntityViewHeader, EntityViewPanel } from '../shared/EntityViewShell';
 import { formatCell } from './datasetCellFormat';
 import { Pagination } from '../../styles/design-system/index';
 import { datasetLabel } from '../shared/datasetLabel';
+import { Loading } from "../../styles/design-system";
 
 const UUID_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 const HEX_RE = /^[0-9a-fA-F]{16,}$/;
@@ -360,10 +361,7 @@ export function DatasetDataTab() {
       )}
       <EntityViewPanel>
         {rowsLoading ? (
-          <div className="ds-loading">
-            <Loader2 size={32} className="ds-loading__spinner" aria-hidden />
-            <p>{t('shared.loading')}</p>
-          </div>
+          <Loading label={t('shared.loading')} />
         ) : (
           <div className="dataset-detail-data">
             <div className="dataset-filter-bar">

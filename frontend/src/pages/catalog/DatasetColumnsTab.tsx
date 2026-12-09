@@ -16,6 +16,7 @@ import {
 } from '../../data/datasetsApi';
 import { EntityViewHeader, EntityViewPanel } from '../shared/EntityViewShell';
 import { useDatasetDetail } from './useDatasetDetail';
+import { Loading } from "../../styles/design-system";
 
 /** Dataset columns (physical) — with a maintained description and profile stats. */
 export function DatasetColumnsTab() {
@@ -166,10 +167,7 @@ export function DatasetColumnsTab() {
             ) : null}
           </div>
           {loading ? (
-            <div className="ds-loading">
-              <Loader2 size={32} className="ds-loading__spinner" aria-hidden />
-              <p>{t('shared.loading')}</p>
-            </div>
+            <Loading label={t('shared.loading')} />
           ) : (
             <div className="ds-table-wrap ds-table-wrap--flush">
               <table className="ds-table">

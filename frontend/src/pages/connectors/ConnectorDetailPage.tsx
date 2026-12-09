@@ -18,6 +18,7 @@ import { useConfirm } from '../../contexts/ConfirmContext';
 import '../../styles/settings-page.scss';
 import '../../styles/ontology-admin.scss';
 import './connectors.scss';
+import { Loading } from "../../styles/design-system";
 
 export function ConnectorDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -90,10 +91,7 @@ export function ConnectorDetailPage() {
   if (loading) {
     return (
       <div className="ds-page">
-        <div className="ds-loading">
-          <Loader2 size={32} className="ds-loading__spinner" />
-          <p>{t('connectors.loading')}</p>
-        </div>
+        <Loading label={t('connectors.loading')} />
       </div>
     );
   }

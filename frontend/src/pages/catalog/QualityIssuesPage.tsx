@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { CheckCircle2, Loader2, Play } from "lucide-react";
+import { CheckCircle2, Play } from "lucide-react";
 import { toast } from "sonner";
 import {
   fetchQualityIssues,
@@ -18,6 +18,7 @@ import {
 import { DatasetAppTabs } from "../../components/ontology/DatasetAppTabs";
 import { ageKey, ageOf } from "../shared/relativeAge";
 import "../../styles/ontology-admin.scss";
+import { Loading } from "../../styles/design-system";
 
 /** The three states worth telling apart: broken, unable to judge, never judged. */
 const TONE: Record<string, StatusTone> = {
@@ -154,10 +155,7 @@ export function QualityIssuesPage() {
       }
     >
       {loading ? (
-        <div className="ds-loading">
-          <Loader2 size={32} className="ds-loading__spinner" aria-hidden />
-          <p>{t("shared.loading")}</p>
-        </div>
+        <Loading label={t("shared.loading")} />
       ) : issues.length === 0 ? (
         <EmptyState
           icon={<CheckCircle2 size={48} strokeWidth={1} />}

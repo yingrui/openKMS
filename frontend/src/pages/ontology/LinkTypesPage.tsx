@@ -11,7 +11,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Dialog, FormField, EmptyState } from "../../styles/design-system";
+import { Dialog, FormField, EmptyState, Loading } from "../../styles/design-system";
 import {
   fetchLinkTypes,
   fetchObjectTypes,
@@ -317,10 +317,7 @@ export function LinkTypesPage() {
         }
       >
         {loading ? (
-          <div className="ds-loading">
-            <Loader2 size={32} className="ds-loading__spinner" />
-            <p>{t("shared.loading")}</p>
-          </div>
+          <Loading label={t("shared.loading")} />
         ) : linkTypes.length === 0 ? (
           <EmptyState
             icon={<Link2 size={32} aria-hidden />}

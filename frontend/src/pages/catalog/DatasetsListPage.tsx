@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Database,
-  Loader2,
   Pencil,
   Plus,
   RefreshCw,
@@ -34,7 +33,7 @@ import {
 } from "../../data/joinsApi";
 import { DatasetUploadWizard } from "./DatasetUploadWizard";
 import { DatasetAppTabs } from "../../components/ontology/DatasetAppTabs";
-import { ListPage } from "../../styles/design-system";
+import { ListPage, Loading } from "../../styles/design-system";
 import {
   DatasetErGraph,
   type ErGraphLink,
@@ -417,10 +416,7 @@ export function DatasetsListPage() {
         }
       >
         {loading ? (
-          <div className="ds-loading">
-            <Loader2 size={32} className="ds-loading__spinner" aria-hidden />
-            <p>{t("shared.loading")}</p>
-          </div>
+          <Loading label={t("shared.loading")} />
         ) : showEmptyState ? (
           <EmptyState
             icon={<Database size={32} aria-hidden />}
