@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import type { SearchResult } from '../../../data/knowledgeBasesApi';
-import { kbHasRetrievalProvenance } from '../../workforce/chat/chatUtils';
+import type { SearchResult } from '../../data/knowledgeBasesApi';
+import { kbHasRetrievalProvenance } from './retrievalProvenance';
 import './RetrievalProvenancePanel.scss';
 
 interface KbRetrievalProvenanceProps {

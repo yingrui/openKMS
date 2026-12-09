@@ -1,5 +1,5 @@
-@use '../../../styles/design-system/mixins' as *;
-@use '../../../styles/design-system/tokens' as ds;
+@use '../../styles/design-system/mixins' as *;
+@use '../../styles/design-system/tokens' as ds;
 
 // The retrieval trace under a hit. Its own sheet because two screens render it — the knowledge base's
 // search tab and the conversation's sources — so it cannot live in either page's stylesheet.

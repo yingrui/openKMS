@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { SearchResult } from '../../../data/knowledgeBasesApi';
-import { RetrievalProvenancePanel } from '../../knowledge-bases/detail/RetrievalProvenancePanel';
+import { RetrievalProvenancePanel } from '../../../components/retrieval/RetrievalProvenancePanel';
 import { ChatEvidenceCard } from './ChatDataEvidence';
 import {
   chatExpandedPreviewMaxLen,

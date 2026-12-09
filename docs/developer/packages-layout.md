@@ -97,11 +97,20 @@ unnoticed.
 
 ### Where it stands today
 
-- `pages/shared/` imports `pages/catalog/` (`dateRange`, `model/modelRowPolicy`) — the shared layer depending on a
-  product surface, the exact inversion the split was meant to remove.
-- Four surface pairs import each other: `catalog ⇄ insights`, `ontology ⇄ ontology-manager`,
-  `knowledge-bases ⇄ workforce`, and `shared` back into `catalog`. Plus one-way edges from a surface into another
-  surface's modules (`workforce → operations`, `console → chamber`, `ontology-manager → catalog / function-editor`).
+- **`pages/shared/` no longer depends on any surface.** This used to be the clearest inversion — the layer
+  everything else depends on reaching into `pages/catalog/` for `dateRange` and `model/modelRowPolicy`. Both were
+  resolved by asking which side owned the thing: `dateRange` is a pure rule three surfaces share (it moved to
+  `shared/`), while `ResourceRowEditor` had exactly two consumers, both in `catalog/model/`, so it moved *down* into
+  the surface that uses it. The rule is not "shared must be empty" — it is "shared holds what several surfaces need,
+  and a surface keeps what only it needs".
+- **One surface pair still imports each other.** `ontology ⇄ ontology-manager` is the only remaining cycle; the rest
+  of the list below is one-way, which a rename or a small move can resolve when someone needs to touch it:
+
+  | Edge | What it is | Why it is still there |
+  |---|---|---|
+  | `ontology ⇄ ontology-manager` | `ontology/` builds pages out of Manager pieces (the create wizard, the naming rule) and Manager embeds Explorer's instance browser (`<ObjectTypeDetail embedded />`) | the instance browser is genuinely shared UI; the wizard and naming rule are Manager's, and Explorer should receive them rather than reach for them |
+  | `catalog → insights` | the data grid and Playground save a result as a story finding | one-way (`insights` no longer imports `catalog`), but the finding cluster (dialog, draft, renderers — used by both) is `components/` material |
+  | `workforce → operations`, `console → chamber`, `ontology-manager → function-editor` | a surface linking to a screen another surface owns | one-way and small; a link is not a dependency worth moving a module for |
 
 The target is the table above; these are the named deviations from it, not a licence to add more.
 

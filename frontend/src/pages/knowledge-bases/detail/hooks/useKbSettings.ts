@@ -8,7 +8,7 @@ import {
   type KnowledgeBaseResponse,
 } from '../../../../data/knowledgeBasesApi';
 import { fetchAllModels, type ApiModelResponse } from '../../../../data/modelsApi';
-import { mergeAgentConfig } from '../../../workforce/agentConfigMerge';
+import { mergeAgentConfig } from '../../../shared/agentConfigMerge';
 
 /**
  * The settings tab: the embedding and chunking choices, the FAQ prompt, the metadata keys, the index run.

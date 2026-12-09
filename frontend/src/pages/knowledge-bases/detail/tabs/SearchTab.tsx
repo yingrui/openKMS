@@ -4,7 +4,7 @@ import { ChevronDown, ChevronRight, Filter, Search as SearchIcon, Send } from 'l
 import type { SearchResult } from '../../../../data/knowledgeBasesApi';
 import { CheckRow, EmptyState, FormField } from '../../../../styles/design-system';
 import { EntityViewHeader, EntityViewPanel } from '../../../shared/EntityViewShell';
-import { RetrievalProvenancePanel } from '../RetrievalProvenancePanel';
+import { RetrievalProvenancePanel } from '../../../../components/retrieval/RetrievalProvenancePanel';
 import './SearchTab.scss';
 
 export type KbSearchType = 'all' | 'chunks' | 'faqs';
