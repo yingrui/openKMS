@@ -92,14 +92,17 @@ flowchart TB
   Providers --> Pages
 ```
 
-Ontology SPA sources live under `frontend/src/pages/ontology/`. **Chamber** lives under `frontend/src/pages/chamber/`. Console admin screens live under `frontend/src/pages/console/`.
+**Object Explorer** (browsing objects and saved explorations) lives under `frontend/src/pages/ontology/`; the **Ontology
+Manager** (object types, link types, groups, actions, functions) is `frontend/src/pages/ontology-manager/`. **Chamber**
+lives under `frontend/src/pages/chamber/`. Console admin screens live under `frontend/src/pages/console/`. Which area owns
+what, and which way an import may point between them, is [packages-layout.md](packages-layout.md).
 
 ### Layout (`frontend/src/`)
 
 | Area | Purpose |
 |------|---------|
 | **`App.tsx`** | Route table, provider nesting (see diagram), `ErrorBoundary`, lazy-loaded pages |
-| **`pages/`** | One screen per route, grouped by domain (`documents/`, `articles/`, `wiki/`, `ontology/`, `console/`, …). Match the diagram above — do not mirror every filename here |
+| **`pages/`** | One screen per route, one directory per product surface (`documents/`, `catalog/`, `insights/`, `ontology-manager/`, …). A surface does not import another surface — see [packages-layout.md](packages-layout.md); do not mirror every directory here |
 | **`components/`** | UI shared across routes (layout shell, markdown, graphs, errors). Keep page-only UI next to its page |
 | **`data/`** | HTTP clients per API area — use **`request()`** / **`requestRaw()`** in `apiClient.ts` (wraps **`authAwareFetch`**) |
 | **`hooks/`** | Shared React logic (`useIsMobile`, `useListFetch`, `useDebouncedValue`, …) |
@@ -112,10 +115,9 @@ Ontology SPA sources live under `frontend/src/pages/ontology/`. **Chamber** live
 ```
 frontend/src/
 ├── App.tsx, main.tsx, index.scss
-├── pages/
-│   ├── documents/, articles/, wiki/, knowledge-bases/, workforce/, knowledge-map/
-│   ├── evaluation/, glossaries/, ontology/, chamber/, console/
-│   ├── agents/, pipelines/, jobs/, models/, auth/, connectors/
+├── pages/                      # one directory per product surface — see packages-layout.md
+│   ├── <surface>/              #   documents/ catalog/ insights/ ontology-manager/ domain-services/ …
+│   ├── shared/                 #   primitives every surface needs and none should own
 │   └── Home.tsx, Profile.tsx, UserSettings.tsx, GlobalSearch.tsx
 ├── components/
 │   ├── Layout/                 # shell: sidebar, header, route gate

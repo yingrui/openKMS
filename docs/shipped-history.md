@@ -21,12 +21,12 @@ Delivered work and design history, moved out of the [Development plan](developme
 
 ### `services/` became seven areas (2026-11) — done
 
-- 38 top-level names under `services/` (21 directories, 9 loose modules in the root, and the rest) became **seven areas**:
-  `platform`, `identity`, `ontology`, `data`, `content`, `workspace`, `runtime`. The order is the measured dependency
-  order, so every move kept a file at its level or moved it down; the cycle check read zero at every step.
-- Done one area per commit (4.1–4.7), bottom-up, because a diff whose direction is provably downward is a diff
-  somebody can review. Then `data.data_layer.*` → `data.*`: the name said "data" three times and named a layer inside an
-  area.
+- 38 top-level names under `services/` became **seven areas**: `platform`, `identity`, `ontology`, `data`, `content`,
+  `workspace`, `runtime`. Moves went one area per commit (4.1–4.7), bottom-up, so every diff's direction was provably
+  downward. Then `data.data_layer.*` → `data.*`: the name said "data" three times and named a layer inside an area.
+- **The cycle check read zero, but it only sees two-area cycles.** Measured after the fact, the areas it left behind
+  already formed a three-area loop (`data → ontology → runtime → data`). The check's granule was right; its algorithm
+  was narrow. `packages-layout.md` now states the target order and the deviations instead of claiming zero.
 - **Two inversions surfaced that the coarser granularity made visible, and neither came from the move.** `app/schemas`
   imported a service to compute a response field that decides whether a row is searchable — the predicate is pure, so it
   moved below both into `app/lifecycle.py`, and the two byte-identical per-model copies collapsed into one. And `projects`

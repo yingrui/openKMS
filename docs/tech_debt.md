@@ -20,12 +20,17 @@ task; a gate that fails on day one gets deleted instead of fixed.
 Still missing: a workflow that runs this script. Until then the check is "whoever remembers", which is how the first two
 got through.
 
-### `services/` and `pages/` describe a layer, not an area
+### `services/` and `pages/` still have areas that reach the wrong way
 
-`services/` is half the backend (251 files) behind one name, and `console/` is the last frontend directory that mixes four
-areas. Both have a staged plan with measured dependency levels and the two scripting traps the last split hit:
-[Package layout](developer/packages-layout.md). Not debt for its own sake — the code is where it is because each file is
-where it needed to be, twice — but a map nobody can read is expensive in a way that never shows up as a bug.
+The split into areas is done; what is left is that a few areas import **upward**, and the frontend has surfaces that
+import each other. [`packages-layout.md`](developer/packages-layout.md) states the ownership rule, the foundation
+order, and the deviations that exist today by cause. Not debt for its own sake — the code is where it is because each
+file is where it needed to be, twice — but an area that reaches for something it does not own is expensive in a way
+that never shows up as a bug.
+
+The frontend half has almost no gate: `check-shared-styles.sh` catches a surface importing another surface's
+**stylesheet**, but nothing catches a surface importing another surface's **module** — and `pages/shared/` reaching into
+`pages/catalog/` is the reverse of the direction that layer exists to hold.
 
 ### Cache the model graph in SQL Lab
 
