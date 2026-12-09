@@ -18,6 +18,7 @@ import {
   type ResourceAclOut,
 } from '../data/resourceAclApi';
 import './ResourceSharePanel.scss';
+import { Loading } from "../styles/design-system";
 
 type GroupRow = {
   grantee_id: string;
@@ -369,7 +370,7 @@ export function ResourceSharePanel({ resourceType, resourceId, title, consoleAud
     ));
 
   if (loading) {
-    return <p className="resource-share-loading">{t('resourceShare.loading')}</p>;
+    return <Loading label={t('resourceShare.loading')} page />;
   }
 
   return (

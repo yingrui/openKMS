@@ -21,7 +21,7 @@ import {
   LIST_PAGE_SIZE_DEFAULT,
   type CardListGraphViewMode,
 } from '../../hooks/useStoredViewMode';
-import { Pagination, ResourceViewToggle } from '../../styles/design-system';
+import { Pagination, ResourceViewToggle, Loading } from '../../styles/design-system';
 import { OntologySchemaGraph } from './OntologySchemaGraph';
 import './OntologyList.scss';
 
@@ -408,7 +408,7 @@ export function OntologyList() {
         ) : null}
       </div>
 
-      {loading && <p className="ontology-loading">{t('shared.loading')}</p>}
+      {loading && <Loading label={t('shared.loading')} page />}
 
       {!loading && isGraphView ? (
         <OntologySchemaGraph

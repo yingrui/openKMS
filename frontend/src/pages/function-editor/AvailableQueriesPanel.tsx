@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { fetchOntologyFunctions, type OntologyFunctionResponse } from '../../data/ontologyFunctionsApi';
+import { Loading } from "../../styles/design-system";
 
 type Props = {
   currentApiName?: string;
@@ -41,7 +42,7 @@ export function AvailableQueriesPanel({ currentApiName, onInsertSnippet }: Props
         <span className="function-editor-queries__hint">{t('editor.availableQueriesHint')}</span>
       </div>
       <div className="function-editor-queries__body">
-        {loading && <p className="function-editor-queries__empty">{t('shared.loading')}</p>}
+        {loading && <Loading label={t('shared.loading')} inline />}
         {!loading && items.length === 0 && (
           <p className="function-editor-queries__empty">{t('editor.noPublishedQueries')}</p>
         )}

@@ -25,6 +25,7 @@ import {
   type CardListViewMode,
 } from '../../hooks/useStoredViewMode';
 import './workforceList.scss';
+import { Loading } from "../../styles/design-system";
 
 const VIEW_STORAGE_KEY = 'workforce-list-view';
 
@@ -134,7 +135,7 @@ export function WorkforceList() {
       }
       tabs={<WorkforceAreaNav />}
     >
-      {loading && <p className="ds-resource-list-loading">{t('loading')}</p>}
+      {loading && <Loading label={t('loading')} page />}
 
       {!loading && total === 0 && (
         <EmptyState

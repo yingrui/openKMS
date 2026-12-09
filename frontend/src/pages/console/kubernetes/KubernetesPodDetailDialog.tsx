@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import {
   fetchClusterPodDetail,
 } from '../../../data/kubernetesClustersApi';
-import { Dialog } from '../../../styles/design-system/index';
+import { Dialog, Loading } from '../../../styles/design-system/index';
 import {
   KubernetesDetailTabs,
   KubernetesResourceYamlPanel,
@@ -85,7 +85,7 @@ export function KubernetesPodDetailDialog({
           name={podName}
         />
       ) : loading ? (
-        <p>{t('kubernetes.loading')}</p>
+        <Loading label={t('kubernetes.loading')} inline />
       ) : !detail ? (
         <p className="page-subtitle">{t('kubernetes.dash')}</p>
       ) : (

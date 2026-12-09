@@ -6,6 +6,7 @@ import {
   fetchClusterManifestYaml,
   type KubernetesManifestKind,
 } from '../../../data/kubernetesClustersApi';
+import { Loading } from "../../../styles/design-system";
 
 type Props = {
   active: boolean;
@@ -52,7 +53,7 @@ export function KubernetesResourceYamlPanel({
     <div className="console-k8s-yaml">
       {redacted ? <p className="page-subtitle">{t('kubernetes.yamlRedactedHint')}</p> : null}
       {loading ? (
-        <p>{t('kubernetes.loading')}</p>
+        <Loading label={t('kubernetes.loading')} inline />
       ) : (
         <pre className="ds-control--mono console-k8s-yaml__pre">{yaml || t('kubernetes.dash')}</pre>
       )}

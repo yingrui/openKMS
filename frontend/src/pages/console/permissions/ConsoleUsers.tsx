@@ -12,7 +12,7 @@ import {
 } from '../../../data/adminUsersApi';
 import { useConfirm } from '../../../contexts/ConfirmContext';
 import './ConsoleUsers.scss';
-import { FormField, SearchField } from '../../../styles/design-system/index';
+import { FormField, SearchField, Loading } from '../../../styles/design-system/index';
 
 export function ConsoleUsers() {
   const { t } = useTranslation('console');
@@ -130,7 +130,7 @@ export function ConsoleUsers() {
         )}
       </div>
 
-      {loading && <p className="console-users-muted">{t('users.loading')}</p>}
+      {loading && <Loading label={t('users.loading')} page />}
       {error && <p className="console-users-error">{error}</p>}
 
       {!loading && page && (

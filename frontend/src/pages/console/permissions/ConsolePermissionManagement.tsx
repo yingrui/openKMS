@@ -23,6 +23,7 @@ import {
 import { useConsolePermissionManagement } from './useConsolePermissionManagement';
 import { ConsolePermissionManagementModals } from './ConsolePermissionManagement.modals.tsx';
 import './ConsolePermissionManagement.scss';
+import { Loading } from "../../../styles/design-system";
 
 function inferPermissionCategory(key: string): string {
   if (key === PERM_ALL) return 'admin';
@@ -288,7 +289,7 @@ export function ConsolePermissionManagement() {
                 {loading ? (
                   <div className="console-perm-loading">
                     <Loader2 size={32} className="console-perm-loading-spinner" />
-                    <p>{t('permissions.loading')}</p>
+                    <Loading label={t('permissions.loading')} inline />
                   </div>
                 ) : permTotal === 0 && !permSearch.trim() && !activeCategory ? (
                   <p className="console-perm-table-empty">{t('permissions.emptyCatalog')}</p>

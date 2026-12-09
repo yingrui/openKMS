@@ -14,7 +14,7 @@ import {
   type WorkforceSkillDetail,
 } from "../../../data/workforceSkillsApi";
 import { useConfirm } from "../../../contexts/ConfirmContext";
-import { Dialog, FormField, StatusChip } from "../../../styles/design-system";
+import { Dialog, FormField, StatusChip, Loading } from "../../../styles/design-system";
 import {
   joinSkillFile,
   splitSkillFile,
@@ -215,7 +215,7 @@ export function WorkforceSkillEditorPage() {
         <span>{t("skills.backToRegistry")}</span>
       </Link>
 
-      {loading && <p className="ds-resource-list-loading">{t("loading")}</p>}
+      {loading && <Loading label={t("loading")} page />}
 
       {!loading && detail && (
         <>

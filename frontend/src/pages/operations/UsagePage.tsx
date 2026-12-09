@@ -7,7 +7,7 @@ import {
   fetchWorkforceUsage,
   type WorkforceAgentUsage,
 } from '../../data/workforceApi';
-import { StatusChip } from '../../styles/design-system';
+import { StatusChip, Loading } from '../../styles/design-system';
 import { EntityViewHeader, EntityViewPanel } from '../shared/EntityViewShell';
 import './operations.scss';
 
@@ -58,7 +58,7 @@ export function UsagePage() {
           </span>
         }
       />
-      {loading ? <p className="ds-resource-list-loading">{t('loading')}</p> : null}
+      {loading ? <Loading label={t('loading')} page /> : null}
 
       {!loading && items.length === 0 ? (
         <p className="ops-empty">{t('usage.empty')}</p>

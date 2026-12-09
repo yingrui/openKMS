@@ -13,6 +13,7 @@ import {
   TableRowActions,
 } from '../../styles/design-system';
 import './Jobs.scss';
+import { Loading } from "../../styles/design-system";
 
 const SCHEDULES_PAGE_SIZE_DEFAULT = 25;
 
@@ -120,7 +121,7 @@ export function SchedulesPage() {
         {loading ? (
           <div className="jobs-loading">
             <Loader2 size={32} className="jobs-loading-spinner" />
-            <p>{t('schedules.loading')}</p>
+            <Loading label={t('schedules.loading')} page />
           </div>
         ) : total === 0 ? (
           <p className="jobs-empty">{t('schedules.empty')}</p>

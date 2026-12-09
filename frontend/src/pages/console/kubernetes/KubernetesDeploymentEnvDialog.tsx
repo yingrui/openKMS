@@ -8,7 +8,7 @@ import {
   type KubernetesEnvFrom,
   type KubernetesEnvVar,
 } from '../../../data/kubernetesClustersApi';
-import { Dialog, FormField } from '../../../styles/design-system/index';
+import { Dialog, FormField, Loading } from '../../../styles/design-system/index';
 
 type Props = {
   open: boolean;
@@ -199,7 +199,7 @@ export function KubernetesDeploymentEnvDialog({
       }
     >
       {loading ? (
-        <p>{t('kubernetes.loading')}</p>
+        <Loading label={t('kubernetes.loading')} inline />
       ) : (
         <>
           <FormField label={t('kubernetes.envContainer')} htmlFor="k8s-env-container">

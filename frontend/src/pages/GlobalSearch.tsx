@@ -6,6 +6,7 @@ import { useEnsureDocumentChannels } from '../contexts/DocumentChannelsContext';
 import { useEnsureArticleChannels } from '../contexts/ArticleChannelsContext';
 import { fetchGlobalSearch, type GlobalSearchHit, type GlobalSearchResponse } from '../data/globalSearchApi';
 import './GlobalSearch.scss';
+import { Loading } from "../styles/design-system";
 
 type SearchTab = 'all' | 'documents' | 'articles' | 'wiki_spaces' | 'knowledge_bases';
 
@@ -329,7 +330,7 @@ export function GlobalSearch() {
         </div>
       </div>
 
-      {loading && <p className="global-search-status">{t('loading')}</p>}
+      {loading && <Loading label={t('loading')} page />}
       {error && <p className="global-search-error">{error}</p>}
 
       {data && !loading && (

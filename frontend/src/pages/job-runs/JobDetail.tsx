@@ -20,6 +20,7 @@ import { JobsAreaNav } from '../../components/jobs/JobsAreaNav';
 import { JobArgsCard } from './JobArgsCard';
 import { useConfirm } from '../../contexts/ConfirmContext';
 import './JobDetail.scss';
+import { Loading } from "../../styles/design-system";
 
 function formatDateTime(iso: string | undefined | null, dash: string): string {
   if (!iso) return dash;
@@ -138,7 +139,7 @@ export function JobDetail() {
       <div className="job-detail">
         <div className="job-detail-loading">
           <Loader2 size={32} className="job-detail-spinner" />
-          <p>{t('jobDetail.loading')}</p>
+          <Loading label={t('jobDetail.loading')} page />
         </div>
       </div>
     );

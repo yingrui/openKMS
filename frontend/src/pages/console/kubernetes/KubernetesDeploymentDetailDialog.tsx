@@ -8,7 +8,7 @@ import {
   type KubernetesEnvFrom,
   type KubernetesEnvVar,
 } from '../../../data/kubernetesClustersApi';
-import { Dialog } from '../../../styles/design-system/index';
+import { Dialog, Loading } from '../../../styles/design-system/index';
 import {
   KubernetesDetailTabs,
   KubernetesResourceYamlPanel,
@@ -132,7 +132,7 @@ export function KubernetesDeploymentDetailDialog({
           ) : null}
 
           {loading ? (
-            <p>{t('kubernetes.loading')}</p>
+            <Loading label={t('kubernetes.loading')} inline />
           ) : containers.length === 0 ? (
             <p className="page-subtitle">{t('kubernetes.deploymentNoContainers')}</p>
           ) : (

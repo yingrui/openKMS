@@ -8,7 +8,7 @@ import {
   type ToolCapability,
   type ToolGroup,
 } from '../../../data/workforceToolsApi';
-import { ListPage, StatusChip } from '../../../styles/design-system';
+import { ListPage, StatusChip, Loading } from '../../../styles/design-system';
 import { useAsyncData } from '../../../hooks/useAsyncData';
 import './workforceSkills.scss';
 
@@ -37,7 +37,7 @@ export function WorkforceToolsPage() {
       tabs={<WorkforceAreaNav />}
     >
       {catalog.error ? <p className="ds-field__hint">{t('toolsCatalogFailed')}</p> : null}
-      {catalog.loading ? <p className="ds-resource-list-loading">{t('loading')}</p> : null}
+      {catalog.loading ? <Loading label={t('loading')} page /> : null}
 
       {catalog.data ? (
         <>

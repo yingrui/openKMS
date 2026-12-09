@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { updateWorkforceAgent } from '../../../data/workforceApi';
-import { FormField } from '../../../styles/design-system';
+import { FormField, Loading } from '../../../styles/design-system';
 import {
   fetchToolCatalog,
   type CodeExecutionPolicy,
@@ -121,7 +121,7 @@ export function WorkforceToolsTab() {
         description={t('toolsSwitchesLead')}
       >
         {catalog.error ? <p className="ds-field__hint">{t('toolsCatalogFailed')}</p> : null}
-        {catalog.loading ? <p className="ds-field__hint">{t('loading')}</p> : null}
+        {catalog.loading ? <Loading label={t('loading')} inline /> : null}
 
         {(catalog.data?.capabilities ?? []).map((capability) => {
           const choice = ledger[capability.id];

@@ -22,7 +22,7 @@ import {
   useStoredViewMode,
   type CardListViewMode,
 } from '../../hooks/useStoredViewMode';
-import { Dialog, FormField, Pagination, ResourceViewToggle } from '../../styles/design-system';
+import { Dialog, FormField, Pagination, ResourceViewToggle, Loading } from '../../styles/design-system';
 import './EvaluationDatasetList.scss';
 
 const VIEW_STORAGE_KEY = 'evaluations-list-view';
@@ -255,7 +255,7 @@ export function EvaluationDatasetList() {
         </div>
       </div>
 
-      {loading && <p className="eval-loading">{t('evaluation.loading')}</p>}
+      {loading && <Loading label={t('evaluation.loading')} page />}
 
       {!loading && total === 0 && (
         <div className="eval-empty">

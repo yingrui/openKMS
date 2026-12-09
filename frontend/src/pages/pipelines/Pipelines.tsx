@@ -13,7 +13,7 @@ import {
 } from '../../data/pipelinesApi';
 import { fetchAllModels, type ApiModelResponse } from '../../data/modelsApi';
 import { useConfirm } from '../../contexts/ConfirmContext';
-import { Dialog, FormField, SearchField } from '../../styles/design-system';
+import { Dialog, FormField, SearchField, Loading } from '../../styles/design-system';
 import './Pipelines.scss';
 
 export function Pipelines() {
@@ -200,7 +200,7 @@ export function Pipelines() {
           {loading ? (
             <div className="pipelines-loading">
               <Loader2 size={32} className="pipelines-loading-spinner" />
-              <p>{t('pipelines.loading')}</p>
+              <Loading label={t('pipelines.loading')} page />
             </div>
           ) : (
             <table className="ds-table pipelines-table">

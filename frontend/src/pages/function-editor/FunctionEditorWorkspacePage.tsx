@@ -9,6 +9,7 @@ import { LogicRunPanel } from './LogicRunPanel';
 import { LogicTracePanel } from './LogicTracePanel';
 import { useFunctionEditorWorkspace } from './useFunctionEditorWorkspace';
 import './function-editor.scss';
+import { Loading } from "../../styles/design-system";
 
 /** The last run's per-node values, keyed by node id, so each card can show what it produced. */
 function traceValuesByNode(trace: Record<string, unknown> | null): Record<
@@ -94,7 +95,7 @@ export function FunctionEditorWorkspacePage() {
     return (
       <div className="function-editor-loading">
         <Loader2 className="spin" size={24} aria-hidden />
-        <p>{t('shared.loading')}</p>
+        <Loading label={t('shared.loading')} page />
       </div>
     );
   }

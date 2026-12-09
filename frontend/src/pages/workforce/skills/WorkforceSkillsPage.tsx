@@ -18,6 +18,7 @@ import {
 } from '../../../styles/design-system';
 import { useStoredViewMode, type CardListViewMode } from '../../../hooks/useStoredViewMode';
 import './workforceSkills.scss';
+import { Loading } from "../../../styles/design-system";
 
 const VIEW_STORAGE_KEY = 'workforce-skills-view';
 
@@ -105,7 +106,7 @@ export function WorkforceSkillsPage() {
       tabs={<WorkforceAreaNav />}
     >
 
-      {loading && <p className="ds-resource-list-loading">{t('loading')}</p>}
+      {loading && <Loading label={t('loading')} page />}
 
       {!loading && skills.length === 0 && (
         <EmptyState

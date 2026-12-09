@@ -35,6 +35,7 @@ import {
   TableRowActions,
 } from '../../styles/design-system';
 import './Models.scss';
+import { Loading } from "../../styles/design-system";
 
 const MODELS_PAGE_SIZE_DEFAULT = 25;
 
@@ -401,7 +402,7 @@ export function Models() {
             {loading ? (
               <div className="models-loading">
                 <Loader2 size={32} className="models-loading-spinner" />
-                <p>{t('models.loading')}</p>
+                <Loading label={t('models.loading')} page />
               </div>
             ) : (
               <>

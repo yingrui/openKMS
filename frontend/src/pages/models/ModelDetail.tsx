@@ -11,6 +11,7 @@ import {
   type ModelTestResponse,
 } from '../../data/modelsApi';
 import './ModelDetail.scss';
+import { Loading } from "../../styles/design-system";
 
 interface ChatMessage {
   role: 'user' | 'assistant' | 'error';
@@ -151,7 +152,7 @@ export function ModelDetail() {
       <div className="model-detail">
         <div className="model-detail-loading">
           <Loader2 size={32} className="model-detail-spinner" />
-          <p>{t('modelDetail.loading')}</p>
+          <Loading label={t('modelDetail.loading')} page />
         </div>
       </div>
     );

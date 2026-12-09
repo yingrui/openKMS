@@ -10,7 +10,7 @@ import {
   type WorkforceAgentResponse,
   type WorkforceIssue,
 } from '../../data/workforceApi';
-import { Dialog, FilterSelect, FormField, ListToolbar, StatusChip } from '../../styles/design-system';
+import { Dialog, FilterSelect, FormField, ListToolbar, StatusChip, Loading } from '../../styles/design-system';
 import { EntityViewHeader, EntityViewPanel } from '../shared/EntityViewShell';
 import './operations.scss';
 
@@ -136,7 +136,7 @@ export function IssuesPage() {
       </ListToolbar>
 
       <EntityViewPanel>
-        {loading ? <p className="ds-resource-list-loading">{t('loading')}</p> : null}
+        {loading ? <Loading label={t('loading')} page /> : null}
 
         {!loading && issues.length === 0 ? (
           <p className="ops-empty">{t(`queue.empty.${status}`)}</p>

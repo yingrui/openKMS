@@ -10,7 +10,7 @@ import type {
   KubernetesServiceItem,
 } from '../../data/kubernetesClustersApi';
 import { useClusterServices } from './useClusterServices';
-import { FormField } from '../../styles/design-system';
+import { FormField, Loading } from '../../styles/design-system';
 import { API_NAME_RE, firstPort, suggestApiName } from './registerDefaults';
 import './ChamberPages.scss';
 
@@ -156,7 +156,7 @@ export function ChamberRegisterPage() {
         {step === 0 ? (
           <section className="chamber-register__section">
             <h2>{t('registerStepCluster')}</h2>
-            {loading ? <p>{t('loading')}</p> : null}
+            {loading ? <Loading label={t('loading')} page /> : null}
             {error ? (
               <p className="chamber-page__error" role="alert">
                 {errorText(error)}
@@ -214,7 +214,7 @@ export function ChamberRegisterPage() {
                 </button>
               </div>
             ) : null}
-            {loading ? <p>{t('loading')}</p> : null}
+            {loading ? <Loading label={t('loading')} page /> : null}
             {namespaces && namespaces.length > 0 ? (
               <FormField label={t('registerNamespace')} htmlFor="chamber-register-ns">
                 <select

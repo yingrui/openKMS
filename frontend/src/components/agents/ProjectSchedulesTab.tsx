@@ -20,6 +20,7 @@ import { fetchSystemSettings } from '../../data/systemApi';
 import { timezoneSelectOptions } from '../../utils/commonTimezones';
 import { useConfirm } from '../../contexts/ConfirmContext';
 import './ProjectSettings.scss';
+import { Loading } from "../../styles/design-system";
 
 interface Props {
   projectId: string;
@@ -168,7 +169,7 @@ export function ProjectSchedulesTab({ projectId }: Props) {
   };
 
   if (loading) {
-    return <p className="project-settings-hint">{t('settings.schedules.loading')}</p>;
+    return <Loading label={t('settings.schedules.loading')} inline />;
   }
 
   return (
