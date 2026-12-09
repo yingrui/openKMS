@@ -53,6 +53,14 @@
 
 /* The boot state: the app shell has not mounted yet, so this is the whole screen. It holds the same `Loading`
    block every page renders, centred — one spinner for the whole app, whether the wait comes from auth or from a route. */
+/* A lazily-loaded route waits inside the content area: same block, same place as the page's own loader. */
+.app-route-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+}
+
 .app-loading {
   display: flex;
   align-items: center;

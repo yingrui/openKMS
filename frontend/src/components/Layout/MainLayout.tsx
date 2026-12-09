@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { RouteSuspense } from '../RouteLoading';
 import { X, LogIn, Home } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { isConsoleShellPath } from '../../config/appModules';
@@ -123,11 +124,19 @@ function MainLayoutInner() {
   if (ontologySubApp === 'ontology-manager') ontologyRailModifier = ' app-content--with-ontology-manager-rail';
   else if (ontologySubApp === 'function-editor') ontologyRailModifier = ' app-content--with-function-editor-rail';
 
-  let ontologyOutlet: ReactNode = <Outlet />;
+  // A lazy route suspends inside the shell, so its fallback fills the content area — the same place the page's own
+  // loader will appear. Outside the shell (login, signup) the top-level boundary still covers the window.
+  let ontologyOutlet: ReactNode = (
+    <RouteSuspense>
+      <Outlet />
+    </RouteSuspense>
+  );
   if (showOntologyRail) {
     ontologyOutlet = (
       <OntologySection subApp={ontologySubApp}>
-        <Outlet />
+        <RouteSuspense>
+          <Outlet />
+        </RouteSuspense>
       </OntologySection>
     );
   }
