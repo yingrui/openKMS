@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models.api_model import ApiModel
-from app.services.ontology.logic_runtime import DEFAULT_NODE_TIMEOUT_S, FlowError
+from app.services.ontology_manager.logic_runtime import DEFAULT_NODE_TIMEOUT_S, FlowError
 
 CHAT_KIND = "chat-completions"
 

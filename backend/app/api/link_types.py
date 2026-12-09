@@ -18,8 +18,8 @@ from app.services.catalog.datasets.dataset_tables import (
     get_dataset_row_count,
     get_dataset_row_count_where_not_null,
 )
-from app.services.ontology.api_names import ApiNameError, resolve_api_name
-from app.services.ontology.object_neo4j_store import (
+from app.services.ontology_manager.api_names import ApiNameError, resolve_api_name
+from app.services.object_graph.object_neo4j_store import (
     _endpoint_map,
     decode_object_id,
     encode_object_id,
@@ -37,7 +37,7 @@ from app.services.ontology.object_neo4j_store import (
 from app.database import get_db
 from app.services.identity.acl.data_resource_policy import link_type_visible
 from app.services.identity.acl.data_scope import bootstrap_owner_acl
-from app.services.ontology.ontology_type_scope import require_link_type_permission
+from app.services.ontology_manager.ontology_type_scope import require_link_type_permission
 from app.services.identity.acl.resource_acl_constants import PERM_READ, PERM_WRITE, RT_LINK_TYPE
 from app.models.data_source import DataSource
 from app.models.link_instance import LinkInstance

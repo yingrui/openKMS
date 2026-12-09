@@ -16,7 +16,7 @@ from app.models.ontology_function import (
 )
 from app.models.link_type import LinkType
 from app.models.object_type import ObjectType
-from app.services.ontology.function_external_usage import function_external_service_status
+from app.services.ontology_manager.function_external_usage import function_external_service_status
 from app.schemas.ontology_functions import (
     OntologyFunctionExternalService,
     OntologyFunctionCreate,
@@ -28,14 +28,14 @@ from app.schemas.ontology_functions import (
     OntologyFunctionVersionResponse,
     OntologySchemaFieldRef,
 )
-from app.services.ontology.constants import FUNCTION_ID_PREFIX, ID_HEX_LENGTH, VERSION_ID_PREFIX
-from app.services.ontology.logic_validate import validate_flow_spec
-from app.services.ontology.function_templates import (
+from app.services.ontology_manager.constants import FUNCTION_ID_PREFIX, ID_HEX_LENGTH, VERSION_ID_PREFIX
+from app.services.ontology_manager.logic_validate import validate_flow_spec
+from app.services.ontology_manager.function_templates import (
     DEFAULT_FUNCTION_SOURCE,
     extract_function_uses,
     validate_function_source,
 )
-from app.services.ontology.ontology_io_schema import (
+from app.services.ontology_manager.ontology_io_schema import (
     collect_schema_relations,
     validate_schema_structure,
 )

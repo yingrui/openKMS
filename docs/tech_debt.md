@@ -264,8 +264,8 @@ AST pass (span **≥55** lines) on `backend/app/**/*.py` and `openkms-cli/openkm
 | 161 | `backend/app/services/workspace/global_search/global_search.py` | `run_global_search` |
 | 155 | `backend/app/jobs/tasks.py` | `run_media_generation` |
 | 150 | `backend/app/services/content/knowledge_bases/kb_search.py` | `search_knowledge_base` |
-| 149 | `backend/app/services/ontology/knowledge_map/knowledge_map_overview_designer.py` | `iter_overview_designer_chat_ndjson` |
-| 149 | `backend/app/services/ontology/knowledge_map/knowledge_map_html.py` | `iter_designer_chat_llm_stream_events` |
+| 149 | `backend/app/services/knowledge_map/knowledge_map_overview_designer.py` | `iter_overview_designer_chat_ndjson` |
+| 149 | `backend/app/services/knowledge_map/knowledge_map_html.py` | `iter_designer_chat_llm_stream_events` |
 
 **Other ≥55-line hits (files):** `documents.py`, `articles.py`, `evaluations.py`, `jobs.py`, `media.py`, `object_types.py`, `project_conversations.py`, `eval_agent_conversations.py`, `strict_permission_patterns.py`, `wiki_vault_import.py`, `wiki_semantic_index.py`, `metadata_extraction.py`, `glossary_term_suggestion.py`, `faq_generation.py`, `search_judge.py`, `extract.py`, `a2ui.py`, `context_compaction.py`.
 

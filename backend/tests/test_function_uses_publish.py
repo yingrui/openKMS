@@ -7,8 +7,8 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from fastapi import HTTPException
 
-from app.services.ontology import function_service
-from app.services.ontology.function_service import publish_function, validate_uses_dependencies
+from app.services.ontology_manager import function_service
+from app.services.ontology_manager.function_service import publish_function, validate_uses_dependencies
 
 
 def _result(scalar):

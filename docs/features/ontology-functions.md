@@ -161,7 +161,7 @@ step — so Actions, permissions and `openkms_functions` callers do not change.
 | Piece | Where |
 |-------|-------|
 Flow body | `ontology_function_versions.flow_spec` (validated before the version is saved) |
-Executor | `app/services/ontology/logic_runtime.py` — **the backend orchestrates; ofs is not involved** (a flow is not untrusted code, and it needs DB, permissions and per-node budgets) |
+Executor | `app/services/ontology_manager/logic_runtime.py` — **the backend orchestrates; ofs is not involved** (a flow is not untrusted code, and it needs DB, permissions and per-node budgets) |
 Model | a node's `model_id` resolves through the platform registry (`api_models` / `api_providers`); omitted → the default `chat-completions` model |
 Trace | `ontology_function_executions.trace` — per node: prompt as sent, tokens, duration, error; read via `GET …/{id}/executions` |
 

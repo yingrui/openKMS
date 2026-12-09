@@ -24,7 +24,7 @@ from app.schemas.ontology_functions import (
     OntologyActionExecuteResponse,
     OntologyFunctionExecuteResponse,
 )
-from app.services.ontology.constants import (
+from app.services.ontology_manager.constants import (
     ACTION_LOG_ID_PREFIX,
     EXECUTION_ID_HEX_LENGTH,
     EXECUTION_ID_PREFIX,
@@ -32,22 +32,22 @@ from app.services.ontology.constants import (
 )
 from fastapi import HTTPException
 
-from app.services.ontology.function_runtime import FunctionExecutionError, execute_in_ofs
-from app.services.ontology import logic_runtime
-from app.services.ontology.logic_model_registry import resolve_model
-from app.services.ontology.logic_runtime import FlowError
-from app.services.ontology.logic_tools import function_input_schema, make_tool_runner
-from app.services.ontology.function_service import get_function, get_function_by_api_name, resolve_version_for_execute
-from app.services.ontology.input_schema import validate_input_against_schema
+from app.services.ontology_manager.function_runtime import FunctionExecutionError, execute_in_ofs
+from app.services.ontology_manager import logic_runtime
+from app.services.ontology_manager.logic_model_registry import resolve_model
+from app.services.ontology_manager.logic_runtime import FlowError
+from app.services.ontology_manager.logic_tools import function_input_schema, make_tool_runner
+from app.services.ontology_manager.function_service import get_function, get_function_by_api_name, resolve_version_for_execute
+from app.services.ontology_manager.input_schema import validate_input_against_schema
 from app.models.object_type import ObjectType
-from app.services.ontology import action_webhook
-from app.services.ontology.builtin_action_service import (
+from app.services.ontology_manager import action_webhook
+from app.services.ontology_manager.builtin_action_service import (
     build_edits_for_builtin_action,
     exclusive_spec,
 )
-from app.services.ontology.edit_apply_service import apply_edit_batch_to_objects, extract_edits
+from app.services.ontology_manager.edit_apply_service import apply_edit_batch_to_objects, extract_edits
 from app.services.platform.neo4j_async import run_with_neo4j_driver
-from app.services.ontology.object_neo4j_store import (
+from app.services.object_graph.object_neo4j_store import (
     clear_exclusive_flag,
     decode_object_id,
     fetch_object_from_neo4j,
@@ -192,8 +192,8 @@ async def plan_action_edits(
     function returned, which is the same computation the Action itself performs — minus the write.
     """
     from app.models.ontology_function import OntologyActionType
-    from app.services.ontology.builtin_action_service import build_edits_for_builtin_action
-    from app.services.ontology.action_rule_types import BUILTIN_OBJECT_RULE_TYPES
+    from app.services.ontology_manager.builtin_action_service import build_edits_for_builtin_action
+    from app.services.ontology_manager.action_rule_types import BUILTIN_OBJECT_RULE_TYPES
 
     at = (
         await db.execute(select(OntologyActionType).where(OntologyActionType.api_name == api_name))
@@ -295,7 +295,7 @@ async def action_parameter_schema(db: AsyncSession, api_name: str) -> dict | Non
     a schema that says "string" for everything teaches the model to write `"true"` where a boolean belongs.
     """
     from app.models.ontology_function import OntologyActionType
-    from app.services.ontology.action_rule_types import BUILTIN_OBJECT_RULE_TYPES
+    from app.services.ontology_manager.action_rule_types import BUILTIN_OBJECT_RULE_TYPES
 
     at = (
         await db.execute(select(OntologyActionType).where(OntologyActionType.api_name == api_name))
@@ -419,7 +419,7 @@ async def _record_draft_run(
     caller_user_id: str | None = None,
 ) -> str | None:
     """One row per preview, flagged in the trace as a draft. Best effort: a failed insert must not lose the answer."""
-    from app.services.ontology.function_service import latest_version
+    from app.services.ontology_manager.function_service import latest_version
 
     version = await latest_version(db, fn.id)
     if version is None:

@@ -6,7 +6,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.api.ontology_action_types import _validate_exclusive
-from app.services.ontology.builtin_action_service import object_param_map
+from app.services.ontology_manager.builtin_action_service import object_param_map
 
 
 def test_the_mapping_is_read_from_the_action_parameters():
@@ -20,7 +20,7 @@ def test_no_mapping_means_no_auto_fill():
 
 
 def test_submission_criteria_are_conditions_in_the_filter_grammar():
-    from app.services.ontology.builtin_action_service import submission_criteria
+    from app.services.ontology_manager.builtin_action_service import submission_criteria
 
     assert submission_criteria({"submission_criteria": ["status:eq:proposed"]}) == [
         "status:eq:proposed"
@@ -31,7 +31,7 @@ def test_submission_criteria_are_conditions_in_the_filter_grammar():
 
 
 def test_an_object_reference_names_a_type_and_how_it_is_identified():
-    from app.services.ontology.builtin_action_service import object_ref_params
+    from app.services.ontology_manager.builtin_action_service import object_ref_params
 
     assert object_ref_params(
         {"object_refs": {"product_code": {"type": "Product", "property": "code"}}}
@@ -43,7 +43,7 @@ def test_an_object_reference_names_a_type_and_how_it_is_identified():
 
 
 def test_a_reference_can_be_a_list_of_objects():
-    from app.services.ontology.builtin_action_service import object_ref_params
+    from app.services.ontology_manager.builtin_action_service import object_ref_params
 
     assert object_ref_params(
         {"object_refs": {"distributors": {"type": "Distributor", "property": "code", "many": True}}}
@@ -53,7 +53,7 @@ def test_a_reference_can_be_a_list_of_objects():
 
 
 def test_submission_permissions_are_required_keys():
-    from app.services.ontology.builtin_action_service import submission_permissions
+    from app.services.ontology_manager.builtin_action_service import submission_permissions
 
     assert submission_permissions({"submission_permissions": ["ontology:write"]}) == ["ontology:write"]
     assert submission_permissions({"submission_permissions": "ontology:write"}) == []
@@ -61,7 +61,7 @@ def test_submission_permissions_are_required_keys():
 
 
 def test_creating_an_object_is_not_a_per_object_action():
-    from app.services.ontology.builtin_action_service import runs_per_object
+    from app.services.ontology_manager.builtin_action_service import runs_per_object
 
     assert runs_per_object("object_modify", None) is True
     assert runs_per_object("object_delete", None) is True
@@ -73,7 +73,7 @@ def test_creating_an_object_is_not_a_per_object_action():
 
 
 def test_an_inline_edit_names_the_property_and_its_parameter():
-    from app.services.ontology.builtin_action_service import inline_edit_spec
+    from app.services.ontology_manager.builtin_action_service import inline_edit_spec
 
     assert inline_edit_spec({"inline_edit": {"prop": "is_selected"}}) == {
         "prop": "is_selected",
@@ -88,7 +88,7 @@ def test_an_inline_edit_names_the_property_and_its_parameter():
 
 
 def test_picking_one_of_a_set_is_declared_not_guessed():
-    from app.services.ontology.builtin_action_service import selects_one_of_a_set
+    from app.services.ontology_manager.builtin_action_service import selects_one_of_a_set
 
     assert selects_one_of_a_set({"exclusive": True}) is True
     assert selects_one_of_a_set({"fields": ["is_selected"]}) is False
@@ -96,7 +96,7 @@ def test_picking_one_of_a_set_is_declared_not_guessed():
 
 
 def test_running_over_a_whole_set_is_opt_in():
-    from app.services.ontology.builtin_action_service import may_run_over_a_set
+    from app.services.ontology_manager.builtin_action_service import may_run_over_a_set
 
     assert may_run_over_a_set({"batch": True}) is True
     # Anything else — including a modify that is per object — is not offered for a set.
@@ -122,7 +122,7 @@ def test_an_action_is_offered_in_an_exploration_only_if_it_concerns_the_set():
     Creating one object while seven rows are ticked reads as "do this to those seven"; it creates one. The manager's
     Instances tab is where a single object is created from a form.
     """
-    from app.services.ontology.builtin_action_service import concerns_a_set
+    from app.services.ontology_manager.builtin_action_service import concerns_a_set
 
     assert concerns_a_set("object_modify", None) is True
     assert concerns_a_set("object_delete", None) is True

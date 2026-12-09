@@ -1,5 +1,5 @@
-from app.services.ontology.input_schema import validate_input_against_schema
-from app.services.ontology.ontology_io_schema import (
+from app.services.ontology_manager.input_schema import validate_input_against_schema
+from app.services.ontology_manager.ontology_io_schema import (
     collect_schema_relations,
     validate_schema_structure,
 )

@@ -15,13 +15,13 @@ import pytest
 from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
-from app.services.ontology.logic_runtime import (
+from app.services.ontology_manager.logic_runtime import (
     FlowError,
     missing_references,
     render_template,
     run_flow,
 )
-from app.services.ontology.logic_validate import validate_flow_spec
+from app.services.ontology_manager.logic_validate import validate_flow_spec
 
 SCHEMA = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
 
@@ -159,8 +159,8 @@ class TestDraftExecution:
 
     @pytest.mark.asyncio
     async def test_a_draft_runs_the_spec_it_is_given(self, monkeypatch):
-        from app.services.ontology import function_service
-        from app.services.ontology.execution_service import dry_run_flow
+        from app.services.ontology_manager import function_service
+        from app.services.ontology_manager.execution_service import dry_run_flow
 
         async def fake_latest(_db, _function_id):
             return SimpleNamespace(id="v-1")
@@ -205,7 +205,7 @@ class TestDraftExecution:
     async def test_a_code_function_has_no_flow_to_run(self):
         from fastapi import HTTPException
 
-        from app.services.ontology.execution_service import dry_run_flow
+        from app.services.ontology_manager.execution_service import dry_run_flow
 
         fn = type("Fn", (), {"source": "code"})()
         with pytest.raises(HTTPException) as exc:
@@ -422,7 +422,7 @@ class TestCallFunctionTool:
 
     @pytest.mark.asyncio
     async def test_a_cycle_is_refused_by_the_runner(self):
-        from app.services.ontology.logic_tools import call_function
+        from app.services.ontology_manager.logic_tools import call_function
 
         with pytest.raises(FlowError) as exc:
             await call_function(
@@ -850,7 +850,7 @@ class TestFunctionBackedAction:
     async def test_edits_come_from_the_bound_function(self, monkeypatch):
         from types import SimpleNamespace
 
-        from app.services.ontology import execution_service as svc
+        from app.services.ontology_manager import execution_service as svc
 
         action_type = SimpleNamespace(
             api_name="createForecastAdjustment",
@@ -875,7 +875,7 @@ class TestFunctionBackedAction:
             return fn, ver
 
         async def run_ofs(**_kwargs):
-            from app.services.ontology.execution_service import ExecutionOutcome
+            from app.services.ontology_manager.execution_service import ExecutionOutcome
 
             return ExecutionOutcome(
                 status="ok",
@@ -897,7 +897,7 @@ class TestFunctionBackedAction:
     async def test_an_action_that_writes_outward_is_refused(self, monkeypatch):
         from types import SimpleNamespace
 
-        from app.services.ontology import execution_service as svc
+        from app.services.ontology_manager import execution_service as svc
 
         action_type = SimpleNamespace(
             api_name="confirmForecastAdjustment",
@@ -922,7 +922,7 @@ class TestFunctionBackedAction:
             return fn, ver
 
         async def run_ofs(**_kwargs):
-            from app.services.ontology.execution_service import ExecutionOutcome
+            from app.services.ontology_manager.execution_service import ExecutionOutcome
 
             return ExecutionOutcome(status="ok", output={"applied": True}, error=None, duration_ms=5)
 
@@ -938,7 +938,7 @@ class TestFunctionBackedAction:
     async def test_a_cycle_between_action_functions_is_refused(self, monkeypatch):
         from types import SimpleNamespace
 
-        from app.services.ontology import execution_service as svc
+        from app.services.ontology_manager import execution_service as svc
 
         action_type = SimpleNamespace(
             api_name="addHolding",

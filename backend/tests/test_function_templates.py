@@ -1,6 +1,6 @@
 """Tests for ontology function source validation."""
 
-from app.services.ontology.function_templates import (
+from app.services.ontology_manager.function_templates import (
     DEFAULT_FUNCTION_SOURCE,
     extract_function_uses,
     validate_function_source,

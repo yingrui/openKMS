@@ -30,7 +30,7 @@ from pydantic_ai import Agent, PromptedOutput, StructuredDict
 from pydantic_ai.exceptions import ModelAPIError, UnexpectedModelBehavior, UserError
 from pydantic_ai.usage import UsageLimitExceeded, UsageLimits
 
-from app.services.ontology.logic_validate import MAX_LOOP_ITERATIONS, validate_flow_spec
+from app.services.ontology_manager.logic_validate import MAX_LOOP_ITERATIONS, validate_flow_spec
 from app.services.platform.boundaries import aboundary
 
 PROMPT_REF = re.compile(r"\{\{\s*([A-Za-z0-9_.]+)\s*\}\}")
@@ -625,7 +625,7 @@ async def _build_tools(
             continue
 
         if tool.get("kind") == "calculator":
-            from app.services.ontology.logic_calculator import CalculatorError, evaluate
+            from app.services.ontology_manager.logic_calculator import CalculatorError, evaluate
 
             async def calculate(arguments: dict[str, Any]) -> Any:
                 expression = str(arguments.get("expression") or "")

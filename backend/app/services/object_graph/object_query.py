@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from app.services.ontology.cypher import arrow_for
+from app.services.object_graph.cypher import arrow_for
 
 #: Comparison operators an object-set filter may use.
 OPS = ("eq", "ne", "gt", "ge", "lt", "le", "in", "contains", "is_null", "is_not_null")

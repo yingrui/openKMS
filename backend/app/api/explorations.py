@@ -19,7 +19,7 @@ from app.api.auth import ensure_permission, require_any_permission
 from app.database import get_db
 from app.models.exploration import VISIBILITIES, Exploration, ExplorationLayout
 from app.models.object_type import ObjectType
-from app.services.explorer.explorations import (
+from app.services.object_explorer.explorations import (
     PERSPECTIVES,
     ExplorationError,
     effective_layout,

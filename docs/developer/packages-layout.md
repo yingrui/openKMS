@@ -42,21 +42,24 @@ Foundation first. An area may import the areas above it in this table and no oth
 | `catalog` | The **Catalog** product's data plane: datasets and their rows, the SQL over them, semantic models and metrics, row policy, quality rules, metric rules | `platform`, `identity` |
 | `connectors` | External sources and their sync: connector kinds, connection tests, sync runs, schedules | `platform`, `identity`, `catalog` |
 | `insights` | Running a story's findings against their sources | `catalog` |
+| `object_graph` | The graph itself: Cypher helpers, object queries, the Neo4j object store, search queries and filters | `platform`, `catalog` |
+| `object_explorer` | **Object Explorer**: saved explorations, object visibility, natural-language → Cypher | `identity`, `catalog`, `object_graph` |
+| `knowledge_map` | The knowledge-map overview: designer sessions, rendered HTML, the A2UI surface | `platform`, `runtime` |
+| `ontology_manager` | **Ontology Manager**: object and link types, Functions, Action types, groups, the logic runtime | `platform`, `identity`, `object_graph`, `runtime` |
 | `content` | The authored corpus: documents, articles, wiki, glossary, knowledge bases, channels, media, comments | `platform`, `identity`, `workforce` |
-| `ontology` | The object layer's shape and execution: object and link types, Functions, Action types, Cypher, graph access, object search, knowledge map | `platform`, `identity`, `catalog`, `runtime` |
-| `explorer` | Saved explorations and object visibility — what a reader can see, over the model it explores | `identity`, `catalog`, `ontology` |
-| `workspace` | Work a person owns and comes back to: evaluations, global search, schedules | `platform`, `identity`, `content`, `connectors`, `ontology`, `runtime` |
+| `workspace` | Work a person owns and comes back to: evaluations, global search, schedules | `platform`, `identity`, `content`, `connectors`, `ontology_manager`, `runtime` |
 | `runtime` | Where work actually executes: jobs, agents, deep agents, kubernetes, chamber, projects | `platform`, `identity`, `content`, `connectors`, `workspace` |
 | `workforce` | The agent fleet as a product: agent config, its credentials, usage, feedback, issues, skill packaging | — (imports no other area) |
 
 `platform` and `workforce` bottom out on purpose: an area that imports nothing can be used by anyone, which is what
 a foundation and a leaf product respectively need.
 
-**An area is named after the product it serves, not after the layer it happens to live in.** That is why there is no
-`data/`: the same code would have had to serve Catalog's datasets, Insights' stories and eight API surfaces'
-connectors at once, and "data" answered "where does this live?" for none of them. Splitting it by product gave
-`catalog`, `connectors` and `insights`; the modules Catalog's data plane shares with the other two still sit in
-`catalog/` and are imported downward, which the table above permits.
+**An area is named after the product it serves, not after the layer it happens to live in.** Two renames made that
+true. There is no `data/`: the same code would have had to serve Catalog's datasets, Insights' stories and eight API
+surfaces' connectors at once, and "data" answered "where does this live?" for none of them. And there is no
+`ontology/`: it held three products — the graph primitives (`object_graph`), the Manager's schema and logic
+(`ontology_manager`), and the knowledge-map overview (`knowledge_map`) — plus Explorer's `text_to_cypher`. Both are
+now split by product, which is why the frontend's `pages/<product>/` and these names line up.
 
 **Inside an area the granule is the subpackage, not the module.** A cycle between two subpackages of one area is
 usually a caller and its helper and is not a design error; the same edge between two areas always is. That is the

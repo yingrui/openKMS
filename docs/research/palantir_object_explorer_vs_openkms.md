@@ -61,7 +61,7 @@ Status: **yes** = implemented and used in this deployment; **partial** = the mec
 
 | Capability | Palantir (documented) | openKMS | Status |
 |---|---|---|---|
-| Object set = type + conditions | Search menu with property pickers and value-first filtering | `f=<prop>:<op>:<value>`, `@<link>/<prop>:…`, one-hop `EXISTS` (`services/ontology/object_query.py`); chips + a collapsed condition builder | partial — no value-first search, no boolean grammar |
+| Object set = type + conditions | Search menu with property pickers and value-first filtering | `f=<prop>:<op>:<value>`, `@<link>/<prop>:…`, one-hop `EXISTS` (`services/object_graph/object_query.py`); chips + a collapsed condition builder | partial — no value-first search, no boolean grammar |
 | Charts per property | One per prominent property; click to filter | Same, order and metric per chart (`ObjectSetCharts.tsx`), click to add a condition | yes |
 | Charts on a **linked** type | Explicitly documented | `prop=@<link>/<prop>`; `metric=linked` counts the neighbours | yes |
 | Numeric distribution | Histogram, interval count in chart config | `buckets` per chart (5/8/12/20) | yes |

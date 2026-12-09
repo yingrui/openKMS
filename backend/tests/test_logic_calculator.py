@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.ontology.logic_calculator import CalculatorError, evaluate
+from app.services.ontology_manager.logic_calculator import CalculatorError, evaluate
 
 
 class TestArithmetic:

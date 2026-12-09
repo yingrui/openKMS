@@ -8,12 +8,12 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from app.services.explorer.object_visibility import (
+from app.services.object_explorer.object_visibility import (
     NOT_APPLIED,
     _filters_from_policy,
     object_scope_filters,
 )
-from app.services.ontology.object_query import PropertyFilter
+from app.services.object_graph.object_query import PropertyFilter
 
 
 class _Session:
@@ -53,7 +53,7 @@ def test_a_type_without_a_dataset_has_no_policy_source():
 
 
 def test_policy_operators_map_onto_the_object_set_vocabulary(monkeypatch):
-    import app.services.explorer.object_visibility as module
+    import app.services.object_explorer.object_visibility as module
 
     monkeypatch.setattr(module, "_owner_of", lambda graph, columns, column: "ds-1")
     filters = _filters_from_policy(

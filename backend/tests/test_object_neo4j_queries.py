@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.services.ontology.object_neo4j_store import clear_exclusive_flag, neighbours_of_object
+from app.services.object_graph.object_neo4j_store import clear_exclusive_flag, neighbours_of_object
 
 
 class FakeResult:

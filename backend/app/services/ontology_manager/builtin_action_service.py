@@ -6,7 +6,7 @@ from typing import Any
 
 from app.models.object_type import ObjectType
 from app.models.ontology_function import OntologyActionType
-from app.services.ontology.action_rule_types import BUILTIN_OBJECT_RULE_TYPES
+from app.services.ontology_manager.action_rule_types import BUILTIN_OBJECT_RULE_TYPES
 
 _PROP_TYPE_TO_JSON: dict[str, str] = {
     "string": "string",

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.services.ontology.ontology_io_schema import (
+from app.services.ontology_manager.ontology_io_schema import (
     validate_payload_ontology_types,
     validate_schema_structure,
 )

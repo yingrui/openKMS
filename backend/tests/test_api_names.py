@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.ontology.api_names import (
+from app.services.ontology_manager.api_names import (
     ApiNameError,
     derive_api_name,
     is_valid_api_name,

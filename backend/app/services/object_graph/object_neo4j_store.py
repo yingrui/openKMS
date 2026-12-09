@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.data_source import DataSource
-from app.services.ontology.searchable import SearchFields
+from app.services.object_graph.searchable import SearchFields
 from app.models.link_type import LinkType
 from app.models.object_instance import ObjectInstance
 from app.models.object_type import ObjectType
@@ -316,7 +316,7 @@ def _search_clause(
     fields: "SearchFields | None" = None,
 ) -> tuple[list[str], dict]:
     """The documented search syntax: words OR-ed, quotes for a phrase, `NOT` to exclude."""
-    from app.services.ontology.search_query import search_clause
+    from app.services.object_graph.search_query import search_clause
 
     clause, params = search_clause(
         search,
@@ -346,7 +346,7 @@ def query_object_set(
     chart aggregation below runs over exactly the rows this returns.
     """
     parts, params = _search_clause(search, link_info, search_fields)
-    from app.services.ontology.object_query import count_query, order_clause, page_query, where_clause
+    from app.services.object_graph.object_query import count_query, order_clause, page_query, where_clause
 
     where, filter_params = where_clause(filters or [], link_info=link_info or {})
     params.update(filter_params)
@@ -395,7 +395,7 @@ def query_neo4j_nodes(
     prop_filters: dict[str, str] | None = None,
 ) -> tuple[list[dict], int]:
     """Legacy entry point: equality filters only. Everything else goes through `query_object_set`."""
-    from app.services.ontology.object_query import PropertyFilter
+    from app.services.object_graph.object_query import PropertyFilter
 
     filters = [
         PropertyFilter(prop=name, op="eq", value=value)
@@ -437,7 +437,7 @@ def aggregate_object_set(
     A number is read as intervals and everything else as values, decided by the data rather than by a declared type:
     asking for buckets on a text property falls back to the distribution, which is what the caller wanted anyway.
     """
-    from app.services.ontology.object_query import (
+    from app.services.object_graph.object_query import (
         aggregate_query,
         histogram_query,
         numeric_extent_query,
@@ -644,7 +644,7 @@ def ids_satisfying(
     This is what makes a submission criterion a *rule* rather than a promise: the set the caller selected is
     intersected with the set the action accepts, before anything is executed.
     """
-    from app.services.ontology.object_query import where_clause
+    from app.services.object_graph.object_query import where_clause
 
     if not candidate_ids or not filters:
         return set(candidate_ids)

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.services.ontology.object_neo4j_store import flatten_props
+from app.services.object_graph.object_neo4j_store import flatten_props
 
 
 def test_a_nested_measure_becomes_a_property_of_its_own():

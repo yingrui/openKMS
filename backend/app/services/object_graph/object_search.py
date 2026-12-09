@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.services.ontology.search_query import search_clause
+from app.services.object_graph.search_query import search_clause
 
 #: How many objects one type contributes to a sample, and how many types are asked at all.
 DEFAULT_PER_TYPE = 3
@@ -76,7 +76,7 @@ def matched_field(row: dict[str, Any], props: list[str] | None, text: str) -> st
 
 def _terms(text: str) -> list[str]:
     """The words a row must contain to match, longest first, negations excluded."""
-    from app.services.ontology.search_query import parse_search
+    from app.services.object_graph.search_query import parse_search
 
     terms = [term.text.lower() for term in parse_search(text).positive_terms()]
     return sorted(set(terms), key=len, reverse=True)

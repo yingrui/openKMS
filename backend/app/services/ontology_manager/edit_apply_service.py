@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.object_instance import ObjectInstance
 from app.models.object_type import ObjectType
-from app.services.ontology.object_neo4j_store import (
+from app.services.object_graph.object_neo4j_store import (
     encode_object_id,
     fetch_object_from_neo4j,
     object_key_properties,

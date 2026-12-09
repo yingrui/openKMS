@@ -9,7 +9,7 @@ from urllib.parse import urlparse, urlunparse
 import httpx
 
 from app.config import settings
-from app.services.ontology.constants import (
+from app.services.ontology_manager.constants import (
     CALL_DEPTH_HEADER,
     MAX_FUNCTION_CALL_DEPTH,
     OFS_ERROR_TEXT_LIMIT,

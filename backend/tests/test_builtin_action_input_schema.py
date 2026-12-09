@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from app.services.ontology.builtin_action_service import input_schema_for_action
+from app.services.ontology_manager.builtin_action_service import input_schema_for_action
 
 HOLDING = SimpleNamespace(
     id="ot-holding",

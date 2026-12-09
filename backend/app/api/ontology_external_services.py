@@ -40,7 +40,7 @@ from app.models.external_service import AUTH_KINDS, SERVICE_KINDS, DomainService
 from app.models.kubernetes_cluster import KubernetesCluster
 from app.models.ontology_function import OntologyActionType, OntologyFunction
 from app.services.platform.credentials.credential_encryption import decrypt, encrypt
-from app.services.ontology.function_external_usage import external_service_names, function_sources
+from app.services.ontology_manager.function_external_usage import external_service_names, function_sources
 from app.services.runtime.kubernetes.cluster_service_proxy import (
     identity_headers,
     join_proxy_path,

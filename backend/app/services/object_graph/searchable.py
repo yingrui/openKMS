@@ -34,7 +34,7 @@ def searchable_properties(obj_type: Any) -> list[str]:
     if out:
         return out
     # Nothing declared at all: search the object's identity (imported here — the store imports this module).
-    from app.services.ontology.object_neo4j_store import resolve_id_properties
+    from app.services.object_graph.object_neo4j_store import resolve_id_properties
 
     return [*resolve_id_properties(obj_type)]
 

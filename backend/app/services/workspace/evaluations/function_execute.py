@@ -25,10 +25,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.evaluation import Evaluation, EvaluationItem
 from app.models.ontology_function import OntologyFunction
-from app.services.ontology import execution_service
-from app.services.ontology.function_runtime import FunctionExecutionError
-from app.services.ontology.logic_model_registry import resolve_model
-from app.services.ontology.logic_runtime import FlowError
+from app.services.ontology_manager import execution_service
+from app.services.ontology_manager.function_runtime import FunctionExecutionError
+from app.services.ontology_manager.logic_model_registry import resolve_model
+from app.services.ontology_manager.logic_runtime import FlowError
 from app.services.workspace.evaluations.function_judge import judge_output
 
 logger = logging.getLogger(__name__)

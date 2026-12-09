@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from app.services.ontology.builtin_action_service import (
+from app.services.ontology_manager.builtin_action_service import (
     build_edits_for_builtin_action,
     input_schema_for_action,
     writable_field_names,
@@ -103,7 +103,7 @@ def test_deleting_a_function_returns_a_label_for_the_audit_log():
     import asyncio
 
     from app.models.ontology_function import OntologyFunction
-    from app.services.ontology import function_service
+    from app.services.ontology_manager import function_service
 
     fn = OntologyFunction(
         id="fn-1", api_name="helloGreeting", display_name="Hello Greeting", status="archived"
@@ -137,7 +137,7 @@ def test_deleting_a_function_returns_a_label_for_the_audit_log():
 
 
 def test_the_log_label_prefers_display_then_key_then_name():
-    from app.services.ontology.execution_service import object_label_for_log
+    from app.services.ontology_manager.execution_service import object_label_for_log
 
     props = {"id": "h-1", "ts_code": "600519.SH", "name": "贵州茅台"}
     assert object_label_for_log(props, display_property="name", key_property="id") == "贵州茅台"
@@ -150,7 +150,7 @@ def test_the_log_label_prefers_display_then_key_then_name():
 
 def test_a_dataset_backed_create_only_requires_its_key():
     """The app fills everything else — including a surrogate id the ontology must not invent."""
-    from app.services.ontology.builtin_action_service import input_schema_for_action
+    from app.services.ontology_manager.builtin_action_service import input_schema_for_action
 
     ot = SimpleNamespace(
         dataset_id="ds-1",
@@ -169,7 +169,7 @@ def test_a_dataset_backed_create_only_requires_its_key():
 
 
 def test_a_hand_created_create_still_requires_its_declared_required_fields():
-    from app.services.ontology.builtin_action_service import input_schema_for_action
+    from app.services.ontology_manager.builtin_action_service import input_schema_for_action
 
     ot = SimpleNamespace(
         dataset_id=None,

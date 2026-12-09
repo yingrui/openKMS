@@ -27,8 +27,9 @@ from app.schemas.ontology_functions import (
     OntologyFunctionVersionCreate,
     OntologyFunctionVersionResponse,
 )
-from app.services.ontology.constants import CALL_DEPTH_HEADER, CALL_STACK_HEADER, MAX_FUNCTION_CALL_DEPTH
-from app.services.ontology import execution_service, function_service
+from app.services.ontology_manager.constants import CALL_DEPTH_HEADER, CALL_STACK_HEADER, MAX_FUNCTION_CALL_DEPTH
+from app.services.ontology_manager import execution_service
+from app.services.ontology_manager import function_service
 from app.services.identity.permissions.permission_catalog import PERM_ONTOLOGY_READ, PERM_ONTOLOGY_WRITE
 
 router = APIRouter(

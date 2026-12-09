@@ -15,7 +15,7 @@ from app.models.object_type import ObjectType
 from app.services.runtime.agent.llm import resolve_agent_llm_config
 from app.services.platform.credentials.credential_encryption import decrypt
 from app.services.platform.neo4j_async import neo4j_driver_available
-from app.services.ontology.text_to_cypher import (
+from app.services.object_explorer.text_to_cypher import (
     generate_cypher_from_question,
     summarize_answer,
 )

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.services.ontology import function_service
+from app.services.ontology_manager import function_service
 
 
 class TestReplaceModelInFlow:

@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from app.services.ontology.cypher import arrow_for, field_match
+from app.services.object_graph.cypher import arrow_for, field_match
 
 # --- AST ------------------------------------------------------------------------------------------
 

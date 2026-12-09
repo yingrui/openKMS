@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi import HTTPException
 
-from app.services.ontology.query_filters import parse_prop_filters, row_matches_prop_filters
+from app.services.object_graph.query_filters import parse_prop_filters, row_matches_prop_filters
 
 
 def _request_with_query(items: list[tuple[str, str]]):

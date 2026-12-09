@@ -38,7 +38,7 @@ from app.models.external_service import DomainService
 from app.models.kubernetes_cluster import KubernetesCluster
 from app.models.ontology_function import OntologyActionType
 from app.services.platform.boundaries import boundary
-from app.services.ontology import external_calls
+from app.services.ontology_manager import external_calls
 
 logger = logging.getLogger(__name__)
 

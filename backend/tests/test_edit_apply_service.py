@@ -8,9 +8,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from app.services.ontology import edit_apply_service
-from app.services.ontology.edit_apply_service import apply_edit_batch_to_objects, extract_edits
-from app.services.ontology import execution_service
+from app.services.ontology_manager import edit_apply_service
+from app.services.ontology_manager.edit_apply_service import apply_edit_batch_to_objects, extract_edits
+from app.services.ontology_manager import execution_service
 
 
 def test_extract_edits():
@@ -349,7 +349,7 @@ def _dataset_type_harness(props: dict):
 
 def test_a_modify_on_a_dataset_backed_type_is_an_overlay_edit(monkeypatch):
     """The object's id is the business key, so the merged node is the one the table owns."""
-    from app.services.ontology import edit_apply_service as svc
+    from app.services.ontology_manager import edit_apply_service as svc
 
     ot, db = _dataset_type_harness({"id": "", "target_weight": ""})
 
@@ -373,7 +373,7 @@ def test_a_modify_on_a_dataset_backed_type_is_an_overlay_edit(monkeypatch):
 
 def test_a_create_on_a_dataset_backed_type_needs_the_business_key():
     """Without the key the row the app inserts could not be the object we just wrote."""
-    from app.services.ontology import edit_apply_service as svc
+    from app.services.ontology_manager import edit_apply_service as svc
 
     _, db = _dataset_type_harness({"id": ""})
 
@@ -388,7 +388,7 @@ def test_a_create_on_a_dataset_backed_type_needs_the_business_key():
 
 
 def test_a_create_with_the_key_uses_it_as_the_identity():
-    from app.services.ontology import edit_apply_service as svc
+    from app.services.ontology_manager import edit_apply_service as svc
 
     _, db = _dataset_type_harness({"id": ""})
 
@@ -406,7 +406,7 @@ def test_a_create_with_the_key_uses_it_as_the_identity():
 
 
 def test_a_delete_on_a_dataset_backed_type_is_allowed_when_the_node_exists(monkeypatch):
-    from app.services.ontology import edit_apply_service as svc
+    from app.services.ontology_manager import edit_apply_service as svc
 
     _, db = _dataset_type_harness({"id": ""})
 
@@ -427,7 +427,7 @@ def test_a_delete_on_a_dataset_backed_type_is_allowed_when_the_node_exists(monke
 
 # --- input schema per rule ---------------------------------------------------
 def test_modify_and_delete_require_only_the_target_object():
-    from app.services.ontology.builtin_action_service import input_schema_for_action
+    from app.services.ontology_manager.builtin_action_service import input_schema_for_action
 
     ot = SimpleNamespace(
         id="ot-holding",

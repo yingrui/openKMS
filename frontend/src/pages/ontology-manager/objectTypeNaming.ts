@@ -8,7 +8,7 @@ function identifierParts(name: string): string[] {
 /**
  * PascalCase identifier for object/link types: `Stock.Daily Bar` → `StockDailyBar`.
  *
- * Backend mirrors this in `app/services/ontology/api_names.py`; the value is frozen at creation,
+ * Backend mirrors this in `app/services/ontology_manager/api_names.py`; the value is frozen at creation,
  * so this only has to produce a *candidate* the author can accept or edit.
  */
 export function toPascalCaseApiName(name: string, fallback = 'ObjectType'): string {

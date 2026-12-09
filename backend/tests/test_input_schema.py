@@ -1,4 +1,4 @@
-from app.services.ontology.input_schema import validate_input_against_schema
+from app.services.ontology_manager.input_schema import validate_input_against_schema
 
 
 def test_no_schema_ok() -> None:

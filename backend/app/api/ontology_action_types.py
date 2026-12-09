@@ -29,12 +29,13 @@ from app.schemas.ontology_functions import (
     OntologyActionTypeResponse,
     OntologyActionTypeUpdate,
 )
-from app.services.ontology.constants import ACTION_TYPE_ID_PREFIX, ID_HEX_LENGTH
-from app.services.ontology.action_rule_types import is_builtin_object_rule, normalize_rule_type
-from app.services.ontology import action_webhook, execution_service
-from app.services.ontology.function_external_usage import function_external_services
-from app.services.ontology.searchable import search_fields
-from app.services.ontology.builtin_action_service import (
+from app.services.ontology_manager.constants import ACTION_TYPE_ID_PREFIX, ID_HEX_LENGTH
+from app.services.ontology_manager.action_rule_types import is_builtin_object_rule, normalize_rule_type
+from app.services.ontology_manager import action_webhook
+from app.services.ontology_manager import execution_service
+from app.services.ontology_manager.function_external_usage import function_external_services
+from app.services.object_graph.searchable import search_fields
+from app.services.ontology_manager.builtin_action_service import (
     input_schema_for_action,
     concerns_a_set,
     object_param_map,
@@ -46,10 +47,10 @@ from app.services.ontology.builtin_action_service import (
     submission_criteria,
     submission_permissions,
 )
-from app.services.ontology.input_schema import validate_input_against_schema
-from app.services.ontology.object_query import QueryError, parse_filter
+from app.services.ontology_manager.input_schema import validate_input_against_schema
+from app.services.object_graph.object_query import QueryError, parse_filter
 from app.services.platform.neo4j_async import NEO4J_ERRORS
-from app.services.ontology.object_neo4j_store import (
+from app.services.object_graph.object_neo4j_store import (
     get_first_neo4j_datasource,
     ids_satisfying,
     link_rel_type,
@@ -819,7 +820,7 @@ async def applicable_actions(
             return 0
 
         def run(driver):
-            from app.services.ontology.object_query import count_query, where_clause
+            from app.services.object_graph.object_query import count_query, where_clause
 
             where, params = where_clause(filters, link_info=link_info)
             with driver.session() as session:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.explorer.explorations import (
+from app.services.object_explorer.explorations import (
     ExplorationError,
     effective_layout,
     normalize_layout,
