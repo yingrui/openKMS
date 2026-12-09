@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Loader2 } from 'lucide-react';
 import {
   BrowserRouter,
   Routes,
@@ -82,8 +83,9 @@ import {
 function AppLoadingFallback() {
   const { t } = useTranslation('common');
   return (
-    <div className="app-loading" aria-live="polite">
-      {t('appLoading')}
+    <div className="app-loading" role="status" aria-live="polite">
+      <Loader2 className="spin" size={28} aria-hidden />
+      <span>{t('appLoading')}</span>
     </div>
   );
 }

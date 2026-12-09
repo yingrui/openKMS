@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import { config, type AuthMode } from '../config';
 import { SessionAuthProvider } from './SessionAuthProvider';
 import './AuthContext.scss';
@@ -60,7 +61,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   if (!ready) {
-    return <div className="app-loading" aria-live="polite" />;
+    return (
+      <div className="app-loading" role="status" aria-live="polite">
+        <Loader2 className="spin" size={28} aria-hidden />
+      </div>
+    );
   }
 
   return (
