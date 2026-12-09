@@ -40,13 +40,13 @@ from app.models.external_service import AUTH_KINDS, SERVICE_KINDS, DomainService
 from app.models.kubernetes_cluster import KubernetesCluster
 from app.models.ontology_function import OntologyActionType, OntologyFunction
 from app.services.platform.credentials.credential_encryption import decrypt, encrypt
-from app.services.ontology_manager.function_external_usage import external_service_names, function_sources
-from app.services.runtime.kubernetes.cluster_service_proxy import (
+from app.services.domain_services.function_external_usage import external_service_names, function_sources
+from app.services.kubernetes.cluster_service_proxy import (
     identity_headers,
     join_proxy_path,
     proxy_service_async,
 )
-from app.services.runtime.kubernetes.cluster_config import validate_resource_name
+from app.services.kubernetes.cluster_config import validate_resource_name
 from app.services.identity.permissions.permission_catalog import PERM_ONTOLOGY_READ, PERM_ONTOLOGY_WRITE
 
 router = APIRouter(

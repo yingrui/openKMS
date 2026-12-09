@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth import require_auth
 from app.api.kb_router_deps import get_kb_scoped
-from app.services.content.knowledge_bases.qa_agent_proxy import resolve_agent_url
+from app.services.knowledge_bases.qa_agent_proxy import resolve_agent_url
 from app.database import get_db
 from app.models.knowledge_base import KnowledgeBase
 from pydantic import ValidationError
@@ -44,8 +44,8 @@ async def semantic_search(
     Filtered requests (label/metadata/historical) skip qa-agent because the hybrid
     pipeline does not honor those filters; they go straight to the dense-only service.
     """
-    from app.services.content.knowledge_bases.kb_search import search_knowledge_base
-    from app.services.content.knowledge_bases.qa_agent_proxy import agent_kb_path, retrieve_agent_body
+    from app.services.knowledge_bases.kb_search import search_knowledge_base
+    from app.services.knowledge_bases.qa_agent_proxy import agent_kb_path, retrieve_agent_body
 
     # The knowledge base owns its retrieval settings; the request may override them for one query. `None` on both
     # leaves the deployment's own switch in charge.
@@ -111,13 +111,13 @@ async def ask_question(
     if not resolve_agent_url(kb):
         raise HTTPException(status_code=400, detail="qa-agent URL is not configured: set OPENKMS_QA_AGENT_URL (or the knowledge base's agent_url)")
 
-    from app.services.content.knowledge_bases.qa_agent_proxy import (
+    from app.services.knowledge_bases.qa_agent_proxy import (
         agent_error,
         agent_kb_path,
         ask_agent_body_for_kb,
     )
 
-    from app.services.workspace.evaluations.prompt_store import resolve_system_prompt
+    from app.services.evaluations.prompt_store import resolve_system_prompt
 
     prompt_text, prompt_version = await resolve_system_prompt(db, kb_id)
     url = agent_kb_path(resolve_agent_url(kb) or "", kb_id, "ask")
@@ -169,7 +169,7 @@ async def list_qa_session_files(
     """
     if not resolve_agent_url(kb):
         raise HTTPException(status_code=400, detail="qa-agent URL is not configured: set OPENKMS_QA_AGENT_URL (or the knowledge base's agent_url)")
-    from app.services.content.knowledge_bases.qa_agent_proxy import agent_kb_path
+    from app.services.knowledge_bases.qa_agent_proxy import agent_kb_path
 
     url = agent_kb_path(resolve_agent_url(kb) or "", kb_id, f"sessions/{session_id}/files")
     try:
@@ -193,7 +193,7 @@ async def download_qa_session_file(
     """One artifact as bytes. The agent serves it; this decides whether the caller may have it."""
     if not resolve_agent_url(kb):
         raise HTTPException(status_code=400, detail="qa-agent URL is not configured: set OPENKMS_QA_AGENT_URL (or the knowledge base's agent_url)")
-    from app.services.content.knowledge_bases.qa_agent_proxy import agent_kb_path
+    from app.services.knowledge_bases.qa_agent_proxy import agent_kb_path
 
     url = agent_kb_path(
             resolve_agent_url(kb) or "", kb_id, f"sessions/{session_id}/files/download"
@@ -229,7 +229,7 @@ async def ask_question_stream(
     if not resolve_agent_url(kb):
         raise HTTPException(status_code=400, detail="qa-agent URL is not configured: set OPENKMS_QA_AGENT_URL (or the knowledge base's agent_url)")
 
-    from app.services.content.knowledge_bases.qa_agent_proxy import (
+    from app.services.knowledge_bases.qa_agent_proxy import (
         agent_kb_path,
         ask_agent_body_for_kb,
     )

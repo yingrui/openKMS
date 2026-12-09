@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import asyncio
 
-from app.services.workspace.evaluations import execute as execute_mod
-from app.services.workspace.evaluations import judge as judge_mod
-from app.services.workspace.evaluations.judge import JudgeVerdict
+from app.services.evaluations import execute as execute_mod
+from app.services.evaluations import judge as judge_mod
+from app.services.evaluations.judge import JudgeVerdict
 
 
 class TestCitedQueries:

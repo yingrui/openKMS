@@ -13,7 +13,7 @@ pages/function-editor/function-editor.scss 4
 pages/workforce/chat/AgentChat.scss 3
 components/agents/ProjectSettings.scss 2
 pages/console/operations/ConsoleHealth.scss 2
-pages/evaluation/EvaluationDatasetDetail.scss 2
+pages/evaluations/EvaluationDatasetDetail.scss 2
 pages/wiki-spaces/WikiPageEditor.scss 2
 pages/wiki-spaces/WikiSpaceGraph.scss 2
 styles/finding-view.scss 2

@@ -11,8 +11,8 @@ from sqlalchemy import select
 from app.database import async_session_maker
 from app.models.agent_prompt import STATUS_PUBLISHED, STATUS_RETIRED, AgentPrompt
 from app.models.knowledge_base import KnowledgeBase
-from app.services.workspace.evaluations import prompt_store
-from app.services.workspace.evaluations.prompt_store import (
+from app.services.evaluations import prompt_store
+from app.services.evaluations.prompt_store import (
     DEFAULT_SYSTEM_PROMPT,
     PromptStoreError,
     create_draft,

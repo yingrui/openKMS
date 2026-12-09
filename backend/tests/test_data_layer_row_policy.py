@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.data.catalog.policy.row_policy import (
+from app.services.catalog.policy.row_policy import (
     MAX_POLICY_CONDITIONS,
     RowPolicyError,
     policy_conditions,

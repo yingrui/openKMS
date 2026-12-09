@@ -33,33 +33,53 @@ this.
 
 ## Backend: `app/services/`
 
-Foundation first. An area may import the areas above it in this table and no others:
+Foundation first. An area may import the areas above it and no others. Read the table top-down: every row's
+dependencies are already above it.
 
-| Area | Owns | Foundation it may sit on |
+| Depth | Area | Owns |
 |---|---|---|
-| `platform` | Cross-cutting mechanisms with no domain knowledge: boundaries, storage, credentials and their encryption, audit, feature toggles, internal service auth, project files, chunked upload, CLI subprocess, heartbeat, the OpenAI-compatible client, the Neo4j driver | — (imports no other area) |
-| `identity` | Who may do what: users, ACL, permissions, browser sessions, local JWT | `platform` |
-| `catalog` | The **Catalog** product's data plane: datasets and their rows, the SQL over them, semantic models and metrics, row policy, quality rules, metric rules | `platform`, `identity` |
-| `connectors` | External sources and their sync: connector kinds, connection tests, sync runs, schedules | `platform`, `identity`, `catalog` |
-| `insights` | Running a story's findings against their sources | `catalog` |
-| `object_graph` | The graph itself: Cypher helpers, object queries, the Neo4j object store, search queries and filters | `platform`, `catalog` |
-| `object_explorer` | **Object Explorer**: saved explorations, object visibility, natural-language → Cypher | `identity`, `catalog`, `object_graph` |
-| `knowledge_map` | The knowledge-map overview: designer sessions, rendered HTML, the A2UI surface | `platform`, `runtime` |
-| `ontology_manager` | **Ontology Manager**: object and link types, Functions, Action types, groups, the logic runtime | `platform`, `identity`, `object_graph`, `runtime` |
-| `content` | The authored corpus: documents, articles, wiki, glossary, knowledge bases, channels, media, comments | `platform`, `identity`, `workforce` |
-| `workspace` | Work a person owns and comes back to: evaluations, global search, schedules | `platform`, `identity`, `content`, `connectors`, `ontology_manager`, `runtime` |
-| `runtime` | Where work actually executes: jobs, agents, deep agents, kubernetes, chamber, projects | `platform`, `identity`, `content`, `connectors`, `workspace` |
-| `workforce` | The agent fleet as a product: agent config, its credentials, usage, feedback, issues, skill packaging | — (imports no other area) |
+| 0 | `platform` | Cross-cutting mechanisms with no domain knowledge: boundaries, storage, credentials and their encryption, audit, feature toggles, dataset naming, chunked upload, project filesystem, the OpenAI-compatible client, the Neo4j driver, the heartbeat machinery |
+| 0 | `chamber` | **Chamber** (`pages/chamber`): app registry, published versions, cluster bindings |
+| 0 | `workforce` | **Workforce**: the agent fleet as a product — agent config, its credentials, usage, feedback, issues, skill packaging |
+| 1 | `identity` | Who may do what: users, ACL, permissions, browser sessions, local JWT |
+| 2 | `agent` | The agent runtime shared by every conversational surface: sessions, prompts, tool loop, transcripts |
+| 2 | `articles` | **Articles** (`pages/articles`) |
+| 2 | `catalog` | **Catalog** (`pages/catalog`): datasets and their rows, the SQL over them, semantic models and metrics, row policy, quality rules, metric rules |
+| 2 | `channels` | The channel tree the content apps browse by (shared by documents, articles, media) |
+| 2 | `glossaries` | **Glossaries** (`pages/glossaries`) |
+| 2 | `kubernetes` | Cluster access and resource naming |
+| 2 | `media` | **Media** (`pages/media`) |
+| 2 | `wiki_spaces` | **Wiki Spaces** (`pages/wiki-spaces`): pages, indexing, vault import |
+| 3 | `connectors` | **Connectors**: connector kinds, connection tests, sync runs |
+| 3 | `data_insights` | **Data Insights** (`pages/data-insights`): running a story's findings against their sources |
+| 3 | `documents` | **Documents** (`pages/documents`): upload, pipeline, metadata extraction |
+| 3 | `knowledge_map` | **Knowledge Map** (`pages/knowledge-map`): designer sessions, rendered HTML, the A2UI surface |
+| 3 | `models` | **Models** (`pages/models`): providers and model registry |
+| 3 | `ontology_manager` | **Ontology Manager** (`pages/ontology-manager`): object and link types, Actions, the graph itself (Cypher, object queries, the Neo4j object store, search), the ID/limit constants the ontology apps share |
+| 3 | `projects` | Agent project workspaces: deploy secrets, project-scoped config |
+| 4 | `deep_agents` | The Deep Agents runtime: factory, checkpoints, sandbox, skills, git |
+| 4 | `domain_services` | **Domain Services** (`pages/domain-services`): calling a registered external service, the Action webhook that delivers a change to its owner, and which services a Function's source calls |
+| 4 | `knowledge_bases` | **Knowledge Bases** (`pages/knowledge-bases`): the corpus, its QA agent proxy, retrieval |
+| 4 | `object_explorer` | **Object Explorer** (`pages/object-explorer`): saved explorations, object visibility, natural-language → Cypher |
+| 5 | `comments` | **Comments**: threads on documents, articles, wiki pages and knowledge bases |
+| 5 | `function_editor` | **Function Editor** (`pages/function-editor`): the Function registry, the logic-flow runtime, execution |
+| 5 | `schedules` | **Job runs** (`pages/job-runs`): scheduled triggers and their slots |
+| 6 | `evaluations` | **Evaluations** (`pages/evaluations`): datasets, runs, scoring |
 
-`platform` and `workforce` bottom out on purpose: an area that imports nothing can be used by anyone, which is what
-a foundation and a leaf product respectively need.
+`platform`, `chamber` and `workforce` bottom out on purpose: an area that imports nothing can be used by anyone,
+which is what a foundation and a leaf product respectively need.
 
-**An area is named after the product it serves, not after the layer it happens to live in.** Two renames made that
-true. There is no `data/`: the same code would have had to serve Catalog's datasets, Insights' stories and eight API
-surfaces' connectors at once, and "data" answered "where does this live?" for none of them. And there is no
-`ontology/`: it held three products — the graph primitives (`object_graph`), the Manager's schema and logic
-(`ontology_manager`), and the knowledge-map overview (`knowledge_map`) — plus Explorer's `text_to_cypher`. Both are
-now split by product, which is why the frontend's `pages/<product>/` and these names line up.
+**One level, named after the app.** `appModules.ts` gives every app a `layer` (`data` / `ontology` /
+`application`) so the rail can draw its dividers, but **`services/` has no layer directories** — `catalog/`,
+`ontology_manager/`, `function_editor/` and the rest sit beside each other, exactly as `pages/<app>/` does. The
+layers existed on this side for a while (`data/`, `ontology/`, `content/`, `workspace/`, `runtime/`) and were
+removed: the frontend never had them, so "which app is this?" was answered by a field on one side and a directory on
+the other, and the two disagreed the moment an app changed layer.
+
+**An area is named after the app it serves, not after the layer it happens to live in.** That is why there is no
+`object_graph/`: the graph primitives (Cypher, object queries, the Neo4j store, search) are the Object Manager's
+model, and when they were given their own layer-named directory they became a thing neither product owned. They live
+in `ontology_manager/` and Explorer imports them downward.
 
 **Inside an area the granule is the subpackage, not the module.** A cycle between two subpackages of one area is
 usually a caller and its helper and is not a design error; the same edge between two areas always is. That is the
@@ -70,36 +90,35 @@ question `check_import_cycles.py` asks.
 Stated as facts, because a layout page that only describes the target is how the last one drifted. Each item names
 the **cause**, not a count — so the list shrinks when the cause moves, and does not need re-counting meanwhile.
 
-- **The old `data/` was three products in one directory, and is now three areas.** Its datasets/SQL/semantic-model/
-  policy/quality/rule modules are Catalog's data plane (`catalog/`); the connector kinds and sync runs serve
-  Connectors and eight API surfaces (`connectors/`); running a story's findings is Insights (`insights/`). The
-  Neo4j driver was cross-cutting (it only needs `models.data_source` and the credential decryptor) and moved to
-  `platform/`. `connectors → catalog` is the only edge between the three, which is the right direction: a connector
-  writes into datasets, a dataset knows nothing about connectors.
-- **`catalog` does not import `ontology`.** It used to: it reached for `ontology.dataset_tables` (reading the
+- **The area graph is acyclic.** `check_import_cycles.py` reports zero two-area cycles, and it has no baseline left
+  to hide one: no pair of areas imports both ways. That is not the same as "no loops": the check cannot see a cycle
+  through three or more areas, so a topological sort is the honest test. It currently succeeds, and the depths in the
+  table above are what it produces — not a hand-written ordering.
+- **`catalog` does not import `ontology_manager`.** It used to: it reached for `ontology.dataset_tables` (reading the
   PostgreSQL tables behind a dataset), `ontology.property_types` (native column types → the canonical set) and
   `ontology.neo4j_async` (the driver). All three are data-plane concerns — a table reader, a type adapter, a driver —
-  so they moved into `catalog/`, and the metric rules moved with them (`ontology/rules/` → `catalog/rules/`; they are
-  the Catalog feature, which the frontend and the permissions already said by living under `pages/catalog/rules/` and
-  taking `data:read`). What remains is one direction only: `ontology → catalog`, when an object type reads its dataset.
-- **`ontology`, `runtime` and `workspace` form a three-way loop.** `ontology → runtime` (the Kubernetes service proxy
-  in `external_calls`, the agent helpers in `knowledge_map`), `runtime → workspace` (job visibility asks whether the
-  caller may read the evaluation behind a run), `workspace → ontology` (evaluation runs execute Functions). No pair of
-  these is a two-way cycle, which is why `check_import_cycles.py` reports zero for them.
-- **`content` imports `workforce`.** An agent's configuration is a product object; content should receive the
-  resolved config, not read the fleet's tables.
-- **Inside `catalog/` the subpackages still import each other** (`datasets ⇄ sql ⇄ semantic`, `datasets ⇄ policy`).
-  A cycle between subpackages of one area is a caller and its helper, not a design error — see the granule note above —
-  so this is left as is rather than "fixed" into `core/` and `query/`, which would name layers instead of subjects.
+  so they moved into `catalog/`, and the metric rules moved with them (`ontology/rules/` → `catalog/rules/`;
+  they are the Catalog feature, which the frontend and the permissions already said by living under
+  `pages/catalog/rules/` and taking `data:read`). What remains is one direction only: `ontology_manager → catalog`,
+  when an object type reads its dataset.
+- **`knowledge_bases` imports `workforce`.** An agent's configuration is a product object; Knowledge Bases should
+  receive the resolved config, not read the fleet's tables. This is the one edge left that points upward at a leaf
+  product, and it is why `workforce` is listed at depth 0 with `knowledge_bases` at 4 rather than the other way
+  round. Fixing it means resolving the QA agent's config at the API boundary.
+- **Inside `catalog/` the subpackages still import each other** (`datasets ⇄ sql`, `datasets ⇄ policy`,
+  `policy ⇄ sql`, `semantic ⇄ sql`). A cycle between subpackages of one area is a caller and its helper, not a
+  design error — see the granule note above — so this is left as is rather than "fixed" into `core/` and `query/`,
+  which would name layers instead of subjects.
 
-`check_import_cycles.py` reports the pairs it can see and carries a baseline for what exists. Note its limit: it
-detects **two-area** cycles only, so the `ontology → runtime → workspace → ontology` loop is real but invisible to
-it — the honest statement is "the foundation order above is the target, not a measurement".
+`check-import-cycles` answers the pair question only. `backend/scripts/check_area_names.py` answers the other half:
+it holds the table of **app id → `pages/` directory → `services/` area**, and fails when one side is renamed and the
+other is not. It runs from both gates, so a change confined to `frontend/` still sees `services/` and vice versa.
+
 
 ## Frontend: `pages/`
 
-One product surface per directory, named after the surface: `documents/`, `catalog/` (with `catalog/model/` and
-`catalog/rules/`), `insights/`, `ontology-manager/`, `domain-services/`, `workforce/`, …
+One product surface per directory, named after the app: `documents/`, `catalog/` (with `catalog/model/` and
+`catalog/rules/`), `data-insights/`, `ontology-manager/`, `domain-services/`, `job-runs/`, …
 
 | What | Owns | May import |
 |---|---|---|
@@ -108,11 +127,11 @@ One product surface per directory, named after the surface: `documents/`, `catal
 | `components/` | UI reused across routes, grouped by capability (layout shell, markdown, graphs, pickers) | `styles/`, `data/`, `hooks/`, `contexts/` |
 | `styles/` | The design system, and **any stylesheet used by two or more surfaces** | — |
 
-**A surface never imports another surface.** That single rule is what the directory split bought, and it is enforced in
-only one of the two ways it can be broken: `check-shared-styles.sh` now fails a surface that imports another surface's
-**stylesheet** (it did not before — the pattern required `[A-Za-z]+\.scss`, so a hyphenated sheet was invisible). A
-surface importing another surface's **module** has no gate at all, which is why the deviations below can persist
-unnoticed.
+**A surface never imports another surface.** That single rule is what the directory split bought, and both ways it can
+be broken now have a gate: `check-shared-styles.sh` fails a surface importing another surface's **stylesheet**, and
+`check-surface-imports.py` fails a surface (or the `pages/` root, `pages/shared/`, or `components/`) importing another
+surface's **module**. The module gate carries a baseline of the edges that existed when it was written; that list may
+only shrink.
 
 ### Where it stands today
 
@@ -122,16 +141,18 @@ unnoticed.
   `shared/`), while `ResourceRowEditor` had exactly two consumers, both in `catalog/model/`, so it moved *down* into
   the surface that uses it. The rule is not "shared must be empty" — it is "shared holds what several surfaces need,
   and a surface keeps what only it needs".
-- **One surface pair still imports each other.** `ontology ⇄ ontology-manager` is the only remaining cycle; the rest
-  of the list below is one-way, which a rename or a small move can resolve when someone needs to touch it:
+- **No surface pair imports both ways.** The four remaining cross-surface edges are one-way, and none is a link
+  dressed up as an import — that would not be caught, since a `to="/…"` string is not a dependency:
 
-  | Edge | What it is | Why it is still there |
+  | Edge | What it is | What would remove it |
   |---|---|---|
-  | `ontology ⇄ ontology-manager` | `ontology/` builds pages out of Manager pieces (the create wizard, the naming rule) and Manager embeds Explorer's instance browser (`<ObjectTypeDetail embedded />`) | the instance browser is genuinely shared UI; the wizard and naming rule are Manager's, and Explorer should receive them rather than reach for them |
-  | `catalog → insights` | the data grid and Playground save a result as a story finding | one-way (`insights` no longer imports `catalog`), but the finding cluster (dialog, draft, renderers — used by both) is `components/` material |
-  | `workforce → operations`, `console → chamber`, `ontology-manager → function-editor` | a surface linking to a screen another surface owns | one-way and small; a link is not a dependency worth moving a module for |
+  | `catalog → data-insights` | the "save this result as a story finding" cluster (dialog, draft) — the data grid and the Playground both produce a finding, and the story pages also consume one | move the cluster to `components/`: it is UI two surfaces render, not a value only one needs |
+  | `ontology-manager → function-editor` | the Functions list reuses the Function Editor's list hook | the hook is a request-and-paginate helper; `pages/shared/` if a third surface wants it |
+  | `workforce → operations` | the workforce route table mounts the Operations screens (Issues / Usage) under its own path | genuine nesting: the screens belong to Workforce's route tree, so the directory is what is wrong, not the import |
+  | `console → chamber` | one dialog reading another surface's registration defaults | the defaults are plain values; `registerDefaults` is `pages/shared/` material |
 
 The target is the table above; these are the named deviations from it, not a licence to add more.
+
 
 ## What is out of scope on purpose
 
@@ -159,6 +180,7 @@ reading a plan:
 | `Path('X.modals').with_suffix('.tsx')` | yields **`X.tsx`** — `.modals` looks like an extension. Appending is the only safe form. |
 | `str(Path('./x.tsx').with_suffix(''))` | drops the leading `./`, turning a relative specifier into a bare one. |
 | Two passes | double-applied. Resolve every specifier from the file's **old** location and re-relativise — one pass, no category to forget. |
+| An **app id** is not just a path | It is a React key, a sort tie-break *and* the name of an i18n key (`labelKey` / `taglineKey`), reached as `t(mod.labelKey)` — a variable, so the literal-key scan never saw it. Deleting `appTaglineCatalog` from the locale left **every gate green** (verified by doing it); `check-i18n-keys.py` now reads `appModules.ts` for this, and `check_area_names.py` fails when an id and its directories disagree. |
 
 **Path-keyed allowlists are the recurring tax.** The `noqa` allowlist in `check.sh`, the page-line allowlist in
 `check-shared-styles.sh`, `ds-controls-baseline.txt`, `undefined-classes-baseline.txt`, `font-size-rem-baseline.txt`
@@ -168,9 +190,10 @@ when one of these lists changes, the **count in it** is the thing to look at.
 ## Verification
 
 - `cd backend && ./check.sh` — ruff, no suppressions, `check_api_doc.py`, `check_import_cycles.py`,
-  `check_doc_paths.py`, `check_module_paths.py`, `check_migration_drift.py`, pytest.
-- `cd frontend && npm run check` — typecheck, app-layout, app-modules, styles (cross-surface stylesheet imports,
-  i18n keys, undefined classes, panel tables, request bodies, page chrome, button sizes), lint, vitest, build.
+  `check_doc_paths.py`, `check_module_paths.py`, `check_area_names.py`, `check_migration_drift.py`, pytest.
+- `cd frontend && npm run check` — typecheck, app-layout, app-modules (which also runs `check_area_names.py`),
+  styles (cross-surface stylesheet imports, app label keys, i18n keys, undefined classes, panel tables, request
+  bodies, page chrome, button sizes), lint, vitest, build.
 - `mkdocs build --strict` where a doc names a moved path.
 - `scripts/check_doc_paths.py` catches a `backend/…` or `frontend/…` path that no longer exists — it does **not**
   catch a count or a claim that stopped being true, which is why this page states neither.

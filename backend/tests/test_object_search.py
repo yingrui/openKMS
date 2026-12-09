@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.services.object_graph.object_search import (
+from app.services.ontology_manager.object_search import (
     order_results,
     sample_query,
     shape_type_result,
@@ -64,7 +64,7 @@ def test_the_smallest_group_comes_first():
 
 def test_only_the_declared_fields_are_searched():
     """`area = 深圳` on 5,597 stocks is not an answer to "深圳": a type declares what is worth searching."""
-    from app.services.object_graph.searchable import searchable_properties
+    from app.services.ontology_manager.searchable import searchable_properties
 
     class Type:
         search_properties = ["city"]
@@ -75,7 +75,7 @@ def test_only_the_declared_fields_are_searched():
 
 
 def test_the_clause_names_the_fields_instead_of_the_whole_node():
-    from app.services.object_graph.search_query import search_clause
+    from app.services.ontology_manager.search_query import search_clause
 
     clause, _params = search_clause("深圳", own_props=["name", "city"])
 
@@ -85,7 +85,7 @@ def test_the_clause_names_the_fields_instead_of_the_whole_node():
 
 def test_a_type_with_nothing_searchable_matches_nothing():
     """Better an empty answer than scanning every field by accident."""
-    from app.services.object_graph.search_query import search_clause
+    from app.services.ontology_manager.search_query import search_clause
 
     clause, _params = search_clause("深圳", own_props=[])
 
@@ -93,7 +93,7 @@ def test_a_type_with_nothing_searchable_matches_nothing():
 
 
 def test_a_single_hop_searches_the_neighbours_own_fields():
-    from app.services.object_graph.search_query import search_clause
+    from app.services.ontology_manager.search_query import search_clause
 
     clause, _params = search_clause(
         "深圳",
@@ -107,7 +107,7 @@ def test_a_single_hop_searches_the_neighbours_own_fields():
 
 def test_the_best_match_is_the_one_named_after_what_was_typed():
     """`党` must put 「党的二十届…」 first, not whichever row the graph returned first."""
-    from app.services.object_graph.object_search import rank_value
+    from app.services.ontology_manager.object_search import rank_value
 
     rows = [
         {"name": "民主党赢下得州州长"},
@@ -121,7 +121,7 @@ def test_the_best_match_is_the_one_named_after_what_was_typed():
 
 
 def test_a_sample_says_which_field_matched_and_whether_the_count_is_capped():
-    from app.services.object_graph.object_search import COUNT_CEILING, shape_type_result
+    from app.services.ontology_manager.object_search import COUNT_CEILING, shape_type_result
 
     item = shape_type_result(
         object_type_id="ot-1",
@@ -143,7 +143,7 @@ def test_a_sample_says_which_field_matched_and_whether_the_count_is_capped():
 
 def test_every_or_ed_word_is_tried_when_naming_the_field():
     """`党 选举`: a row that only holds 党 must still say `name`."""
-    from app.services.object_graph.object_search import matched_field
+    from app.services.ontology_manager.object_search import matched_field
 
     assert matched_field({"name": "党的二十届五中全会"}, ["name"], "党 选举") == "name"
 
@@ -155,7 +155,7 @@ def test_a_cut_value_list_says_it_was_cut_and_nothing_more():
     state is O(distinct) in either case. "20 distinct values" beside "82 objects" came from presenting the fetched count
     as the total; the honest answer is a bounded page plus "there is more".
     """
-    from app.services.object_graph.object_neo4j_store import _chart_result
+    from app.services.ontology_manager.object_neo4j_store import _chart_result
 
     result = _chart_result(
         "name", [{"value": "a", "count": 1}], truncated=True, chronological=False

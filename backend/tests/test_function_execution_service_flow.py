@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from fastapi import HTTPException
 
-from app.services.ontology_manager import execution_service
+from app.services.function_editor import execution_service
 
 
 def _scalar_result(value):

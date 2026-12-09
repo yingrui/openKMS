@@ -40,14 +40,14 @@ from app.schemas.evaluation import (
 )
 from app.services.identity.acl.data_resource_policy import knowledge_base_visible, wiki_space_visible
 from app.services.identity.acl.data_scope import bootstrap_owner_acl
-from app.services.workspace.evaluations.evaluation_scope import (
+from app.services.evaluations.evaluation_scope import (
     load_evaluation_scoped,
     require_evaluation_manage,
     require_evaluation_write,
 )
 from app.services.identity.acl.resource_acl_constants import PERM_READ, RT_EVALUATION
 from app.services.identity.permissions.permission_resolution import jwt_realm_role_names
-from app.services.workspace.evaluations.execute import (
+from app.services.evaluations.execute import (
     ALLOWED_EVALUATION_TYPES,
     EVALUATION_TYPE_DATA_QUERY,
     EVALUATION_TYPE_QA_ANSWER,
@@ -56,7 +56,7 @@ from app.services.workspace.evaluations.execute import (
     EVALUATION_TYPES_WITH_SEARCH_SNIPPETS,
     resolve_judge_override,
 )
-from app.services.workspace.evaluations.evaluation_read import (
+from app.services.evaluations.evaluation_read import (
     evaluation_to_response,
     item_count,
     list_evaluations_page,
@@ -709,7 +709,7 @@ async def run_evaluation(
     requested_by = getattr(request.state, "openkms_jwt_payload", {}).get("sub")
 
     from app.jobs.tasks import run_evaluation
-    from app.services.workspace.evaluations.run_job import create_run
+    from app.services.evaluations.run_job import create_run
 
     item_ids = _resolve_item_scope(body)
 
@@ -727,7 +727,7 @@ async def run_evaluation(
 
     # The run itself happens in the worker; the request only queues it. Minutes of work leave no request open, and the
     # page follows the job (existing /api/jobs) and the run row rather than holding a connection.
-    from app.services.workspace.evaluations.run_job import run_item_count
+    from app.services.evaluations.run_job import run_item_count
 
     job_id = await defer_task(
         run_evaluation,
@@ -802,7 +802,7 @@ async def _config_snapshot(
 ) -> dict[str, Any]:
     if eval_type == "function_output" and ev.function_id:
         from app.models.ontology_function import OntologyFunction
-        from app.services.workspace.evaluations.function_execute import version_snapshot
+        from app.services.evaluations.function_execute import version_snapshot
 
         fn = await db.get(OntologyFunction, ev.function_id)
         snapshot = version_snapshot(fn, None) if fn is not None else {"target": "function"}

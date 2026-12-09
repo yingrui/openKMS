@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.models.object_instance import ObjectInstance
-from app.services.object_graph.object_neo4j_store import (
+from app.services.ontology_manager.object_neo4j_store import (
     SYSTEM_RID_PROPERTY,
     decode_object_id,
     encode_object_id,

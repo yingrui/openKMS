@@ -25,13 +25,13 @@ from app.schemas.glossary import (
     GlossaryUpdate,
 )
 from app.services.identity.acl.data_scope import bootstrap_owner_acl
-from app.services.content.glossary.glossary_scope import (
+from app.services.glossaries.glossary_scope import (
     load_glossary_scoped,
     require_glossary_manage,
     require_glossary_write,
 )
 from app.services.identity.acl.resource_acl_constants import PERM_READ, RT_GLOSSARY
-from app.services.content.glossary.glossary_read import (
+from app.services.glossaries.glossary_read import (
     glossary_term_count,
     glossary_to_response,
     list_glossaries_page,
@@ -222,7 +222,7 @@ async def suggest_glossary_term(
         "model_name": model.model_name or model.name,
     }
 
-    from app.services.content.glossary.glossary_term_suggestion import suggest_glossary_term as do_suggest
+    from app.services.glossaries.glossary_term_suggestion import suggest_glossary_term as do_suggest
 
     result = await do_suggest(
         primary_en=body.primary_en,

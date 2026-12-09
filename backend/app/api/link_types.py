@@ -12,14 +12,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth import require_any_permission, require_auth
 from app.services.identity.permissions.permission_catalog import PERM_CONSOLE_LINK_TYPES, PERM_ONTOLOGY_WRITE
-from app.services.data.catalog.datasets.dataset_tables import (
+from app.services.catalog.datasets.dataset_tables import (
     dataset_display_name,
     fetch_dataset_rows,
     get_dataset_row_count,
     get_dataset_row_count_where_not_null,
 )
 from app.services.ontology_manager.api_names import ApiNameError, resolve_api_name
-from app.services.object_graph.object_neo4j_store import (
+from app.services.ontology_manager.object_neo4j_store import (
     _endpoint_map,
     decode_object_id,
     encode_object_id,

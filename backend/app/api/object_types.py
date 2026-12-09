@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth import require_any_permission, require_auth
 from app.services.identity.permissions.permission_catalog import PERM_CONSOLE_OBJECT_TYPES, PERM_ONTOLOGY_WRITE
-from app.services.data.catalog.datasets.dataset_tables import (
+from app.services.catalog.datasets.dataset_tables import (
     dataset_display_name,
     fetch_dataset_rows,
     get_dataset_row_count,
@@ -35,23 +35,23 @@ from app.models.link_type import LinkType
 from app.models.object_type import ObjectType
 from app.services.ontology_manager.api_names import ApiNameError, resolve_api_name
 from app.models.dataset_column import DatasetColumn
-from app.services.data.catalog.semantic.time_role import resolve_time_role
-from app.services.object_graph.object_query import (
+from app.services.catalog.semantic.time_role import resolve_time_role
+from app.services.ontology_manager.object_query import (
     METRICS,
     QueryError as ObjectQueryError,
     parse_filters as parse_object_filters,
     parse_sort as parse_object_sort,
 )
 from app.services.object_explorer.object_visibility import object_scope_filters
-from app.services.object_graph.object_neo4j_store import (
+from app.services.ontology_manager.object_neo4j_store import (
     aggregate_object_set,
     query_object_set,
 )
-from app.services.object_graph.query_filters import parse_prop_filters
-from app.services.object_graph import object_search
-from app.services.object_graph.search_query import SearchSyntaxError
-from app.services.object_graph.searchable import search_fields, searchable_properties
-from app.services.object_graph.object_neo4j_store import (
+from app.services.ontology_manager.query_filters import parse_prop_filters
+from app.services.ontology_manager import object_search
+from app.services.ontology_manager.search_query import SearchSyntaxError
+from app.services.ontology_manager.searchable import search_fields, searchable_properties
+from app.services.ontology_manager.object_neo4j_store import (
     decode_object_id,
     fetch_object_from_neo4j,
     neighbours_of_object,

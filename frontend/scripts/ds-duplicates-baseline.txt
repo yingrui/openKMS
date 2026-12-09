@@ -1,7 +1,7 @@
 # Page rules that re-declare a design-system skin, frozen so they can only shrink.
 # Each entry is the number of copied blocks in that sheet.
 # Regenerate: python3 scripts/check-ds-duplicates.py --update-baseline
-pages/evaluation/EvaluationDatasetList.scss 4
+pages/evaluations/EvaluationDatasetList.scss 4
 pages/knowledge-map/KnowledgeMap.scss 4
 pages/connectors/connectors.scss 3
 pages/console/permissions/ConsolePermissionManagement.scss 3
@@ -11,7 +11,7 @@ pages/Home.scss 2
 pages/agents/ProjectList.scss 2
 pages/catalog/dataset-detail.scss 2
 pages/console/data/ConsoleStorage.scss 2
-pages/evaluation/EvaluationDatasetDetail.scss 2
+pages/evaluations/EvaluationDatasetDetail.scss 2
 pages/knowledge-bases/detail/dialogs.scss 2
 pages/pipelines/Pipelines.scss 2
 styles/channel-page.scss 2
@@ -31,8 +31,8 @@ pages/console/permissions/ConsoleAccessGroups.scss 1
 pages/documents/DocumentChannel.scss 1
 pages/function-editor/function-editor.scss 1
 pages/glossaries/GlossaryDetail.scss 1
-pages/jobs/JobDetail.scss 1
-pages/jobs/Jobs.scss 1
+pages/job-runs/JobDetail.scss 1
+pages/job-runs/Jobs.scss 1
 pages/object-explorer/ObjectExplorer.scss 1
 pages/ontology/ObjectTypeDetail.scss 1
 pages/wiki-spaces/WikiPageEditor.scss 1

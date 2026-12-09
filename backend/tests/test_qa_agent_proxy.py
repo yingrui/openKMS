@@ -3,7 +3,7 @@
 import asyncio
 from types import SimpleNamespace
 
-from app.services.content.knowledge_bases.qa_agent_proxy import (
+from app.services.knowledge_bases.qa_agent_proxy import (
     agent_kb_path,
     ask_agent_body,
 )
@@ -93,7 +93,7 @@ def test_a_knowledge_base_forwarding_an_agent_also_forwards_its_search_connector
     field, so the same agent could search from one screen and not from the other.
     """
     import app.services.workforce.read as wf_read
-    from app.services.content.knowledge_bases import qa_agent_proxy as proxy
+    from app.services.knowledge_bases import qa_agent_proxy as proxy
 
     agent = SimpleNamespace(
         id="a1", agent_config=None, agent_tools={"web_search": "all"}, web_search_connector_id="conn-1"
@@ -118,7 +118,7 @@ def test_a_knowledge_base_forwarding_an_agent_also_forwards_its_search_connector
 def test_an_agent_with_no_connector_does_not_invent_one(monkeypatch):
     """Enabling the capability before binding a connector is a configuration to finish, not a reason to guess."""
     import app.services.workforce.read as wf_read
-    from app.services.content.knowledge_bases import qa_agent_proxy as proxy
+    from app.services.knowledge_bases import qa_agent_proxy as proxy
 
     agent = SimpleNamespace(
         id="a1", agent_config=None, agent_tools={"web_search": "all"}, web_search_connector_id=None

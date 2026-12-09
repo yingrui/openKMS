@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from app.services.workspace.evaluations import judge as judge_mod
+from app.services.evaluations import judge as judge_mod
 
 
 def _reply(content: str) -> SimpleNamespace:

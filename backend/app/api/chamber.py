@@ -10,10 +10,10 @@ from app.api.ontology.deps import jwt_user_from_request, validate_api_name
 from app.database import get_db
 from app.models.kubernetes_cluster import KubernetesCluster
 from app.schemas.chamber import ChamberCreate, ChamberResponse, ChamberUpdate
-from app.services.runtime.chamber import service as chamber_svc
+from app.services.chamber import service as chamber_svc
 from app.services.platform.credentials.credential_encryption import decrypt
 from app.services.platform.credentials.credential_encryption import DECRYPT_ERRORS
-from app.services.runtime.kubernetes.cluster_service_proxy import (
+from app.services.kubernetes.cluster_service_proxy import (
     identity_headers,
     join_proxy_path,
     proxy_service_async,

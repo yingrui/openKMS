@@ -26,8 +26,8 @@ sys.path.insert(0, str(BACKEND))
 
 from app.database import async_session_maker  # noqa: E402
 from app.models.knowledge_base import KnowledgeBase  # noqa: E402
-from app.services.workspace.evaluations.execute import resolve_judge_config  # noqa: E402
-from app.services.workspace.evaluations.judge import judge_query  # noqa: E402
+from app.services.evaluations.execute import resolve_judge_config  # noqa: E402
+from app.services.evaluations.judge import judge_query  # noqa: E402
 
 KB_ID = os.environ.get("OPENKMS_QUANT_KB_ID", "0948e298-eed0-4168-86ee-e401ef65663c")
 

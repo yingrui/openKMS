@@ -10,7 +10,7 @@ import pytest
 
 from app.services.ontology_manager import edit_apply_service
 from app.services.ontology_manager.edit_apply_service import apply_edit_batch_to_objects, extract_edits
-from app.services.ontology_manager import execution_service
+from app.services.function_editor import execution_service
 
 
 def test_extract_edits():

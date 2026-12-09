@@ -21,7 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth import require_auth
 from app.database import get_db
-from app.services.content.knowledge_bases.kb_scope import load_knowledge_base_scoped
+from app.services.knowledge_bases.kb_scope import load_knowledge_base_scoped
 from app.services.identity.acl.resource_acl_constants import PERM_READ
 from app.services.platform.audit import record_audit_event
 

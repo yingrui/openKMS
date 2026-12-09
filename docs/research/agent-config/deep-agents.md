@@ -1,7 +1,7 @@
 # Deep Agents — 运行面摘录（vendored）
 
 > 来源：**已安装**在 `backend/.venv` 的 `deepagents` **0.7.21**，用 `inspect.signature` / `getsource` 读出；
-> 以及本项目 `backend/app/services/runtime/deep_agents/` 的实际调用点。2026-11-19 取。
+> 以及本项目 `backend/app/services/deep_agents/` 的实际调用点。2026-11-19 取。
 > 这一份与其它三份的证据性质不同：**不是"别人怎么做"，是我们正在跑的代码。**
 
 ## 1. `create_deep_agent` 的全部参数（0.7.21）

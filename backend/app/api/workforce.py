@@ -76,7 +76,7 @@ from app.schemas.workforce import (
     WorkforceIssueResponse,
     WorkforceIssueUpdate,
 )
-from app.services.content.knowledge_bases.qa_agent_proxy import (
+from app.services.knowledge_bases.qa_agent_proxy import (
     agent_error,
     base_instruction_for,
     agent_kb_path,

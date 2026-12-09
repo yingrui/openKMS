@@ -1,1 +1,4 @@
-app/services/runtime <-> app/services/workspace
+# Import cycles between service areas. Empty: the areas are laid out so that no pair imports both ways.
+#
+# What this check can see is **two-area** cycles only. A loop through three or more areas is real and
+# still invisible here — `packages-layout.md` lists the ones that exist.

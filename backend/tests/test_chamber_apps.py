@@ -12,7 +12,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.schemas.chamber import ChamberBindings, ChamberCreate, ChamberUpdate
-from app.services.runtime.chamber import service as chamber
+from app.services.chamber import service as chamber
 
 CLUSTER_ID = "c1"
 BINDINGS = {

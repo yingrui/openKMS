@@ -85,7 +85,7 @@ The final code set is `sync_index_codes` ∪ catalog matches (deduped, explicit 
 
 Secret: **`ZHIPU_API_KEY`**. Inputs include `api_base_url`, `search_engine`, `count`, `content_size`, `search_recency_filter`, optional `search_domain_filter`. Settings may override `web_search_url`.
 
-**Agents:** project settings **`web_search`** + **`search_connector_id`** register the Deep Agents **`web_search`** tool (`backend/app/services/runtime/deep_agents/tools/web_search.py`). See [Agents](openkms-agents.md).
+**Agents:** project settings **`web_search`** + **`search_connector_id`** register the Deep Agents **`web_search`** tool (`backend/app/services/deep_agents/tools/web_search.py`). See [Agents](openkms-agents.md).
 
 ## Data model
 
@@ -107,7 +107,7 @@ Full columns: Data models — Connector.
 | Tushare sync / probe | `backend/app/services/connectors/tushare/` |
 | Zhipu search | `backend/app/services/connectors/zhipu.py` |
 | Scheduler | `backend/scheduler.py`, `backend/app/jobs/schedule_dispatch.py` |
-| SPA | `frontend/src/pages/connectors/`, `frontend/src/pages/jobs/SchedulesPage.tsx` |
+| SPA | `frontend/src/pages/connectors/`, `frontend/src/pages/job-runs/SchedulesPage.tsx` |
 
 ## Backlog
 

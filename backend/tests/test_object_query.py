@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.object_graph.object_query import (
+from app.services.ontology_manager.object_query import (
     OPS,
     QueryError,
     PropertyFilter,
@@ -96,7 +96,7 @@ def test_sort_is_ordered_and_ends_with_the_declared_key():
 
 
 def _sort(prop: str, descending: bool):
-    from app.services.object_graph.object_query import SortKey
+    from app.services.ontology_manager.object_query import SortKey
 
     return SortKey(prop=prop, descending=descending)
 

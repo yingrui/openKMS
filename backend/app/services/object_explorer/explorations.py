@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.exploration import VISIBILITIES, ExplorationLayout
-from app.services.object_graph.object_query import METRICS, OPS, QueryError, parse_filter
+from app.services.ontology_manager.object_query import METRICS, OPS, QueryError, parse_filter
 
 #: What a layout can carry. `perspective` decides which view an exploration opens on; `compare` is the baseline the
 #: charts are measured against (`all`, or a saved exploration's id) — a comparison view saved without it is a

@@ -10,7 +10,7 @@ from fastapi import HTTPException
 
 from app.api.evaluations import _validate_item_for_kind, _validate_kind_inputs
 from app.schemas.evaluation import KIND_RUN_TYPES
-from app.services.workspace.evaluations.execute import ALLOWED_EVALUATION_TYPES
+from app.services.evaluations.execute import ALLOWED_EVALUATION_TYPES
 
 
 class TestKindInputs:

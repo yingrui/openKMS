@@ -13,7 +13,7 @@ from app.services.object_explorer.object_visibility import (
     _filters_from_policy,
     object_scope_filters,
 )
-from app.services.object_graph.object_query import PropertyFilter
+from app.services.ontology_manager.object_query import PropertyFilter
 
 
 class _Session:

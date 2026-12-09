@@ -74,7 +74,7 @@ document-detail-print-title	pages/articles,pages/documents
 document-detail-save-btn	pages/articles,pages/documents
 document-detail-split	pages/articles,pages/documents
 entity-view__back	pages/catalog,pages/shared
-entity-view__form	pages/catalog,pages/domain-services,pages/evaluation,pages/knowledge-bases,pages/ontology-manager,pages/workforce
+entity-view__form	pages/catalog,pages/domain-services,pages/evaluations,pages/knowledge-bases,pages/ontology-manager,pages/workforce
 entity-view__panel-footer	pages/catalog,pages/shared
 entity-view__readonly	pages/catalog,pages/data-insights
 files-rail-chip	components/agents,pages/agents,pages/knowledge-bases
@@ -103,9 +103,9 @@ project-settings-skills-empty	components/agents,pages/agents
 project-settings-skills-table	components/agents,pages/agents
 project-settings-skills-table-actions	components/agents,pages/agents
 project-settings-spinner	components/agents,pages/agents
-settings-page	pages/agents,pages/articles,pages/catalog,pages/chamber,pages/documents,pages/evaluation,pages/glossaries,pages/media
+settings-page	pages/agents,pages/articles,pages/catalog,pages/chamber,pages/documents,pages/evaluations,pages/glossaries,pages/media
 settings-page-actions	pages/agents,pages/articles,pages/catalog,pages/chamber,pages/documents,pages/glossaries,pages/media
-settings-page-back	pages/agents,pages/articles,pages/chamber,pages/documents,pages/evaluation,pages/glossaries,pages/media
+settings-page-back	pages/agents,pages/articles,pages/chamber,pages/documents,pages/evaluations,pages/glossaries,pages/media
 settings-page-field	pages/agents,pages/articles,pages/catalog,pages/chamber,pages/documents,pages/glossaries,pages/knowledge-bases,pages/media
 settings-page-form	components,pages/agents,pages/articles,pages/catalog,pages/chamber,pages/documents,pages/glossaries,pages/media
 settings-page-hint	pages/agents,pages/articles,pages/catalog,pages/chamber,pages/documents,pages/glossaries,pages/knowledge-bases,pages/media

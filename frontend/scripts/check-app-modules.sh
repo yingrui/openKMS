@@ -42,4 +42,9 @@ if ! grep -q 'sortSuiteApps' src/hooks/useAppModules.ts; then
   fail "useAppModules must sort via sortSuiteApps"
 fi
 
+# The same table the backend gate runs: app id ↔ pages/<dir> ↔ app/services/<area>. Run from both trees
+# because a rename confined to one of them would otherwise never reach the other gate. Needs only the
+# standard library, so any python3 works (the backend gate uses the project venv).
+python3 ../backend/scripts/check_area_names.py || fail "app id, pages/ and services/ names disagree"
+
 echo "check-app-modules: OK"

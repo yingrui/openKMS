@@ -103,7 +103,7 @@ def test_deleting_a_function_returns_a_label_for_the_audit_log():
     import asyncio
 
     from app.models.ontology_function import OntologyFunction
-    from app.services.ontology_manager import function_service
+    from app.services.function_editor import function_service
 
     fn = OntologyFunction(
         id="fn-1", api_name="helloGreeting", display_name="Hello Greeting", status="archived"
@@ -137,7 +137,7 @@ def test_deleting_a_function_returns_a_label_for_the_audit_log():
 
 
 def test_the_log_label_prefers_display_then_key_then_name():
-    from app.services.ontology_manager.execution_service import object_label_for_log
+    from app.services.function_editor.execution_service import object_label_for_log
 
     props = {"id": "h-1", "ts_code": "600519.SH", "name": "贵州茅台"}
     assert object_label_for_log(props, display_property="name", key_property="id") == "贵州茅台"

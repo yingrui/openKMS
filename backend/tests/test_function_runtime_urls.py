@@ -1,6 +1,6 @@
 """URL helpers for ontology-function-service execute."""
 
-from app.services.ontology_manager.function_runtime import (
+from app.services.function_editor.function_runtime import (
     _prefer_ipv4_loopback,
     function_client_base_url,
     ontology_function_service_base_url,

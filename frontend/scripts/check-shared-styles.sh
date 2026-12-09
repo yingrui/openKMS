@@ -103,7 +103,7 @@ done < <(rg -c '<TableRowActions' src --glob '*.tsx' || true)
 TABLE_WRAP_ALLOW='src/styles/design-system/_table-wrap.scss
 src/styles/_channel-table-as-cards.scss
 src/components/ResourceSharePanel.scss
-src/pages/evaluation/EvaluationDatasetDetail.scss'
+src/pages/evaluations/EvaluationDatasetDetail.scss'
 
 while IFS= read -r hit; do
   [ -z "$hit" ] && continue

@@ -2,7 +2,7 @@
 import pytest
 
 from app.models.metric_definition import MetricDefinition
-from app.services.data.catalog.semantic.metric_refs import MetricRefError, expand, metric_references
+from app.services.catalog.semantic.metric_refs import MetricRefError, expand, metric_references
 
 
 def _metric(name: str, sql: str, *, base: str = "ds1", joins: list[str] | None = None) -> MetricDefinition:

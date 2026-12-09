@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.data.catalog.datasets.dataset_tables import keyset_cursor_error
+from app.services.catalog.datasets.dataset_tables import keyset_cursor_error
 
 
 def _raise_for(sort: str | None, after: str | None) -> None:
@@ -33,7 +33,7 @@ def test_the_rows_page_validates_the_cursor_before_reading_the_dataset():
     """The endpoint turns this ValueError into a 400 (see app/api/datasets.py)."""
     import asyncio
 
-    from app.services.data.catalog.datasets.dataset_tables import fetch_dataset_rows_page
+    from app.services.catalog.datasets.dataset_tables import fetch_dataset_rows_page
 
     async def _call() -> None:
         await fetch_dataset_rows_page(None, "d1", after="2026-01-31")  # type: ignore[arg-type]

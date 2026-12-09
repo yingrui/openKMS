@@ -17,11 +17,11 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import delete, func, select
 
-from app.services.content.knowledge_bases.qa_agent_proxy import resolve_agent_url
+from app.services.knowledge_bases.qa_agent_proxy import resolve_agent_url
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.services.platform.boundaries import boundary
-from app.services.runtime.agent.shared import (
+from app.services.agent.shared import (
     _bump_conversation_timestamp,
     _maybe_set_conversation_title_from_first_user_message,
     _msg_to_out,
@@ -41,11 +41,11 @@ from app.schemas.agent import (
 )
 from app.schemas.knowledge_base import SearchResult
 from app.services.workforce.feedback import votes_for_messages
-from app.services.runtime.agent.assistant_stream_parts import (
+from app.services.agent.assistant_stream_parts import (
     WIKI_ASSISTANT_STREAM_PARTS_KEY,
     AssistantStreamPartsBuilder,
 )
-from app.services.runtime.agent.shared import (
+from app.services.agent.shared import (
     WIKI_TOOL_TRANSCRIPTS_KEY,
     new_id,
 )
@@ -140,7 +140,7 @@ async def _run_kb_ask_non_stream(
     token: str,
     session_id: str | None,
 ) -> tuple[str, list[SearchResult]]:
-    from app.services.content.knowledge_bases.qa_agent_proxy import (
+    from app.services.knowledge_bases.qa_agent_proxy import (
         agent_kb_path,
         ask_agent_body_for_kb,
     )
@@ -228,7 +228,7 @@ async def _ndjson_kb_qa_stream_persist(
         )
         return
 
-    from app.services.content.knowledge_bases.qa_agent_proxy import (
+    from app.services.knowledge_bases.qa_agent_proxy import (
         agent_kb_path,
         ask_agent_body_for_kb,
     )

@@ -21,7 +21,7 @@ from app.models.metric_rule import MetricRule
 from app.models.metric_run import MetricRun
 from app.models.semantic_model import SemanticModel
 from app.models.semantic_model_field import SemanticModelField
-from app.services.data.catalog.semantic.semantic_models import member_ids
+from app.services.catalog.semantic.semantic_models import member_ids
 from app.schemas.metric import (
     RuleRefOut,
     MetricComputeResponse,
@@ -31,10 +31,10 @@ from app.schemas.metric import (
     MetricRunResponse,
     MetricUpdate,
 )
-from app.services.data.catalog.sql.expressions import normalize_expression
-from app.services.data.catalog.semantic.metric_graph import assertions_by_metric, build_graph
-from app.services.data.catalog.semantic.metric_refs import MetricRefError, expand, metric_references
-from app.services.data.catalog.semantic.metrics import (
+from app.services.catalog.sql.expressions import normalize_expression
+from app.services.catalog.semantic.metric_graph import assertions_by_metric, build_graph
+from app.services.catalog.semantic.metric_refs import MetricRefError, expand, metric_references
+from app.services.catalog.semantic.metrics import (
     MetricError,
     metric_expression_sql,
     resolve_joins,
@@ -43,12 +43,12 @@ from app.services.data.catalog.semantic.metrics import (
     validate_metric_filters,
 )
 from app.api.catalog_scoped import require_metric_access, readable_model_ids
-from app.services.data.catalog.rules.refs import metrics_with_rules, rules_for_metric
-from app.services.data.catalog.rules.relations import list_relation_rules
+from app.services.catalog.rules.refs import metrics_with_rules, rules_for_metric
+from app.services.catalog.rules.relations import list_relation_rules
 from app.api.query_errors import query_failure_detail
-from app.services.data.catalog.sql.query_errors import DEFINITION, QueryFailure
-from app.services.data.catalog.sql.query import QueryError, run_query
-from app.services.data.catalog.semantic.semantic_model_fields import (
+from app.services.catalog.sql.query_errors import DEFINITION, QueryFailure
+from app.services.catalog.sql.query import QueryError, run_query
+from app.services.catalog.semantic.semantic_model_fields import (
     FieldError,
     resolve_is_time,
     validate_datatype,

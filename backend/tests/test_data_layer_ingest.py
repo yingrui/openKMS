@@ -2,7 +2,7 @@
 import pandas as pd
 import pytest
 
-from app.services.data.catalog.datasets.ingest import (
+from app.services.catalog.datasets.ingest import (
     IngestError,
     pg_type_for,
     preview_columns,

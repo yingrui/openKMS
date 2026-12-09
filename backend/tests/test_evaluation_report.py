@@ -10,7 +10,7 @@ import json
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from app.services.workspace.evaluations import report as report_mod
+from app.services.evaluations import report as report_mod
 
 CONFIG = {"base_url": "http://judge/v1", "api_key": "k", "model_name": "judge-model"}
 
@@ -135,8 +135,8 @@ class TestAbort:
         """Marking a job failed must stop the run at the next item, not after the last one."""
         import pytest
 
-        from app.services.workspace.evaluations import execute as execute_mod
-        from app.services.workspace.evaluations.execute import RunAborted, _run_items
+        from app.services.evaluations import execute as execute_mod
+        from app.services.evaluations.execute import RunAborted, _run_items
 
         items = [SimpleNamespace(id="a"), SimpleNamespace(id="b")]
         seen: list[str] = []

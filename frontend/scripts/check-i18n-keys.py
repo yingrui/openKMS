@@ -234,6 +234,36 @@ def key_paths(node, prefix: str = "") -> list[str]:
     return out
 
 
+#: `appModules.ts` holds the rail's labels as **data**, then renders them with `t(mod.labelKey)`. The
+#: literal-key scan above cannot see that: the argument is a variable, so renaming an app id (and the
+#: key with it) leaves the rail printing `appTaglineCatalog` with every gate green. That is the whole
+#: reason this check exists — it was added in the same change that renamed four of those keys.
+APP_MODULES = SRC / "config" / "appModules.ts"
+APP_KEY_FIELD = re.compile(r"\b(labelKey|taglineKey):\s*'([^']+)'")
+
+
+def app_module_key_offenders() -> list[str]:
+    """Every `labelKey` / `taglineKey` in appModules.ts must be a key in the `layout` namespace."""
+    if not APP_MODULES.is_file():
+        return []
+    layout = load_locales().get("layout")
+    if layout is None:
+        return [f"{APP_MODULES.relative_to(ROOT)}: no `layout` locale namespace to check against"]
+    out: list[str] = []
+    seen: set[tuple[str, str]] = set()
+    for match in APP_KEY_FIELD.finditer(APP_MODULES.read_text()):
+        field, key = match.group(1), match.group(2)
+        if (field, key) in seen:
+            continue
+        seen.add((field, key))
+        if key_exists(layout, key) is not True:
+            out.append(
+                f"{APP_MODULES.relative_to(ROOT)}: {field} '{key}' is not a key in locales/*/layout.json "
+                "— the rail would render the key itself"
+            )
+    return out
+
+
 def main() -> int:
     found = offenders()
     if "--list" in sys.argv or found:
@@ -254,6 +284,17 @@ def main() -> int:
         print(
             f"check-shared-styles: {len(built)} built i18n key(s) above have no matching prefix in the "
             "locale files — the UI would render the built string itself",
+            file=sys.stderr,
+        )
+        return 1
+
+    app_keys = app_module_key_offenders()
+    if app_keys:
+        for line in app_keys:
+            print(line)
+        print(
+            f"check-shared-styles: {len(app_keys)} app label/tagline key(s) above are missing from the "
+            "layout namespace — the rail would render the key itself",
             file=sys.stderr,
         )
         return 1

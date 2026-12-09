@@ -13,7 +13,7 @@ from app.api.auth import require_auth
 from app.database import get_db
 from app.models.knowledge_base import KnowledgeBase
 from app.api.kb_router_deps import get_kb_scoped, get_kb_scoped_write
-from app.services.workspace.evaluations.prompt_store import (
+from app.services.evaluations.prompt_store import (
     DEFAULT_SYSTEM_PROMPT,
     PromptStoreError,
     create_draft,

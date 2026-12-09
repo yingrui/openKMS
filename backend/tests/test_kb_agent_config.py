@@ -111,20 +111,20 @@ class TestProviderThinkingFragments:
     """
 
     def test_fragments_are_passed_through_untouched(self):
-        from app.services.runtime.agent.llm import thinking_fragments
+        from app.services.agent.llm import thinking_fragments
 
         cfg = {"thinking": {"on": {"enable_thinking": True}, "off": {"enable_thinking": False}}}
         assert thinking_fragments(cfg) == cfg["thinking"]
 
     def test_a_provider_without_fragments_cannot_be_asked(self):
-        from app.services.runtime.agent.llm import thinking_fragments
+        from app.services.agent.llm import thinking_fragments
 
         assert thinking_fragments(None) == {}
         assert thinking_fragments({}) == {}
         assert thinking_fragments({"thinking": "deepseek"}) == {}
 
     def test_only_on_and_off_survive(self):
-        from app.services.runtime.agent.llm import thinking_fragments
+        from app.services.agent.llm import thinking_fragments
 
         cfg = {"thinking": {"on": {"a": 1}, "sideways": {"b": 2}, "off": "not-an-object"}}
         assert thinking_fragments(cfg) == {"on": {"a": 1}}

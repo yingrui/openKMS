@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from app.services.workspace.evaluations import function_execute
+from app.services.evaluations import function_execute
 
 
 class TestComparison:
@@ -243,7 +243,7 @@ class TestDeepLinkFilter:
 
     @pytest.mark.asyncio
     async def test_the_list_filter_is_applied_and_the_row_names_the_function(self, monkeypatch):
-        from app.services.workspace.evaluations import evaluation_read
+        from app.services.evaluations import evaluation_read
 
         captured: dict = {}
 
@@ -305,7 +305,7 @@ class TestActionParameterSchema:
 
     @pytest.mark.asyncio
     async def test_a_builtin_action_reports_object_property_types(self):
-        from app.services.ontology_manager import execution_service as svc
+        from app.services.function_editor import execution_service as svc
 
         action_type = SimpleNamespace(
             api_name="addHolding",
@@ -340,7 +340,7 @@ class TestActionParameterSchema:
 
     @pytest.mark.asyncio
     async def test_a_function_backed_action_reports_the_functions_input_schema(self, monkeypatch):
-        from app.services.ontology_manager import execution_service as svc
+        from app.services.function_editor import execution_service as svc
 
         action_type = SimpleNamespace(
             api_name="createForecastAdjustment",
@@ -381,8 +381,8 @@ class TestDraftRunRecord:
 
     @pytest.mark.asyncio
     async def test_the_caller_is_on_the_record(self, monkeypatch):
-        from app.services.ontology_manager import execution_service as svc
-        from app.services.ontology_manager import function_service
+        from app.services.function_editor import execution_service as svc
+        from app.services.function_editor import function_service
 
         async def fake_latest(_db, _function_id):
             return SimpleNamespace(id="v-1")

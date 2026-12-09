@@ -23,7 +23,7 @@ from sqlalchemy import select
 
 from app.database import async_session_maker
 from app.models.object_type import ObjectType
-from app.services.object_graph.object_neo4j_store import (
+from app.services.ontology_manager.object_neo4j_store import (
     get_first_neo4j_datasource,
     object_label,
     resolve_id_properties,

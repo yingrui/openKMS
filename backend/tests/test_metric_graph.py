@@ -1,6 +1,6 @@
 """The metric graph is a view: derived edges come from expressions, assertion edges from rules."""
 from app.models.metric_definition import MetricDefinition
-from app.services.data.catalog.semantic.metric_graph import assertions_by_metric, build_graph
+from app.services.catalog.semantic.metric_graph import assertions_by_metric, build_graph
 
 
 def _metric(name: str, sql: str, *, additivity: str = "additive") -> MetricDefinition:

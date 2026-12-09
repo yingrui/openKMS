@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.auth import require_auth
 from app.config import settings
 from app.database import get_db
-from app.services.content.knowledge_bases.qa_agent_proxy import resolve_agent_url
+from app.services.knowledge_bases.qa_agent_proxy import resolve_agent_url
 
 logger = logging.getLogger(__name__)
 

@@ -14,8 +14,8 @@ from app.config import settings
 from app.constants import DocumentStatus
 from app.jobs import job_app
 from app.services.platform.audit import job_audit_fields, record_audit_event
-from app.services.content.documents.document_storage import document_prefix
-from app.services.platform.openkms_cli_subprocess import (
+from app.services.documents.document_storage import document_prefix
+from app.jobs.cli_subprocess import (
     build_openkms_cli_subprocess_env,
     prepare_openkms_cli_argv,
 )
@@ -61,7 +61,7 @@ def render_command(
     from settings. extraction_args is the full extraction flags block when
     channel has extraction config; empty otherwise.
     """
-    from app.services.content.documents.document_storage import document_object_key, document_prefix
+    from app.services.documents.document_storage import document_object_key, document_prefix
 
     base_api_url = (api_url or settings.openkms_backend_url).rstrip("/")
     doc_prefix = document_prefix(file_hash)
@@ -256,7 +256,7 @@ async def run_pipeline(
                 "(same credentials the API accepts for HTTP Basic); see backend/.env.example."
             )
 
-    from app.services.runtime.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
+    from app.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
 
     try:
         async with async_session_maker() as session:
@@ -400,8 +400,8 @@ async def run_spreadsheet_preview(
 
     from app.database import async_session_maker
     from app.models.document import Document
-    from app.services.runtime.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
-    from app.services.content.documents.spreadsheet_preview import build_xlsx_preview
+    from app.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
+    from app.services.documents.spreadsheet_preview import build_xlsx_preview
 
     job_pk = context.job.id
     log_cmd = f"run_spreadsheet_preview document_id={document_id} file_hash={file_hash} ext={file_ext}"
@@ -415,7 +415,7 @@ async def run_spreadsheet_preview(
             await session.commit()
 
         try:
-            from app.services.content.documents.document_storage import get_document_object
+            from app.services.documents.document_storage import get_document_object
 
             raw = await asyncio.to_thread(get_document_object, file_hash, f"original.{file_ext}")
             preview, md = await asyncio.to_thread(build_xlsx_preview, raw, file_hash=file_hash)
@@ -463,8 +463,8 @@ async def run_mindmap_preview(
 
     from app.database import async_session_maker
     from app.models.document import Document
-    from app.services.runtime.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
-    from app.services.content.documents.mindmap_preview import build_xmind_preview
+    from app.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
+    from app.services.documents.mindmap_preview import build_xmind_preview
 
     job_pk = context.job.id
     log_cmd = f"run_mindmap_preview document_id={document_id} file_hash={file_hash} ext={file_ext}"
@@ -478,7 +478,7 @@ async def run_mindmap_preview(
             await session.commit()
 
         try:
-            from app.services.content.documents.document_storage import get_document_object
+            from app.services.documents.document_storage import get_document_object
 
             raw = await asyncio.to_thread(get_document_object, file_hash, f"original.{file_ext}")
             preview, md = await asyncio.to_thread(build_xmind_preview, raw, file_hash=file_hash)
@@ -526,7 +526,7 @@ async def run_kb_index(
     """
     from app.database import async_session_maker
     from app.models.knowledge_base import KnowledgeBase
-    from app.services.runtime.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
+    from app.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
 
     job_pk = context.job.id
     log_cmd: str | None = f"run_kb_index knowledge_base_id={knowledge_base_id}"
@@ -590,7 +590,7 @@ async def run_kb_wiki_space_index(
     from app.database import async_session_maker
     from app.models.knowledge_base import KnowledgeBase
     from app.models.kb_wiki_space import KBWikiSpace
-    from app.services.runtime.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
+    from app.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
 
     job_pk = context.job.id
     log_cmd: str | None = (
@@ -674,7 +674,7 @@ def _needs_metadata_extraction_after_parse_cache(
     """True when parse output can be reused but document metadata fields are still empty."""
     if not _metadata_extraction_requested(command):
         return False
-    from app.services.content.documents.pipeline_metadata_state import document_metadata_needs_extraction
+    from app.services.documents.pipeline_metadata_state import document_metadata_needs_extraction
 
     return document_metadata_needs_extraction(doc_metadata, extraction_schema)
 
@@ -710,7 +710,7 @@ async def _apply_cached_parse_to_document(
 
 def _load_result_from_s3(file_hash: str) -> dict:
     """Load result.json from S3 after pipeline completes."""
-    from app.services.content.documents.document_storage import (
+    from app.services.documents.document_storage import (
         DOCUMENT_ARTIFACT_ERRORS,
         get_document_object,
     )
@@ -725,7 +725,7 @@ def _load_result_from_s3(file_hash: str) -> dict:
 
 def _load_extracted_metadata_from_s3(file_hash: str) -> dict:
     """Load channel-extraction output written by openkms-cli during pipeline run."""
-    from app.services.content.documents.document_storage import (
+    from app.services.documents.document_storage import (
         DOCUMENT_ARTIFACT_ERRORS,
         get_document_object,
     )
@@ -756,7 +756,7 @@ def _s3_parse_cache_usable(parsing_result: dict) -> bool:
 
 def _load_parse_cache_from_s3(file_hash: str) -> tuple[dict, str] | None:
     """Return (parsing_result, markdown) if storage has a usable prior parse; else None."""
-    from app.services.content.documents.document_storage import (
+    from app.services.documents.document_storage import (
         DOCUMENT_ARTIFACT_ERRORS,
         get_document_object,
     )
@@ -783,8 +783,8 @@ def _upload_page_index_from_hash(file_hash: str, doc_name: str | None, markdown:
     if not file_hash or not settings.storage_enabled or not markdown or not markdown.strip():
         return
     try:
-        from app.services.content.documents.document_storage import document_object_key
-        from app.services.content.wiki_spaces.page_index import md_to_tree_from_markdown
+        from app.services.documents.document_storage import document_object_key
+        from app.services.wiki_spaces.page_index import md_to_tree_from_markdown
         from app.services.platform.storage import STORAGE_ERRORS, upload_object
 
         page_index = md_to_tree_from_markdown(markdown, doc_name=doc_name or "document")
@@ -826,7 +826,7 @@ async def run_connector_sync(
     from app.services.connectors.connector_catalog import CATEGORY_SYNC, get_kind_spec
     from app.services.connectors.run import run_connector_sync_for_row
     from app.services.connectors.sync_range import parse_sync_date_range
-    from app.services.runtime.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
+    from app.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
 
     job_id = int(context.job.id) if context.job and context.job.id else None
     log_lines: list[str] = []
@@ -930,7 +930,7 @@ async def run_evaluation(context: JobContext, run_id: str, **_meta: object) -> N
     The API only queues this: a run is minutes of agent turns and judging calls, and holding an HTTP request open for it
     meant a closed tab could not see the results that were still being written.
     """
-    from app.services.workspace.evaluations.run_job import execute_run
+    from app.services.evaluations.run_job import execute_run
 
     await execute_run(run_id, should_abort=context.should_abort)
 
@@ -946,7 +946,7 @@ async def run_scheduled_project_agent(
     """Run a scheduled project agent turn (stateful or stateless)."""
     from app.database import async_session_maker
     from app.models.scheduled_trigger import PROJECT_AGENT_SCHEDULE_KINDS, ScheduledTrigger
-    from app.services.runtime.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
+    from app.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
     from app.jobs.schedule_dispatch import update_trigger_after_agent_job
 
     job_id = int(context.job.id) if context.job and context.job.id else None
@@ -965,7 +965,7 @@ async def run_scheduled_project_agent(
         log_lines.append(f"Scheduled agent started: {trigger.display_name} ({trigger.kind})")
         try:
             from app.models.agent_models import AgentConversation
-            from app.services.workspace.schedules.project_agent_schedule import execute_scheduled_project_agent
+            from app.services.schedules.project_agent_schedule import execute_scheduled_project_agent
 
             await execute_scheduled_project_agent(session, trigger)
             await update_trigger_after_agent_job(
@@ -1038,16 +1038,16 @@ async def run_media_generation(
     from app.models.media_asset import MediaAsset
     from app.models.media_channel import MediaChannel
     from app.services.platform.feature_toggles import is_feature_enabled
-    from app.services.runtime.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
-    from app.services.content.media.zhipu import (
+    from app.jobs.job_run_worker_log import persist_job_run_worker_log_best_effort
+    from app.services.media.zhipu import (
         download_url,
         extract_result_url,
         poll_async_result,
         submit_image_generation,
         submit_video_generation,
     )
-    from app.services.content.media.media_derivatives import build_and_upload_derivatives
-    from app.services.content.media.media_storage import MEDIA_KIND_IMAGE, media_original_key
+    from app.services.media.media_derivatives import build_and_upload_derivatives
+    from app.services.media.media_storage import MEDIA_KIND_IMAGE, media_original_key
     from app.services.platform.storage import upload_object
 
     job_id = int(context.job.id) if context.job and context.job.id else None

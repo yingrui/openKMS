@@ -36,8 +36,8 @@ from app.schemas.story import (
     StorySummary,
     StoryUpdate,
 )
-from app.services.data.catalog.datasets.dataset_rows import query_dataset_rows, query_dataset_summary
-from app.services.data.data_insights.stories import (
+from app.services.catalog.datasets.dataset_rows import query_dataset_rows, query_dataset_summary
+from app.services.data_insights.stories import (
     SOURCE_SEMANTIC_MODEL,
     FindingSource,
     dataset_query_kwargs,
@@ -48,12 +48,12 @@ from app.services.data.data_insights.stories import (
     source_failure,
     source_forbidden,
 )
-from app.services.data.catalog.sql.query import QueryError, run_query
-from app.services.data.catalog.sql.query_errors import QueryFailure
-from app.services.data.catalog.policy.row_filters import RowFilterError
+from app.services.catalog.sql.query import QueryError, run_query
+from app.services.catalog.sql.query_errors import QueryFailure
+from app.services.catalog.policy.row_filters import RowFilterError
 from app.services.identity.acl.resource_acl_constants import PERM_READ, RT_DATASET
 from app.services.identity.acl.resource_acl_service import readable_resource_ids
-from app.services.workspace.evaluations.dataset_scope import load_dataset_scoped
+from app.services.evaluations.dataset_scope import load_dataset_scoped
 from app.services.identity.permissions.permission_catalog import PERM_INSIGHTS_READ, PERM_INSIGHTS_WRITE
 
 router = APIRouter(

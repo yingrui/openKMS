@@ -26,12 +26,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.data_resource import DataResource
 from app.models.object_type import ObjectType
 from app.models.semantic_model import SemanticModel
-from app.services.data.catalog.policy.catalog_access import check_data_resource_access, resolve_catalog_scope
-from app.services.data.catalog.policy.entity_scope import EntityScopeError, _owner_of
-from app.services.data.catalog.policy.row_policy import RowPolicyError, _claim_value, validate_policy
+from app.services.catalog.policy.catalog_access import check_data_resource_access, resolve_catalog_scope
+from app.services.catalog.policy.entity_scope import EntityScopeError, _owner_of
+from app.services.catalog.policy.row_policy import RowPolicyError, _claim_value, validate_policy
 from app.services.identity.acl.resource_acl_constants import PERM_READ
-from app.services.object_graph.object_query import PropertyFilter
-from app.services.data.catalog.rules.scoping import restricted_models_for_dataset
+from app.services.ontology_manager.object_query import PropertyFilter
+from app.services.catalog.rules.scoping import restricted_models_for_dataset
 
 #: A policy operator expressed in the object-set vocabulary. `between` becomes two conditions and `like` a
 #: `contains`, because that is what the caller's own filters mean.

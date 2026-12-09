@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.ontology_manager import function_service
+from app.services.function_editor import function_service
 
 
 class _Result:

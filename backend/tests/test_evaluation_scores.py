@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from app.config import settings
-from app.services.workspace.evaluations import scores
+from app.services.evaluations import scores
 
 
 @pytest.fixture(autouse=True)

@@ -21,7 +21,7 @@ from app.api.auth import require_internal_client
 from app.database import get_db
 from app.models.agent_skill import AgentSkill, AgentSkillVersion
 from app.models.workforce_skill import SKILL_VERSION_DRAFT, WorkforceSkill, WorkforceSkillVersion
-from app.services.runtime.agent.agent_skills_registry import version_dir
+from app.services.agent.agent_skills_registry import version_dir
 from app.services.workforce.skill_package import SKILL_FILE
 
 router = APIRouter(

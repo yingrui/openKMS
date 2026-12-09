@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from app.services.ontology_manager import action_webhook
+from app.services.domain_services import action_webhook
 
 
 def _at(**kwargs):
@@ -164,7 +164,7 @@ def test_placeholder_values_are_url_escaped():
 
 # --- where a Function-rule Action actually goes -----------------------------
 def test_only_external_calls_in_the_source_are_reported():
-    from app.services.ontology_manager.function_external_usage import external_service_names
+    from app.services.domain_services.function_external_usage import external_service_names
 
     source = """
 from openkms_functions import Client, function

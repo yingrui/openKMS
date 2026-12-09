@@ -49,6 +49,12 @@ echo "→ module paths"
 # pytest never imports scheduler.py, worker.py or a migration — this does.
 uv run python scripts/check_module_paths.py || status=1
 
+echo "→ area names"
+# One table for app id → pages/ directory → services/ area. A rename on either side that leaves the
+# other behind fails here; the same script also runs from the frontend gate, because a change confined
+# to one tree would otherwise never run it.
+uv run python scripts/check_area_names.py || status=1
+
 echo "→ migration drift"
 # The migration is only trustworthy if the models and the migrated database agree; twice this repo shipped a
 # hand-written create_table whose nullability did not match the model. `alembic check` answers it, the script adds

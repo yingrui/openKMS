@@ -137,7 +137,7 @@ async def get_group_related(
     fn_by_id = {fn.id: fn for fn in fn_rows}
 
     # Also include Functions whose latest I/O schema references a group object type by name.
-    from app.services.ontology_manager.function_service import latest_versions_by_fn, schema_relations_from_version
+    from app.services.function_editor.function_service import latest_versions_by_fn, schema_relations_from_version
 
     all_fns = (await db.execute(select(OntologyFunction).order_by(OntologyFunction.api_name))).scalars().all()
     ver_map = await latest_versions_by_fn(db, [fn.id for fn in all_fns])

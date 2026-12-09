@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from app.services.ontology_manager.function_runtime import FunctionExecutionError, execute_in_ofs
+from app.services.function_editor.function_runtime import FunctionExecutionError, execute_in_ofs
 
 
 def test_execute_in_ofs_ok() -> None:
@@ -19,7 +19,7 @@ def test_execute_in_ofs_ok() -> None:
         mock_client.__aenter__.return_value = mock_client
         mock_client.__aexit__.return_value = None
 
-        with patch("app.services.ontology_manager.function_runtime.httpx.AsyncClient", return_value=mock_client):
+        with patch("app.services.function_editor.function_runtime.httpx.AsyncClient", return_value=mock_client):
             output, err, duration = await execute_in_ofs(
                 source_code="pass",
                 input_payload={"a": 1},
@@ -50,7 +50,7 @@ def test_execute_in_ofs_user_error() -> None:
         mock_client.__aenter__.return_value = mock_client
         mock_client.__aexit__.return_value = None
 
-        with patch("app.services.ontology_manager.function_runtime.httpx.AsyncClient", return_value=mock_client):
+        with patch("app.services.function_editor.function_runtime.httpx.AsyncClient", return_value=mock_client):
             output, err, _ = await execute_in_ofs(
                 source_code="pass",
                 input_payload={},
@@ -77,7 +77,7 @@ def test_execute_in_ofs_http_error() -> None:
         mock_client.__aenter__.return_value = mock_client
         mock_client.__aexit__.return_value = None
 
-        with patch("app.services.ontology_manager.function_runtime.httpx.AsyncClient", return_value=mock_client):
+        with patch("app.services.function_editor.function_runtime.httpx.AsyncClient", return_value=mock_client):
             with pytest.raises(FunctionExecutionError, match="unavailable"):
                 await execute_in_ofs(
                     source_code="pass",

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.object_graph.search_query import (
+from app.services.ontology_manager.search_query import (
     And,
     SearchSyntaxError,
     Term,
