@@ -113,6 +113,21 @@
   width: 100%;
 }
 
+/*
+ * A list page's own loader is pinned to the content viewport, not placed in the flow.
+ *
+ * In the flow it sat under whatever chrome the page had — 190px down on a page with a title, 392px on one with tabs and a
+ * filter row — so the same wait appeared at a different height on every page, and moved again when the content arrived.
+ * Pinned, every wait in the app happens in the same place: the boot screen, a lazily-loaded route and a list page's first
+ * load all centre the same spinner in the same box. Nothing else is on screen while it shows, so nothing is covered.
+ */
+.ds-list-page__body .ds-loading:not(.ds-loading--inline) {
+  position: fixed;
+  inset: var(--header-height, 56px) 0 0 0;
+  justify-content: center;
+  padding: 0;
+}
+
 /* The list page's toolbar: search, filters and a view switch, on one line above the table. */
 .ds-search {
   max-width: 360px;
