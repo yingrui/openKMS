@@ -31,6 +31,7 @@ export function DatasetColumnsTab() {
   /* The time role is the column's own fact; a model's field only ever opts out, so it is read separately. */
   const [modelFields, setModelFields] = useState<DatasetModelFieldResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [profiling, setProfiling] = useState(false);
   const [descriptions, setDescriptions] = useState<Record<string, string>>({});
   const [savingCol, setSavingCol] = useState<string | null>(null);
@@ -53,6 +54,7 @@ export function DatasetColumnsTab() {
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('datasets.loadColumnsFailed'));
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
   }, [datasetId, t, canProfile]);
@@ -166,7 +168,7 @@ export function DatasetColumnsTab() {
               </button>
             ) : null}
           </div>
-          {loading ? (
+          {loading && !hasLoaded ? (
             <Loading label={t('shared.loading')} />
           ) : (
             <div className="ds-table-wrap ds-table-wrap--flush">

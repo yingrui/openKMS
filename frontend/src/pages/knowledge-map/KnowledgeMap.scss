@@ -181,14 +181,6 @@
   flex-direction: column;
 }
 
-.knowledge-map-explore-3d-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--space-2) + var(--space-1) / 2);
-  min-height: 320px;
-  color: var(--color-text-muted);
-}
 
 .knowledge-map-back-row {
   display: inline-flex;
@@ -217,23 +209,7 @@
   margin-bottom: var(--space-6);
 }
 
-.knowledge-map-loading {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--space-2) + var(--space-1) / 2);
-  color: var(--color-text-muted);
-  padding: var(--space-6) 0;
-}
 
-.knowledge-map-spinner {
-  animation: knowledge-map-spin 0.8s linear infinite;
-}
-
-@keyframes knowledge-map-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 
 /* Terms + details: each column at least half the content width for readability */
 .knowledge-map-master-detail {

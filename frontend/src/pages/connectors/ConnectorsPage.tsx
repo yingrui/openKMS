@@ -38,6 +38,7 @@ export function ConnectorsPage() {
   const [datasets, setDatasets] = useState<DatasetResponse[]>([]);
   const [dataSources, setDataSources] = useState<DataSourceResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [formName, setFormName] = useState('');
   const [formKind, setFormKind] = useState('');
@@ -59,6 +60,7 @@ export function ConnectorsPage() {
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('connectors.toastLoadFailed'));
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
   }, [t]);
@@ -166,7 +168,7 @@ export function ConnectorsPage() {
       }
     >
         <div className="ds-table-wrap">
-          {loading ? (
+          {loading && !hasLoaded ? (
             <Loading label={t('connectors.loading')} />
           ) : (
             <table className="ds-table">

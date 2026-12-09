@@ -21,7 +21,7 @@ import {
   type GroupSharedResourceOut,
   type MemberBrief,
 } from '../../../data/securityAdminApi';
-import { Pagination, SearchField } from '../../../styles/design-system/index';
+import { Pagination, SearchField, Loading } from '../../../styles/design-system/index';
 import { useConfirm } from '../../../contexts/ConfirmContext';
 import './ConsoleAccessGroups.scss';
 
@@ -384,7 +384,7 @@ export function ConsoleAccessGroups() {
             className="console-access-groups-search"
           />
           {listLoading ? (
-            <p className="console-access-groups-muted">{t('accessGroups.loading')}</p>
+            <Loading label={t('accessGroups.loading')} inline />
           ) : groups.length === 0 ? (
             <p className="console-access-groups-sidebar-hint console-access-groups-muted">
               {t('accessGroups.noGroups')}
@@ -420,7 +420,7 @@ export function ConsoleAccessGroups() {
           {!selectedId ? (
             <p className="console-access-groups-placeholder">{t('accessGroups.emptyDetail')}</p>
           ) : detailLoading && !selectedGroup ? (
-            <p className="console-access-groups-muted">{t('accessGroups.loading')}</p>
+            <Loading label={t('accessGroups.loading')} inline />
           ) : selectedGroup ? (
             <>
               <div className="console-access-groups-detail-toolbar">

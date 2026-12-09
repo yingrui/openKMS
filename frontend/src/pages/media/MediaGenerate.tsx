@@ -16,6 +16,7 @@ import {
 import { fetchAllModels, type ApiModelResponse } from '../../data/modelsApi';
 import '../../styles/channel-page.scss';
 import './MediaGenerate.scss';
+import { Loading } from "../../styles/design-system";
 
 function PickerThumb({ asset }: { asset: MediaAssetOut }) {
   const [url, setUrl] = useState<string | null>(null);
@@ -344,7 +345,7 @@ export function MediaGenerate() {
           <div className="media-generate-sidebar-section">
             <h3 className="media-generate-sidebar-title">{t('channel.generateModel')}</h3>
             {modelsLoading ? (
-              <p className="page-subtitle">{t('common.loading')}</p>
+              <Loading label={t('common.loading')} inline />
             ) : activeModels.length === 0 ? (
               <p className="media-generate-empty-hint">
                 {mediaKind === 'image' ? t('channel.noImageModels') : t('channel.noVideoModels')}

@@ -79,10 +79,8 @@
   border: 2px solid var(--color-on-accent);
   border-top-color: transparent;
   border-radius: 50%;
-  animation: sreview-spin 0.7s linear infinite;
+  animation: ds-spin 0.7s linear infinite;
 }
-
-@keyframes sreview-spin { to { transform: rotate(360deg); } }
 
 /* ===== 3-column layout ===== */
 .sreview-columns {
@@ -464,7 +462,7 @@
 }
 
 .sreview-artifact-refresh--spin {
-  animation: sreview-spin 0.7s linear infinite;
+  animation: ds-spin 0.7s linear infinite;
 }
 
 .sreview-artifact-body {

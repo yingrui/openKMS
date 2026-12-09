@@ -20,6 +20,7 @@ import { useConfirm } from '../../contexts/ConfirmContext';
 import { KnowledgeMapOverviewA2uiSurface } from './KnowledgeMapOverviewA2uiSurface';
 import './KnowledgeMapHtmlCopilot.scss';
 import './KnowledgeMapOverview.scss';
+import { Loading } from "../../styles/design-system";
 
 type ChatLine = { id: string; role: 'user' | 'assistant'; content: string };
 
@@ -310,10 +311,7 @@ export function KnowledgeMapOverview({ canRead, canWrite }: Props) {
 
   if (loading || !view) {
     return (
-      <div className="km-overview-loading">
-        <Loader2 className="spin" size={20} aria-hidden />
-        <span>{t('loading')}</span>
-      </div>
+      <Loading label={t('loading')} inline />
     );
   }
 

@@ -208,13 +208,7 @@
 }
 
 .agents-session-more-spinner {
-  animation: agents-session-spin 0.8s linear infinite;
-}
-
-@keyframes agents-session-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: ds-spin 0.8s linear infinite;
 }
 
 .agents-session-menu {

@@ -22,6 +22,7 @@ import {
   TableRowActions,
 } from '../../styles/design-system';
 import '../../styles/ontology-link-instances.scss';
+import { Loading } from "../../styles/design-system";
 
 function objectLabel(
   data: Record<string, unknown> | null | undefined,
@@ -169,7 +170,7 @@ export function LinkTypeDetail({ embedded = false }: { embedded?: boolean } = {}
   if (loading || !linkType) {
     return (
       <div className="link-type-detail">
-        <p className="link-type-detail-loading">{t('ontology.linkTypeDetail.loading')}</p>
+        <Loading label={t('ontology.linkTypeDetail.loading')} inline />
       </div>
     );
   }

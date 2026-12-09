@@ -106,7 +106,7 @@
 }
 
 .document-detail-loading-spinner {
-  animation: document-detail-sk-shimmer-spin 0.9s linear infinite;
+  animation: ds-spin 0.9s linear infinite;
   color: var(--color-accent);
   flex-shrink: 0;
 }
@@ -183,12 +183,6 @@
   }
   100% {
     background-position: -100% 0;
-  }
-}
-
-@keyframes document-detail-sk-shimmer-spin {
-  to {
-    transform: rotate(360deg);
   }
 }
 

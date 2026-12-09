@@ -87,13 +87,7 @@
 }
 
 .agent-skill-settings-spin {
-  animation: agent-skill-settings-spin var(--duration-medium) linear infinite;
-}
-
-@keyframes agent-skill-settings-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: ds-spin var(--duration-medium) linear infinite;
 }
 
 .agent-skill-settings-danger {

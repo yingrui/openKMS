@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import type { ChannelTreeApi } from '../../data/channelTreeApi';
 import { getDescendantIds, type ChannelNode } from '../../data/channelUtils';
 import '../../styles/channel-tree.scss';
+import { Loading } from "../../styles/design-system";
 
 type ParentOption = { id: string; name: string; depth: number };
 
@@ -166,7 +167,7 @@ export function ChannelTreeManager({ ns, basePath, backLabel, tree, api, linkCha
             {t('channels.listHeading')}
           </h2>
           {loading ? (
-            <p className="channel-tree-loading">{t('channels.loading')}</p>
+            <Loading label={t('channels.loading')} inline />
           ) : channels.length === 0 ? (
             <div className="channel-tree-empty">
               <Folder size={40} />

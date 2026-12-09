@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, Info, Loader2 } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Info } from 'lucide-react';
 import { useActiveSection } from '../../hooks/useActiveSection';
-import { Metric, MetricGrid } from '../../styles/design-system/index';
+import { Loading, Metric, MetricGrid } from '../../styles/design-system/index';
 import '../../styles/account-page.scss';
 import '../../styles/entity-view.scss';
 
@@ -34,11 +34,7 @@ type EntityViewShellProps = {
 };
 
 export function EntityViewLoading({ label }: { label: string }) {
-  return (
-    <p className="page-subtitle">
-      <Loader2 className="spin" size={18} aria-hidden /> {label}
-    </p>
-  );
+  return <Loading label={label} inline />;
 }
 
 /** Page-level tab header — uses app-shell `.page-header` (not PanelToolbar split chrome). */

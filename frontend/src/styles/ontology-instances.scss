@@ -17,10 +17,6 @@
   gap: var(--space-3);
 }
 
-.object-type-detail-loading {
-  color: var(--color-text-secondary);
-  padding: 40px 0;
-}
 
 .object-type-detail-header {
   margin-bottom: var(--space-6);
@@ -143,11 +139,7 @@ td.object-type-empty {
 }
 
 .object-type-spinner {
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
+  animation: ds-spin 0.8s linear infinite;
 }
 
 .ds-resource-list-dialog-body input.ds-control,

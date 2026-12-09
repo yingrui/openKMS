@@ -31,6 +31,7 @@ import { useDocumentChannel, DOCUMENT_STATUS_FILTER_VALUES, APPLICABLE_FILTER_VA
 import { DocumentChannelModals } from './DocumentChannel.modals';
 import '../../styles/channel-page.scss';
 import './DocumentChannel.scss';
+import { Loading } from "../../styles/design-system";
 
 const fileTypeIcons: Record<string, typeof FileText> = {
   PDF: FileText,
@@ -68,7 +69,7 @@ export function DocumentChannel() {
     return (
       <div className="channel-page">
         <div className="page-header">
-          <p className="page-subtitle">{t('channel.loadingChannels')}</p>
+          <Loading label={t('channel.loadingChannels')} inline />
         </div>
       </div>
     );

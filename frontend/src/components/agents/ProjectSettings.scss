@@ -181,13 +181,7 @@
 }
 
 .project-settings-spinner {
-  animation: project-settings-spin 1s linear infinite;
-}
-
-@keyframes project-settings-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: ds-spin 1s linear infinite;
 }
 
 .project-settings-skills-empty {

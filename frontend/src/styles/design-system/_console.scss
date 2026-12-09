@@ -9,10 +9,6 @@
 @use './mixins' as *;
 @use './tokens' as ds;
 
-@keyframes console-spin {
-  to { transform: rotate(360deg); }
-}
-
 .ds-page .page-header {
   display: flex;
   justify-content: space-between;

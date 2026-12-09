@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchObjectAggregate } from '../../data/ontologyApi';
+import { Loading } from "../../styles/design-system";
 
 /**
  * The values a property actually holds in this set, so a condition can be chosen instead of remembered.
@@ -104,7 +105,7 @@ export function FilterValueList({
         onChange={(event) => setTyped(event.target.value)}
       />
       {loading && state.values.length === 0 ? (
-        <p className="filter-values__note">{t('objectSet.filterValuesLoading')}</p>
+        <Loading label={t('objectSet.filterValuesLoading')} inline />
       ) : null}
       {!loading && state.values.length === 0 ? (
         <p className="filter-values__note">{t('objectSet.filterValuesNone')}</p>

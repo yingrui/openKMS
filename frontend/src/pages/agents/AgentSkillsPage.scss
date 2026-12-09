@@ -44,11 +44,6 @@
 }
 
 .agent-skills-spin {
-  animation: agent-skills-spin var(--duration-medium) linear infinite;
+  animation: ds-spin var(--duration-medium) linear infinite;
 }
 
-@keyframes agent-skills-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}

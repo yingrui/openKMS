@@ -277,13 +277,7 @@
 }
 
 .agents-plan-panel__spinner {
-  animation: agents-plan-spin 0.9s linear infinite;
-}
-
-@keyframes agents-plan-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: ds-spin 0.9s linear infinite;
 }
 
 .agents-interrupt-bar {

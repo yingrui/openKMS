@@ -15,7 +15,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useListFetch } from '../../hooks/useListFetch';
 import { createArticle, deleteArticle, fetchArticles, patchArticle } from '../../data/articlesApi';
 import { useConfirm } from '../../contexts/ConfirmContext';
-import { Dialog, FormField } from '../../styles/design-system';
+import { Dialog, FormField, Loading } from '../../styles/design-system';
 import '../../styles/channel-page.scss';
 import './Articles.scss';
 
@@ -272,7 +272,7 @@ export function ArticleChannel() {
     return (
       <div className="channel-page">
         <div className="page-header">
-          <p className="page-subtitle">{t('channel.loadingChannels')}</p>
+          <Loading label={t('channel.loadingChannels')} inline />
         </div>
       </div>
     );
@@ -400,7 +400,7 @@ export function ArticleChannel() {
         )}
         <div className="ds-table-wrap channel-table-wrap">
           {listLoading ? (
-            <p className="channel-page-empty-hint">{t('channel.loading')}</p>
+            <Loading label={t('channel.loading')} inline />
           ) : items.length > 0 ? (
             <>
             <table className="channel-table">

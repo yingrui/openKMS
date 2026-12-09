@@ -28,6 +28,7 @@ export function ExternalServicesPage() {
   const [contexts, setContexts] = useState<DomainContextResponse[]>([]);
   const [relations, setRelations] = useState<DomainContextRelationResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [contextFormOpen, setContextFormOpen] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("card");
 
@@ -45,6 +46,7 @@ export function ExternalServicesPage() {
         e instanceof Error ? e.message : t("editor.external.loadFailed"),
       );
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
   }, [t]);
@@ -95,7 +97,7 @@ export function ExternalServicesPage() {
           </>
         }
       >
-        {loading ? (
+        {loading && !hasLoaded ? (
           <Loading label={t("shared.loading")} />
         ) : viewMode === "graph" ? (
           <DomainContextMap contexts={cards} relations={relations} />

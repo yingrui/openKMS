@@ -338,18 +338,12 @@
 }
 
 .channel-page-spinner {
-  animation: channel-page-spin 0.8s linear infinite;
+  animation: ds-spin 0.8s linear infinite;
   margin-bottom: var(--space-4);
 }
 
 .channel-page-modal-spinner {
-  animation: channel-page-spin 0.8s linear infinite;
-}
-
-@keyframes channel-page-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: ds-spin 0.8s linear infinite;
 }
 
 /* --- Modal --- */

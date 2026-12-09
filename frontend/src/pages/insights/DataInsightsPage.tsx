@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
-import { Loader2, Plus, Sparkles } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import {
   createStory,
@@ -14,7 +14,7 @@ import {
   FormField,
   StatusChip,
 } from "../../styles/design-system/index";
-import { ListPage, SearchField } from "../../styles/design-system";
+import { ListPage, SearchField, Loading } from "../../styles/design-system";
 
 /**
  * All stories — the app's shared card list (`ds-resource-list.scss`, the same chrome as Knowledge
@@ -117,7 +117,7 @@ export function DataInsightsPage() {
       >
         {loading && (
           <p className="ds-resource-list-loading">
-            <Loader2 size={18} className="spin" aria-hidden />{" "}
+            <Loading inline />
             {t("shared.loading")}
           </p>
         )}

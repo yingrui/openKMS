@@ -45,6 +45,7 @@ export function DatasetSourcesPage() {
   const [tables, setTables] = useState<TableInfo[] | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -63,7 +64,10 @@ export function DatasetSourcesPage() {
         toast.error(e instanceof Error ? e.message : t("datasets.loadFailed")),
       )
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setHasLoaded(true);
+          setLoading(false);
+        }
       });
     return () => {
       cancelled = true;
@@ -184,7 +188,7 @@ export function DatasetSourcesPage() {
         </>
       }
     >
-      {loading ? (
+      {loading && !hasLoaded ? (
         <Loading label={t("shared.loading")} />
       ) : sources.length === 0 ? (
         <EmptyState

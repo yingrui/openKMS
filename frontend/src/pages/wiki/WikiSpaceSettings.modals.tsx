@@ -1,7 +1,7 @@
 import type { ChangeEvent, InputHTMLAttributes } from 'react';
 import type { TFunction } from 'i18next';
 import type { VaultImportProgress, VaultImportSkipOptions } from '../../data/wikiSpacesApi';
-import { Dialog, FormField } from '../../styles/design-system';
+import { Dialog, FormField, Loading } from '../../styles/design-system';
 
 function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -112,7 +112,7 @@ export function WikiSpaceSettingsModals({
         </div>
         <div className="wiki-space-settings-doc-picker-list" role="listbox" aria-label={t('docResultsAria')}>
           {docPickerLoading ? (
-            <p className="wiki-space-settings-muted">{t('docPickerLoading')}</p>
+            <Loading label={t('docPickerLoading')} inline />
           ) : docPickerItems.length === 0 ? (
             <p className="wiki-space-settings-muted">{t('noDocumentsMatch')}</p>
           ) : (

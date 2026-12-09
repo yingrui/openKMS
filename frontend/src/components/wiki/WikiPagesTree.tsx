@@ -4,7 +4,7 @@ import { NavLink } from 'react-router-dom';
 import { ChevronDown, ChevronRight, FileText, Folder, Sparkles, Type } from 'lucide-react';
 import type { WikiPageListItem } from '../../data/wikiSpacesApi';
 import { buildWikiTree, type WikiTreeNode } from './wikiTreeUtils';
-import { SearchField } from '../../styles/design-system';
+import { SearchField, Loading } from '../../styles/design-system';
 import './WikiPagesTree.scss';
 
 function sortedChildEntries(node: WikiTreeNode): [string, WikiTreeNode][] {
@@ -207,7 +207,7 @@ export function WikiPagesTree({
       />
       <div className="wiki-pages-tree-scroll">
         {loading ? (
-          <p className="wiki-pages-tree-muted">{t('treeLoading')}</p>
+          <Loading label={t('treeLoading')} inline />
         ) : (
           <>
             {pageTreeMatchPending && filterLen2Plus ? (

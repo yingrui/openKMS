@@ -104,11 +104,6 @@
 }
 
 .km-map-graph-spin {
-  animation: km-map-graph-spin 0.8s linear infinite;
+  animation: ds-spin 0.8s linear infinite;
 }
 
-@keyframes km-map-graph-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}

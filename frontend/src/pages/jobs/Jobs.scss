@@ -141,13 +141,7 @@
 }
 
 .jobs-loading-spinner {
-  animation: jobs-spin 1s linear infinite;
-}
-
-@keyframes jobs-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: ds-spin 1s linear infinite;
 }
 
 .jobs-modal {

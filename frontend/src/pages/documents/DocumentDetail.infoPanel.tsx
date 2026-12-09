@@ -27,6 +27,7 @@ import {
 } from '../../data/documentsApi';
 import type { ExtractionSchemaDisplayField, LabelConfigItem } from '../../data/channelUtils';
 import type { ExampleDocumentConfig } from './DocumentDetail.types';
+import { Loading } from "../../styles/design-system";
 
 type LabelInstance = {
   id: string;
@@ -909,7 +910,7 @@ export function DocumentDetailInfoPanel({
                       <div className="document-detail-lineage-rel-block">
                         <h4 className="document-detail-lineage-section-title">{t('detail.relationshipsHeading')}</h4>
                         {lineageLoading ? (
-                          <p className="document-detail-muted">{t('common.loading')}</p>
+                          <Loading label={t('common.loading')} inline />
                         ) : (
                           <>
                             <div className="document-detail-lineage-tables">

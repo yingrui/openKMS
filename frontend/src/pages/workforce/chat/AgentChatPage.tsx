@@ -16,7 +16,7 @@ import { toast } from 'sonner';
 import { polishFAQAnswer, createFAQ, type KnowledgeBaseResponse } from '../../../data/knowledgeBasesApi';
 import { useIsMobile } from '../../../hooks/useIsMobile';
 import { useImmersiveView } from '../../../contexts/ImmersiveShellContext';
-import { Dialog, FormField, PanelToolbar } from '../../../styles/design-system';
+import { Dialog, FormField, PanelToolbar, Loading } from '../../../styles/design-system';
 import { AgentAssistantStreamBody } from '../../../components/agents/AgentAssistantStreamBody';
 import { AgentMessageBody } from '../../../components/agents/AgentMessageBody';
 import { ChatFilesRail } from './ChatFilesRail';
@@ -242,7 +242,7 @@ export function AgentChatPage({ agentId, kb }: { agentId: string; kb: KnowledgeB
               {chat.chatMessages.length > 0 ? (
                 <div className="agent-chat-thread agent-chat-messages agent-chat-messages--fullpage">
                   {chat.loadingOlder ? (
-                    <p className="agent-chat-older-hint">{t('chat.loadingOlder')}</p>
+                    <Loading label={t('chat.loadingOlder')} inline />
                   ) : null}
                   {chat.chatMessages.map((msg, i) => {
                     const isLast = i === chat.chatMessages.length - 1;

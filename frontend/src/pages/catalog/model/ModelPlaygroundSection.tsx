@@ -1,5 +1,5 @@
 import { Copy, Loader2, Play, X } from 'lucide-react';
-import { FormField } from '../../../styles/design-system/index';
+import { FormField, Loading } from '../../../styles/design-system/index';
 import { isTimeDimension } from '../../../data/semanticModelFieldsApi';
 import { EntityViewHeader, EntityViewPanel } from '../../shared/EntityViewShell';
 import { ModelPlaygroundAnswer } from './ModelPlaygroundAnswer';
@@ -162,7 +162,7 @@ export function ModelPlaygroundSection() {
       <>
         <EntityViewHeader title={t('dataModel.playgroundTitle')} subtitle={t('dataModel.playgroundHint')} />
         <EntityViewPanel>
-          <p className="entity-view__readonly">{t('shared.loading')}</p>
+          <Loading label={t('shared.loading')} inline />
         </EntityViewPanel>
       </>
     );
@@ -197,7 +197,7 @@ export function ModelPlaygroundSection() {
       <>
         <EntityViewHeader title={t('dataModel.playgroundTitle')} subtitle={t('dataModel.playgroundHint')} />
         <EntityViewPanel>
-          <p className="entity-view__readonly">{t('shared.loading')}</p>
+          <Loading label={t('shared.loading')} inline />
         </EntityViewPanel>
       </>
     );

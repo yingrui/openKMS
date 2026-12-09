@@ -16,14 +16,8 @@
 }
 
 .console-settings-loader {
-  animation: spin 0.8s linear infinite;
+  animation: ds-spin 0.8s linear infinite;
   color: var(--color-accent);
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .console-settings-card {

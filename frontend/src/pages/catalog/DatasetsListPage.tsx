@@ -57,6 +57,7 @@ export function DatasetsListPage() {
   const [items, setItems] = useState<DatasetResponse[]>([]);
   const [dataSources, setDataSources] = useState<DataSourceResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editItem, setEditItem] = useState<DatasetResponse | null>(null);
   const [formDataSourceId, setFormDataSourceId] = useState("");
@@ -141,6 +142,7 @@ export function DatasetsListPage() {
       ]);
       setItems(dsRes.items);
       setTotal(dsRes.total);
+      setHasLoaded(true);
       setDataSources(dRes);
       if (jRes) setJoins(jRes.items);
     } catch (e) {
@@ -294,6 +296,7 @@ export function DatasetsListPage() {
     }
   };
 
+
   const showEmptyState =
     !loading &&
     total === 0 &&
@@ -415,7 +418,7 @@ export function DatasetsListPage() {
           ) : null
         }
       >
-        {loading ? (
+        {loading && !hasLoaded ? (
           <Loading label={t("shared.loading")} />
         ) : showEmptyState ? (
           <EmptyState

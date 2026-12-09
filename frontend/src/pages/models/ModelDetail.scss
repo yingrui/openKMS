@@ -477,11 +477,7 @@
 }
 
 .model-detail-spinner {
-  animation: model-detail-spin 1s linear infinite;
-}
-
-@keyframes model-detail-spin {
-  to { transform: rotate(360deg); }
+  animation: ds-spin 1s linear infinite;
 }
 
 .model-detail-not-found {

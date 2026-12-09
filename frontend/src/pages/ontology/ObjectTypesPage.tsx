@@ -42,6 +42,7 @@ export function ObjectTypesPage() {
   const [types, setTypes] = useState<ObjectTypeResponse[]>([]);
   const [groups, setGroups] = useState<OntologyGroupResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [showCreateWizard, setShowCreateWizard] = useState(false);
   const [datasets, setDatasets] = useState<DatasetResponse[]>([]);
   const [dataSources, setDataSources] = useState<DataSourceResponse[]>([]);
@@ -92,6 +93,7 @@ export function ObjectTypesPage() {
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t("objectTypes.loadFailed"));
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
   }, [t]);
@@ -214,7 +216,7 @@ export function ObjectTypesPage() {
           ) : null
         }
       >
-        {loading ? (
+        {loading && !hasLoaded ? (
           <Loading label={t("shared.loading")} />
         ) : types.length === 0 ? (
           <EmptyState

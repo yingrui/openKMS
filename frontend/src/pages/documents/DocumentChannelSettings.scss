@@ -2,11 +2,7 @@
 // Shared chrome lives in styles/settings-page.scss.
 
 .dcs-spinner {
-  animation: dcs-spin 1s linear infinite;
-}
-
-@keyframes dcs-spin {
-  to { transform: rotate(360deg); }
+  animation: ds-spin 1s linear infinite;
 }
 
 .dcs-schema-presets {

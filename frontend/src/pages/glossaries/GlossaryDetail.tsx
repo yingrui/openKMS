@@ -38,6 +38,7 @@ import {
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useListFetch } from '../../hooks/useListFetch';
 import './GlossaryDetail.scss';
+import { Loading } from "../../styles/design-system";
 
 function TagInput({
   id,
@@ -323,7 +324,7 @@ export function GlossaryDetail() {
   if (loading || !glossary) {
     return (
       <div className="glossary-detail">
-        <p className="glossary-detail-loading">{t('glossary.detail.loading')}</p>
+        <Loading label={t('glossary.detail.loading')} inline />
       </div>
     );
   }

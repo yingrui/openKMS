@@ -79,6 +79,7 @@ export function RulesPage() {
   const [metrics, setMetrics] = useState<MetricResponse[]>([]);
   const [datasets, setDatasets] = useState<DatasetResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [running, setRunning] = useState(false);
   const [runningId, setRunningId] = useState<string | null>(null);
   const [busyEventId, setBusyEventId] = useState<string | null>(null);
@@ -154,6 +155,7 @@ export function RulesPage() {
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : t("rules.toastLoadFailed"));
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
   }, [t, statusFilter, severityFilter, metricFilter]);
@@ -321,7 +323,7 @@ export function RulesPage() {
       }
     >
       <div className="rules-list-stack">
-        {loading ? (
+        {loading && !hasLoaded ? (
           <Loading label={t("shared.loading")} />
         ) : tab === "rules" ? (
           <>

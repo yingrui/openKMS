@@ -16,6 +16,7 @@ import {
 import { useConfirm } from '../../contexts/ConfirmContext';
 import '../../styles/settings-page.scss';
 import './AgentSkillSettings.scss';
+import { Loading } from "../../styles/design-system";
 
 type TabId = 'general' | 'versions';
 
@@ -204,7 +205,7 @@ export function AgentSkillSettings() {
   if (loading) {
     return (
       <div className="settings-page">
-        <p className="page-subtitle">{t('skills.settings.loading')}</p>
+        <Loading label={t('skills.settings.loading')} inline />
       </div>
     );
   }

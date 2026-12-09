@@ -21,7 +21,7 @@ import {
 import { useConfirm } from '../../contexts/ConfirmContext';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useListFetch } from '../../hooks/useListFetch';
-import { SearchField } from '../../styles/design-system';
+import { SearchField, Loading } from '../../styles/design-system';
 import '../../styles/channel-page.scss';
 import './Media.scss';
 
@@ -134,7 +134,7 @@ export function MediaChannel() {
     return (
       <div className="channel-page">
         <div className="page-header">
-          <p className="page-subtitle">{t('channel.loadingChannels')}</p>
+          <Loading label={t('channel.loadingChannels')} inline />
         </div>
       </div>
     );

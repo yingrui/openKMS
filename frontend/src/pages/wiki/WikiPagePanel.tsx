@@ -20,6 +20,7 @@ import { fetchWikiPage, updateWikiPage } from '../../data/wikiSpacesApi';
 import type { WikiPageListItem, WikiPageResponse } from '../../data/wikiSpacesApi';
 import { findPageIdByWikilinkTarget, prepareWikiPreviewMarkdown } from '../shared/wikiPreviewMarkdown';
 import './WikiPageEditor.scss';
+import { Loading } from "../../styles/design-system";
 
 function previewUrlTransform(url: string): string {
   if (url.startsWith('wiki:')) return url;
@@ -159,7 +160,7 @@ export const WikiPagePanel = forwardRef<WikiPagePanelHandle, WikiPagePanelProps>
       aria-hidden={!isActive}
     >
       {loading && (
-        <p className="wiki-page-editor-muted wiki-page-editor-status wiki-page-panel-status">{t('wiki.pageEditor.loadingPage')}</p>
+        <Loading label={t('wiki.pageEditor.loadingPage')} inline />
       )}
 
       {!loading && page && (

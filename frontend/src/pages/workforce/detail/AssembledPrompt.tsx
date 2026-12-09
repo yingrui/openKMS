@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useAsyncData } from '../../../hooks/useAsyncData';
 import { fetchPromptPreview, type WorkforcePromptPreview } from '../../../data/workforceApi';
 import { useWorkforceDetail } from './workforceDetailContext';
+import { Loading } from "../../../styles/design-system";
 
 /**
  * What the model is given, as the qa-agent assembles it — a view of the whole agent, not of one tab.
@@ -131,7 +132,7 @@ export function AssembledPrompt({
           </div>
         </>
       ) : (
-        <p className="ds-field__hint">{t('loading')}</p>
+        <Loading label={t('loading')} inline />
       )}
     </>
   );

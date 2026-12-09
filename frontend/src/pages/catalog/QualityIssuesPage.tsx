@@ -51,6 +51,7 @@ export function QualityIssuesPage() {
   const canWrite = hasPermission("data:write");
 
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -62,6 +63,7 @@ export function QualityIssuesPage() {
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t("datasets.loadFailed"));
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
   }, [t]);
@@ -154,7 +156,7 @@ export function QualityIssuesPage() {
         ) : null
       }
     >
-      {loading ? (
+      {loading && !hasLoaded ? (
         <Loading label={t("shared.loading")} />
       ) : issues.length === 0 ? (
         <EmptyState

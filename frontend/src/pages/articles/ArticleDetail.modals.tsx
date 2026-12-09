@@ -8,6 +8,7 @@ import {
   type ArticleRelationshipsResponse,
   type ArticleReviewOut,
 } from '../../data/articlesApi';
+import { Loading } from "../../styles/design-system";
 
 /**
  * Article detail has no true dialog overlays (delete / restore use the shared
@@ -75,7 +76,7 @@ export function ArticleRelationshipsPanel({
         >
           <div className="document-detail-lineage-rel-block">
             {lineageLoading ? (
-              <p className="document-detail-muted">{t('detail.loading')}</p>
+              <Loading label={t('detail.loading')} inline />
             ) : (
               <>
                 <div className="document-detail-lineage-tables">
@@ -273,7 +274,7 @@ export function ArticleReviewPanel({
             </button>
           </div>
           {reviewLoading ? (
-            <p className="document-detail-muted">{t('articleDetail.reviewLoading')}</p>
+            <Loading label={t('articleDetail.reviewLoading')} inline />
           ) : latestReview ? (
             <div className="article-review-result">
               <div className="article-review-summary-row">

@@ -8,6 +8,7 @@ import { ResourceSharePanel } from '../../components/ResourceSharePanel';
 import { RESOURCE_TYPES } from '../../data/resourceAclApi';
 import '../../styles/settings-page.scss';
 import './GlossarySettings.scss';
+import { Loading } from "../../styles/design-system";
 
 type TabId = 'general' | 'sharing';
 
@@ -93,7 +94,7 @@ export function GlossarySettings() {
   if (loading) {
     return (
       <div className="glossary-settings settings-page">
-        <p className="page-subtitle">{t('glossary.settings.loading')}</p>
+        <Loading label={t('glossary.settings.loading')} inline />
       </div>
     );
   }

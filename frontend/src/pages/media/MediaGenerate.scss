@@ -160,7 +160,7 @@
 }
 
 .media-generate-image-spinner {
-  animation: spin 1s linear infinite;
+  animation: ds-spin 1s linear infinite;
 }
 
 .media-generate-image-preview {
@@ -259,11 +259,6 @@
 }
 
 /* ---- Recent generations ---- */
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
 /* ---- Image picker ---- */
 .media-generate-picker {
   margin-top: var(--space-2);

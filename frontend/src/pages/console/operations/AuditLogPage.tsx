@@ -38,6 +38,7 @@ export function AuditLogPage() {
   const [events, setEvents] = useState<AuditEvent[]>([]);
   const [facets, setFacets] = useState<AuditFacetsResponse>(EMPTY_FACETS);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(25);
   const [total, setTotal] = useState(0);
@@ -75,6 +76,7 @@ export function AuditLogPage() {
       else toast.error(e instanceof Error ? e.message : t('auditLog.loadFailed'));
       setEvents([]);
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
     // `filters` is derived from the state above, so those are the dependencies.
@@ -246,7 +248,7 @@ export function AuditLogPage() {
             ) : null}
           </div>
 
-          {loading ? (
+          {loading && !hasLoaded ? (
             <Loading label={t('auditLog.loading')} />
           ) : events.length === 0 ? (
             <>

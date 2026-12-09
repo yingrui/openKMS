@@ -6,6 +6,7 @@ import { CommentComposer, CommentThreadList } from './CommentThreadItem';
 import type { ContentCommentListResponse } from '../../data/commentsApi';
 import type { useContentComments } from './useContentComments';
 import './ContentCommentsRail.scss';
+import { Loading } from "../../styles/design-system";
 
 type CommentsApi = Pick<
   ReturnType<typeof useContentComments>,
@@ -81,7 +82,7 @@ export function ContentCommentsPanel({ onRequestCollapse, comments }: Props) {
       </div>
       <div className="content-comments-panel__list">
         {comments.loading ? (
-          <p className="content-comments-panel__muted">{t('loading')}</p>
+          <Loading label={t('loading')} inline />
         ) : data && data.items.length > 0 ? (
           <CommentThreadList
             items={data.items}

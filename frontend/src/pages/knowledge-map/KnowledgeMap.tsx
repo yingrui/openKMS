@@ -5,7 +5,6 @@ import {
   Plus,
   Trash2,
   Link2,
-  Loader2,
   FolderTree,
   ArrowLeft,
   ChevronUp,
@@ -30,7 +29,7 @@ import {
 } from '../../data/knowledgeMapApi';
 import { fetchAllWikiSpaces } from '../../data/wikiSpacesApi';
 import { useConfirm } from '../../contexts/ConfirmContext';
-import { Dialog, FormField, PanelToolbar } from '../../styles/design-system';
+import { Dialog, FormField, Loading, PanelToolbar } from '../../styles/design-system';
 import './KnowledgeMap.scss';
 import { KnowledgeMapOverview } from './KnowledgeMapOverview';
 import { KnowledgeMapForceGraph } from '../../components/KnowledgeMapForceGraph';
@@ -713,10 +712,7 @@ export function KnowledgeMap() {
       )}
 
       {loading ? (
-        <div className="knowledge-map-loading">
-          <Loader2 className="knowledge-map-spinner" size={28} aria-hidden />
-          <span>{t('loading')}</span>
-        </div>
+        <Loading label={t('loading')} inline />
       ) : (
         <>
           <div className="knowledge-map-view-tabs" role="tablist">
@@ -977,10 +973,7 @@ export function KnowledgeMap() {
               ) : (
                 <Suspense
                   fallback={
-                    <div className="knowledge-map-explore-3d-loading">
-                      <Loader2 className="knowledge-map-spinner" size={28} aria-hidden />
-                      <span>{t('loading')}</span>
-                    </div>
+                    <Loading label={t('loading')} inline />
                   }
                 >
                   <KnowledgeMapForceGraph3D

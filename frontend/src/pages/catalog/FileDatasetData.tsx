@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   fetchDatasetVersions,
@@ -150,7 +149,7 @@ function FileDatasetColumns({ datasetId }: { datasetId: string }) {
     };
   }, [datasetId, t]);
 
-  if (loading) return <Loader2 size={20} className="spin" aria-hidden />;
+  if (loading) return <Loading />;
 
   const selected = versions.find((v) => v.version === version) ?? null;
   void dataset;

@@ -72,6 +72,7 @@ export function LinkTypesPage() {
   const [linkTypes, setLinkTypes] = useState<LinkTypeResponse[]>([]);
   const [objectTypes, setObjectTypes] = useState<ObjectTypeResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editType, setEditType] = useState<LinkTypeResponse | null>(null);
   const [formName, setFormName] = useState("");
@@ -120,6 +121,7 @@ export function LinkTypesPage() {
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed to load link types");
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
   }, []);
@@ -316,7 +318,7 @@ export function LinkTypesPage() {
           </>
         }
       >
-        {loading ? (
+        {loading && !hasLoaded ? (
           <Loading label={t("shared.loading")} />
         ) : linkTypes.length === 0 ? (
           <EmptyState

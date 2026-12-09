@@ -5,6 +5,7 @@ import { ChevronDown, Copy, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { exportSemanticModel, exportSemanticModelYaml } from '../../../data/semanticModelsApi';
 import '../model-yaml.scss';
+import { Loading } from "../../../styles/design-system";
 
 type ViewMode = 'tree' | 'yaml';
 type ExpandMode = 'default' | 'all' | 'collapsed';
@@ -199,7 +200,7 @@ export function ModelYamlPanel({
 
         <div className="model-yaml__body">
           {loading ? (
-            <p className="entity-view__readonly">{t('shared.loading')}</p>
+            <Loading label={t('shared.loading')} inline />
           ) : view === 'yaml' ? (
             <pre className="model-yaml__text">{yaml}</pre>
           ) : (

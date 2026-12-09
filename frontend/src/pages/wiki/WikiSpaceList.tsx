@@ -24,6 +24,7 @@ import {
   updateWikiSpace,
   type WikiSpaceResponse,
 } from "../../data/wikiSpacesApi";
+import { Loading } from "../../styles/design-system";
 
 const VIEW_STORAGE_KEY = "wiki-spaces-list-view";
 
@@ -188,7 +189,7 @@ export function WikiSpaceList() {
       )}
 
       {loading && (
-        <p className="ds-resource-list-loading">{t("shared.loading")}</p>
+        <Loading label={t("shared.loading")} inline />
       )}
 
       {!loading && total === 0 && (

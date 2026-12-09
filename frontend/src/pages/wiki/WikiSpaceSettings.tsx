@@ -3,7 +3,7 @@ import { ArrowLeft, FileStack, FileText, FolderUp, Network, Plus, Sparkles, Tras
 import { ResourceSharePanel } from '../../components/ResourceSharePanel';
 import { ContentCommentsShell } from '../../components/comments/ContentCommentsShell';
 import { RESOURCE_TYPES } from '../../data/resourceAclApi';
-import { PanelToolbar } from '../../styles/design-system';
+import { PanelToolbar, Loading } from '../../styles/design-system';
 import { WIKI_PAGES_LIST_PAGE_SIZE } from '../../data/wikiSpacesApi';
 import { useWikiSpaceSettings } from './useWikiSpaceSettings';
 import { WikiSpaceSettingsModals } from './WikiSpaceSettings.modals';
@@ -35,7 +35,7 @@ export function WikiSpaceSettings() {
           </Link>
         </div>
         {v.loading && (
-          <p className="wiki-space-settings-body-loading wiki-space-settings-muted">{t('loading')}</p>
+          <Loading label={t('loading')} inline />
         )}
         {!v.loading && !v.space && (
           <p className="wiki-space-settings-body-loading wiki-space-settings-muted" role="alert">
@@ -128,7 +128,7 @@ export function WikiSpaceSettings() {
               </div>
               <p className="wiki-space-settings-card-hint wiki-space-settings-muted">{t('sectionSemanticHint')}</p>
               {v.embeddingModelsLoading ? (
-                <p className="wiki-space-settings-muted">{t('semanticModelsLoading')}</p>
+                <Loading label={t('semanticModelsLoading')} inline />
               ) : !v.hasEmbeddingCatalog ? (
                 <p className="wiki-space-settings-semantic-unavailable wiki-space-settings-muted">{t('semanticNoEmbedding')}</p>
               ) : (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Folder, File, FolderPlus, Loader2, MoveRight, RefreshCw } from 'lucide-react';
+import { Folder, File, FolderPlus, MoveRight, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { ErrorBanner } from '../../../components/ErrorBanner';
 import { Dialog, FormField } from '../../../styles/design-system/index';
@@ -15,6 +15,7 @@ import {
 } from '../../../data/storageApi';
 import '../../../styles/ontology-admin.scss';
 import './ConsoleStorage.scss';
+import { Loading } from "../../../styles/design-system";
 
 type Row =
   | { kind: 'folder'; item: StorageFolderItem }
@@ -282,7 +283,7 @@ export function ConsoleStorage() {
 
       {loading ? (
         <p className="console-storage-empty">
-          <Loader2 size={18} className="spin" /> {t('storage.loading')}
+          <Loading label={t('storage.loading')} inline />
         </p>
       ) : rows.length === 0 ? (
         <p className="console-storage-empty">{t('storage.empty')}</p>
@@ -362,7 +363,7 @@ export function ConsoleStorage() {
           >
             {loadingMore ? (
               <>
-                <Loader2 size={16} className="spin" /> {t('storage.loading')}
+                <Loading label={t('storage.loading')} inline />
               </>
             ) : (
               t('storage.loadMore')

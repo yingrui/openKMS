@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { fetchWorkforceAgent, type WorkforceAgentDetail } from '../../data/workforceApi';
 import { fetchKnowledgeBase, type KnowledgeBaseResponse } from '../../data/knowledgeBasesApi';
-import { ListPage } from '../../styles/design-system';
+import { ListPage, Loading } from '../../styles/design-system';
 import { AgentChatPage } from './chat/AgentChatPage';
 
 /**
@@ -81,7 +81,7 @@ export function WorkforceChat() {
     return (
       <div className="ds-page">
         <p className="page-subtitle">
-          <Loader2 className="spin" size={16} aria-hidden /> {t('loading')}
+          <Loading label={t('loading')} inline />
         </p>
       </div>
     );
@@ -94,7 +94,7 @@ export function WorkforceChat() {
       return (
         <div className="ds-page">
           <p className="page-subtitle">
-            <Loader2 className="spin" size={16} aria-hidden /> {t('loading')}
+            <Loading label={t('loading')} inline />
           </p>
         </div>
       );

@@ -119,11 +119,6 @@
 }
 
 .console-health-refresh-spin {
-  animation: console-health-spin 0.8s linear infinite;
+  animation: ds-spin 0.8s linear infinite;
 }
 
-@keyframes console-health-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}

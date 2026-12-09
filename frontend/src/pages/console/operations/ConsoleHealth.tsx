@@ -11,6 +11,7 @@ import {
   type ProcessInstanceHealth,
 } from '../../../data/healthStatusApi';
 import './ConsoleHealth.scss';
+import { Loading } from "../../../styles/design-system";
 
 function StatusIcon({ status }: { status: HealthStatusKind }) {
   if (status === 'ok') return <CheckCircle2 size={16} aria-hidden />;
@@ -129,7 +130,7 @@ export function ConsoleHealth() {
       </div>
 
       {loading && !data ? (
-        <p className="console-health-empty-ds">{t('health.loading')}</p>
+        <Loading label={t('health.loading')} inline />
       ) : data ? (
         <>
           <section className="console-health-section" aria-labelledby="console-health-core-heading">

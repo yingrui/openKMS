@@ -219,13 +219,7 @@
 }
 
 .job-detail-spinner {
-  animation: job-detail-spin 1s linear infinite;
-}
-
-@keyframes job-detail-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: ds-spin 1s linear infinite;
 }
 
 .job-detail-not-found {

@@ -29,6 +29,7 @@ import { fieldTimeLabel } from './fieldTimeLabel';
 import { useSemanticModelDetail } from './useSemanticModelDetail';
 import { datasetLabel } from '../../shared/datasetLabel';
 import './ModelDetail.scss';
+import { Loading } from "../../../styles/design-system";
 
 const PAGE_SIZE = 25;
 
@@ -321,7 +322,7 @@ export function ModelDatasetsSection() {
 
       {loading ? (
         <EntityViewPanel>
-          <p className="entity-view__readonly">{t('shared.loading')}</p>
+          <Loading label={t('shared.loading')} inline />
         </EntityViewPanel>
       ) : scope.length === 0 ? (
         <EntityViewPanel>

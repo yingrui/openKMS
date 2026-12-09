@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { Link, Outlet, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Save, Trash2, X } from 'lucide-react';
+import { Save, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { fetchObjectTypes, type ObjectTypeResponse } from '../../data/ontologyApi';
 import {
@@ -13,7 +13,7 @@ import {
   type OntologyGroupResponse,
 } from '../../data/ontologyFunctionsApi';
 import { useConfirm } from '../../contexts/ConfirmContext';
-import { CheckList, CheckListItem, SearchField } from '../../styles/design-system';
+import { CheckList, CheckListItem, SearchField, Loading } from '../../styles/design-system';
 import {
   EntityViewField,
   EntityViewHeader,
@@ -355,7 +355,7 @@ export function GroupRelatedTab() {
       />
       {loading ? (
         <p className="page-subtitle">
-          <Loader2 className="spin" size={18} aria-hidden /> {t('shared.loading')}
+          <Loading label={t('shared.loading')} inline />
         </p>
       ) : !related || related.object_type_ids.length === 0 ? (
         <EntityViewPanel>

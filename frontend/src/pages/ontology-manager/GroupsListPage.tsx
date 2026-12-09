@@ -11,6 +11,7 @@ export function GroupsListPage() {
   const { t } = useTranslation('ontology');
   const [items, setItems] = useState<OntologyGroupResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [description, setDescription] = useState('');
@@ -23,6 +24,7 @@ export function GroupsListPage() {
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : t('groups.loadFailed'));
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
   }, [t]);
@@ -75,7 +77,7 @@ export function GroupsListPage() {
         </button>
       }
     >
-        {loading ? (
+        {loading && !hasLoaded ? (
           <Loading label={t('shared.loading')} />
         ) : items.length === 0 ? (
           <EmptyState

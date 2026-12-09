@@ -23,6 +23,7 @@ import {
 } from './articleReviewPresets';
 import '../../styles/settings-page.scss';
 import './ArticleChannelSettings.scss';
+import { Loading } from "../../styles/design-system";
 
 function flattenForParent(nodes: ChannelNode[], depth = 0): { id: string; name: string; depth: number }[] {
   const out: { id: string; name: string; depth: number }[] = [];
@@ -199,7 +200,7 @@ export function ArticleChannelSettings() {
   if (loading) {
     return (
       <div className="settings-page">
-        <p className="page-subtitle">{t('channelSettings.loading')}</p>
+        <Loading label={t('channelSettings.loading')} inline />
       </div>
     );
   }

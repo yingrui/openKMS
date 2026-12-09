@@ -5,6 +5,7 @@ import {
   withoutReservedProperties,
   type FormProperty,
 } from './objectTypeFormModel';
+import { Loading } from "../../styles/design-system";
 export function PropertyRow({
   prop,
   fromDataset,
@@ -124,7 +125,7 @@ export function PropertiesEditor({
         ) : null}
       </div>
       {loadingMetadata ? (
-        <p className="ds-dialog__hint">{t('objectTypes.loadingColumns')}</p>
+        <Loading label={t('objectTypes.loadingColumns')} inline />
       ) : displayProps.length === 0 ? (
         <p className="ds-dialog__hint">
           {fromDataset ? t('objectTypes.noColumns') : t('objectTypes.propertiesHint')}

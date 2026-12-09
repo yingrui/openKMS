@@ -213,13 +213,7 @@
 }
 
 .agent-chat-sessions-spinner {
-  animation: agent-chat-sessions-spin 0.8s linear infinite;
-}
-
-@keyframes agent-chat-sessions-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: ds-spin 0.8s linear infinite;
 }
 
 .agent-chat-session-menu {

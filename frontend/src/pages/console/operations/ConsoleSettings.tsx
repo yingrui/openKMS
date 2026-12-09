@@ -10,6 +10,7 @@ import {
 } from '../../../data/systemApi';
 import { notifySystemSettingsUpdated } from '../../../utils/systemSettingsStorage';
 import './ConsoleSettings.scss';
+import { Loading } from "../../../styles/design-system";
 
 type FormState = {
   systemName: string;
@@ -84,7 +85,7 @@ export function ConsoleSettings() {
     return (
       <div className="console-settings console-settings--loading">
         <Loader2 className="console-settings-loader" size={28} aria-hidden />
-        <p className="console-settings-hint">{t('loading')}</p>
+        <Loading label={t('loading')} inline />
       </div>
     );
   }

@@ -38,6 +38,7 @@ export function ConsoleKubernetes() {
   const confirm = useConfirm();
   const [items, setItems] = useState<KubernetesClusterResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editItem, setEditItem] = useState<KubernetesClusterResponse | null>(
     null,
@@ -64,6 +65,7 @@ export function ConsoleKubernetes() {
         e instanceof Error ? e.message : t("kubernetes.toastLoadFailed"),
       );
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
   }, [t]);
@@ -218,7 +220,7 @@ export function ConsoleKubernetes() {
         {error && (
           <ErrorBanner message={error} onDismiss={() => setError(null)} />
         )}
-        {loading ? (
+        {loading && !hasLoaded ? (
           <Loading label={t("kubernetes.loading")} />
         ) : showEmptyState ? (
           <EmptyState

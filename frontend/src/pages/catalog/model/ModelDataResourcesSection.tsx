@@ -10,7 +10,7 @@ import {
   type DataResourceResponse,
 } from '../../../data/dataResourcesApi';
 import { useConfirm } from '../../../contexts/ConfirmContext';
-import { Dialog, FormField } from '../../../styles/design-system/index';
+import { Dialog, FormField, Loading } from '../../../styles/design-system/index';
 import { EntityViewHeader, EntityViewPanel } from '../../shared/EntityViewShell';
 import { ResourceRowEditor } from './ResourceRowEditor';
 import { describePolicy, toPolicy, type RowDraft } from './modelRowPolicy';
@@ -115,7 +115,7 @@ export function ModelDataResourcesSection() {
 
       <EntityViewPanel>
         {loading ? (
-          <p className="page-subtitle">{t('shared.loading')}</p>
+          <Loading label={t('shared.loading')} inline />
         ) : resources.length === 0 ? (
           <p className="page-subtitle">{t('dataModel.resourceEmpty')}</p>
         ) : (

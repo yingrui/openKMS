@@ -1,6 +1,4 @@
 import { lazy, Suspense } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
 import {
   BrowserRouter,
   Routes,
@@ -12,6 +10,7 @@ import {
 } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { AuthProvider } from './contexts/AuthContext';
+import { BootLoading } from './components/BootLoading';
 import { SystemPublicProvider } from './contexts/SystemPublicContext';
 import { FeatureTogglesProvider } from './contexts/FeatureTogglesContext';
 import { DocumentChannelsProvider } from './contexts/DocumentChannelsContext';
@@ -81,13 +80,7 @@ import {
 } from './routes-legacy-redirects';
 
 function AppLoadingFallback() {
-  const { t } = useTranslation('common');
-  return (
-    <div className="app-loading" role="status" aria-live="polite">
-      <Loader2 className="ds-loading__spinner" size={28} aria-hidden />
-      <span>{t('appLoading')}</span>
-    </div>
-  );
+  return <BootLoading />;
 }
 
 const Home = lazy(() => import('./pages/Home').then((m) => ({ default: m.Home })));

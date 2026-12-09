@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
 import { config, type AuthMode } from '../config';
 import { SessionAuthProvider } from './SessionAuthProvider';
+import { BootLoading } from '../components/BootLoading';
 import './AuthContext.scss';
 
 type PublicAuthConfigJson = {
@@ -61,11 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   if (!ready) {
-    return (
-      <div className="app-loading" role="status" aria-live="polite">
-        <Loader2 className="ds-loading__spinner" size={28} aria-hidden />
-      </div>
-    );
+    return <BootLoading />;
   }
 
   return (

@@ -10,7 +10,7 @@ import {
   type DatasetVersion,
   type DatasetVersionDetail,
 } from '../../data/datasetVersionsApi';
-import { EmptyState, Pagination, StatusChip } from '../../styles/design-system/index';
+import { EmptyState, Pagination, StatusChip, Loading } from '../../styles/design-system/index';
 import { useDatasetDetail } from './useDatasetDetail';
 import { EntityViewHeader, EntityViewLoading, EntityViewPanel } from '../shared/EntityViewShell';
 
@@ -195,7 +195,7 @@ export function DatasetVersionsTab() {
             </StatusChip>
           </div>
           {detail === null || detail.version !== selected ? (
-            <p className="page-subtitle">{t('shared.loading')}</p>
+            <Loading label={t('shared.loading')} inline />
           ) : detail.files.length === 0 ? (
             <p className="page-subtitle">{t('datasets.noFiles')}</p>
           ) : (

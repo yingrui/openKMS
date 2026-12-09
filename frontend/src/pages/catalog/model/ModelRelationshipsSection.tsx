@@ -11,6 +11,7 @@ import {
   TableRowActions,
 } from '../../../styles/design-system/index';
 import { useSemanticModelDetail } from './useSemanticModelDetail';
+import { Loading } from "../../../styles/design-system";
 
 /**
  * Model → Relationships: the FK edges **among the datasets in scope**. Relationships are
@@ -68,7 +69,7 @@ export function ModelRelationshipsSection() {
 
       <EntityViewPanel>
         {loading ? (
-          <p className="entity-view__readonly">{t('shared.loading')}</p>
+          <Loading label={t('shared.loading')} inline />
         ) : (joins?.length ?? 0) === 0 ? (
           <p className="entity-view__readonly">{t('dataModel.noRelationships')}</p>
         ) : (

@@ -47,13 +47,7 @@
 }
 
 .wiki-space-graph-spin {
-  animation: wiki-space-graph-spin 0.8s linear infinite;
-}
-
-@keyframes wiki-space-graph-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: ds-spin 0.8s linear infinite;
 }
 
 .wiki-space-graph-body {

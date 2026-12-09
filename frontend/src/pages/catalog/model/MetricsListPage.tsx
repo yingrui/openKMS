@@ -29,6 +29,7 @@ export function MetricsListPage() {
   const [metrics, setMetrics] = useState<MetricResponse[]>([]);
   const [models, setModels] = useState<SemanticModelResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [search, setSearch] = useState("");
   const [coverage, setCoverage] = useState<"all" | "covered" | "uncovered">(
     "all",
@@ -47,7 +48,10 @@ export function MetricsListPage() {
         setModels(modelPage.items);
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setHasLoaded(true);
+          setLoading(false);
+        }
       });
     return () => {
       cancelled = true;
@@ -113,7 +117,7 @@ export function MetricsListPage() {
         </div>
       </div>
 
-      {loading ? (
+      {loading && !hasLoaded ? (
         <Loading label={t("shared.loading")} />
       ) : shown.length === 0 ? (
         <EmptyState

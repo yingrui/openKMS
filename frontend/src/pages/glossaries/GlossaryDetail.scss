@@ -5,10 +5,6 @@
   width: 100%;
 }
 
-.glossary-detail-loading {
-  color: var(--color-text-secondary);
-  padding: 40px 0;
-}
 
 .glossary-detail-header {
   margin-bottom: var(--space-6);
@@ -116,7 +112,7 @@
 }
 
 .glossary-terms-spinner {
-  animation: glossary-spin 0.8s linear infinite;
+  animation: ds-spin 0.8s linear infinite;
 }
 
 .glossary-term-desc,
@@ -202,9 +198,6 @@
 }
 
 .glossary-ai-spinner {
-  animation: glossary-spin 0.8s linear infinite;
+  animation: ds-spin 0.8s linear infinite;
 }
 
-@keyframes glossary-spin {
-  to { transform: rotate(360deg); }
-}

@@ -10,7 +10,7 @@ import {
   type AclGrant,
   type OwnerCandidate,
 } from '../data/resourceAclApi';
-import { Dialog, FormField, Pagination } from '../styles/design-system';
+import { Dialog, FormField, Pagination, Loading } from '../styles/design-system';
 import './DataResourceGranteesPanel.scss';
 
 const PAGE_SIZE_DEFAULT = 10;
@@ -197,7 +197,7 @@ export function DataResourceGranteesPanel({ resourceId, resourceName }: Props) {
         </div>
 
         {loading ? (
-          <p className="page-subtitle">{t('shared.loading')}</p>
+          <Loading label={t('shared.loading')} inline />
         ) : notManager ? (
           <p className="page-subtitle">{t('dataModel.resourceAccessNotManager')}</p>
         ) : visibleRows.length === 0 ? (

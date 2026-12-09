@@ -35,6 +35,7 @@ import { useSemanticModelDetail } from './useSemanticModelDetail';
 import { datasetLabel } from '../../shared/datasetLabel';
 import '../../../styles/metrics.scss';
 import { aiContextFields, aiContextPayload } from './metricAiContext';
+import { Loading } from "../../../styles/design-system";
 
 const ADDITIVITY = ['additive', 'non_additive'] as const;
 
@@ -313,7 +314,7 @@ export function ModelMetricsSection() {
 
       <EntityViewPanel>
         {loading ? (
-          <p className="entity-view__readonly">{t('shared.loading')}</p>
+          <Loading label={t('shared.loading')} inline />
         ) : metrics.length === 0 ? (
           <p className="entity-view__readonly">{t('datasets.metricEmpty')}</p>
         ) : (

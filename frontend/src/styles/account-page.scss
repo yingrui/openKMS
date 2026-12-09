@@ -364,13 +364,7 @@
 }
 
 .account-spin {
-  animation: account-spin var(--duration-medium) linear infinite;
-}
-
-@keyframes account-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: ds-spin var(--duration-medium) linear infinite;
 }
 
 @include min-width(ds.$bp-phone-max) {

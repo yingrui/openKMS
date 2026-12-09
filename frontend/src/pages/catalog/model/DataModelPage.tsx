@@ -21,6 +21,7 @@ export function DataModelPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [models, setModels] = useState<SemanticModelResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [importing, setImporting] = useState(false);
   const [showWizard, setShowWizard] = useState(false);
 
@@ -31,6 +32,7 @@ export function DataModelPage() {
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t("datasets.loadFailed"));
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
   }, [t]);
@@ -112,7 +114,7 @@ export function DataModelPage() {
             if (file) void handleImportFile(file);
           }}
         />
-        {loading ? (
+        {loading && !hasLoaded ? (
           <Loading label={t("shared.loading")} />
         ) : models.length === 0 ? (
           <EmptyState

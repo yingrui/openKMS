@@ -138,18 +138,6 @@
   margin: 0;
 }
 
-.picker__spinner {
-  animation: picker-spin 0.8s linear infinite;
-}
-
-@keyframes picker-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
 
 .picker__pagination {
   display: flex;

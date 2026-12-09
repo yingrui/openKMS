@@ -270,13 +270,7 @@
 }
 
 .console-perm-loading-spinner {
-  animation: console-perm-spin 1s linear infinite;
-}
-
-@keyframes console-perm-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: ds-spin 1s linear infinite;
 }
 
 .console-perm-table-empty {

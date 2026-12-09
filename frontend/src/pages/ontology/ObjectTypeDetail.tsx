@@ -33,6 +33,7 @@ import {
   SYSTEM_RID_PROPERTY_NAME,
 } from '../shared/objectTypeIdentity';
 import '../../styles/ontology-instances.scss';
+import { Loading } from "../../styles/design-system";
 
 export function ObjectTypeDetail({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useTranslation('explore');
@@ -229,7 +230,7 @@ export function ObjectTypeDetail({ embedded = false }: { embedded?: boolean } = 
   if (loading || !objectType) {
     return (
       <div className="object-type-detail">
-        <p className="object-type-detail-loading">{t('ontology.objectTypeDetail.loading')}</p>
+        <Loading label={t('ontology.objectTypeDetail.loading')} inline />
       </div>
     );
   }

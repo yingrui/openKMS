@@ -29,6 +29,7 @@ export function ConsoleDataSources() {
   const confirm = useConfirm();
   const [items, setItems] = useState<DataSourceResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editItem, setEditItem] = useState<DataSourceResponse | null>(null);
   const [formName, setFormName] = useState("");
@@ -58,6 +59,7 @@ export function ConsoleDataSources() {
         e instanceof Error ? e.message : t("dataSources.toastLoadFailed"),
       );
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
   }, [t]);
@@ -218,7 +220,7 @@ export function ConsoleDataSources() {
           <ErrorBanner message={error} onDismiss={() => setError(null)} />
         )}
         <div className="ds-table-wrap">
-          {loading ? (
+          {loading && !hasLoaded ? (
             <Loading label={t("dataSources.loading")} />
           ) : (
             <table className="ds-table">

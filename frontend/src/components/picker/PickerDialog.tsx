@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Check, Loader2 } from 'lucide-react';
-import { Dialog } from '../../styles/design-system';
+import { Check } from 'lucide-react';
+import { Dialog, Loading } from '../../styles/design-system';
 import './Picker.scss';
 
 /**
@@ -123,7 +123,7 @@ export function PickerState({
 }) {
   return (
     <div className="picker__state">
-      {loading ? <Loader2 size={24} className="picker__spinner" aria-hidden /> : null}
+      {loading ? <Loading /> : null}
       <p>{children}</p>
     </div>
   );

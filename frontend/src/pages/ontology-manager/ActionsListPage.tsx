@@ -35,6 +35,7 @@ export function ActionsListPage() {
   const [objectTypes, setObjectTypes] = useState<ObjectTypeResponse[]>([]);
   const [functions, setFunctions] = useState<OntologyFunctionResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [filterObjectTypeId, setFilterObjectTypeId] = useState("");
 
@@ -73,6 +74,7 @@ export function ActionsListPage() {
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : t("actions.loadFailed"));
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
   }, [filterObjectTypeId, t]);
@@ -136,7 +138,7 @@ export function ActionsListPage() {
             </label>
           </div>
         ) : null}
-        {loading ? (
+        {loading && !hasLoaded ? (
           <Loading label={t("shared.loading")} />
         ) : items.length === 0 ? (
           <EmptyState
