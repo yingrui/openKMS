@@ -27,19 +27,19 @@ from app.services.identity.permissions.permission_catalog import (
     PERM_DATA_WRITE,
     PERM_ONTOLOGY_WRITE,
 )
-from app.services.catalog.rules.conditions import ConditionError, validate_condition
-from app.services.catalog.rules.evaluator import EvalResult
-from app.services.catalog.rules.events import (
+from app.services.data.catalog.rules.conditions import ConditionError, validate_condition
+from app.services.data.catalog.rules.evaluator import EvalResult
+from app.services.data.catalog.rules.events import (
     STATUSES,
     counts_by_subject,
     list_events,
     transition,
 )
-from app.services.catalog.rules.calendars import field_calendar
-from app.services.catalog.rules.refs import referenced_metric_ids, sync_rule_refs
-from app.services.catalog.rules.run_params import describe_run_params
-from app.services.catalog.rules.relations import RelationError, validate_relation
-from app.services.catalog.rules.run import evaluate_rule_in_snapshot, evaluate_subject_in_snapshot
+from app.services.data.catalog.rules.calendars import field_calendar
+from app.services.data.catalog.rules.refs import referenced_metric_ids, sync_rule_refs
+from app.services.data.catalog.rules.run_params import describe_run_params
+from app.services.data.catalog.rules.relations import RelationError, validate_relation
+from app.services.data.catalog.rules.run import evaluate_rule_in_snapshot, evaluate_subject_in_snapshot
 
 # Reads use the data plane's grants (an analyst reads a metric, so they read its checks); writes also accept
 # the ontology grant, because the objects used to live there and admins still own them.

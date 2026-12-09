@@ -3,7 +3,7 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 
-from app.services.catalog.property_types import (
+from app.services.data.catalog.property_types import (
     map_postgresql_type_to_ontology,
     map_source_type_to_ontology,
     normalize_postgresql_column_type,

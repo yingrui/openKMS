@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import type { SemanticModelQueryResponse } from '../../../data/semanticModelsApi';
 import { EntityViewPanel } from '../../shared/EntityViewShell';
 import { QueryFailureNotice, asQueryFailureKind } from '../../../styles/design-system/index';
-import { SaveFindingDialog } from '../../insights/SaveFindingDialog';
+import { SaveFindingDialog } from '../../data-insights/SaveFindingDialog';
 import { formatSql, shouldFormat } from './formatSql';
-import type { FindingDraftInput } from '../../insights/findingDraft';
+import type { FindingDraftInput } from '../../data-insights/findingDraft';
 
 /** A failed run, as the query API classified it: who can fix it, what it said, and the source's words. */
 export type RunError = { kind: string; message: string; detail?: string };

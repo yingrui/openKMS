@@ -1,7 +1,7 @@
 """A relation is an identity: `target = Σ weight × member`, within a tolerance."""
 import pytest
 
-from app.services.catalog.rules.relations import (
+from app.services.data.catalog.rules.relations import (
     RelationError,
     explain,
     residual,

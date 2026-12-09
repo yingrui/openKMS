@@ -21,7 +21,7 @@ from app.services.workspace.evaluations.dataset_scope import (
     require_dataset_write,
 )
 from app.services.identity.acl.resource_acl_constants import PERM_READ, RT_DATASET
-from app.services.catalog.property_types import (
+from app.services.data.catalog.property_types import (
     map_source_type_to_ontology,
     normalize_postgresql_column_type,
 )
@@ -31,18 +31,18 @@ from app.models.dataset_profile import DatasetProfile
 from app.models.dataset_column import DatasetColumn
 from app.models.semantic_model import SemanticModel
 from app.models.semantic_model_field import SemanticModelField
-from app.services.catalog.datasets.dataset_rows import query_dataset_rows, query_dataset_summary
-from app.services.catalog.datasets.file_datasets import create_file_dataset
-from app.services.catalog.sql.query import QueryError
-from app.services.catalog.policy.row_filters import RowFilterError
-from app.services.catalog.datasets.columns import (
+from app.services.data.catalog.datasets.dataset_rows import query_dataset_rows, query_dataset_summary
+from app.services.data.catalog.datasets.file_datasets import create_file_dataset
+from app.services.data.catalog.sql.query import QueryError
+from app.services.data.catalog.policy.row_filters import RowFilterError
+from app.services.data.catalog.datasets.columns import (
     ColumnError,
     annotation_map,
     invalidate_columns,
     set_annotation,
 )
-from app.services.catalog.semantic.time_role import resolve_time_role
-from app.services.catalog.datasets.profile import (
+from app.services.data.catalog.semantic.time_role import resolve_time_role
+from app.services.data.catalog.datasets.profile import (
     ProfileError,
     compute_profile,
     list_schema_history,
@@ -66,7 +66,7 @@ from app.schemas.dataset import (
     SchemaSnapshotResponse,
     TableInfo,
 )
-from app.services.catalog.datasets.dataset_tables import (
+from app.services.data.catalog.datasets.dataset_tables import (
     is_valid_identifier,
     pg_engine_for_datasource,
 )

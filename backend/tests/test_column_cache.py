@@ -19,8 +19,8 @@ import time
 import pytest
 
 from app.models.data_source import DataSource
-from app.services.catalog.datasets import columns as columns_module
-from app.services.catalog.datasets.columns import (
+from app.services.data.catalog.datasets import columns as columns_module
+from app.services.data.catalog.datasets.columns import (
     cached_column_names,
     invalidate_columns,
 )

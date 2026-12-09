@@ -317,7 +317,7 @@ const ModelSharingTab = lazy(() =>
   })),
 );
 const DataInsightsPage = lazy(() =>
-  import('./pages/insights/DataInsightsPage').then((m) => ({ default: m.DataInsightsPage })),
+  import('./pages/data-insights/DataInsightsPage').then((m) => ({ default: m.DataInsightsPage })),
 );
 const DatasetSourcesPage = lazy(() =>
   import('./pages/catalog/DatasetSourcesPage').then((m) => ({ default: m.DatasetSourcesPage })),
@@ -326,7 +326,7 @@ const QualityIssuesPage = lazy(() =>
   import('./pages/catalog/QualityIssuesPage').then((m) => ({ default: m.QualityIssuesPage })),
 );
 const StoryDetailPage = lazy(() =>
-  import('./pages/insights/StoryDetailPage').then((m) => ({
+  import('./pages/data-insights/StoryDetailPage').then((m) => ({
     default: m.StoryDetailPage,
   })),
 );

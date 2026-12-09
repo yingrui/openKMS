@@ -3,7 +3,7 @@ import asyncio
 from types import SimpleNamespace
 
 
-from app.services.catalog.rules import evaluator
+from app.services.data.catalog.rules import evaluator
 
 
 def test_a_scope_fails_when_any_identity_is_violated(monkeypatch):

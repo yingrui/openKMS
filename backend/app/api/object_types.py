@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth import require_any_permission, require_auth
 from app.services.identity.permissions.permission_catalog import PERM_CONSOLE_OBJECT_TYPES, PERM_ONTOLOGY_WRITE
-from app.services.catalog.datasets.dataset_tables import (
+from app.services.data.catalog.datasets.dataset_tables import (
     dataset_display_name,
     fetch_dataset_rows,
     get_dataset_row_count,
@@ -35,7 +35,7 @@ from app.models.link_type import LinkType
 from app.models.object_type import ObjectType
 from app.services.ontology_manager.api_names import ApiNameError, resolve_api_name
 from app.models.dataset_column import DatasetColumn
-from app.services.catalog.semantic.time_role import resolve_time_role
+from app.services.data.catalog.semantic.time_role import resolve_time_role
 from app.services.object_graph.object_query import (
     METRICS,
     QueryError as ObjectQueryError,

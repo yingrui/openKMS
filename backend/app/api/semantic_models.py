@@ -26,14 +26,14 @@ from app.schemas.semantic_model import (
 )
 from app.api.catalog_scoped import require_model_access
 from app.api.query_errors import query_failure_detail
-from app.services.catalog.policy.catalog_access import resolve_catalog_scope
-from app.services.catalog.sql.model_sql import run_model_sql
-from app.services.catalog.sql.query import QueryError, run_query
-from app.services.catalog.semantic.semantic_model import (
+from app.services.data.catalog.policy.catalog_access import resolve_catalog_scope
+from app.services.data.catalog.sql.model_sql import run_model_sql
+from app.services.data.catalog.sql.query import QueryError, run_query
+from app.services.data.catalog.semantic.semantic_model import (
     export_semantic_model,
     import_semantic_model,
 )
-from app.services.catalog.semantic.semantic_models import (
+from app.services.data.catalog.semantic.semantic_models import (
     SemanticModelError,
     apply_update,
     create_semantic_model,

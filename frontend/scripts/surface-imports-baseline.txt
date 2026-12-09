@@ -4,10 +4,10 @@
 # thing to `pages/shared/` (plain values) or `components/` (UI that several routes render), not by
 # adding a re-export.
 #
-# catalog -> insights
+# catalog -> data-insights
 #   The "save this result as a story finding" cluster (dialog, draft, renderers). Used by both the
 #   data grid / Playground and the story pages, so it is `components/` material.
-catalog -> insights
+catalog -> data-insights
 #
 # console -> chamber
 #   One dialog reading another surface's registration defaults. Small enough that it was never worth
