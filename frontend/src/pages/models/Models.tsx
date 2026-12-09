@@ -401,7 +401,7 @@ export function Models() {
           <div className="ds-table-wrap">
             {loading ? (
               <div className="models-loading">
-                <Loader2 size={32} className="models-loading-spinner" />
+                <Loader2 size={32} className="ds-loading__spinner" />
                 <Loading label={t('models.loading')} page />
               </div>
             ) : (

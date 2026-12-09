@@ -166,7 +166,7 @@ export function MediaChannelSettings() {
     return (
       <div className="settings-page">
         <div className="document-detail-loading">
-          <Loader2 size={24} className="channel-page-spinner" />
+          <Loader2 size={24} className="ds-loading__spinner" />
           <span>{t('common.loading')}</span>
         </div>
       </div>
@@ -325,7 +325,7 @@ export function MediaChannelSettings() {
 
             <div className="settings-page-actions">
               <button type="button" className="btn btn-primary" disabled={saving} onClick={() => void onSave()}>
-                {saving ? <Loader2 size={16} className="channel-page-spinner" /> : null}
+                {saving ? <Loader2 size={16} className="ds-loading__spinner" /> : null}
                 <span>{saving ? t('settings.saving') : t('settings.save')}</span>
               </button>
               <button type="button" className="btn btn-secondary" onClick={() => navigate(`/media/channels/${channelId}`)}>

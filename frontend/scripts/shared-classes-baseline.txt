@@ -23,14 +23,11 @@ channel-page-header	pages/articles,pages/documents,pages/media
 channel-page-header-actions	pages/articles,pages/documents,pages/media
 channel-page-header-title	pages/articles,pages/documents,pages/media
 channel-page-main	pages/articles,pages/documents,pages/media
-channel-page-modal-spinner	pages/documents,pages/media
-channel-page-spinner	pages/articles,pages/documents,pages/media
 channel-page-toolbar	pages/articles,pages/documents,pages/media
 channel-table	pages/articles,pages/documents
 channel-table-select-col	pages/articles,pages/documents
 channel-table-wrap	pages/articles,pages/documents
 danger	components,pages/console
-doc-detail-spinner	components/comments,pages/articles,pages/documents
 document-detail	pages/articles,pages/documents,pages/media
 document-detail-back	pages/articles,pages/documents,pages/media
 document-detail-edit-toggle	pages/articles,pages/documents
@@ -102,7 +99,6 @@ project-settings-section	components/agents,pages/agents
 project-settings-skills-empty	components/agents,pages/agents
 project-settings-skills-table	components/agents,pages/agents
 project-settings-skills-table-actions	components/agents,pages/agents
-project-settings-spinner	components/agents,pages/agents
 settings-page	pages/agents,pages/articles,pages/catalog,pages/chamber,pages/documents,pages/evaluations,pages/glossaries,pages/media
 settings-page-actions	pages/agents,pages/articles,pages/catalog,pages/chamber,pages/documents,pages/glossaries,pages/media
 settings-page-back	pages/agents,pages/articles,pages/chamber,pages/documents,pages/evaluations,pages/glossaries,pages/media

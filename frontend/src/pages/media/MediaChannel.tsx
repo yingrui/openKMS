@@ -65,6 +65,7 @@ export function MediaChannel() {
   const {
     items,
     loading: listLoading,
+    loaded: listLoaded,
     error: listFetchError,
     reload: load,
   } = useListFetch({
@@ -130,12 +131,11 @@ export function MediaChannel() {
 
   const selectedCount = selected.size;
 
-  if (chLoading) {
+  // One wait for the page: the channel tree, then the first page of media.
+  if (chLoading || (listLoading && !listLoaded)) {
     return (
       <div className="channel-page">
-        <div className="page-header">
-          <Loading label={t('channel.loadingChannels')} page />
-        </div>
+        <Loading label={t('channel.loading')} page />
       </div>
     );
   }
@@ -245,8 +245,8 @@ export function MediaChannel() {
           </div>
         )}
 
-        {listLoading ? (
-          <Loading label={t('channel.loading')} page />
+        {listLoading && items.length === 0 ? (
+          <Loading label={t('channel.loading')} />
         ) : items.length === 0 ? (
           <div className="media-empty-wrap channel-page-empty">
             <Image size={48} strokeWidth={1.25} />

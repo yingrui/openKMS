@@ -71,6 +71,7 @@ export function ArticleChannel() {
     pageSize: listPageSize,
     setPageSize: setListPageSize,
     loading: listLoading,
+    loaded: listLoaded,
     error: listFetchError,
     reload: load,
   } = useListFetch({
@@ -268,12 +269,11 @@ export function ArticleChannel() {
     }
   };
 
-  if (loading) {
+  // One wait for the page: the channel tree, then the first page of articles. Two spinners in a row is the plumbing.
+  if (loading || (listLoading && !listLoaded)) {
     return (
       <div className="channel-page">
-        <div className="page-header">
-          <Loading label={t('channel.loadingChannels')} page />
-        </div>
+        <Loading label={t('channel.loading')} page />
       </div>
     );
   }
@@ -367,7 +367,7 @@ export function ArticleChannel() {
                 onClick={() => openMoveModal([...selectedArticleIds])}
               >
                 {bulkBusy === 'move' ? (
-                  <Loader2 size={16} className="channel-page-spinner" />
+                  <Loader2 size={16} className="ds-loading__spinner" />
                 ) : (
                   <FolderInput size={16} />
                 )}
@@ -380,7 +380,7 @@ export function ArticleChannel() {
                 onClick={() => void deleteArticlesById([...selectedArticleIds])}
               >
                 {bulkBusy === 'delete' ? (
-                  <Loader2 size={16} className="channel-page-spinner" />
+                  <Loader2 size={16} className="ds-loading__spinner" />
                 ) : (
                   <Trash2 size={16} />
                 )}
@@ -399,8 +399,8 @@ export function ArticleChannel() {
           </div>
         )}
         <div className="ds-table-wrap channel-table-wrap">
-          {listLoading ? (
-            <Loading label={t('channel.loading')} page />
+          {listLoading && items.length === 0 ? (
+            <Loading label={t('channel.loading')} />
           ) : items.length > 0 ? (
             <>
             <table className="channel-table">

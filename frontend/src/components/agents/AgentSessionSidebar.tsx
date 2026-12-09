@@ -184,7 +184,7 @@ export function AgentSessionSidebar({
                   }}
                 >
                   {autoRenamingId === c.id ? (
-                    <Loader2 size={15} className="agents-session-more-spinner" />
+                    <Loader2 size={15} className="ds-loading__spinner" />
                   ) : (
                     <MoreHorizontal size={15} />
                   )}

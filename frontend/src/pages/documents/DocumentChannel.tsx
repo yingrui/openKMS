@@ -65,12 +65,12 @@ export function DocumentChannel() {
   const v = useDocumentChannel(channelId);
   const { t } = v;
 
-  if (v.loading) {
+  // One wait for the page, not two: the channel tree and the first page of documents arrive in sequence, and a reader
+  // who sees a spinner, then a second spinner, then the table is watching the plumbing.
+  if (v.loading || (v.docsLoading && !v.docsLoaded)) {
     return (
       <div className="channel-page">
-        <div className="page-header">
-          <Loading label={t('channel.loadingChannels')} page />
-        </div>
+        <Loading label={t('channel.loadingDocs')} page />
       </div>
     );
   }
@@ -192,7 +192,7 @@ export function DocumentChannel() {
             title={t('channel.refreshTitle')}
             aria-label={t('channel.refreshAria')}
           >
-            <RefreshCw size={18} className={v.docsLoading ? 'channel-page-spinner' : undefined} />
+            <RefreshCw size={18} className={v.docsLoading ? 'ds-loading__spinner' : undefined} />
           </button>
         </div>
         {v.selectedCount > 0 && (
@@ -208,7 +208,7 @@ export function DocumentChannel() {
                     aria-label={v.bulkProcessTitle}
                   >
                     {v.bulkBusy === 'process' ? (
-                      <Loader2 size={16} className="channel-page-spinner" />
+                      <Loader2 size={16} className="ds-loading__spinner" />
                     ) : (
                       <Play size={16} />
                     )}
@@ -223,7 +223,7 @@ export function DocumentChannel() {
                   title={v.bulkProcessTitle}
                 >
                   {v.bulkBusy === 'process' ? (
-                    <Loader2 size={16} className="channel-page-spinner" />
+                    <Loader2 size={16} className="ds-loading__spinner" />
                   ) : (
                     <Play size={16} />
                   )}
@@ -239,7 +239,7 @@ export function DocumentChannel() {
                     aria-label={v.bulkResetTitle}
                   >
                     {v.bulkBusy === 'reset' ? (
-                      <Loader2 size={16} className="channel-page-spinner" />
+                      <Loader2 size={16} className="ds-loading__spinner" />
                     ) : (
                       <RotateCcw size={16} />
                     )}
@@ -254,7 +254,7 @@ export function DocumentChannel() {
                   title={v.bulkResetTitle}
                 >
                   {v.bulkBusy === 'reset' ? (
-                    <Loader2 size={16} className="channel-page-spinner" />
+                    <Loader2 size={16} className="ds-loading__spinner" />
                   ) : (
                     <RotateCcw size={16} />
                   )}
@@ -268,7 +268,7 @@ export function DocumentChannel() {
                 disabled={v.bulkActionsDisabled}
               >
                 {v.bulkBusy === 'move' ? (
-                  <Loader2 size={16} className="channel-page-spinner" />
+                  <Loader2 size={16} className="ds-loading__spinner" />
                 ) : (
                   <FolderInput size={16} />
                 )}
@@ -281,7 +281,7 @@ export function DocumentChannel() {
                 disabled={v.bulkActionsDisabled}
               >
                 {v.bulkBusy === 'delete' ? (
-                  <Loader2 size={16} className="channel-page-spinner" />
+                  <Loader2 size={16} className="ds-loading__spinner" />
                 ) : (
                   <Trash2 size={16} />
                 )}
@@ -300,11 +300,8 @@ export function DocumentChannel() {
           </div>
         )}
         <div className="ds-table-wrap channel-table-wrap">
-          {v.docsLoading ? (
-            <div className="channel-page-loading">
-              <Loader2 size={32} className="channel-page-spinner" />
-              <p>{t('channel.loadingDocs')}</p>
-            </div>
+          {v.docsLoading && v.docsTotal === 0 ? (
+            <Loading label={t('channel.loadingDocs')} />
           ) : v.docsError ? (
             <div className="channel-page-error">
               <p>{v.docsError}</p>

@@ -505,7 +505,7 @@ export function useAgentFiles({
             }}
           >
             {busy ? (
-              <Loader2 size={13} className="agents-session-more-spinner" />
+              <Loader2 size={13} className="ds-loading__spinner" />
             ) : staged ? (
               <Minus size={13} />
             ) : (

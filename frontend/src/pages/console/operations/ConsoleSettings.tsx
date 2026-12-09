@@ -84,7 +84,7 @@ export function ConsoleSettings() {
   if (loading) {
     return (
       <div className="console-settings console-settings--loading">
-        <Loader2 className="console-settings-loader" size={28} aria-hidden />
+        <Loader2 className="ds-loading__spinner" size={28} aria-hidden />
         <Loading label={t('loading')} page />
       </div>
     );

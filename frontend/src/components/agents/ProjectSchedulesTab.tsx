@@ -379,7 +379,7 @@ export function ProjectSchedulesTab({ projectId }: Props) {
               disabled={creating || !form.display_name.trim() || !form.prompt.trim()}
               onClick={() => void onCreate()}
             >
-              {creating ? <Loader2 size={16} className="project-settings-spinner" /> : null}
+              {creating ? <Loader2 size={16} className="ds-loading__spinner" /> : null}
               {t('settings.schedules.create')}
             </button>
             <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>

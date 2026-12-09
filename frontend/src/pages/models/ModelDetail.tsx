@@ -151,7 +151,7 @@ export function ModelDetail() {
     return (
       <div className="model-detail">
         <div className="model-detail-loading">
-          <Loader2 size={32} className="model-detail-spinner" />
+          <Loader2 size={32} className="ds-loading__spinner" />
           <Loading label={t('modelDetail.loading')} page />
         </div>
       </div>
@@ -310,7 +310,7 @@ export function ModelDetail() {
               <button type="button" className="btn btn-primary" onClick={() => void handleSend()} disabled={!prompt.trim() || sending}>
                 {sending ? (
                   <>
-                    <Loader2 size={16} className="model-detail-spinner" /> {t('modelDetail.computing')}
+                    <Loader2 size={16} className="ds-loading__spinner" /> {t('modelDetail.computing')}
                   </>
                 ) : (
                   t('modelDetail.generateEmbedding')
@@ -374,7 +374,7 @@ export function ModelDetail() {
                 <div className="playground-msg playground-msg-assistant">
                   <div className="playground-msg-role">{model.name}</div>
                   <div className="playground-msg-content playground-typing">
-                    <Loader2 size={16} className="model-detail-spinner" />
+                    <Loader2 size={16} className="ds-loading__spinner" />
                     <span>
                       {isImageGenerate
                         ? t('modelDetail.generatingImage')
@@ -450,7 +450,7 @@ export function ModelDetail() {
                   disabled={!prompt.trim() || sending}
                   aria-label={t('modelDetail.send')}
                 >
-                  {sending ? <Loader2 size={18} className="model-detail-spinner" /> : <Send size={18} />}
+                  {sending ? <Loader2 size={18} className="ds-loading__spinner" /> : <Send size={18} />}
                 </button>
               </div>
             </div>

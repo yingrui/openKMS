@@ -199,7 +199,7 @@ export function Pipelines() {
         <div className="ds-table-wrap">
           {loading ? (
             <div className="pipelines-loading">
-              <Loader2 size={32} className="pipelines-loading-spinner" />
+              <Loader2 size={32} className="ds-loading__spinner" />
               <Loading label={t('pipelines.loading')} page />
             </div>
           ) : (

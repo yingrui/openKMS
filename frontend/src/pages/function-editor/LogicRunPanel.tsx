@@ -81,7 +81,7 @@ export function LogicRunPanel({
           disabled={!canRun || running || missing.length > 0}
           title={missing.length ? t('editor.logicRunMissing', { names: missing.join(', ') }) : undefined}
         >
-          {running ? <Loader2 size={14} className="spin" aria-hidden /> : <Play size={14} aria-hidden />}
+          {running ? <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> : <Play size={14} aria-hidden />}
           {running ? t('editor.running') : t('editor.logicRunDraft')}
         </button>
       </div>

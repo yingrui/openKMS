@@ -138,7 +138,7 @@ export function AgentFilesPanel({
                   aria-haspopup="menu"
                   disabled={uploading}
                 >
-                  {uploading ? <Loader2 size={15} className="agents-session-more-spinner" /> : <Upload size={15} />}
+                  {uploading ? <Loader2 size={15} className="ds-loading__spinner" /> : <Upload size={15} />}
                 </button>
               </div>
             ) : null}
@@ -151,7 +151,7 @@ export function AgentFilesPanel({
               disabled={refreshing || uploading}
             >
               {refreshing ? (
-                <Loader2 size={15} className="agents-session-more-spinner" />
+                <Loader2 size={15} className="ds-loading__spinner" />
               ) : (
                 <RefreshCw size={15} />
               )}
@@ -253,7 +253,7 @@ export function AgentFilesPanel({
                     onClick={() => void onSync('pull')}
                   >
                     {syncing ? (
-                      <Loader2 size={12} className="agents-session-more-spinner" />
+                      <Loader2 size={12} className="ds-loading__spinner" />
                     ) : (
                       <ArrowDown size={12} aria-hidden />
                     )}
@@ -300,7 +300,7 @@ export function AgentFilesPanel({
                 >
                   {committing ? (
                     <>
-                      <Loader2 size={14} className="agents-session-more-spinner" />
+                      <Loader2 size={14} className="ds-loading__spinner" />
                       {t('files.committing')}
                     </>
                   ) : (
@@ -466,7 +466,7 @@ export function AgentFilesPanel({
                       onClick={(ev) => void onDeleteEntry(e, ev)}
                     >
                       {deletingPath === e.path ? (
-                        <Loader2 size={14} className="agents-session-more-spinner" />
+                        <Loader2 size={14} className="ds-loading__spinner" />
                       ) : (
                         <Trash2 size={14} />
                       )}

@@ -200,7 +200,7 @@ export function EvaluationItemsTab() {
           <>
             {isQuery ? null : (
               <label className="btn btn-secondary eval-import-btn">
-                {importing ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} aria-hidden />}
+                {importing ? <Loader2 size={16} className="ds-loading__spinner" /> : <Upload size={16} aria-hidden />}
                 <span>{importing ? t('evaluationDetail.importing') : t('evaluationDetail.importData')}</span>
                 <input
                   type="file"
@@ -239,7 +239,7 @@ export function EvaluationItemsTab() {
               {loading && items.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="ds-table-empty">
-                    <Loader2 size={18} className="animate-spin" aria-hidden /> {t('evaluationDetail.loadingItems')}
+                    <Loader2 size={18} className="ds-loading__spinner" aria-hidden /> {t('evaluationDetail.loadingItems')}
                   </td>
                 </tr>
               ) : total === 0 ? (

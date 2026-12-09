@@ -73,7 +73,7 @@ export function FunctionPreviewPanel({
             onClick={onRun}
             disabled={!canRun || running}
           >
-            {running ? <Loader2 size={14} className="spin" aria-hidden /> : <Play size={14} aria-hidden />}
+            {running ? <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> : <Play size={14} aria-hidden />}
             {running ? t('editor.running') : t('shared.run')}
           </button>
         </div>

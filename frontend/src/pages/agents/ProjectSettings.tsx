@@ -263,7 +263,7 @@ export function ProjectSettings() {
         <button type="button" className="btn btn-primary" disabled={saving || !name.trim()} onClick={() => void save()}>
           {saving ? (
             <>
-              <Loader2 size={16} className="project-settings-spinner" />
+              <Loader2 size={16} className="ds-loading__spinner" />
               {t('settings.saving')}
             </>
           ) : (
@@ -474,7 +474,7 @@ export function ProjectSettings() {
                               onClick={() => void onInstallSkill(skill)}
                             >
                               {loading ? (
-                                <Loader2 size={14} className="project-settings-spinner" />
+                                <Loader2 size={14} className="ds-loading__spinner" />
                               ) : installed ? (
                                 t('settings.skills.update')
                               ) : (

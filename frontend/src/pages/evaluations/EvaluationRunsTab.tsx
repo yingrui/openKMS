@@ -106,7 +106,7 @@ export function EvaluationRunsTab() {
             disabled={run.running || itemTotal === 0}
             title={itemTotal === 0 ? t('evaluationDetail.runNeedsItems') : undefined}
           >
-            {run.running ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} aria-hidden />}
+            {run.running ? <Loader2 size={16} className="ds-loading__spinner" /> : <Play size={16} aria-hidden />}
             <span>{run.running ? t('evaluationDetail.running') : t('evaluationDetail.runEvaluation')}</span>
           </button>
         }
@@ -142,7 +142,7 @@ export function EvaluationRunsTab() {
             onClick={() => void loadRuns()}
             disabled={runsLoading}
           >
-            {runsLoading ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <RefreshCw size={14} aria-hidden />}
+            {runsLoading ? <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> : <RefreshCw size={14} aria-hidden />}
             <span>{t('shared.refresh')}</span>
           </button>
         </div>
@@ -150,7 +150,7 @@ export function EvaluationRunsTab() {
         {itemTotal === 0 ? <p className="eval-run-hint">{t('evaluationDetail.runNeedsItems')}</p> : null}
         {run.running ? (
           <p className="eval-run-hint eval-run-progress" role="status">
-            <Loader2 size={14} className="animate-spin" aria-hidden />
+            <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
             {t('evaluationDetail.runInProgress', { seconds: run.elapsed })}
           </p>
         ) : null}

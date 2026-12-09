@@ -399,7 +399,7 @@ export function WikiSpaceGraphPanel({ spaceId, focusPageId }: WikiSpaceGraphPane
     <div className="wiki-space-graph wiki-space-graph--embedded">
       {loading && (
         <p className="wiki-space-graph-status">
-          <Loader2 className="wiki-space-graph-spin" size={18} aria-hidden />
+          <Loader2 className="ds-loading__spinner" size={18} aria-hidden />
           {t('graphLoading')}
         </p>
       )}

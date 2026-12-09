@@ -320,7 +320,7 @@ export function ObjectTypeDetail({ embedded = false }: { embedded?: boolean } = 
               <tr>
                 <td colSpan={cols.length} className="object-type-empty">
                   <span className="object-type-loading">
-                    <Loader2 size={18} className="object-type-spinner" />
+                    <Loader2 size={18} className="ds-loading__spinner" />
                     {search ? t('ontology.objectTypeDetail.loadingSearching') : t('ontology.objectTypeDetail.loadingInstances')}
                   </span>
                 </td>
@@ -365,7 +365,7 @@ export function ObjectTypeDetail({ embedded = false }: { embedded?: boolean } = 
                               onClick={() => void runAction(action, inst)}
                             >
                               {running ? (
-                                <Loader2 size={14} className="object-type-spinner" aria-hidden />
+                                <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
                               ) : (
                                 <Zap size={14} aria-hidden />
                               )}

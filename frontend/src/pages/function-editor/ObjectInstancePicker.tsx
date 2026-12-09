@@ -67,7 +67,7 @@ export function ObjectInstancePicker({
           disabled={disabled}
         />
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => void lookup()} disabled={disabled || loading}>
-          {loading ? <Loader2 size={14} className="spin" aria-hidden /> : <Search size={14} aria-hidden />}
+          {loading ? <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> : <Search size={14} aria-hidden />}
           {t('editor.logicPickFind')}
         </button>
       </div>

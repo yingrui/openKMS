@@ -15,6 +15,8 @@ export type UseListFetchResult<T> = {
   pageSize: number;
   setPageSize: (size: number) => void;
   loading: boolean;
+  /** Whether a response has ever arrived for this list. */
+  loaded: boolean;
   error: Error | null;
   reload: () => Promise<void>;
 };
@@ -96,5 +98,5 @@ export function useListFetch<T, F extends object>(
   // nothing to wait for.
   const pending = loading || (!loaded && enabled);
 
-  return { items, total, page, setPage, pageSize, setPageSize, loading: pending, error, reload: load };
+  return { items, total, page, setPage, pageSize, setPageSize, loading: pending, loaded, error, reload: load };
 }

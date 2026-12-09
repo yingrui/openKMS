@@ -136,7 +136,7 @@ export function PageIndexTree({
   if (loading) {
     return (
       <div className="document-detail-pageindex-loading">
-        <Loader2 size={20} className="doc-detail-spinner" />
+        <Loader2 size={20} className="ds-loading__spinner" />
         <span>{t('detail.loadingPageIndex')}</span>
       </div>
     );

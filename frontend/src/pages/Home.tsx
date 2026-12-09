@@ -80,7 +80,7 @@ export function Home() {
     <div className="home--operations app-page-shell">
       {hubLoading && (
         <p className="home-muted home-ops-loading">
-          <Loader2 className="home-ops-spinner" size={18} aria-hidden />
+          <Loader2 className="ds-loading__spinner" size={18} aria-hidden />
           {t('loading')}
         </p>
       )}
@@ -150,7 +150,7 @@ export function Home() {
                   aria-label={t('agentSendAria')}
                 >
                   {starting ? (
-                    <Loader2 size={18} className="home-ops-spinner" aria-hidden />
+                    <Loader2 size={18} className="ds-loading__spinner" aria-hidden />
                   ) : (
                     <ArrowUp size={18} strokeWidth={2.25} aria-hidden />
                   )}

@@ -449,7 +449,7 @@ export function KnowledgeMapForceGraph3D({
             />
           ) : (
             <p className="km-map-graph-hint km-map-graph-loading km-map-graph-loading--padded">
-              <Loader2 className="km-map-graph-spin" size={20} aria-hidden />
+              <Loader2 className="ds-loading__spinner" size={20} aria-hidden />
               {t('preparing')}
             </p>
           )}

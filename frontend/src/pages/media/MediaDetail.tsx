@@ -165,7 +165,7 @@ function MediaDetailFormPanel({
         <div className="media-detail-footer">
           <div className="document-detail-metadata-edit-actions">
             <button type="button" className="btn btn-primary btn-sm" disabled={saving} onClick={onSave}>
-              {saving ? <Loader2 size={14} className="channel-page-spinner" /> : null}
+              {saving ? <Loader2 size={14} className="ds-loading__spinner" /> : null}
               <span>{saving ? t('detail.saving') : t('detail.save')}</span>
             </button>
             <button type="button" className="btn btn-secondary btn-sm channel-page-bulk-delete" onClick={onDelete}>
@@ -293,7 +293,7 @@ export function MediaDetail() {
     return (
       <div className="document-detail media-detail-page">
         <div className="document-detail-loading">
-          <Loader2 size={24} className="channel-page-spinner" />
+          <Loader2 size={24} className="ds-loading__spinner" />
           <span>{t('detail.loading')}</span>
         </div>
       </div>

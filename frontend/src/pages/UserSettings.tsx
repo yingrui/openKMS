@@ -189,7 +189,7 @@ export function UserSettings() {
                 </select>
                 {localeSaving && (
                   <span className="account-field-status">
-                    <Loader2 size={14} className="account-spin" aria-hidden />
+                    <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
                     {t('localeSaving')}
                   </span>
                 )}
@@ -250,7 +250,7 @@ export function UserSettings() {
               >
                 {passwordSaving ? (
                   <>
-                    <Loader2 size={16} className="account-spin" aria-hidden />
+                    <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
                     {t('changingPassword')}
                   </>
                 ) : (
@@ -357,7 +357,7 @@ export function UserSettings() {
                 >
                   {creating ? (
                     <>
-                      <Loader2 size={16} className="account-spin" aria-hidden />
+                      <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
                       {t('creating')}
                     </>
                   ) : (
@@ -381,7 +381,7 @@ export function UserSettings() {
 
               {keysLoading && (
                 <div className="account-loading" role="status">
-                  <Loader2 size={22} className="account-spin" aria-hidden />
+                  <Loader2 size={22} className="ds-loading__spinner" aria-hidden />
                   <span>{t('loadingKeys')}</span>
                 </div>
               )}

@@ -112,7 +112,7 @@ export function ArticleDetail() {
                               onClick={() => void handleSaveTitle()}
                               disabled={savingTitle || !editName.trim()}
                             >
-                              {savingTitle ? <Loader2 size={12} className="doc-detail-spinner" /> : null}
+                              {savingTitle ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
                               <span>{savingTitle ? 'Saving…' : 'Save'}</span>
                             </button>
                             <button
@@ -175,7 +175,7 @@ export function ArticleDetail() {
                                   onClick={() => void handleSaveSource()}
                                   disabled={savingSource}
                                 >
-                                  {savingSource ? <Loader2 size={12} className="doc-detail-spinner" /> : null}
+                                  {savingSource ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
                                   <span>{savingSource ? 'Saving…' : 'Save'}</span>
                                 </button>
                                 <button
@@ -278,7 +278,7 @@ export function ArticleDetail() {
                     onClick={() => void handleDelete()}
                     disabled={deleting}
                   >
-                    {deleting ? <Loader2 size={12} className="doc-detail-spinner" /> : <Trash2 size={14} />}
+                    {deleting ? <Loader2 size={12} className="ds-loading__spinner" /> : <Trash2 size={14} />}
                     <span>{deleting ? 'Deleting…' : 'Delete article'}</span>
                   </button>
                 </div>
@@ -319,7 +319,7 @@ export function ArticleDetail() {
                         title={t('detail.insertImage')}
                         aria-label={t('detail.insertImage')}
                       >
-                        {uploadingMedia ? <Loader2 size={14} className="doc-detail-spinner" /> : <ImageIcon size={14} />}
+                        {uploadingMedia ? <Loader2 size={14} className="ds-loading__spinner" /> : <ImageIcon size={14} />}
                         <span className="ds-compact-label">{t('detail.image')}</span>
                       </button>
                       <button
@@ -342,7 +342,7 @@ export function ArticleDetail() {
                         aria-label={t('detail.saveContent')}
                       >
                         {savingMarkdown ? (
-                          <Loader2 size={14} className="doc-detail-spinner" aria-hidden />
+                          <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
                         ) : (
                           <Save size={14} aria-hidden />
                         )}

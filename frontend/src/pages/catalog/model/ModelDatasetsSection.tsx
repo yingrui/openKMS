@@ -438,7 +438,7 @@ export function ModelDatasetsSection() {
                     disabled={refreshing === ref.id}
                   >
                     {refreshing === ref.id ? (
-                      <Loader2 size={14} className="spin" aria-hidden />
+                      <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
                     ) : (
                       <RefreshCw size={14} aria-hidden />
                     )}

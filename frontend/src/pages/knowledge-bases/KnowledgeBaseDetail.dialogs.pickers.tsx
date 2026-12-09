@@ -99,7 +99,7 @@ export function KbDocPickerDialog({
             >
               {pickerAdding ? (
                 <>
-                  <Loader2 size={16} className="spin" aria-hidden />
+                  <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
                   <span>{t('detail.adding')}</span>
                 </>
               ) : (
@@ -246,7 +246,7 @@ export function KbWikiSpacePickerDialog({
                     onClick={() => onAddWikiSpaceToKb(w.id)}
                   >
                     {wikiSpaceBusyId === w.id ? (
-                      <Loader2 size={14} className="spin" aria-hidden />
+                      <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
                     ) : (
                       <Plus size={14} aria-hidden />
                     )}

@@ -337,26 +337,10 @@
   color: var(--color-error);
 }
 
-.channel-page-spinner {
-  animation: ds-spin 0.8s linear infinite;
-  margin-bottom: var(--space-4);
-}
 
-.channel-page-modal-spinner {
-  animation: ds-spin 0.8s linear infinite;
-}
 
 /* --- Modal --- */
 
-.channel-page-modal {
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  max-width: 480px;
-  width: 100%;
-  padding: var(--space-6);
-}
 
 /* --- Move form (move to channel, generate-to-channel) --- */
 

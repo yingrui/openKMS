@@ -120,7 +120,7 @@ export function ConsoleHealth() {
             aria-busy={refreshing}
           >
             {refreshing ? (
-              <Loader2 size={18} className="console-health-refresh-spin" aria-hidden />
+              <Loader2 size={18} className="ds-loading__spinner" aria-hidden />
             ) : (
               <RefreshCw size={18} aria-hidden />
             )}

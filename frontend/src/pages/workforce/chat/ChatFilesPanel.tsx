@@ -66,7 +66,7 @@ export function ChatFilesPanel({
             title={t('chat.filesRefresh')}
             aria-label={t('chat.filesRefresh')}
           >
-            {loading ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
+            {loading ? <Loader2 size={15} className="ds-loading__spinner" /> : <RefreshCw size={15} />}
           </button>
           <button
             type="button"
@@ -99,7 +99,7 @@ export function ChatFilesPanel({
         </ul>
       ) : loading ? (
         <p className="files-rail-empty">
-          <Loader2 size={14} className="animate-spin" aria-hidden /> {t('chat.filesLoading')}
+          <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> {t('chat.filesLoading')}
         </p>
       ) : (
         <p className="files-rail-empty">{t('chat.filesEmpty')}</p>

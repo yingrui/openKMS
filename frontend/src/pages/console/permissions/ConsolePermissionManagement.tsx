@@ -288,7 +288,7 @@ export function ConsolePermissionManagement() {
               <div className="ds-table-wrap">
                 {loading ? (
                   <div className="console-perm-loading">
-                    <Loader2 size={32} className="console-perm-loading-spinner" />
+                    <Loader2 size={32} className="ds-loading__spinner" />
                     <Loading label={t('permissions.loading')} inline />
                   </div>
                 ) : permTotal === 0 && !permSearch.trim() && !activeCategory ? (

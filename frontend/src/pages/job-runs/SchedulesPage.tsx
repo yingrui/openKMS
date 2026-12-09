@@ -110,7 +110,7 @@ export function SchedulesPage() {
           onClick={() => void load(true)}
           disabled={refreshing || loading}
         >
-          {refreshing ? <Loader2 size={18} className="spin" aria-hidden /> : <RefreshCw size={18} aria-hidden />}
+          {refreshing ? <Loader2 size={18} className="ds-loading__spinner" aria-hidden /> : <RefreshCw size={18} aria-hidden />}
           <span>{refreshing ? t('shared.loading') : t('shared.refresh')}</span>
         </button>
       </div>
@@ -120,7 +120,7 @@ export function SchedulesPage() {
       <div className="ds-table-wrap">
         {loading ? (
           <div className="jobs-loading">
-            <Loader2 size={32} className="jobs-loading-spinner" />
+            <Loader2 size={32} className="ds-loading__spinner" />
             <Loading label={t('schedules.loading')} page />
           </div>
         ) : total === 0 ? (

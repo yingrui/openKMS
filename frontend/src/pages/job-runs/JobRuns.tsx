@@ -213,7 +213,7 @@ export function JobRuns() {
         <div className="ds-table-wrap">
           {loading ? (
             <div className="jobs-loading">
-              <Loader2 size={32} className="jobs-loading-spinner" />
+              <Loader2 size={32} className="ds-loading__spinner" />
               <p>{t('jobs.loadingJobs')}</p>
             </div>
           ) : (

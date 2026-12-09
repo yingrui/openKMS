@@ -118,7 +118,7 @@ export function AgentPlanPanel({ todos, loading = false, revision = 1, onDismiss
                   {done ? (
                     <Check size={14} strokeWidth={2.5} />
                   ) : active ? (
-                    <Loader2 size={14} strokeWidth={2.5} className="agents-plan-panel__spinner" />
+                    <Loader2 size={14} strokeWidth={2.5} className="ds-loading__spinner" />
                   ) : (
                     <Circle size={14} strokeWidth={2} />
                   )}

@@ -106,7 +106,7 @@ export function KbFaqDialog({
                   aria-label={t('detail.faqPolishAnswerAria')}
                 >
                   {faqPolishing ? (
-                    <Loader2 size={14} className="kb-faq-polish-btn__spin" aria-hidden />
+                    <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
                   ) : (
                     <Sparkles size={14} aria-hidden />
                   )}
@@ -231,7 +231,7 @@ export function KbGenerateFaqDialog({
                   >
                     {generating ? (
                       <>
-                        <Loader2 size={18} className="spin" />
+                        <Loader2 size={18} className="ds-loading__spinner" />
                         <span>{t('detail.generating')}</span>
                       </>
                     ) : (
@@ -260,7 +260,7 @@ export function KbGenerateFaqDialog({
                   >
                     {genSaving ? (
                       <>
-                        <Loader2 size={18} className="spin" />
+                        <Loader2 size={18} className="ds-loading__spinner" />
                         <span>{t('detail.saving')}</span>
                       </>
                     ) : (

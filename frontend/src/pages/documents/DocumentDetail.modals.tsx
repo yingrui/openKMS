@@ -89,7 +89,7 @@ export function DocumentDetailVersionModals({
               {t('common.cancel')}
             </button>
             <button type="button" className="btn btn-primary" onClick={onCreateVersion} disabled={saveVersionSubmitting}>
-              {saveVersionSubmitting ? <Loader2 size={14} className="doc-detail-spinner" /> : null}
+              {saveVersionSubmitting ? <Loader2 size={14} className="ds-loading__spinner" /> : null}
               <span>{saveVersionSubmitting ? t('detail.savingInfo') : t('detail.createVersionSubmit')}</span>
             </button>
           </>
@@ -118,7 +118,7 @@ export function DocumentDetailVersionModals({
       >
         {versionsLoading ? (
           <div className="document-detail-pageindex-loading">
-            <Loader2 size={20} className="doc-detail-spinner" />
+            <Loader2 size={20} className="ds-loading__spinner" />
             <span>{t('common.loading')}</span>
           </div>
         ) : versionsItems.length === 0 ? (
@@ -183,7 +183,7 @@ export function DocumentDetailVersionModals({
         bodyClassName="document-detail-version-preview-body"
       >
         {versionPreviewLoading ? (
-          <Loader2 className="doc-detail-spinner" />
+          <Loader2 className="ds-loading__spinner" />
         ) : versionPreview ? (
           <>
             <h3 className="document-detail-version-preview-sub">{t('detail.previewMarkdownSub')}</h3>
@@ -220,7 +220,7 @@ export function DocumentDetailVersionModals({
               {t('common.cancel')}
             </button>
             <button type="button" className="btn btn-primary" onClick={onConfirmRestore} disabled={restoreSubmitting}>
-              {restoreSubmitting ? <Loader2 size={12} className="doc-detail-spinner" /> : null}
+              {restoreSubmitting ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
               <span>{restoreSubmitting ? t('common.restoring') : t('detail.restoreVersionBtn')}</span>
             </button>
           </>

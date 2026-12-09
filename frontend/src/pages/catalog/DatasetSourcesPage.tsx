@@ -241,7 +241,7 @@ export function DatasetSourcesPage() {
                 title={canWrite ? undefined : t("dataSources.needWrite")}
               >
                 {busy ? (
-                  <Loader2 size={14} className="spin" aria-hidden />
+                  <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
                 ) : (
                   <Plus size={14} aria-hidden />
                 )}

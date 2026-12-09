@@ -187,7 +187,7 @@ export function AgentSkillsPage() {
         disabled={uploading || !canUpload}
         onClick={() => zipRef.current?.click()}
       >
-        {uploading ? <Loader2 size={18} className="agent-skills-spin" /> : <Upload size={18} />}
+        {uploading ? <Loader2 size={18} className="ds-loading__spinner" /> : <Upload size={18} />}
         {t('skills.uploadZip')}
       </button>
       <button
@@ -196,7 +196,7 @@ export function AgentSkillsPage() {
         disabled={uploading || !canUpload}
         onClick={() => folderRef.current?.click()}
       >
-        {uploading ? <Loader2 size={18} className="agent-skills-spin" /> : <Plus size={18} />}
+        {uploading ? <Loader2 size={18} className="ds-loading__spinner" /> : <Plus size={18} />}
         {t('skills.uploadFolder')}
       </button>
     </div>

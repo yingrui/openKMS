@@ -73,7 +73,7 @@ export function BulkModelDialog({
             onClick={() => void submit()}
             disabled={saving || (!modelId && !fromModelId)}
           >
-            {saving ? <Loader2 size={14} className="spin" aria-hidden /> : null}
+            {saving ? <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> : null}
             {saving ? t('editor.bulkModelSaving') : t('editor.bulkModelSubmit')}
           </button>
         </>

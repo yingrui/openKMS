@@ -81,7 +81,7 @@ export function WikiSpacesTab({
                           onClick={() => onIndex(ws.wiki_space_id)}
                         >
                           {busyId === ws.wiki_space_id ? (
-                            <Loader2 size={16} className="kb-spinner-inline" aria-hidden />
+                            <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
                           ) : (
                             <RefreshCw size={16} aria-hidden />
                           )}

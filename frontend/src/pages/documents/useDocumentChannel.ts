@@ -92,6 +92,7 @@ export function useDocumentChannel(channelId: string) {
     pageSize: docsPageSize,
     setPageSize: setDocsPageSize,
     loading: docsLoading,
+    loaded: docsLoaded,
     error: docsFetchError,
     reload: loadDocuments,
   } = useListFetch({
@@ -571,6 +572,7 @@ export function useDocumentChannel(channelId: string) {
     docsPageSize,
     setDocsPageSize,
     docsLoading,
+    docsLoaded,
     docsError,
     loadDocuments,
     selectedCount,

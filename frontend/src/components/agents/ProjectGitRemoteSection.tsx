@@ -159,7 +159,7 @@ export function ProjectGitRemoteSection({
           disabled={busy !== null || !url.trim()}
           onClick={() => void saveRemote()}
         >
-          {busy === 'save' ? <Loader2 size={16} className="project-settings-spinner" /> : null}
+          {busy === 'save' ? <Loader2 size={16} className="ds-loading__spinner" /> : null}
           {t('settings.git.saveRemote')}
         </button>
         <button
@@ -168,7 +168,7 @@ export function ProjectGitRemoteSection({
           disabled={busy !== null || !url.trim()}
           onClick={() => void runRemote('pull')}
         >
-          {busy === 'pull' ? <Loader2 size={16} className="project-settings-spinner" /> : null}
+          {busy === 'pull' ? <Loader2 size={16} className="ds-loading__spinner" /> : null}
           {t('settings.git.pull')}
         </button>
         <button
@@ -177,7 +177,7 @@ export function ProjectGitRemoteSection({
           disabled={busy !== null || !url.trim()}
           onClick={() => void runRemote('push')}
         >
-          {busy === 'push' ? <Loader2 size={16} className="project-settings-spinner" /> : null}
+          {busy === 'push' ? <Loader2 size={16} className="ds-loading__spinner" /> : null}
           {t('settings.git.push')}
         </button>
       </div>

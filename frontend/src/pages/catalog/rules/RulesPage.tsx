@@ -284,7 +284,7 @@ export function RulesPage() {
             disabled={running || rules.length === 0}
           >
             {running ? (
-              <Loader2 size={16} className="animate-spin" aria-hidden />
+              <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
             ) : (
               <Play size={16} aria-hidden />
             )}

@@ -128,7 +128,7 @@ export function ChatSessionSidebar({
       <div className="agent-chat-sessions-scroll">
         {loading ? (
           <div className="agent-chat-sessions-loading" role="status">
-            <Loader2 size={20} className="agent-chat-sessions-spinner" aria-hidden />
+            <Loader2 size={20} className="ds-loading__spinner" aria-hidden />
             <span>{t('chat.chatsLoading')}</span>
           </div>
         ) : sorted.length === 0 ? (

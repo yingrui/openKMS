@@ -73,7 +73,7 @@ export function EvaluationOverviewTab() {
       >
         {loading ? (
           <p className="page-subtitle">
-            <Loader2 size={14} className="animate-spin" aria-hidden /> {t('evaluationDetail.loading')}
+            <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> {t('evaluationDetail.loading')}
           </p>
         ) : latest ? (
           <>

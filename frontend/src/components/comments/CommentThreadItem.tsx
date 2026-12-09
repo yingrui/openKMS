@@ -111,7 +111,7 @@ function CommentRow({ comment, isReply = false, currentSub, onReply, onPatch, on
             ) : null}
             <div className="comment-thread-item__actions">
               <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => void submitEdit()}>
-                {busy ? <Loader2 size={14} className="doc-detail-spinner" /> : null}
+                {busy ? <Loader2 size={14} className="ds-loading__spinner" /> : null}
                 {t('save')}
               </button>
               <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setEditOpen(false)}>
@@ -157,7 +157,7 @@ function CommentRow({ comment, isReply = false, currentSub, onReply, onPatch, on
                 disabled={busy || !replyDraft.trim()}
                 onClick={() => void submitReply()}
               >
-                {busy ? <Loader2 size={14} className="doc-detail-spinner" /> : null}
+                {busy ? <Loader2 size={14} className="ds-loading__spinner" /> : null}
                 {t('post')}
               </button>
             </div>
@@ -254,7 +254,7 @@ export function CommentComposer({
             disabled={busy || !body.trim()}
             onClick={() => void submit()}
           >
-            {busy ? <Loader2 size={14} className="doc-detail-spinner" /> : null}
+            {busy ? <Loader2 size={14} className="ds-loading__spinner" /> : null}
             {t('post')}
           </button>
         </div>

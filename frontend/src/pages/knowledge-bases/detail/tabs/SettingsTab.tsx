@@ -215,7 +215,7 @@ export function SettingsTab({
             >
               {indexJobSubmitting ? (
                 <>
-                  <Loader2 size={14} className="kb-spinner-inline" aria-hidden />
+                  <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
                   {t('detail.indexJobButtonRunning')}
                 </>
               ) : (

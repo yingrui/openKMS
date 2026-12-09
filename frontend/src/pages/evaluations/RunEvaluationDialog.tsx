@@ -110,7 +110,7 @@ export function RunEvaluationDialog({
               });
             }}
           >
-            {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null}
+            {busy ? <Loader2 size={16} className="ds-loading__spinner" aria-hidden /> : null}
             {busy
               ? t('evaluationDetail.running')
               : t('evaluationDetail.runItems', {

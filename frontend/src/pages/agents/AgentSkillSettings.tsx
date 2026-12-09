@@ -377,7 +377,7 @@ export function AgentSkillSettings() {
                   disabled={uploading || !newVersion.trim()}
                   onClick={() => zipRef.current?.click()}
                 >
-                  {uploading ? <Loader2 size={16} className="agent-skill-settings-spin" /> : <Upload size={16} />}
+                  {uploading ? <Loader2 size={16} className="ds-loading__spinner" /> : <Upload size={16} />}
                   {t('skills.uploadZip')}
                 </button>
                 <button
@@ -386,7 +386,7 @@ export function AgentSkillSettings() {
                   disabled={uploading || !newVersion.trim()}
                   onClick={() => folderRef.current?.click()}
                 >
-                  {uploading ? <Loader2 size={16} className="agent-skill-settings-spin" /> : <Plus size={16} />}
+                  {uploading ? <Loader2 size={16} className="ds-loading__spinner" /> : <Plus size={16} />}
                   {t('skills.uploadFolder')}
                 </button>
               </div>

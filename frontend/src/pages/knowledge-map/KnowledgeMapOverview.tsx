@@ -413,7 +413,7 @@ export function KnowledgeMapOverview({ canRead, canWrite }: Props) {
                 disabled={sending || !draftInput.trim()}
                 onClick={() => void onSend()}
               >
-                {sending ? <Loader2 className="spin" size={16} aria-hidden /> : <Send size={16} aria-hidden />}
+                {sending ? <Loader2 className="ds-loading__spinner" size={16} aria-hidden /> : <Send size={16} aria-hidden />}
                 <span>{t('overviewDesignerSend')}</span>
               </button>
             </div>

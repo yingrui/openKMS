@@ -105,11 +105,6 @@
   align-self: center;
 }
 
-.document-detail-loading-spinner {
-  animation: ds-spin 0.9s linear infinite;
-  color: var(--color-accent);
-  flex-shrink: 0;
-}
 
 .document-detail-sk {
   border-radius: var(--radius-sm);

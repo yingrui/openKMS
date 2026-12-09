@@ -124,7 +124,7 @@ export function GitCredentialsSection() {
           <button type="submit" className="account-btn account-btn--primary" disabled={saving}>
             {saving ? (
               <>
-                <Loader2 size={16} className="account-spin" aria-hidden />
+                <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
                 {t('gitCredentials.adding')}
               </>
             ) : (
@@ -145,7 +145,7 @@ export function GitCredentialsSection() {
 
           {loading && (
             <div className="account-loading" role="status">
-              <Loader2 size={22} className="account-spin" aria-hidden />
+              <Loader2 size={22} className="ds-loading__spinner" aria-hidden />
             </div>
           )}
 

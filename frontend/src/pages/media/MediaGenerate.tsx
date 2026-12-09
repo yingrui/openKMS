@@ -255,7 +255,7 @@ export function MediaGenerate() {
                 onDrop={onDrop}
               >
                 {imageUploading ? (
-                  <Loader2 size={24} className="media-generate-image-spinner" />
+                  <Loader2 size={24} className="ds-loading__spinner" />
                 ) : (
                   <>
                     <ImageIcon size={32} strokeWidth={1.5} />
@@ -446,7 +446,7 @@ export function MediaGenerate() {
             onClick={() => void onGenerate()}
           >
             {busy ? (
-              <Loader2 size={16} className="channel-page-modal-spinner" />
+              <Loader2 size={16} className="ds-loading__spinner" />
             ) : (
               <Sparkles size={16} />
             )}

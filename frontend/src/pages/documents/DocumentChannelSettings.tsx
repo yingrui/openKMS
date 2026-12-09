@@ -341,7 +341,7 @@ export function DocumentChannelSettings() {
             <label htmlFor="pipeline">{t('settings.pipelineLabel')}</label>
             {pipelinesLoading ? (
               <div className="dcs-inline-loading">
-                <Loader2 size={16} className="dcs-spinner" />
+                <Loader2 size={16} className="ds-loading__spinner" />
                 <span>{t('settings.loadingPipelines')}</span>
               </div>
             ) : (
@@ -389,7 +389,7 @@ export function DocumentChannelSettings() {
             <label htmlFor="extraction-model">{t('settings.extractionModel')}</label>
             {modelsLoading ? (
               <div className="dcs-inline-loading">
-                <Loader2 size={16} className="dcs-spinner" />
+                <Loader2 size={16} className="ds-loading__spinner" />
                 <span>{t('settings.loadingModels')}</span>
               </div>
             ) : (
@@ -636,7 +636,7 @@ export function DocumentChannelSettings() {
             </div>
             {objectTypesLoading ? (
               <div className="dcs-inline-loading--mt">
-                <Loader2 size={16} className="dcs-spinner" />
+                <Loader2 size={16} className="ds-loading__spinner" />
                 <span>{t('settings.loadingObjectTypes')}</span>
               </div>
             ) : masterDataObjectTypes.length === 0 ? (

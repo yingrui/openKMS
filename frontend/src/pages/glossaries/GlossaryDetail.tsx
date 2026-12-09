@@ -390,7 +390,7 @@ export function GlossaryDetail() {
               <tr>
                 <td colSpan={6} className="glossary-terms-empty">
                   <span className="glossary-terms-loading">
-                    <Loader2 size={18} className="glossary-terms-spinner" />
+                    <Loader2 size={18} className="ds-loading__spinner" />
                     {search ? t('glossary.detail.loadingSearching') : t('glossary.detail.loadingTerms')}
                   </span>
                 </td>
@@ -463,7 +463,7 @@ export function GlossaryDetail() {
                 disabled={termSuggesting}
               >
                 {termSuggesting ? (
-                  <Loader2 size={18} className="glossary-ai-spinner" />
+                  <Loader2 size={18} className="ds-loading__spinner" />
                 ) : (
                   <Sparkles size={18} />
                 )}

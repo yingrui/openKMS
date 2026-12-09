@@ -63,7 +63,7 @@ export function EvaluationRunDetailPage() {
   if (loading) {
     return (
       <p className="page-subtitle">
-        <Loader2 size={14} className="animate-spin" aria-hidden /> {t('evaluationDetail.loading')}
+        <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> {t('evaluationDetail.loading')}
       </p>
     );
   }
@@ -122,7 +122,7 @@ export function EvaluationRunDetailPage() {
                 disabled={!compareWith || comparing}
                 onClick={() => void runCompare()}
               >
-                {comparing ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null}
+                {comparing ? <Loader2 size={16} className="ds-loading__spinner" aria-hidden /> : null}
                 <span>{t('evaluationDetail.compareRuns')}</span>
               </button>
             </>

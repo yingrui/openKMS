@@ -77,7 +77,7 @@ export function DocumentChannelModals({
             >
               {uploading ? (
                 <>
-                  <Loader2 size={18} className="channel-page-modal-spinner" />
+                  <Loader2 size={18} className="ds-loading__spinner" />
                   <span>{t('common.uploading')}</span>
                 </>
               ) : (
@@ -171,7 +171,7 @@ export function DocumentChannelModals({
             >
               {moveLoading ? (
                 <>
-                  <Loader2 size={18} className="channel-page-modal-spinner" />
+                  <Loader2 size={18} className="ds-loading__spinner" />
                   <span>{t('common.moving')}</span>
                 </>
               ) : (

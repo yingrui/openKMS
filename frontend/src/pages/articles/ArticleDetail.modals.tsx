@@ -183,7 +183,7 @@ export function ArticleRelationshipsPanel({
                       onClick={onAddRelationship}
                       disabled={relSaving}
                     >
-                      {relSaving ? <Loader2 size={12} className="doc-detail-spinner" /> : null}
+                      {relSaving ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
                       Add
                     </button>
                   </div>
@@ -269,7 +269,7 @@ export function ArticleReviewPanel({
               onClick={onRunReview}
               disabled={reviewRunning || !channelReviewConfigured}
             >
-              {reviewRunning ? <Loader2 size={12} className="doc-detail-spinner" /> : null}
+              {reviewRunning ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
               {reviewRunning ? t('articleDetail.reviewRunning') : t('articleDetail.reviewRun')}
             </button>
           </div>

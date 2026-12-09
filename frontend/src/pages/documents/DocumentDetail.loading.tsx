@@ -56,7 +56,7 @@ export function DocumentDetailLoading() {
       </div>
 
       <p className="document-detail-loading-status">
-        <Loader2 size={18} className="document-detail-loading-spinner" aria-hidden />
+        <Loader2 size={18} className="ds-loading__spinner" aria-hidden />
         <span>{t('detail.loadingDocument')}</span>
       </p>
     </div>

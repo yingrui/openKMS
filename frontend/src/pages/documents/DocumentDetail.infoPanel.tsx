@@ -242,7 +242,7 @@ export function DocumentDetailInfoPanel({
                         onClick={onSaveInfo}
                         disabled={savingInfo || !editName.trim()}
                       >
-                        {savingInfo ? <Loader2 size={12} className="doc-detail-spinner" /> : null}
+                        {savingInfo ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
                         <span>{savingInfo ? t('detail.savingInfo') : t('detail.saveInfo')}</span>
                       </button>
                       <button
@@ -294,7 +294,7 @@ export function DocumentDetailInfoPanel({
                     disabled={exporting || !fileHash}
                     title={t('detail.exportParsingTitle')}
                   >
-                    {exporting ? <Loader2 size={14} className="doc-detail-spinner" /> : <Download size={14} />}
+                    {exporting ? <Loader2 size={14} className="ds-loading__spinner" /> : <Download size={14} />}
                   </button>
                   <button
                     type="button"
@@ -303,7 +303,7 @@ export function DocumentDetailInfoPanel({
                     disabled={importing || !fileHash}
                     title={importProgress > 0 ? `${t('detail.importing')} ${importProgress}%` : t('detail.importParsingTitle')}
                   >
-                    {importing ? (importProgress > 0 ? <span className="document-detail-info-name-row-progress">{importProgress}%</span> : <Loader2 size={14} className="doc-detail-spinner" />) : <Upload size={14} />}
+                    {importing ? (importProgress > 0 ? <span className="document-detail-info-name-row-progress">{importProgress}%</span> : <Loader2 size={14} className="ds-loading__spinner" />) : <Upload size={14} />}
                   </button>
                 </div>
               )}
@@ -355,7 +355,7 @@ export function DocumentDetailInfoPanel({
                           disabled={processing}
                           title={t('detail.titleProcessDoc')}
                         >
-                          {processing ? <Loader2 size={14} className="doc-detail-spinner" /> : <Play size={14} />}
+                          {processing ? <Loader2 size={14} className="ds-loading__spinner" /> : <Play size={14} />}
                           <span>{processing ? t('detail.processing') : t('detail.process')}</span>
                         </button>
                       ))}
@@ -382,7 +382,7 @@ export function DocumentDetailInfoPanel({
                         disabled={resetting}
                         title={t('detail.titleResetStatus')}
                       >
-                        {resetting ? <Loader2 size={14} className="doc-detail-spinner" /> : <RotateCcw size={14} />}
+                        {resetting ? <Loader2 size={14} className="ds-loading__spinner" /> : <RotateCcw size={14} />}
                         <span>{resetting ? t('detail.resetting') : t('detail.reset')}</span>
                       </button>
                     )}
@@ -660,7 +660,7 @@ export function DocumentDetailInfoPanel({
                         onClick={onSaveMetadata}
                         disabled={savingMetadata}
                       >
-                        {savingMetadata ? <Loader2 size={12} className="doc-detail-spinner" /> : null}
+                        {savingMetadata ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
                         <span>{savingMetadata ? t('detail.savingInfo') : t('detail.saveInfo')}</span>
                       </button>
                       <button
@@ -741,7 +741,7 @@ export function DocumentDetailInfoPanel({
                       }
                     >
                       {extracting ? (
-                        <Loader2 size={14} className="doc-detail-spinner" />
+                        <Loader2 size={14} className="ds-loading__spinner" />
                       ) : (
                         <Sparkles size={14} />
                       )}
@@ -792,7 +792,7 @@ export function DocumentDetailInfoPanel({
                                   onClick={() => void onSaveLifecycle()}
                                   disabled={lifecycleSaving}
                                 >
-                                  {lifecycleSaving ? <Loader2 size={12} className="doc-detail-spinner" /> : null}
+                                  {lifecycleSaving ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
                                   {lifecycleSaving ? t('detail.savingInfo') : t('detail.saveInfo')}
                                 </button>
                                 <button
@@ -1013,7 +1013,7 @@ export function DocumentDetailInfoPanel({
                                   onClick={onAddRelationship}
                                   disabled={relSaving}
                                 >
-                                  {relSaving ? <Loader2 size={12} className="doc-detail-spinner" /> : null}
+                                  {relSaving ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
                                   {t('detail.addRelationship')}
                                 </button>
                               </div>

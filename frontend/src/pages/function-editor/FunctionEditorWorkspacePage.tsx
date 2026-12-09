@@ -94,7 +94,7 @@ export function FunctionEditorWorkspacePage() {
   if (loading) {
     return (
       <div className="function-editor-loading">
-        <Loader2 className="spin" size={24} aria-hidden />
+        <Loader2 className="ds-loading__spinner" size={24} aria-hidden />
         <Loading label={t('shared.loading')} page />
       </div>
     );

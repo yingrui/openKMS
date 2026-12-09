@@ -138,7 +138,7 @@ export function JobDetail() {
     return (
       <div className="job-detail">
         <div className="job-detail-loading">
-          <Loader2 size={32} className="job-detail-spinner" />
+          <Loader2 size={32} className="ds-loading__spinner" />
           <Loading label={t('jobDetail.loading')} page />
         </div>
       </div>
@@ -202,13 +202,13 @@ export function JobDetail() {
               disabled={markingFailed}
               title={t('jobs.markFailedTitle')}
             >
-              {markingFailed ? <Loader2 size={16} className="job-detail-spinner" /> : <CircleX size={16} />}
+              {markingFailed ? <Loader2 size={16} className="ds-loading__spinner" /> : <CircleX size={16} />}
               <span>{markingFailed ? t('jobs.markingFailed') : t('jobs.markFailed')}</span>
             </button>
           )}
           {job.status === 'failed' && (
             <button type="button" className="btn btn-primary" onClick={() => void handleRetry()} disabled={retrying}>
-              {retrying ? <Loader2 size={16} className="job-detail-spinner" /> : <RefreshCw size={16} />}
+              {retrying ? <Loader2 size={16} className="ds-loading__spinner" /> : <RefreshCw size={16} />}
               <span>{retrying ? t('jobDetail.retrying') : t('shared.retry')}</span>
             </button>
           )}

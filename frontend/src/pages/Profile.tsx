@@ -51,7 +51,7 @@ export function Profile() {
         {loading && (
           <section className="account-card">
             <div className="account-loading" role="status">
-              <Loader2 size={22} className="account-spin" aria-hidden />
+              <Loader2 size={22} className="ds-loading__spinner" aria-hidden />
               <span>{t('loading')}</span>
             </div>
           </section>

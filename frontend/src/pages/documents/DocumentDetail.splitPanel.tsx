@@ -365,7 +365,7 @@ export function DocumentDetailSplitPanel({
                       aria-label={t('detail.titleSaveMarkdown')}
                     >
                       {saving ? (
-                        <Loader2 size={14} className="doc-detail-spinner" aria-hidden />
+                        <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
                       ) : (
                         <Save size={14} aria-hidden />
                       )}
@@ -421,7 +421,7 @@ export function DocumentDetailSplitPanel({
                   aria-label={t('detail.ariaRebuildPageIndex')}
                 >
                   {pageIndexRebuilding ? (
-                    <Loader2 size={14} className="doc-detail-spinner" />
+                    <Loader2 size={14} className="ds-loading__spinner" />
                   ) : (
                     <RefreshCw size={14} />
                   )}
@@ -495,7 +495,7 @@ export function DocumentDetailSplitPanel({
                   disabled={restoring || !fileHash}
                   title={!fileHash ? t('detail.noFileHashRestore') : t('detail.restoreFromStorage')}
                 >
-                  {restoring ? <Loader2 size={14} className="doc-detail-spinner" /> : <RotateCcw size={14} />}
+                  {restoring ? <Loader2 size={14} className="ds-loading__spinner" /> : <RotateCcw size={14} />}
                   <span>{restoring ? t('common.restoring') : t('detail.restoreVersion')}</span>
                 </button>
               </div>
