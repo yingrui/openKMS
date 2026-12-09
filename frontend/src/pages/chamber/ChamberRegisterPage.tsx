@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, Check, Loader2, Server } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Server } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { PERM_CONSOLE_KUBERNETES, PERM_ONTOLOGY_WRITE } from '../../config/permissions';
 import { createChamberApp } from '../../data/chamberApi';
@@ -10,7 +10,7 @@ import type {
   KubernetesServiceItem,
 } from '../../data/kubernetesClustersApi';
 import { useClusterServices } from './useClusterServices';
-import { FormField, Loading } from '../../styles/design-system';
+import { FormField, Loading, Spinner } from '../../styles/design-system';
 import { API_NAME_RE, firstPort, suggestApiName } from './registerDefaults';
 import './ChamberPages.scss';
 
@@ -346,7 +346,7 @@ export function ChamberRegisterPage() {
             onClick={() => void submit()}
             disabled={submitting || !canSubmit}
           >
-            {submitting ? <Loader2 size={16} className="ds-loading__spinner" /> : null}
+            {submitting ? <Spinner size={16} /> : null}
             {submitting ? t('registerSubmitting') : t('registerSubmit')}
           </button>
         ) : step === 1 ? (

@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import type { TFunction } from 'i18next';
-import { BookOpen, Eye, Loader2, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { BookOpen, Eye, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import type { KBWikiSpaceResponse } from '../../../../data/knowledgeBasesApi';
-import { EmptyState } from '../../../../styles/design-system';
+import { EmptyState, Spinner } from '../../../../styles/design-system';
 import { EntityViewHeader, EntityViewPanel } from '../../../shared/EntityViewShell';
 
 /**
@@ -81,7 +81,7 @@ export function WikiSpacesTab({
                           onClick={() => onIndex(ws.wiki_space_id)}
                         >
                           {busyId === ws.wiki_space_id ? (
-                            <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
+                            <Spinner size={16} />
                           ) : (
                             <RefreshCw size={16} aria-hidden />
                           )}

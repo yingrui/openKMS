@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronRight, FileText, Loader2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, FileText } from 'lucide-react';
 import {
   RichMarkdown,
 } from '../../components/markdown/richMarkdown';
 import type { Components } from 'react-markdown';
 import type { PageIndexNode } from '../../data/documentsApi';
-import { Dialog } from '../../styles/design-system';
+import { Dialog, Spinner } from '../../styles/design-system';
 import type { ExampleDocumentConfig } from './DocumentDetail.types';
 
 /** For each node, endLine = next sibling's startLine - 1 (or parent's end if last child).
@@ -136,7 +136,7 @@ export function PageIndexTree({
   if (loading) {
     return (
       <div className="document-detail-pageindex-loading">
-        <Loader2 size={20} className="ds-loading__spinner" />
+        <Spinner size={20} />
         <span>{t('detail.loadingPageIndex')}</span>
       </div>
     );

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Check, Loader2, Plus, Search, Trash2 } from 'lucide-react';
+import { Check, Plus, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { fetchDatasets, type DatasetResponse } from '../../../data/datasetsApi';
 import { createMetric, makeMetricExpression } from '../../../data/metricsApi';
@@ -9,7 +9,7 @@ import {
   createSemanticModel,
   type SemanticModelResponse,
 } from '../../../data/semanticModelsApi';
-import { Dialog, EmptyState, FormField } from '../../../styles/design-system/index';
+import { Dialog, EmptyState, FormField, Spinner } from '../../../styles/design-system/index';
 import { datasetLabel } from '../../shared/datasetLabel';
 
 type DraftMetric = { key: string; baseDatasetId: string; name: string; expression: string };
@@ -173,7 +173,7 @@ export function SemanticModelWizard({
               onClick={() => void handleCreate()}
               disabled={submitting}
             >
-              {submitting ? <Loader2 size={16} className="ds-loading__spinner" /> : t('dataModel.create')}
+              {submitting ? <Spinner size={16} /> : t('dataModel.create')}
             </button>
           )}
         </>
@@ -236,7 +236,7 @@ export function SemanticModelWizard({
           </div>
           <div className="model-wizard__datasets">
             {loading ? (
-              <Loader2 size={20} className="ds-loading__spinner" aria-hidden />
+              <Spinner size={20} />
             ) : filtered.length === 0 ? (
               <EmptyState
                 title={t('dataModel.noDatasets')}

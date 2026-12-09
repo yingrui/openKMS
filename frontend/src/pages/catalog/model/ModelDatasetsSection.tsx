@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { ExternalLink, Loader2, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { ExternalLink, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { fetchDatasetMetadata, type ColumnMetadata } from '../../../data/datasetsApi';
 import {
@@ -29,7 +29,7 @@ import { fieldTimeLabel } from './fieldTimeLabel';
 import { useSemanticModelDetail } from './useSemanticModelDetail';
 import { datasetLabel } from '../../shared/datasetLabel';
 import './ModelDetail.scss';
-import { Loading } from "../../../styles/design-system";
+import { Loading, Spinner } from "../../../styles/design-system";
 
 const PAGE_SIZE = 25;
 
@@ -438,7 +438,7 @@ export function ModelDatasetsSection() {
                     disabled={refreshing === ref.id}
                   >
                     {refreshing === ref.id ? (
-                      <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
+                      <Spinner size={14} />
                     ) : (
                       <RefreshCw size={14} aria-hidden />
                     )}

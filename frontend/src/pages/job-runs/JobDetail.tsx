@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, RefreshCw, Loader2, ListTodo, Clock, FileText, GitBranch, Cpu, Terminal, CircleX, BookOpen } from 'lucide-react';
+import { ArrowLeft, RefreshCw, ListTodo, Clock, FileText, GitBranch, Cpu, Terminal, CircleX, BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import {
@@ -20,7 +20,7 @@ import { JobsAreaNav } from '../../components/jobs/JobsAreaNav';
 import { JobArgsCard } from './JobArgsCard';
 import { useConfirm } from '../../contexts/ConfirmContext';
 import './JobDetail.scss';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 function formatDateTime(iso: string | undefined | null, dash: string): string {
   if (!iso) return dash;
@@ -138,7 +138,7 @@ export function JobDetail() {
     return (
       <div className="job-detail">
         <div className="job-detail-loading">
-          <Loader2 size={32} className="ds-loading__spinner" />
+          <Spinner size={32} />
           <Loading label={t('jobDetail.loading')} page />
         </div>
       </div>
@@ -202,13 +202,13 @@ export function JobDetail() {
               disabled={markingFailed}
               title={t('jobs.markFailedTitle')}
             >
-              {markingFailed ? <Loader2 size={16} className="ds-loading__spinner" /> : <CircleX size={16} />}
+              {markingFailed ? <Spinner size={16} /> : <CircleX size={16} />}
               <span>{markingFailed ? t('jobs.markingFailed') : t('jobs.markFailed')}</span>
             </button>
           )}
           {job.status === 'failed' && (
             <button type="button" className="btn btn-primary" onClick={() => void handleRetry()} disabled={retrying}>
-              {retrying ? <Loader2 size={16} className="ds-loading__spinner" /> : <RefreshCw size={16} />}
+              {retrying ? <Spinner size={16} /> : <RefreshCw size={16} />}
               <span>{retrying ? t('jobDetail.retrying') : t('shared.retry')}</span>
             </button>
           )}

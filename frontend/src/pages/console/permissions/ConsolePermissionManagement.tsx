@@ -1,15 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import {
-  FileText,
-  KeyRound,
-  LayoutGrid,
-  Loader2,
-  Pencil,
-  Plus,
-  Shield,
-  Trash2,
-} from 'lucide-react';
+import { FileText, KeyRound, LayoutGrid, Pencil, Plus, Shield, Trash2 } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { PERM_ALL, PERM_CONSOLE_PERMISSIONS } from '../../../config/permissions';
 import '../../../styles/ontology-admin.scss';
@@ -23,7 +14,7 @@ import {
 import { useConsolePermissionManagement } from './useConsolePermissionManagement';
 import { ConsolePermissionManagementModals } from './ConsolePermissionManagement.modals.tsx';
 import './ConsolePermissionManagement.scss';
-import { Loading } from "../../../styles/design-system";
+import { Loading, Spinner } from "../../../styles/design-system";
 
 function inferPermissionCategory(key: string): string {
   if (key === PERM_ALL) return 'admin';
@@ -288,7 +279,7 @@ export function ConsolePermissionManagement() {
               <div className="ds-table-wrap">
                 {loading ? (
                   <div className="console-perm-loading">
-                    <Loader2 size={32} className="ds-loading__spinner" />
+                    <Spinner size={32} />
                     <Loading label={t('permissions.loading')} inline />
                   </div>
                 ) : permTotal === 0 && !permSearch.trim() && !activeCategory ? (

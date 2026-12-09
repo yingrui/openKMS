@@ -1,28 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowLeft,
-  ChevronDown,
-  ChevronUp,
-  Edit3,
-  Eye,
-  EyeOff,
-  FileText,
-  Image as ImageIcon,
-  Info,
-  Loader2,
-  Paperclip,
-  Printer,
-  Save,
-  Trash2,
-  Upload,
-  X as XIcon,
-} from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Edit3, Eye, EyeOff, FileText, Image as ImageIcon, Info, Paperclip, Printer, Save, Trash2, Upload, X as XIcon } from 'lucide-react';
 import {
   RichMarkdown,
 } from '../../components/markdown/richMarkdown';
 import { ContentCommentsShell } from '../../components/comments/ContentCommentsShell';
-import { PanelToolbar } from '../../styles/design-system';
+import { PanelToolbar, Spinner } from '../../styles/design-system';
 import { ArticleAttachmentsPanel, ArticleRelationshipsPanel, ArticleReviewPanel } from './ArticleDetail.modals';
 import { useArticleDetail } from './useArticleDetail';
 import '../../styles/document-detail.scss';
@@ -112,7 +95,7 @@ export function ArticleDetail() {
                               onClick={() => void handleSaveTitle()}
                               disabled={savingTitle || !editName.trim()}
                             >
-                              {savingTitle ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
+                              {savingTitle ? <Spinner size={12} /> : null}
                               <span>{savingTitle ? 'Saving…' : 'Save'}</span>
                             </button>
                             <button
@@ -175,7 +158,7 @@ export function ArticleDetail() {
                                   onClick={() => void handleSaveSource()}
                                   disabled={savingSource}
                                 >
-                                  {savingSource ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
+                                  {savingSource ? <Spinner size={12} /> : null}
                                   <span>{savingSource ? 'Saving…' : 'Save'}</span>
                                 </button>
                                 <button
@@ -278,7 +261,7 @@ export function ArticleDetail() {
                     onClick={() => void handleDelete()}
                     disabled={deleting}
                   >
-                    {deleting ? <Loader2 size={12} className="ds-loading__spinner" /> : <Trash2 size={14} />}
+                    {deleting ? <Spinner size={12} /> : <Trash2 size={14} />}
                     <span>{deleting ? 'Deleting…' : 'Delete article'}</span>
                   </button>
                 </div>
@@ -319,7 +302,7 @@ export function ArticleDetail() {
                         title={t('detail.insertImage')}
                         aria-label={t('detail.insertImage')}
                       >
-                        {uploadingMedia ? <Loader2 size={14} className="ds-loading__spinner" /> : <ImageIcon size={14} />}
+                        {uploadingMedia ? <Spinner size={14} /> : <ImageIcon size={14} />}
                         <span className="ds-compact-label">{t('detail.image')}</span>
                       </button>
                       <button
@@ -342,7 +325,7 @@ export function ArticleDetail() {
                         aria-label={t('detail.saveContent')}
                       >
                         {savingMarkdown ? (
-                          <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
+                          <Spinner size={14} />
                         ) : (
                           <Save size={14} aria-hidden />
                         )}

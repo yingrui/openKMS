@@ -1,17 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Plus,
-  Pencil,
-  Trash2,
-  Loader2,
-  Database,
-  Users,
-  Box,
-} from "lucide-react";
+import { Plus, Pencil, Trash2, Database, Users, Box } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Dialog, FormField, EmptyState, Loading } from "../../styles/design-system";
+import { Dialog, FormField, EmptyState, Loading, Spinner } from "../../styles/design-system";
 import {
   fetchObjectTypes,
   deleteObjectType,
@@ -299,10 +291,7 @@ export function ObjectTypesPage() {
                             }}
                           >
                             {indexingTypeId === row.id ? (
-                              <Loader2
-                                size={16}
-                                className="ds-loading__spinner"
-                              />
+                              <Spinner size={16} />
                             ) : (
                               <Database size={16} />
                             )}
@@ -381,7 +370,7 @@ export function ObjectTypesPage() {
             >
               {indexing ? (
                 <>
-                  <Loader2 size={18} className="ds-loading__spinner" />
+                  <Spinner size={18} />
                   <span>{t("objectTypes.indexing")}</span>
                 </>
               ) : (
@@ -449,7 +438,7 @@ export function ObjectTypesPage() {
               >
                 {indexingTypeId ? (
                   <>
-                    <Loader2 size={18} className="ds-loading__spinner" />
+                    <Spinner size={18} />
                     <span>{t("objectTypes.indexing")}</span>
                   </>
                 ) : indexOneType.dataset_id ? (

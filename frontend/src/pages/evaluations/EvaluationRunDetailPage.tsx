@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import {
   compareEvaluationRuns,
   getEvaluationRun,
@@ -10,7 +10,7 @@ import {
   type EvaluationRunListItem,
   type EvaluationRunResponse,
 } from '../../data/evaluationsApi';
-import { StatusChip } from '../../styles/design-system';
+import { StatusChip, Spinner } from '../../styles/design-system';
 import { EntityViewHeader, EntityViewPanel } from '../shared/EntityViewShell';
 import { RunResultRow } from './EvaluationRunResultRow';
 import { useEvaluationDetail } from './EvaluationDetailContext';
@@ -63,7 +63,7 @@ export function EvaluationRunDetailPage() {
   if (loading) {
     return (
       <p className="page-subtitle">
-        <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> {t('evaluationDetail.loading')}
+        <Spinner size={14} /> {t('evaluationDetail.loading')}
       </p>
     );
   }
@@ -122,7 +122,7 @@ export function EvaluationRunDetailPage() {
                 disabled={!compareWith || comparing}
                 onClick={() => void runCompare()}
               >
-                {comparing ? <Loader2 size={16} className="ds-loading__spinner" aria-hidden /> : null}
+                {comparing ? <Spinner size={16} /> : null}
                 <span>{t('evaluationDetail.compareRuns')}</span>
               </button>
             </>

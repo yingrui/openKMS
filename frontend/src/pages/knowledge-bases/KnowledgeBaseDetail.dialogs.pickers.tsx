@@ -1,11 +1,11 @@
-import { Loader2, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ChannelNode } from '../../data/channelsApi';
 import type { DocumentListItemResponse } from '../../data/documentsApi';
 import type { WikiSpaceResponse } from '../../data/wikiSpacesApi';
 import type { KBWikiSpaceResponse } from '../../data/knowledgeBasesApi';
 import { DocPickerChannelTree } from './KnowledgeBaseDetail.docPickerTree';
-import { SearchField } from '../../styles/design-system';
+import { SearchField, Spinner } from '../../styles/design-system';
 import {
   PickerCheck,
   PickerDialog,
@@ -99,7 +99,7 @@ export function KbDocPickerDialog({
             >
               {pickerAdding ? (
                 <>
-                  <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
+                  <Spinner size={16} />
                   <span>{t('detail.adding')}</span>
                 </>
               ) : (
@@ -246,7 +246,7 @@ export function KbWikiSpacePickerDialog({
                     onClick={() => onAddWikiSpaceToKb(w.id)}
                   >
                     {wikiSpaceBusyId === w.id ? (
-                      <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
+                      <Spinner size={14} />
                     ) : (
                       <Plus size={14} aria-hidden />
                     )}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Image as ImageIcon, Loader2, Sparkles, Upload, X } from 'lucide-react';
+import { ArrowLeft, Image as ImageIcon, Sparkles, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useEnsureMediaChannels } from '../../contexts/MediaChannelsContext';
 import { findChannel, getDocumentChannelName } from '../../data/channelUtils';
@@ -16,7 +16,7 @@ import {
 import { fetchAllModels, type ApiModelResponse } from '../../data/modelsApi';
 import '../../styles/channel-page.scss';
 import './MediaGenerate.scss';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 function PickerThumb({ asset }: { asset: MediaAssetOut }) {
   const [url, setUrl] = useState<string | null>(null);
@@ -255,7 +255,7 @@ export function MediaGenerate() {
                 onDrop={onDrop}
               >
                 {imageUploading ? (
-                  <Loader2 size={24} className="ds-loading__spinner" />
+                  <Spinner size={24} />
                 ) : (
                   <>
                     <ImageIcon size={32} strokeWidth={1.5} />
@@ -446,7 +446,7 @@ export function MediaGenerate() {
             onClick={() => void onGenerate()}
           >
             {busy ? (
-              <Loader2 size={16} className="ds-loading__spinner" />
+              <Spinner size={16} />
             ) : (
               <Sparkles size={16} />
             )}

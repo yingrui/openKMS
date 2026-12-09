@@ -1,8 +1,8 @@
-import { FileText, FolderInput, Loader2, Upload, X } from 'lucide-react';
+import { FileText, FolderInput, Upload, X } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { RefObject } from 'react';
 import { isAcceptedFile, type DocumentListItemResponse } from '../../data/documentsApi';
-import { Dialog, FormField } from '../../styles/design-system';
+import { Dialog, FormField, Spinner } from '../../styles/design-system';
 
 interface ChannelOption {
   id: string;
@@ -77,7 +77,7 @@ export function DocumentChannelModals({
             >
               {uploading ? (
                 <>
-                  <Loader2 size={18} className="ds-loading__spinner" />
+                  <Spinner size={18} />
                   <span>{t('common.uploading')}</span>
                 </>
               ) : (
@@ -171,7 +171,7 @@ export function DocumentChannelModals({
             >
               {moveLoading ? (
                 <>
-                  <Loader2 size={18} className="ds-loading__spinner" />
+                  <Spinner size={18} />
                   <span>{t('common.moving')}</span>
                 </>
               ) : (

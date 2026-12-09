@@ -1,6 +1,6 @@
-import { Check, Loader2, Sparkles, Trash2 } from 'lucide-react';
+import { Check, Sparkles, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Dialog } from '../../styles/design-system';
+import { Dialog, Spinner } from '../../styles/design-system';
 import { PickerCheck, PickerList, PickerRow, PickerState } from '../../components/picker/PickerDialog';
 import type { ApiModelResponse } from '../../data/modelsApi';
 import type {
@@ -106,7 +106,7 @@ export function KbFaqDialog({
                   aria-label={t('detail.faqPolishAnswerAria')}
                 >
                   {faqPolishing ? (
-                    <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
+                    <Spinner size={14} />
                   ) : (
                     <Sparkles size={14} aria-hidden />
                   )}
@@ -231,7 +231,7 @@ export function KbGenerateFaqDialog({
                   >
                     {generating ? (
                       <>
-                        <Loader2 size={18} className="ds-loading__spinner" />
+                        <Spinner size={18} />
                         <span>{t('detail.generating')}</span>
                       </>
                     ) : (
@@ -260,7 +260,7 @@ export function KbGenerateFaqDialog({
                   >
                     {genSaving ? (
                       <>
-                        <Loader2 size={18} className="ds-loading__spinner" />
+                        <Spinner size={18} />
                         <span>{t('detail.saving')}</span>
                       </>
                     ) : (
@@ -389,4 +389,3 @@ export function KbGenerateFaqDialog({
     </Dialog>
   );
 }
-

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FileText, Plus, Folder, Settings, X, FolderInput, Trash2, Loader2, ArrowLeft } from 'lucide-react';
+import { FileText, Plus, Folder, Settings, X, FolderInput, Trash2, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   TableRowActionButton,
@@ -15,7 +15,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useListFetch } from '../../hooks/useListFetch';
 import { createArticle, deleteArticle, fetchArticles, patchArticle } from '../../data/articlesApi';
 import { useConfirm } from '../../contexts/ConfirmContext';
-import { Dialog, FormField, Loading } from '../../styles/design-system';
+import { Dialog, FormField, Loading, Spinner } from '../../styles/design-system';
 import '../../styles/channel-page.scss';
 import './Articles.scss';
 
@@ -367,7 +367,7 @@ export function ArticleChannel() {
                 onClick={() => openMoveModal([...selectedArticleIds])}
               >
                 {bulkBusy === 'move' ? (
-                  <Loader2 size={16} className="ds-loading__spinner" />
+                  <Spinner size={16} />
                 ) : (
                   <FolderInput size={16} />
                 )}
@@ -380,7 +380,7 @@ export function ArticleChannel() {
                 onClick={() => void deleteArticlesById([...selectedArticleIds])}
               >
                 {bulkBusy === 'delete' ? (
-                  <Loader2 size={16} className="ds-loading__spinner" />
+                  <Spinner size={16} />
                 ) : (
                   <Trash2 size={16} />
                 )}

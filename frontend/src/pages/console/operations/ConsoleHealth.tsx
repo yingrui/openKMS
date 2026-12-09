@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Activity, CheckCircle2, CircleAlert, Loader2, MinusCircle, RefreshCw } from 'lucide-react';
+import { Activity, CheckCircle2, CircleAlert, MinusCircle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   fetchHealthStatus,
@@ -11,7 +11,7 @@ import {
   type ProcessInstanceHealth,
 } from '../../../data/healthStatusApi';
 import './ConsoleHealth.scss';
-import { Loading } from "../../../styles/design-system";
+import { Loading, Spinner } from "../../../styles/design-system";
 
 function StatusIcon({ status }: { status: HealthStatusKind }) {
   if (status === 'ok') return <CheckCircle2 size={16} aria-hidden />;
@@ -120,7 +120,7 @@ export function ConsoleHealth() {
             aria-busy={refreshing}
           >
             {refreshing ? (
-              <Loader2 size={18} className="ds-loading__spinner" aria-hidden />
+              <Spinner size={18} />
             ) : (
               <RefreshCw size={18} aria-hidden />
             )}

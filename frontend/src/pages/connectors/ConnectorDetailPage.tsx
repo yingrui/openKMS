@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Clock, Database, Loader2, Play, Settings, Trash2, FlaskConical } from 'lucide-react';
+import { ArrowLeft, Clock, Database, Play, Settings, Trash2, FlaskConical } from 'lucide-react';
 import { toast } from 'sonner';
 import { deleteConnector } from '../../data/connectorsApi';
 import { useAuth } from '../../contexts/AuthContext';
@@ -18,7 +18,7 @@ import { useConfirm } from '../../contexts/ConfirmContext';
 import '../../styles/settings-page.scss';
 import '../../styles/ontology-admin.scss';
 import './connectors.scss';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 export function ConnectorDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -146,7 +146,7 @@ export function ConnectorDetailPage() {
                 title={!hasOutputDatasetsConfigured ? t('connectors.syncRequiresOutputs') : undefined}
                 onClick={openSyncDialog}
               >
-                {syncing ? <Loader2 size={18} className="ds-loading__spinner" /> : <Play size={18} />}
+                {syncing ? <Spinner size={18} /> : <Play size={18} />}
                 <span>{syncing ? t('connectors.syncRunning') : t('connectors.syncRunNow')}</span>
               </button>
             ) : null}

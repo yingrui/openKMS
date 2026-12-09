@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { Bot, Loader2, MessageCirclePlus, Send, Trash2 } from 'lucide-react';
+import { Bot, MessageCirclePlus, Send, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   createOverviewDesignerConversation,
@@ -20,7 +20,7 @@ import { useConfirm } from '../../contexts/ConfirmContext';
 import { KnowledgeMapOverviewA2uiSurface } from './KnowledgeMapOverviewA2uiSurface';
 import './KnowledgeMapHtmlCopilot.scss';
 import './KnowledgeMapOverview.scss';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 type ChatLine = { id: string; role: 'user' | 'assistant'; content: string };
 
@@ -413,7 +413,7 @@ export function KnowledgeMapOverview({ canRead, canWrite }: Props) {
                 disabled={sending || !draftInput.trim()}
                 onClick={() => void onSend()}
               >
-                {sending ? <Loader2 className="ds-loading__spinner" size={16} aria-hidden /> : <Send size={16} aria-hidden />}
+                {sending ? <Spinner size={16} /> : <Send size={16} aria-hidden />}
                 <span>{t('overviewDesignerSend')}</span>
               </button>
             </div>

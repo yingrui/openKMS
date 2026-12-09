@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Loader2, UserCircle } from 'lucide-react';
+import { UserCircle } from 'lucide-react';
 import { fetchAuthMe, type AuthMeResponse } from '../data/authApi';
 import './Profile.scss';
+import { Spinner } from "../styles/design-system";
 
 export function Profile() {
   const { t } = useTranslation('profile');
@@ -51,7 +52,7 @@ export function Profile() {
         {loading && (
           <section className="account-card">
             <div className="account-loading" role="status">
-              <Loader2 size={22} className="ds-loading__spinner" aria-hidden />
+              <Spinner size={22} />
               <span>{t('loading')}</span>
             </div>
           </section>

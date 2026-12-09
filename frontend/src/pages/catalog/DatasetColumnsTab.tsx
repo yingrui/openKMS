@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+
 import { toast } from 'sonner';
 import {
   fetchDatasetMetadata,
@@ -16,7 +16,7 @@ import {
 } from '../../data/datasetsApi';
 import { EntityViewHeader, EntityViewPanel } from '../shared/EntityViewShell';
 import { useDatasetDetail } from './useDatasetDetail';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 /** Dataset columns (physical) — with a maintained description and profile stats. */
 export function DatasetColumnsTab() {
@@ -163,7 +163,7 @@ export function DatasetColumnsTab() {
                 onClick={() => void refreshProfile()}
                 disabled={profiling}
               >
-                {profiling ? <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> : null}
+                {profiling ? <Spinner size={14} /> : null}
                 {t('datasets.refreshProfile')}
               </button>
             ) : null}

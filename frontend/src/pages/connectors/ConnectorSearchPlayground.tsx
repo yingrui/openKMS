@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, RotateCcw, Send } from 'lucide-react';
+import { RotateCcw, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { searchConnector, type ConnectorKindOut, type ConnectorSearchResult } from '../../data/connectorsApi';
 import type { KvRow } from './connectorFormUtils';
@@ -11,6 +11,7 @@ import {
 } from './connectorPlaygroundUtils';
 import { PlaygroundParamField } from './PlaygroundParamField';
 import { PlaygroundResponsePanel } from './PlaygroundResponsePanel';
+import { Spinner } from "../../styles/design-system";
 
 export function ConnectorSearchPlayground({
   connectorId,
@@ -96,7 +97,7 @@ export function ConnectorSearchPlayground({
         >
           {sending ? (
             <>
-              <Loader2 size={16} className="ds-loading__spinner" />
+              <Spinner size={16} />
               <span>{t('connectors.playgroundSending')}</span>
             </>
           ) : (

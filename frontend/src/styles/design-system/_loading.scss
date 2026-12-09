@@ -27,8 +27,30 @@
   padding: var(--space-4) 0;
 }
 
+/*
+ * A ring, not an icon: a track in the border colour with an accent arc sweeping round it. The stroke is a percentage of
+ * the diameter (`mask`), so the same class is legible at 12px in a button and at 32px in the middle of a page.
+ */
 .ds-loading__spinner {
-  animation: ds-spin 1s linear infinite;
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 90deg,
+    color-mix(in srgb, var(--color-accent) 35%, transparent) 200deg,
+    var(--color-accent) 340deg,
+    var(--color-accent) 360deg
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 14%), #000 calc(100% - 13%));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14%), #000 calc(100% - 13%));
+  animation: ds-spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-loading__spinner {
+    animation-duration: 2.4s;
+  }
 }
 
 /*

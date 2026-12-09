@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeftRight, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useDatasetDetail } from './useDatasetDetail';
 import {
@@ -20,7 +20,7 @@ import {
   type DatasetJoinResponse,
 } from '../../data/joinsApi';
 import { useConfirm } from '../../contexts/ConfirmContext';
-import { Dialog, EmptyState, StatusChip, FormField } from '../../styles/design-system/index';
+import { Dialog, EmptyState, StatusChip, FormField, Spinner } from '../../styles/design-system/index';
 import { EntityViewHeader, EntityViewPanel, EntityViewLoading } from '../shared/EntityViewShell';
 import { DatasetErGraph, type ErGraphLink, type ErGraphNode } from './DatasetErGraph';
 import { datasetLabel } from '../shared/datasetLabel';
@@ -399,7 +399,7 @@ export function DatasetRelationshipsTab() {
               onClick={() => void handleCreate()}
               disabled={submitting || !targetId}
             >
-              {submitting ? <Loader2 size={16} className="ds-loading__spinner" /> : t('datasets.joinCreate')}
+              {submitting ? <Spinner size={16} /> : t('datasets.joinCreate')}
             </button>
           </>
         }

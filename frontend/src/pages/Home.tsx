@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUp, Bot, FileStack, Loader2 } from 'lucide-react';
+import { ArrowUp, Bot, FileStack } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../contexts/AuthContext';
 import { useFeatureToggles } from '../contexts/FeatureTogglesContext';
@@ -12,6 +12,7 @@ import { createProjectConversation, projectWorkspacePath } from '../data/project
 import { useVisibleLauncherModules } from '../hooks/useAppModules';
 import './Home.scss';
 import '../components/Layout/AppCatalogGrid.scss';
+import { Spinner } from "../styles/design-system";
 
 export function Home() {
   const { t } = useTranslation('home');
@@ -80,7 +81,7 @@ export function Home() {
     <div className="home--operations app-page-shell">
       {hubLoading && (
         <p className="home-muted home-ops-loading">
-          <Loader2 className="ds-loading__spinner" size={18} aria-hidden />
+          <Spinner size={18} />
           {t('loading')}
         </p>
       )}
@@ -150,7 +151,7 @@ export function Home() {
                   aria-label={t('agentSendAria')}
                 >
                   {starting ? (
-                    <Loader2 size={18} className="ds-loading__spinner" aria-hidden />
+                    <Spinner size={18} />
                   ) : (
                     <ArrowUp size={18} strokeWidth={2.25} aria-hidden />
                   )}

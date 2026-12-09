@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, GitBranch, Trash2, Pencil, Loader2, Info } from 'lucide-react';
+import { Plus, GitBranch, Trash2, Pencil, Info } from 'lucide-react';
 import { toast } from 'sonner';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import {
@@ -13,7 +13,7 @@ import {
 } from '../../data/pipelinesApi';
 import { fetchAllModels, type ApiModelResponse } from '../../data/modelsApi';
 import { useConfirm } from '../../contexts/ConfirmContext';
-import { Dialog, FormField, SearchField, Loading } from '../../styles/design-system';
+import { Dialog, FormField, SearchField, Loading, Spinner } from '../../styles/design-system';
 import './Pipelines.scss';
 
 export function Pipelines() {
@@ -199,7 +199,7 @@ export function Pipelines() {
         <div className="ds-table-wrap">
           {loading ? (
             <div className="pipelines-loading">
-              <Loader2 size={32} className="ds-loading__spinner" />
+              <Spinner size={32} />
               <Loading label={t('pipelines.loading')} page />
             </div>
           ) : (

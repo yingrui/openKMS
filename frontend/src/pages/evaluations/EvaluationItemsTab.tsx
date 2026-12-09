@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   createEvaluationItem,
@@ -22,6 +22,7 @@ import { EntityViewHeader, EntityViewPanel } from '../shared/EntityViewShell';
 import { useEvaluationDetail } from './EvaluationDetailContext';
 import { isFunctionKind, isQueryKind } from './EvaluationDetailContext';
 import { expectedQueryLines } from './expectedQueryText';
+import { Spinner } from "../../styles/design-system";
 
 const PAGE_SIZE_DEFAULT = 25;
 
@@ -200,7 +201,7 @@ export function EvaluationItemsTab() {
           <>
             {isQuery ? null : (
               <label className="btn btn-secondary eval-import-btn">
-                {importing ? <Loader2 size={16} className="ds-loading__spinner" /> : <Upload size={16} aria-hidden />}
+                {importing ? <Spinner size={16} /> : <Upload size={16} aria-hidden />}
                 <span>{importing ? t('evaluationDetail.importing') : t('evaluationDetail.importData')}</span>
                 <input
                   type="file"
@@ -239,7 +240,7 @@ export function EvaluationItemsTab() {
               {loading && items.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="ds-table-empty">
-                    <Loader2 size={18} className="ds-loading__spinner" aria-hidden /> {t('evaluationDetail.loadingItems')}
+                    <Spinner size={18} /> {t('evaluationDetail.loadingItems')}
                   </td>
                 </tr>
               ) : total === 0 ? (

@@ -1,4 +1,4 @@
-import { Folder, File, FolderUp, Upload, GitBranch, Loader2, RefreshCw, ChevronLeft, Trash2, FileDiff, History, Check, Plus, Minus, ChevronDown, ArrowDown, ArrowUp, PanelRightClose } from 'lucide-react';
+import { Folder, File, FolderUp, Upload, GitBranch, RefreshCw, ChevronLeft, Trash2, FileDiff, History, Check, Plus, Minus, ChevronDown, ArrowDown, ArrowUp, PanelRightClose } from 'lucide-react';
 import { AgentFileViewer } from './AgentFileViewer';
 import { AgentDiffViewer } from './AgentDiffViewer';
 import '../../styles/files-rail.scss';
@@ -8,6 +8,7 @@ import { useAgentFiles } from './useAgentFiles';
 import {
   type AgentFilesPanelProps, TREE_MAX_PX, TREE_MIN_PX, clampTreeWidth, isProtectedProjectPath, relativeTime,
 } from './agentsFilesUtils';
+import { Spinner } from "../../styles/design-system";
 export function AgentFilesPanel({
   id,
   projectId,
@@ -138,7 +139,7 @@ export function AgentFilesPanel({
                   aria-haspopup="menu"
                   disabled={uploading}
                 >
-                  {uploading ? <Loader2 size={15} className="ds-loading__spinner" /> : <Upload size={15} />}
+                  {uploading ? <Spinner size={15} /> : <Upload size={15} />}
                 </button>
               </div>
             ) : null}
@@ -151,7 +152,7 @@ export function AgentFilesPanel({
               disabled={refreshing || uploading}
             >
               {refreshing ? (
-                <Loader2 size={15} className="ds-loading__spinner" />
+                <Spinner size={15} />
               ) : (
                 <RefreshCw size={15} />
               )}
@@ -253,7 +254,7 @@ export function AgentFilesPanel({
                     onClick={() => void onSync('pull')}
                   >
                     {syncing ? (
-                      <Loader2 size={12} className="ds-loading__spinner" />
+                      <Spinner size={12} />
                     ) : (
                       <ArrowDown size={12} aria-hidden />
                     )}
@@ -300,7 +301,7 @@ export function AgentFilesPanel({
                 >
                   {committing ? (
                     <>
-                      <Loader2 size={14} className="ds-loading__spinner" />
+                      <Spinner size={14} />
                       {t('files.committing')}
                     </>
                   ) : (
@@ -466,7 +467,7 @@ export function AgentFilesPanel({
                       onClick={(ev) => void onDeleteEntry(e, ev)}
                     >
                       {deletingPath === e.path ? (
-                        <Loader2 size={14} className="ds-loading__spinner" />
+                        <Spinner size={14} />
                       ) : (
                         <Trash2 size={14} />
                       )}

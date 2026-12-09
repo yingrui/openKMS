@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Bot, CalendarClock, KeyRound, Loader2, Puzzle, Settings, Users } from 'lucide-react';
+import { ArrowLeft, Bot, CalendarClock, KeyRound, Puzzle, Settings, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   getProject,
@@ -39,7 +39,7 @@ import { ContentCommentsShell } from '../../components/comments/ContentCommentsS
 import { ResourceSharePanel } from '../../components/ResourceSharePanel';
 import { RESOURCE_TYPES } from '../../data/resourceAclApi';
 import { useConfirm } from '../../contexts/ConfirmContext';
-import { CheckRow, FormField } from '../../styles/design-system';
+import { CheckRow, FormField, Spinner } from '../../styles/design-system';
 import '../../components/agents/ProjectSettings.scss';
 
 type TabId = 'general' | 'agent' | 'skills' | 'schedules' | 'sharing' | 'deploy';
@@ -263,7 +263,7 @@ export function ProjectSettings() {
         <button type="button" className="btn btn-primary" disabled={saving || !name.trim()} onClick={() => void save()}>
           {saving ? (
             <>
-              <Loader2 size={16} className="ds-loading__spinner" />
+              <Spinner size={16} />
               {t('settings.saving')}
             </>
           ) : (
@@ -474,7 +474,7 @@ export function ProjectSettings() {
                               onClick={() => void onInstallSkill(skill)}
                             >
                               {loading ? (
-                                <Loader2 size={14} className="ds-loading__spinner" />
+                                <Spinner size={14} />
                               ) : installed ? (
                                 t('settings.skills.update')
                               ) : (

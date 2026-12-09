@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Plus, ListTodo, RefreshCw, Loader2, Trash2, CircleX } from 'lucide-react';
+import { Plus, ListTodo, RefreshCw, Trash2, CircleX } from 'lucide-react';
 import { toast } from 'sonner';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { Link } from 'react-router-dom';
@@ -28,6 +28,7 @@ import {
 } from '../../styles/design-system';
 import { JobsAreaNav } from '../../components/jobs/JobsAreaNav';
 import './Jobs.scss';
+import { Spinner } from "../../styles/design-system";
 
 const JOBS_PAGE_SIZE_DEFAULT = 25;
 
@@ -213,7 +214,7 @@ export function JobRuns() {
         <div className="ds-table-wrap">
           {loading ? (
             <div className="jobs-loading">
-              <Loader2 size={32} className="ds-loading__spinner" />
+              <Spinner size={32} />
               <p>{t('jobs.loadingJobs')}</p>
             </div>
           ) : (

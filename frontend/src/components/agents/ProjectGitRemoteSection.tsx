@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+
 import { toast } from 'sonner';
 import {
   gitPull,
@@ -12,7 +12,7 @@ import {
   type ProjectResponse,
   type UserGitCredential,
 } from '../../data/projectsApi';
-import { FormField } from '../../styles/design-system';
+import { FormField, Spinner } from '../../styles/design-system';
 import './ProjectSettings.scss';
 
 function gitSettings(project: ProjectResponse): { remote_url?: string; credential_id?: string } {
@@ -159,7 +159,7 @@ export function ProjectGitRemoteSection({
           disabled={busy !== null || !url.trim()}
           onClick={() => void saveRemote()}
         >
-          {busy === 'save' ? <Loader2 size={16} className="ds-loading__spinner" /> : null}
+          {busy === 'save' ? <Spinner size={16} /> : null}
           {t('settings.git.saveRemote')}
         </button>
         <button
@@ -168,7 +168,7 @@ export function ProjectGitRemoteSection({
           disabled={busy !== null || !url.trim()}
           onClick={() => void runRemote('pull')}
         >
-          {busy === 'pull' ? <Loader2 size={16} className="ds-loading__spinner" /> : null}
+          {busy === 'pull' ? <Spinner size={16} /> : null}
           {t('settings.git.pull')}
         </button>
         <button
@@ -177,7 +177,7 @@ export function ProjectGitRemoteSection({
           disabled={busy !== null || !url.trim()}
           onClick={() => void runRemote('push')}
         >
-          {busy === 'push' ? <Loader2 size={16} className="ds-loading__spinner" /> : null}
+          {busy === 'push' ? <Spinner size={16} /> : null}
           {t('settings.git.push')}
         </button>
       </div>

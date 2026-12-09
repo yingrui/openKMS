@@ -3,11 +3,12 @@ import { forceCollide } from 'd3-force';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ForceGraph2D, { type ForceGraphMethods } from 'react-force-graph-2d';
-import { Expand, Loader2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import { Expand, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { toast } from 'sonner';
 import { fetchWikiSpaceGraph } from '../../data/wikiSpacesApi';
 import type { WikiLinkGraphResponse } from '../../data/wikiSpacesApi';
 import './WikiSpaceGraph.scss';
+import { Spinner } from "../../styles/design-system";
 
 /** Reusable graph canvas + controls (wiki workspace **Graph** tab / embedded pane). */
 export type WikiSpaceGraphPanelProps = {
@@ -399,7 +400,7 @@ export function WikiSpaceGraphPanel({ spaceId, focusPageId }: WikiSpaceGraphPane
     <div className="wiki-space-graph wiki-space-graph--embedded">
       {loading && (
         <p className="wiki-space-graph-status">
-          <Loader2 className="ds-loading__spinner" size={18} aria-hidden />
+          <Spinner size={18} />
           {t('graphLoading')}
         </p>
       )}

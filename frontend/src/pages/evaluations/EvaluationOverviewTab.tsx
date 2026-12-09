@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import {
   getEvaluationRun,
   listEvaluationRuns,
   type EvaluationRunListItem,
   type EvaluationRunResponse,
 } from '../../data/evaluationsApi';
-import { EmptyState, StatusChip } from '../../styles/design-system';
+import { EmptyState, StatusChip, Spinner } from '../../styles/design-system';
 import {
   EntityViewHeader,
   EntityViewPanel,
@@ -73,7 +73,7 @@ export function EvaluationOverviewTab() {
       >
         {loading ? (
           <p className="page-subtitle">
-            <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> {t('evaluationDetail.loading')}
+            <Spinner size={14} /> {t('evaluationDetail.loading')}
           </p>
         ) : latest ? (
           <>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Settings } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   DEFAULT_SYSTEM_DISPLAY_NAME,
@@ -10,7 +10,7 @@ import {
 } from '../../../data/systemApi';
 import { notifySystemSettingsUpdated } from '../../../utils/systemSettingsStorage';
 import './ConsoleSettings.scss';
-import { Loading } from "../../../styles/design-system";
+import { Loading, Spinner } from "../../../styles/design-system";
 
 type FormState = {
   systemName: string;
@@ -84,7 +84,7 @@ export function ConsoleSettings() {
   if (loading) {
     return (
       <div className="console-settings console-settings--loading">
-        <Loader2 className="ds-loading__spinner" size={28} aria-hidden />
+        <Spinner size={28} />
         <Loading label={t('loading')} page />
       </div>
     );

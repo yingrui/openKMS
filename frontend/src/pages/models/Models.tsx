@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Cpu, Trash2, Pencil, Loader2, Server } from 'lucide-react';
+import { Plus, Cpu, Trash2, Pencil, Server } from 'lucide-react';
 import { toast } from 'sonner';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import {
@@ -35,7 +35,7 @@ import {
   TableRowActions,
 } from '../../styles/design-system';
 import './Models.scss';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 const MODELS_PAGE_SIZE_DEFAULT = 25;
 
@@ -401,7 +401,7 @@ export function Models() {
           <div className="ds-table-wrap">
             {loading ? (
               <div className="models-loading">
-                <Loader2 size={32} className="ds-loading__spinner" />
+                <Spinner size={32} />
                 <Loading label={t('models.loading')} page />
               </div>
             ) : (

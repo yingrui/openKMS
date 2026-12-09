@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, BookOpen, Loader2, MoreHorizontal, Pencil, Plus, Settings, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, MoreHorizontal, Pencil, Plus, Settings, Sparkles, Trash2 } from 'lucide-react';
 import type { AgentConversationResponse } from '../../data/agentApi';
 import { conversationTurnIsActive, sessionLabel } from './projectSessionUtils';
 import { projectWorkspacePath } from '../../data/projectsApi';
 import { sessionReviewPath } from '../../data/sessionReviewApi';
 import './AgentsWorkspace.scss';
+import { Spinner } from "../../styles/design-system";
 
 interface Props {
   projectId: string;
@@ -184,7 +185,7 @@ export function AgentSessionSidebar({
                   }}
                 >
                   {autoRenamingId === c.id ? (
-                    <Loader2 size={15} className="ds-loading__spinner" />
+                    <Spinner size={15} />
                   ) : (
                     <MoreHorizontal size={15} />
                   )}

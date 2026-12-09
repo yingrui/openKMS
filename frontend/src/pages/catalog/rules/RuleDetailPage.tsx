@@ -12,9 +12,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Outlet, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Loader2, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { toast } from "sonner";
-import { StatusChip, StatusLine } from "../../../styles/design-system";
+import { StatusChip, StatusLine, Spinner } from "../../../styles/design-system";
 import {
   fetchRule,
   fetchRuleEvents,
@@ -281,7 +281,7 @@ export function RuleDetailPage() {
         disabled={running}
       >
         {running ? (
-          <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
+          <Spinner size={16} />
         ) : (
           <Play size={16} aria-hidden />
         )}

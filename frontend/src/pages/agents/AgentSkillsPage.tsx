@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Plus, Puzzle, Settings, Trash2, Upload } from 'lucide-react';
+import { Plus, Puzzle, Settings, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { AgentsAreaNav } from '../../components/agents/AgentsAreaNav';
 import { AgentsListSkeleton } from '../../components/agents/AgentsPageSkeleton';
@@ -14,7 +14,7 @@ import {
 } from '../../data/agentSkillsApi';
 import { useConfirm } from '../../contexts/ConfirmContext';
 import './ProjectList.scss';
-import { Dialog, FormField, ListPage } from '../../styles/design-system';
+import { Dialog, FormField, ListPage, Spinner } from '../../styles/design-system';
 import './AgentSkillsPage.scss';
 
 export function AgentSkillsPage() {
@@ -187,7 +187,7 @@ export function AgentSkillsPage() {
         disabled={uploading || !canUpload}
         onClick={() => zipRef.current?.click()}
       >
-        {uploading ? <Loader2 size={18} className="ds-loading__spinner" /> : <Upload size={18} />}
+        {uploading ? <Spinner size={18} /> : <Upload size={18} />}
         {t('skills.uploadZip')}
       </button>
       <button
@@ -196,7 +196,7 @@ export function AgentSkillsPage() {
         disabled={uploading || !canUpload}
         onClick={() => folderRef.current?.click()}
       >
-        {uploading ? <Loader2 size={18} className="ds-loading__spinner" /> : <Plus size={18} />}
+        {uploading ? <Spinner size={18} /> : <Plus size={18} />}
         {t('skills.uploadFolder')}
       </button>
     </div>

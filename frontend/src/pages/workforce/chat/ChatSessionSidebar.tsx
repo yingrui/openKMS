@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Loader2, MoreHorizontal, Pencil, Plus, Settings, Trash2 } from 'lucide-react';
+import { ArrowLeft, MoreHorizontal, Pencil, Plus, Settings, Trash2 } from 'lucide-react';
 import type { AgentConversationResponse } from '../../../data/agentApi';
 import './ChatSessionSidebar.scss';
+import { Spinner } from "../../../styles/design-system";
 
 function sessionLabel(c: AgentConversationResponse): string {
   if (c.title?.trim()) return c.title.trim();
@@ -128,7 +129,7 @@ export function ChatSessionSidebar({
       <div className="agent-chat-sessions-scroll">
         {loading ? (
           <div className="agent-chat-sessions-loading" role="status">
-            <Loader2 size={20} className="ds-loading__spinner" aria-hidden />
+            <Spinner size={20} />
             <span>{t('chat.chatsLoading')}</span>
           </div>
         ) : sorted.length === 0 ? (

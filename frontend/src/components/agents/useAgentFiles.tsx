@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { File, Loader2, Plus, Minus, Undo2 } from 'lucide-react';
+import { File, Plus, Minus, Undo2 } from 'lucide-react';
 import { gitStatusLabel } from './gitStatusLabel';
 import { getProjectFileContent, getProjectSettings, gitCommit, gitDiff, gitDiscard, gitInit, gitLog, gitPull, gitPush, gitStage, gitStatus, gitUnstage, deleteProjectFile, listProjectFiles, uploadProjectFiles, type GitLogEntry, type GitStatusEntry, type ProjectFileEntry } from '../../data/projectsApi';
 import { useConfirm } from '../../contexts/ConfirmContext';
 import {
   type AgentFilesPanelProps, INNER_HANDLE_PX, TREE_WIDTH_KEY, VIEWER_MIN_PX, VIEWER_WIDTH_KEY, clampTreeWidth, isPathUnder, isProtectedProjectPath, parentPath, readTreeWidth, readViewerWidth,
 } from './agentsFilesUtils';
+import { Spinner } from "../../styles/design-system";
 
 /** The agent files panel's state machine — every hook and handler, no markup. */
 export function useAgentFiles({
@@ -505,7 +506,7 @@ export function useAgentFiles({
             }}
           >
             {busy ? (
-              <Loader2 size={13} className="ds-loading__spinner" />
+              <Spinner size={13} />
             ) : staged ? (
               <Minus size={13} />
             ) : (

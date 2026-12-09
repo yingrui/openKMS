@@ -1,25 +1,11 @@
 import type { MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Edit3,
-  FileText,
-  Image as ImageIcon,
-  ListTree,
-  Loader2,
-  Maximize2,
-  Minimize2,
-  Printer,
-  RefreshCw,
-  RotateCcw,
-  Save,
-  Table,
-  X as XIcon,
-} from 'lucide-react';
+import { Edit3, FileText, Image as ImageIcon, ListTree, Maximize2, Minimize2, Printer, RefreshCw, RotateCcw, Save, Table, X as XIcon } from 'lucide-react';
 import type { Components } from 'react-markdown';
 import {
   RichMarkdown,
 } from '../../components/markdown/richMarkdown';
-import { PanelToolbar } from '../../styles/design-system';
+import { PanelToolbar, Spinner } from '../../styles/design-system';
 import type { DocumentResponse, PageIndexNode } from '../../data/documentsApi';
 import { PageIndexTree } from './DocumentDetail.pageIndex';
 import type {
@@ -365,7 +351,7 @@ export function DocumentDetailSplitPanel({
                       aria-label={t('detail.titleSaveMarkdown')}
                     >
                       {saving ? (
-                        <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
+                        <Spinner size={14} />
                       ) : (
                         <Save size={14} aria-hidden />
                       )}
@@ -421,7 +407,7 @@ export function DocumentDetailSplitPanel({
                   aria-label={t('detail.ariaRebuildPageIndex')}
                 >
                   {pageIndexRebuilding ? (
-                    <Loader2 size={14} className="ds-loading__spinner" />
+                    <Spinner size={14} />
                   ) : (
                     <RefreshCw size={14} />
                   )}
@@ -495,7 +481,7 @@ export function DocumentDetailSplitPanel({
                   disabled={restoring || !fileHash}
                   title={!fileHash ? t('detail.noFileHashRestore') : t('detail.restoreFromStorage')}
                 >
-                  {restoring ? <Loader2 size={14} className="ds-loading__spinner" /> : <RotateCcw size={14} />}
+                  {restoring ? <Spinner size={14} /> : <RotateCcw size={14} />}
                   <span>{restoring ? t('common.restoring') : t('detail.restoreVersion')}</span>
                 </button>
               </div>

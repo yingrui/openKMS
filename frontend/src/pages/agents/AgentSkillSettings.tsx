@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Layers, Loader2, Plus, Settings, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, Layers, Plus, Settings, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   deleteAgentSkill,
@@ -16,7 +16,7 @@ import {
 import { useConfirm } from '../../contexts/ConfirmContext';
 import '../../styles/settings-page.scss';
 import './AgentSkillSettings.scss';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 type TabId = 'general' | 'versions';
 
@@ -377,7 +377,7 @@ export function AgentSkillSettings() {
                   disabled={uploading || !newVersion.trim()}
                   onClick={() => zipRef.current?.click()}
                 >
-                  {uploading ? <Loader2 size={16} className="ds-loading__spinner" /> : <Upload size={16} />}
+                  {uploading ? <Spinner size={16} /> : <Upload size={16} />}
                   {t('skills.uploadZip')}
                 </button>
                 <button
@@ -386,7 +386,7 @@ export function AgentSkillSettings() {
                   disabled={uploading || !newVersion.trim()}
                   onClick={() => folderRef.current?.click()}
                 >
-                  {uploading ? <Loader2 size={16} className="ds-loading__spinner" /> : <Plus size={16} />}
+                  {uploading ? <Spinner size={16} /> : <Plus size={16} />}
                   {t('skills.uploadFolder')}
                 </button>
               </div>

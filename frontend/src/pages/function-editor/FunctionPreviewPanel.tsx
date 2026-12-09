@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Braces, ChevronDown, ChevronUp, Loader2, Play, Sparkles } from 'lucide-react';
+import { Braces, ChevronDown, ChevronUp, Play, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
+import { Spinner } from "../../styles/design-system";
 
 type FunctionPreviewPanelProps = {
   input: string;
@@ -73,7 +74,7 @@ export function FunctionPreviewPanel({
             onClick={onRun}
             disabled={!canRun || running}
           >
-            {running ? <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> : <Play size={14} aria-hidden />}
+            {running ? <Spinner size={14} /> : <Play size={14} aria-hidden />}
             {running ? t('editor.running') : t('shared.run')}
           </button>
         </div>

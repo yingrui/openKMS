@@ -2,23 +2,7 @@ import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import {
-  Bookmark,
-  ChevronDown,
-  ChevronUp,
-  Download,
-  Edit3,
-  GitBranch,
-  History,
-  Info,
-  Loader2,
-  Play,
-  RotateCcw,
-  Sparkles,
-  Trash2,
-  Upload,
-  X as XIcon,
-} from 'lucide-react';
+import { Bookmark, ChevronDown, ChevronUp, Download, Edit3, GitBranch, History, Info, Play, RotateCcw, Sparkles, Trash2, Upload, X as XIcon } from 'lucide-react';
 import {
   DOCUMENT_LIFECYCLE_STATUSES,
   DOCUMENT_RELATION_TYPES,
@@ -27,7 +11,7 @@ import {
 } from '../../data/documentsApi';
 import type { ExtractionSchemaDisplayField, LabelConfigItem } from '../../data/channelUtils';
 import type { ExampleDocumentConfig } from './DocumentDetail.types';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 type LabelInstance = {
   id: string;
@@ -242,7 +226,7 @@ export function DocumentDetailInfoPanel({
                         onClick={onSaveInfo}
                         disabled={savingInfo || !editName.trim()}
                       >
-                        {savingInfo ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
+                        {savingInfo ? <Spinner size={12} /> : null}
                         <span>{savingInfo ? t('detail.savingInfo') : t('detail.saveInfo')}</span>
                       </button>
                       <button
@@ -294,7 +278,7 @@ export function DocumentDetailInfoPanel({
                     disabled={exporting || !fileHash}
                     title={t('detail.exportParsingTitle')}
                   >
-                    {exporting ? <Loader2 size={14} className="ds-loading__spinner" /> : <Download size={14} />}
+                    {exporting ? <Spinner size={14} /> : <Download size={14} />}
                   </button>
                   <button
                     type="button"
@@ -303,7 +287,7 @@ export function DocumentDetailInfoPanel({
                     disabled={importing || !fileHash}
                     title={importProgress > 0 ? `${t('detail.importing')} ${importProgress}%` : t('detail.importParsingTitle')}
                   >
-                    {importing ? (importProgress > 0 ? <span className="document-detail-info-name-row-progress">{importProgress}%</span> : <Loader2 size={14} className="ds-loading__spinner" />) : <Upload size={14} />}
+                    {importing ? (importProgress > 0 ? <span className="document-detail-info-name-row-progress">{importProgress}%</span> : <Spinner size={14} />) : <Upload size={14} />}
                   </button>
                 </div>
               )}
@@ -355,7 +339,7 @@ export function DocumentDetailInfoPanel({
                           disabled={processing}
                           title={t('detail.titleProcessDoc')}
                         >
-                          {processing ? <Loader2 size={14} className="ds-loading__spinner" /> : <Play size={14} />}
+                          {processing ? <Spinner size={14} /> : <Play size={14} />}
                           <span>{processing ? t('detail.processing') : t('detail.process')}</span>
                         </button>
                       ))}
@@ -382,7 +366,7 @@ export function DocumentDetailInfoPanel({
                         disabled={resetting}
                         title={t('detail.titleResetStatus')}
                       >
-                        {resetting ? <Loader2 size={14} className="ds-loading__spinner" /> : <RotateCcw size={14} />}
+                        {resetting ? <Spinner size={14} /> : <RotateCcw size={14} />}
                         <span>{resetting ? t('detail.resetting') : t('detail.reset')}</span>
                       </button>
                     )}
@@ -660,7 +644,7 @@ export function DocumentDetailInfoPanel({
                         onClick={onSaveMetadata}
                         disabled={savingMetadata}
                       >
-                        {savingMetadata ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
+                        {savingMetadata ? <Spinner size={12} /> : null}
                         <span>{savingMetadata ? t('detail.savingInfo') : t('detail.saveInfo')}</span>
                       </button>
                       <button
@@ -741,7 +725,7 @@ export function DocumentDetailInfoPanel({
                       }
                     >
                       {extracting ? (
-                        <Loader2 size={14} className="ds-loading__spinner" />
+                        <Spinner size={14} />
                       ) : (
                         <Sparkles size={14} />
                       )}
@@ -792,7 +776,7 @@ export function DocumentDetailInfoPanel({
                                   onClick={() => void onSaveLifecycle()}
                                   disabled={lifecycleSaving}
                                 >
-                                  {lifecycleSaving ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
+                                  {lifecycleSaving ? <Spinner size={12} /> : null}
                                   {lifecycleSaving ? t('detail.savingInfo') : t('detail.saveInfo')}
                                 </button>
                                 <button
@@ -1013,7 +997,7 @@ export function DocumentDetailInfoPanel({
                                   onClick={onAddRelationship}
                                   disabled={relSaving}
                                 >
-                                  {relSaving ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
+                                  {relSaving ? <Spinner size={12} /> : null}
                                   {t('detail.addRelationship')}
                                 </button>
                               </div>

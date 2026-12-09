@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Database, ExternalLink, Loader2, Plus } from "lucide-react";
+import { Database, ExternalLink, Plus } from "lucide-react";
 import { toast } from "sonner";
 import {
   createDataset,
@@ -16,7 +16,7 @@ import {
 } from "../../data/dataSourcesApi";
 import { useAuth } from "../../contexts/AuthContext";
 import { useConfirm } from "../../contexts/ConfirmContext";
-import { EmptyState } from "../../styles/design-system/index";
+import { EmptyState, Spinner } from "../../styles/design-system/index";
 import "../../styles/ontology-admin.scss";
 import { ListPage, Loading } from "../../styles/design-system";
 
@@ -241,7 +241,7 @@ export function DatasetSourcesPage() {
                 title={canWrite ? undefined : t("dataSources.needWrite")}
               >
                 {busy ? (
-                  <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
+                  <Spinner size={14} />
                 ) : (
                   <Plus size={14} aria-hidden />
                 )}
@@ -252,7 +252,7 @@ export function DatasetSourcesPage() {
 
           {tables === null ? (
             <div className="ds-loading">
-              <Loader2 size={28} className="ds-loading__spinner" aria-hidden />
+              <Spinner size={28} />
             </div>
           ) : tables.length === 0 ? (
             <EmptyState

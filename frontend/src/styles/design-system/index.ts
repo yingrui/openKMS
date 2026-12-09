@@ -19,6 +19,7 @@ export { PanelToolbar } from './PanelToolbar';
 export { ListPage } from './ListPage';
 export { FilterSelect, ListToolbar, SearchField } from './ListToolbar';
 export { Loading } from './Loading';
+export { Spinner } from './Spinner';
 export { Dialog, type DialogProps, type DialogSize } from './Dialog';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { Metric, MetricGrid, type MetricProps } from './Metric';

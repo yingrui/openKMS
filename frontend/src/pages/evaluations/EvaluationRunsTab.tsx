@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Play, RefreshCw, Trash2 } from 'lucide-react';
+import { Play, RefreshCw, Trash2 } from 'lucide-react';
 import { Loading } from '../../styles/design-system/Loading';
 import { toast } from 'sonner';
 import { deleteEvaluationRun, listEvaluationRuns, type EvaluationRunListItem } from '../../data/evaluationsApi';
@@ -17,6 +17,7 @@ import { EntityViewHeader, EntityViewPanel } from '../shared/EntityViewShell';
 import { RunEvaluationDialog } from './RunEvaluationDialog';
 import { RUN_TYPES_BY_KIND, useEvaluationDetail } from './EvaluationDetailContext';
 import { useEvaluationRun } from './useEvaluationRun';
+import { Spinner } from "../../styles/design-system";
 
 /** A run's state as a chip tone: only the states that mean something get a colour. */
 const RUN_STATUS_TONE: Record<string, 'neutral' | 'accent' | 'ok' | 'warn'> = {
@@ -106,7 +107,7 @@ export function EvaluationRunsTab() {
             disabled={run.running || itemTotal === 0}
             title={itemTotal === 0 ? t('evaluationDetail.runNeedsItems') : undefined}
           >
-            {run.running ? <Loader2 size={16} className="ds-loading__spinner" /> : <Play size={16} aria-hidden />}
+            {run.running ? <Spinner size={16} /> : <Play size={16} aria-hidden />}
             <span>{run.running ? t('evaluationDetail.running') : t('evaluationDetail.runEvaluation')}</span>
           </button>
         }
@@ -142,7 +143,7 @@ export function EvaluationRunsTab() {
             onClick={() => void loadRuns()}
             disabled={runsLoading}
           >
-            {runsLoading ? <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> : <RefreshCw size={14} aria-hidden />}
+            {runsLoading ? <Spinner size={14} /> : <RefreshCw size={14} aria-hidden />}
             <span>{t('shared.refresh')}</span>
           </button>
         </div>
@@ -150,7 +151,7 @@ export function EvaluationRunsTab() {
         {itemTotal === 0 ? <p className="eval-run-hint">{t('evaluationDetail.runNeedsItems')}</p> : null}
         {run.running ? (
           <p className="eval-run-hint eval-run-progress" role="status">
-            <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
+            <Spinner size={14} />
             {t('evaluationDetail.runInProgress', { seconds: run.elapsed })}
           </p>
         ) : null}

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Loader2, Plus, Trash2, ChevronUp, ChevronDown, Code, Settings, Zap, FileSearch, Tag, Users } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, ChevronUp, ChevronDown, Code, Settings, Zap, FileSearch, Tag, Users } from 'lucide-react';
 import { useEnsureDocumentChannels } from '../../contexts/DocumentChannelsContext';
 import {
   findChannel,
@@ -19,6 +19,7 @@ import { ResourceSharePanel } from '../../components/ResourceSharePanel';
 import { RESOURCE_TYPES } from '../../data/resourceAclApi';
 import '../../styles/settings-page.scss';
 import './DocumentChannelSettings.scss';
+import { Spinner } from "../../styles/design-system";
 
 const SCHEMA_PRESETS: Record<string, ExtractionSchemaField[]> = {
   academic: [
@@ -341,7 +342,7 @@ export function DocumentChannelSettings() {
             <label htmlFor="pipeline">{t('settings.pipelineLabel')}</label>
             {pipelinesLoading ? (
               <div className="dcs-inline-loading">
-                <Loader2 size={16} className="ds-loading__spinner" />
+                <Spinner size={16} />
                 <span>{t('settings.loadingPipelines')}</span>
               </div>
             ) : (
@@ -389,7 +390,7 @@ export function DocumentChannelSettings() {
             <label htmlFor="extraction-model">{t('settings.extractionModel')}</label>
             {modelsLoading ? (
               <div className="dcs-inline-loading">
-                <Loader2 size={16} className="ds-loading__spinner" />
+                <Spinner size={16} />
                 <span>{t('settings.loadingModels')}</span>
               </div>
             ) : (
@@ -636,7 +637,7 @@ export function DocumentChannelSettings() {
             </div>
             {objectTypesLoading ? (
               <div className="dcs-inline-loading--mt">
-                <Loader2 size={16} className="ds-loading__spinner" />
+                <Spinner size={16} />
                 <span>{t('settings.loadingObjectTypes')}</span>
               </div>
             ) : masterDataObjectTypes.length === 0 ? (
@@ -671,4 +672,3 @@ export function DocumentChannelSettings() {
     </div>
   );
 }
-

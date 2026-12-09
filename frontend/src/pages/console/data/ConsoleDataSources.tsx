@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Plus, Pencil, Trash2, Wifi, Loader2, Eraser } from "lucide-react";
+import { Plus, Pencil, Trash2, Wifi, Eraser } from "lucide-react";
 import { toast } from "sonner";
 import { ErrorBanner } from "../../../components/ErrorBanner";
-import { Dialog, FormField } from "../../../styles/design-system/index";
+import { Dialog, FormField, Spinner } from "../../../styles/design-system/index";
 import {
   fetchDataSources,
   createDataSource,
@@ -279,10 +279,7 @@ export function ConsoleDataSources() {
                               disabled={deletingAll === d.id}
                             >
                               {deletingAll === d.id ? (
-                                <Loader2
-                                  size={16}
-                                  className="ds-loading__spinner"
-                                />
+                                <Spinner size={16} />
                               ) : (
                                 <Eraser size={16} />
                               )}
@@ -467,7 +464,7 @@ export function ConsoleDataSources() {
             >
               {deletingAll ? (
                 <>
-                  <Loader2 size={18} className="ds-loading__spinner" />
+                  <Spinner size={18} />
                   <span>{t("dataSources.deleting")}</span>
                 </>
               ) : (

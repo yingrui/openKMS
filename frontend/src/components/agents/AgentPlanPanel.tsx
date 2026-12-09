@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronDown, Circle, Loader2, X } from 'lucide-react';
+import { Check, ChevronDown, Circle, X } from 'lucide-react';
+import { Spinner } from "../../styles/design-system";
 
 export type AgentTodoItem = {
   content: string;
@@ -118,7 +119,7 @@ export function AgentPlanPanel({ todos, loading = false, revision = 1, onDismiss
                   {done ? (
                     <Check size={14} strokeWidth={2.5} />
                   ) : active ? (
-                    <Loader2 size={14} strokeWidth={2.5} className="ds-loading__spinner" />
+                    <Spinner size={14} />
                   ) : (
                     <Circle size={14} strokeWidth={2} />
                   )}

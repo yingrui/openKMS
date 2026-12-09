@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { CalendarClock, Loader2, Play, RefreshCw } from 'lucide-react';
+import { CalendarClock, Play, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { JobsAreaNav } from '../../components/jobs/JobsAreaNav';
@@ -13,7 +13,7 @@ import {
   TableRowActions,
 } from '../../styles/design-system';
 import './Jobs.scss';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 const SCHEDULES_PAGE_SIZE_DEFAULT = 25;
 
@@ -110,7 +110,7 @@ export function SchedulesPage() {
           onClick={() => void load(true)}
           disabled={refreshing || loading}
         >
-          {refreshing ? <Loader2 size={18} className="ds-loading__spinner" aria-hidden /> : <RefreshCw size={18} aria-hidden />}
+          {refreshing ? <Spinner size={18} /> : <RefreshCw size={18} aria-hidden />}
           <span>{refreshing ? t('shared.loading') : t('shared.refresh')}</span>
         </button>
       </div>
@@ -120,7 +120,7 @@ export function SchedulesPage() {
       <div className="ds-table-wrap">
         {loading ? (
           <div className="jobs-loading">
-            <Loader2 size={32} className="ds-loading__spinner" />
+            <Spinner size={32} />
             <Loading label={t('schedules.loading')} page />
           </div>
         ) : total === 0 ? (

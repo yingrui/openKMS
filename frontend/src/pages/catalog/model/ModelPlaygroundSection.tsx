@@ -1,5 +1,5 @@
-import { Copy, Loader2, Play, X } from 'lucide-react';
-import { FormField, Loading } from '../../../styles/design-system/index';
+import { Copy, Play, X } from 'lucide-react';
+import { FormField, Loading, Spinner } from '../../../styles/design-system/index';
 import { isTimeDimension } from '../../../data/semanticModelFieldsApi';
 import { EntityViewHeader, EntityViewPanel } from '../../shared/EntityViewShell';
 import { ModelPlaygroundAnswer } from './ModelPlaygroundAnswer';
@@ -221,7 +221,7 @@ export function ModelPlaygroundSection() {
               disabled={runDisabled}
             >
               {running ? (
-                <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
+                <Spinner size={16} />
               ) : (
                 <Play size={16} aria-hidden />
               )}

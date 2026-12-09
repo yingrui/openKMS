@@ -1,18 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowLeft,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  Download,
-  Upload,
-  Sparkles,
-  Loader2,
-  Settings,
-} from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2, X, Download, Upload, Sparkles, Settings } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   fetchGlossary,
@@ -38,7 +27,7 @@ import {
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useListFetch } from '../../hooks/useListFetch';
 import './GlossaryDetail.scss';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 function TagInput({
   id,
@@ -390,7 +379,7 @@ export function GlossaryDetail() {
               <tr>
                 <td colSpan={6} className="glossary-terms-empty">
                   <span className="glossary-terms-loading">
-                    <Loader2 size={18} className="ds-loading__spinner" />
+                    <Spinner size={18} />
                     {search ? t('glossary.detail.loadingSearching') : t('glossary.detail.loadingTerms')}
                   </span>
                 </td>
@@ -463,7 +452,7 @@ export function GlossaryDetail() {
                 disabled={termSuggesting}
               >
                 {termSuggesting ? (
-                  <Loader2 size={18} className="ds-loading__spinner" />
+                  <Spinner size={18} />
                 ) : (
                   <Sparkles size={18} />
                 )}

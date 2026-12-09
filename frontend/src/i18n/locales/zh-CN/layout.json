@@ -116,5 +116,6 @@
   "appTaglineDomainServices": "企业业务边界、边界如何协作，以及对外可调用的操作",
   "ontologyRules": "规则",
   "exploreHome": "探索",
-  "logicFunctions": "逻辑函数"
+  "logicFunctions": "逻辑函数",
+  "loading": "加载中…"
 }

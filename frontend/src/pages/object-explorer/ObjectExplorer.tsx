@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import ForceGraph2D, { type ForceGraphMethods } from 'react-force-graph-2d';
-import { Box, ChevronLeft, ChevronRight, Crosshair, Expand, Link2, Maximize2, Minimize2, Play, Loader2, List, Network, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
+import { Box, ChevronLeft, ChevronRight, Crosshair, Expand, Link2, Maximize2, Minimize2, Play, List, Network, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   fetchObjectTypes,
@@ -18,6 +18,7 @@ import { Loading } from '../../styles/design-system/Loading';
 import { Pagination } from '../../styles/design-system/Pagination';
 import { ExplorerMenu } from '../../components/ontology/ExplorerMenu';
 import './ObjectExplorer.scss';
+import { Spinner } from "../../styles/design-system";
 
 /** Convert object type name to Neo4j label (alphanumeric, underscore) */
 function neo4jLabel(name: string): string {
@@ -627,7 +628,7 @@ export function ObjectExplorer() {
                     >
                       {executing ? (
                         <>
-                          <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
+                          <Spinner size={16} />
                           {t('running')}
                         </>
                       ) : (
@@ -667,7 +668,7 @@ export function ObjectExplorer() {
                     >
                       {generating ? (
                         <>
-                          <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
+                          <Spinner size={16} />
                           {t('generatingCypher')}
                         </>
                       ) : (

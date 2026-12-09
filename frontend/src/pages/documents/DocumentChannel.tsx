@@ -1,24 +1,5 @@
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import {
-  FileText,
-  Upload,
-  FolderInput,
-  Download,
-  Trash2,
-  Image,
-  FileCode,
-  Archive,
-  Folder,
-  Settings,
-  X,
-  Loader2,
-  Play,
-  BookOpen,
-  GitBranch,
-  RotateCcw,
-  RefreshCw,
-  ArrowLeft,
-} from 'lucide-react';
+import { FileText, Upload, FolderInput, Download, Trash2, Image, FileCode, Archive, Folder, Settings, X, Play, BookOpen, GitBranch, RotateCcw, RefreshCw, ArrowLeft } from 'lucide-react';
 import { isProcessBlockedByMissingPipeline } from '../../data/channelUtils';
 import {
   TableRowActionButton,
@@ -31,7 +12,7 @@ import { useDocumentChannel, DOCUMENT_STATUS_FILTER_VALUES, APPLICABLE_FILTER_VA
 import { DocumentChannelModals } from './DocumentChannel.modals';
 import '../../styles/channel-page.scss';
 import './DocumentChannel.scss';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 const fileTypeIcons: Record<string, typeof FileText> = {
   PDF: FileText,
@@ -208,7 +189,7 @@ export function DocumentChannel() {
                     aria-label={v.bulkProcessTitle}
                   >
                     {v.bulkBusy === 'process' ? (
-                      <Loader2 size={16} className="ds-loading__spinner" />
+                      <Spinner size={16} />
                     ) : (
                       <Play size={16} />
                     )}
@@ -223,7 +204,7 @@ export function DocumentChannel() {
                   title={v.bulkProcessTitle}
                 >
                   {v.bulkBusy === 'process' ? (
-                    <Loader2 size={16} className="ds-loading__spinner" />
+                    <Spinner size={16} />
                   ) : (
                     <Play size={16} />
                   )}
@@ -239,7 +220,7 @@ export function DocumentChannel() {
                     aria-label={v.bulkResetTitle}
                   >
                     {v.bulkBusy === 'reset' ? (
-                      <Loader2 size={16} className="ds-loading__spinner" />
+                      <Spinner size={16} />
                     ) : (
                       <RotateCcw size={16} />
                     )}
@@ -254,7 +235,7 @@ export function DocumentChannel() {
                   title={v.bulkResetTitle}
                 >
                   {v.bulkBusy === 'reset' ? (
-                    <Loader2 size={16} className="ds-loading__spinner" />
+                    <Spinner size={16} />
                   ) : (
                     <RotateCcw size={16} />
                   )}
@@ -268,7 +249,7 @@ export function DocumentChannel() {
                 disabled={v.bulkActionsDisabled}
               >
                 {v.bulkBusy === 'move' ? (
-                  <Loader2 size={16} className="ds-loading__spinner" />
+                  <Spinner size={16} />
                 ) : (
                   <FolderInput size={16} />
                 )}
@@ -281,7 +262,7 @@ export function DocumentChannel() {
                 disabled={v.bulkActionsDisabled}
               >
                 {v.bulkBusy === 'delete' ? (
-                  <Loader2 size={16} className="ds-loading__spinner" />
+                  <Spinner size={16} />
                 ) : (
                   <Trash2 size={16} />
                 )}

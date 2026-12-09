@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-  ArrowDown,
-  ArrowUp,
-  Loader2,
-  Pencil,
-  Play,
-  Trash2,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, Pencil, Play, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   deleteStory,
@@ -23,7 +16,7 @@ import { fetchSemanticModels, type SemanticModelResponse } from '../../data/sema
 import { useAuth } from '../../contexts/AuthContext';
 import { useConfirm } from '../../contexts/ConfirmContext';
 import { RichMarkdown } from '../../components/markdown/richMarkdown';
-import { StatusChip } from '../../styles/design-system/index';
+import { StatusChip, Spinner } from '../../styles/design-system/index';
 import { StoryFindingView } from './StoryFindingView';
 import { EntityViewLoading, EntityViewPanel, EntityViewShell } from '../shared/EntityViewShell';
 import { AddFindingDialog } from './AddFindingDialog';
@@ -194,7 +187,7 @@ export function StoryDetailPage() {
             disabled={running || findings.length === 0}
           >
             {running ? (
-              <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
+              <Spinner size={14} />
             ) : (
               <Play size={14} aria-hidden />
             )}

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { forceCollide } from 'd3-force';
 import ForceGraph2D, { type ForceGraphMethods } from 'react-force-graph-2d';
-import { Expand, Loader2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import { Expand, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import type { KnowledgeMapNode, ResourceLink } from '../data/knowledgeMapApi';
 import {
   type KMNode,
@@ -12,6 +12,7 @@ import {
   walkTree,
 } from '../graph/knowledgeMapGraphModel';
 import './KnowledgeMapForceGraph.scss';
+import { Spinner } from "../styles/design-system";
 
 const COLORS = {
   light: {
@@ -606,7 +607,7 @@ export function KnowledgeMapForceGraph({
             />
           ) : (
             <p className="km-map-graph-hint km-map-graph-loading km-map-graph-loading--padded">
-              <Loader2 className="ds-loading__spinner" size={20} aria-hidden />
+              <Spinner size={20} />
               {t('preparing')}
             </p>
           )}

@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import type { TFunction } from 'i18next';
-import { Loader2 } from 'lucide-react';
+
 import type { KnowledgeBaseResponse } from '../../../../data/knowledgeBasesApi';
 import type { ApiModelResponse } from '../../../../data/modelsApi';
-import { FormField } from '../../../../styles/design-system';
+import { FormField, Spinner } from '../../../../styles/design-system';
 import { EntityViewHeader, EntityViewPanel } from '../../../shared/EntityViewShell';
 import './SettingsTab.scss';
 
@@ -215,7 +215,7 @@ export function SettingsTab({
             >
               {indexJobSubmitting ? (
                 <>
-                  <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
+                  <Spinner size={14} />
                   {t('detail.indexJobButtonRunning')}
                 </>
               ) : (

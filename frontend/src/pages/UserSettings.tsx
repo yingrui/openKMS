@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Copy, KeyRound, Languages, Loader2, Lock, Settings } from 'lucide-react';
+import { AlertTriangle, Copy, KeyRound, Languages, Lock, Settings } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   createApiKey,
@@ -13,7 +13,7 @@ import { patchAuthUiLocale, changePassword } from '../data/authApi';
 import { useAuth } from '../contexts/AuthContext';
 import { GitCredentialsSection } from '../components/agents/GitCredentialsSection';
 import { useConfirm } from '../contexts/ConfirmContext';
-import { Dialog, FormField } from '../styles/design-system';
+import { Dialog, FormField, Spinner } from '../styles/design-system';
 import i18n from '../i18n/config';
 import './UserSettings.scss';
 
@@ -189,7 +189,7 @@ export function UserSettings() {
                 </select>
                 {localeSaving && (
                   <span className="account-field-status">
-                    <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
+                    <Spinner size={14} />
                     {t('localeSaving')}
                   </span>
                 )}
@@ -250,7 +250,7 @@ export function UserSettings() {
               >
                 {passwordSaving ? (
                   <>
-                    <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
+                    <Spinner size={16} />
                     {t('changingPassword')}
                   </>
                 ) : (
@@ -357,7 +357,7 @@ export function UserSettings() {
                 >
                   {creating ? (
                     <>
-                      <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
+                      <Spinner size={16} />
                       {t('creating')}
                     </>
                   ) : (
@@ -381,7 +381,7 @@ export function UserSettings() {
 
               {keysLoading && (
                 <div className="account-loading" role="status">
-                  <Loader2 size={22} className="ds-loading__spinner" aria-hidden />
+                  <Spinner size={22} />
                   <span>{t('loadingKeys')}</span>
                 </div>
               )}

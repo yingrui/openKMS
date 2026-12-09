@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Info, Loader2, Play } from 'lucide-react';
-import { FormField } from '../../styles/design-system';
+import { Info, Play } from 'lucide-react';
+import { FormField, Spinner } from '../../styles/design-system';
 import { ObjectInstancePicker, type PickedInstance } from './ObjectInstancePicker';
 import type { InputField } from './logicFlow';
 
@@ -81,7 +81,7 @@ export function LogicRunPanel({
           disabled={!canRun || running || missing.length > 0}
           title={missing.length ? t('editor.logicRunMissing', { names: missing.join(', ') }) : undefined}
         >
-          {running ? <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> : <Play size={14} aria-hidden />}
+          {running ? <Spinner size={14} /> : <Play size={14} aria-hidden />}
           {running ? t('editor.running') : t('editor.logicRunDraft')}
         </button>
       </div>

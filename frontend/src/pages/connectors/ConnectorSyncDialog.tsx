@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Loader2, Play } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   CheckList,
@@ -16,6 +16,7 @@ import {
   yearSyncDateRange,
   type ConnectorSyncDateRange,
 } from './connectorSyncUtils';
+import { Spinner } from "../../styles/design-system";
 
 export function ConnectorSyncDialog({
   open,
@@ -75,7 +76,7 @@ export function ConnectorSyncDialog({
             }
           >
             {syncing ? (
-              <Loader2 size={16} className="ds-loading__spinner" />
+              <Spinner size={16} />
             ) : (
               <Play size={16} />
             )}

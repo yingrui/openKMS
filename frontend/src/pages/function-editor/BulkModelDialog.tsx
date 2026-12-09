@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+
 import { fetchAllModels } from '../../data/modelsApi';
 import { bulkReplaceFunctionModel, type BulkModelResult } from '../../data/ontologyFunctionsApi';
 import { useAsyncData } from '../../hooks/useAsyncData';
-import { Dialog, FormField } from '../../styles/design-system';
+import { Dialog, FormField, Spinner } from '../../styles/design-system';
 
 /**
  * Change the model of many Logic functions at once.
@@ -73,7 +73,7 @@ export function BulkModelDialog({
             onClick={() => void submit()}
             disabled={saving || (!modelId && !fromModelId)}
           >
-            {saving ? <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> : null}
+            {saving ? <Spinner size={14} /> : null}
             {saving ? t('editor.bulkModelSaving') : t('editor.bulkModelSubmit')}
           </button>
         </>

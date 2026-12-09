@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Play, Plus } from 'lucide-react';
+import { Play, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   fetchDatasetMetadata,
@@ -14,7 +14,7 @@ import { fetchMetrics, type MetricResponse } from '../../data/metricsApi';
 import { fetchModelFields, type SemanticModelFieldResponse } from '../../data/semanticModelFieldsApi';
 import { fetchSemanticModels, querySemanticModel, type SemanticModelResponse } from '../../data/semanticModelsApi';
 import { updateStory, type StoryFinding } from '../../data/storiesApi';
-import { Dialog, FormField } from '../../styles/design-system/index';
+import { Dialog, FormField, Spinner } from '../../styles/design-system/index';
 import { FindingQueryBuilder } from './FindingQueryBuilder';
 import { FindingViewFields } from './FindingViewFields';
 import { emptyForm, toQuery, type AddFindingForm } from './addFindingForm';
@@ -181,7 +181,7 @@ export function AddFindingDialog({
               disabled={running || saving}
             >
               {running ? (
-                <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
+                <Spinner size={16} />
               ) : (
                 <Play size={16} aria-hidden />
               )}

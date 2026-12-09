@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, FilePlus2, Loader2, RefreshCw } from 'lucide-react';
+import { ArrowLeft, FilePlus2, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { ErrorBanner } from '../../../components/ErrorBanner';
 import {
@@ -20,7 +20,7 @@ import {
   type KubernetesServiceItem,
 } from '../../../data/kubernetesClustersApi';
 import { useConfirm } from '../../../contexts/ConfirmContext';
-import { Dialog, EmptyState, FormField, TableRowActionCell } from '../../../styles/design-system/index';
+import { Dialog, EmptyState, FormField, TableRowActionCell, Spinner } from '../../../styles/design-system/index';
 import { KubernetesSecretsSection } from './KubernetesSecretsSection';
 import { KubernetesRegisterAppDialog } from './KubernetesRegisterAppDialog';
 import { DeploymentRowActions } from './KubernetesDeploymentRowActions';
@@ -252,7 +252,7 @@ export function ConsoleKubernetesDetail() {
             disabled={loadingResources}
           >
             {loadingResources ? (
-              <Loader2 size={18} className="ds-loading__spinner" aria-hidden />
+              <Spinner size={18} />
             ) : (
               <RefreshCw size={18} aria-hidden />
             )}

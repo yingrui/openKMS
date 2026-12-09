@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import * as THREE from 'three';
 import ForceGraph3D, { type ForceGraphMethods } from 'react-force-graph-3d';
-import { Expand, Loader2, RotateCcw } from 'lucide-react';
+import { Expand, RotateCcw } from 'lucide-react';
 import type { KnowledgeMapNode, ResourceLink } from '../data/knowledgeMapApi';
 import { type KMNode, type KMLink, resourceBadgeAndTitle, walkTree } from '../graph/knowledgeMapGraphModel';
 import './KnowledgeMapForceGraph.scss';
+import { Spinner } from "../styles/design-system";
 
 const COLORS = {
   light: {
@@ -449,7 +450,7 @@ export function KnowledgeMapForceGraph3D({
             />
           ) : (
             <p className="km-map-graph-hint km-map-graph-loading km-map-graph-loading--padded">
-              <Loader2 className="ds-loading__spinner" size={20} aria-hidden />
+              <Spinner size={20} />
               {t('preparing')}
             </p>
           )}

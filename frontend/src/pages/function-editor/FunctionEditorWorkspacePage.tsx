@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, FlaskConical, Loader2, Play, Plug, Rocket, Save, Trash2 } from 'lucide-react';
+import { ArrowLeft, FlaskConical, Play, Plug, Rocket, Save, Trash2 } from 'lucide-react';
 import { AvailableQueriesPanel } from './AvailableQueriesPanel';
 import { FunctionCodeEditor } from './FunctionCodeEditor';
 import { FunctionPreviewPanel } from './FunctionPreviewPanel';
@@ -9,7 +9,7 @@ import { LogicRunPanel } from './LogicRunPanel';
 import { LogicTracePanel } from './LogicTracePanel';
 import { useFunctionEditorWorkspace } from './useFunctionEditorWorkspace';
 import './function-editor.scss';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 /** The last run's per-node values, keyed by node id, so each card can show what it produced. */
 function traceValuesByNode(trace: Record<string, unknown> | null): Record<
@@ -94,7 +94,7 @@ export function FunctionEditorWorkspacePage() {
   if (loading) {
     return (
       <div className="function-editor-loading">
-        <Loader2 className="ds-loading__spinner" size={24} aria-hidden />
+        <Spinner size={24} />
         <Loading label={t('shared.loading')} page />
       </div>
     );

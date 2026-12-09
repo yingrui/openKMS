@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Loader2, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { probeConnector, type ConnectorProbeResult } from '../../data/connectorsApi';
 import { PlaygroundResponsePanel } from './PlaygroundResponsePanel';
+import { Spinner } from "../../styles/design-system";
 
 function resolveProviderEndpoint(apiBaseUrl: string | undefined): string {
   return (apiBaseUrl || 'https://api.tushare.pro').replace(/\/$/, '');
@@ -122,7 +123,7 @@ export function ConnectorTushareProbe({
         >
           {sending ? (
             <>
-              <Loader2 size={16} className="ds-loading__spinner" />
+              <Spinner size={16} />
               <span>{t('connectors.probeSending')}</span>
             </>
           ) : (

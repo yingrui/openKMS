@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, File, Loader2, PanelRightClose, RefreshCw } from 'lucide-react';
+import { Download, File, PanelRightClose, RefreshCw } from 'lucide-react';
 import { downloadQaSessionFile, fetchQaSessionFiles, type QaSessionFile } from '../../../data/knowledgeBasesApi';
 import '../../../styles/files-rail.scss';
+import { Spinner } from "../../../styles/design-system";
 
 /**
  * What this conversation produced, and what it was given.
@@ -66,7 +67,7 @@ export function ChatFilesPanel({
             title={t('chat.filesRefresh')}
             aria-label={t('chat.filesRefresh')}
           >
-            {loading ? <Loader2 size={15} className="ds-loading__spinner" /> : <RefreshCw size={15} />}
+            {loading ? <Spinner size={15} /> : <RefreshCw size={15} />}
           </button>
           <button
             type="button"
@@ -99,7 +100,7 @@ export function ChatFilesPanel({
         </ul>
       ) : loading ? (
         <p className="files-rail-empty">
-          <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> {t('chat.filesLoading')}
+          <Spinner size={14} /> {t('chat.filesLoading')}
         </p>
       ) : (
         <p className="files-rail-empty">{t('chat.filesEmpty')}</p>

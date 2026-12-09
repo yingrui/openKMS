@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, Loader2, Play, Plus, Trash2 } from 'lucide-react';
+import { CalendarClock, Play, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { listProjectConversations } from '../../data/projectsApi';
 import {
@@ -20,7 +20,7 @@ import { fetchSystemSettings } from '../../data/systemApi';
 import { timezoneSelectOptions } from '../../utils/commonTimezones';
 import { useConfirm } from '../../contexts/ConfirmContext';
 import './ProjectSettings.scss';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 interface Props {
   projectId: string;
@@ -379,7 +379,7 @@ export function ProjectSchedulesTab({ projectId }: Props) {
               disabled={creating || !form.display_name.trim() || !form.prompt.trim()}
               onClick={() => void onCreate()}
             >
-              {creating ? <Loader2 size={16} className="ds-loading__spinner" /> : null}
+              {creating ? <Spinner size={16} /> : null}
               {t('settings.schedules.create')}
             </button>
             <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>

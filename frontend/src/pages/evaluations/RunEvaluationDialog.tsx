@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+
 import { getEvaluationRun, type EvaluationRunListItem } from '../../data/evaluationsApi';
 import { fetchAllModels } from '../../data/modelsApi';
 import { useAsyncData } from '../../hooks/useAsyncData';
-import { Dialog, FormField } from '../../styles/design-system';
+import { Dialog, FormField, Spinner } from '../../styles/design-system';
 
 export interface RunOptions {
   /** Items to run; `null` runs the whole set. */
@@ -110,7 +110,7 @@ export function RunEvaluationDialog({
               });
             }}
           >
-            {busy ? <Loader2 size={16} className="ds-loading__spinner" aria-hidden /> : null}
+            {busy ? <Spinner size={16} /> : null}
             {busy
               ? t('evaluationDetail.running')
               : t('evaluationDetail.runItems', {

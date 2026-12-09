@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+
 import type { Components } from 'react-markdown';
 import {
   RichMarkdown,
 } from '../../components/markdown/richMarkdown';
 import type { DocumentVersionDetail, DocumentVersionListItem } from '../../data/documentsApi';
-import { Dialog, FormField } from '../../styles/design-system';
+import { Dialog, FormField, Spinner } from '../../styles/design-system';
 
 export interface DocumentDetailVersionModalsProps {
   saveVersionModalOpen: boolean;
@@ -89,7 +89,7 @@ export function DocumentDetailVersionModals({
               {t('common.cancel')}
             </button>
             <button type="button" className="btn btn-primary" onClick={onCreateVersion} disabled={saveVersionSubmitting}>
-              {saveVersionSubmitting ? <Loader2 size={14} className="ds-loading__spinner" /> : null}
+              {saveVersionSubmitting ? <Spinner size={14} /> : null}
               <span>{saveVersionSubmitting ? t('detail.savingInfo') : t('detail.createVersionSubmit')}</span>
             </button>
           </>
@@ -118,7 +118,7 @@ export function DocumentDetailVersionModals({
       >
         {versionsLoading ? (
           <div className="document-detail-pageindex-loading">
-            <Loader2 size={20} className="ds-loading__spinner" />
+            <Spinner size={20} />
             <span>{t('common.loading')}</span>
           </div>
         ) : versionsItems.length === 0 ? (
@@ -183,7 +183,7 @@ export function DocumentDetailVersionModals({
         bodyClassName="document-detail-version-preview-body"
       >
         {versionPreviewLoading ? (
-          <Loader2 className="ds-loading__spinner" />
+          <Spinner size={16} />
         ) : versionPreview ? (
           <>
             <h3 className="document-detail-version-preview-sub">{t('detail.previewMarkdownSub')}</h3>
@@ -220,7 +220,7 @@ export function DocumentDetailVersionModals({
               {t('common.cancel')}
             </button>
             <button type="button" className="btn btn-primary" onClick={onConfirmRestore} disabled={restoreSubmitting}>
-              {restoreSubmitting ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
+              {restoreSubmitting ? <Spinner size={12} /> : null}
               <span>{restoreSubmitting ? t('common.restoring') : t('detail.restoreVersionBtn')}</span>
             </button>
           </>

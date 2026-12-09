@@ -8,7 +8,7 @@ import {
 } from '../../styles/design-system';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Plus, Pencil, Trash2, Loader2, Zap } from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
 import {
@@ -33,7 +33,7 @@ import {
   SYSTEM_RID_PROPERTY_NAME,
 } from '../shared/objectTypeIdentity';
 import '../../styles/ontology-instances.scss';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 export function ObjectTypeDetail({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useTranslation('explore');
@@ -320,7 +320,7 @@ export function ObjectTypeDetail({ embedded = false }: { embedded?: boolean } = 
               <tr>
                 <td colSpan={cols.length} className="object-type-empty">
                   <span className="object-type-loading">
-                    <Loader2 size={18} className="ds-loading__spinner" />
+                    <Spinner size={18} />
                     {search ? t('ontology.objectTypeDetail.loadingSearching') : t('ontology.objectTypeDetail.loadingInstances')}
                   </span>
                 </td>
@@ -365,7 +365,7 @@ export function ObjectTypeDetail({ embedded = false }: { embedded?: boolean } = 
                               onClick={() => void runAction(action, inst)}
                             >
                               {running ? (
-                                <Loader2 size={14} className="ds-loading__spinner" aria-hidden />
+                                <Spinner size={14} />
                               ) : (
                                 <Zap size={14} aria-hidden />
                               )}

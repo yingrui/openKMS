@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { GitBranch, Loader2 } from 'lucide-react';
+import { GitBranch } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   createGitCredential,
@@ -9,6 +9,7 @@ import {
   type UserGitCredential,
 } from '../../data/projectsApi';
 import '../../styles/account-page.scss';
+import { Spinner } from "../../styles/design-system";
 
 export function GitCredentialsSection() {
   const { t } = useTranslation('agents');
@@ -124,7 +125,7 @@ export function GitCredentialsSection() {
           <button type="submit" className="account-btn account-btn--primary" disabled={saving}>
             {saving ? (
               <>
-                <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
+                <Spinner size={16} />
                 {t('gitCredentials.adding')}
               </>
             ) : (
@@ -145,7 +146,7 @@ export function GitCredentialsSection() {
 
           {loading && (
             <div className="account-loading" role="status">
-              <Loader2 size={22} className="ds-loading__spinner" aria-hidden />
+              <Spinner size={22} />
             </div>
           )}
 

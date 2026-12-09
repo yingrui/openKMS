@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+
 import { CommentRankStars } from './CommentRankStars';
 import type { ContentCommentOut } from './useContentComments';
 import { useConfirm } from '../../contexts/ConfirmContext';
+import { Spinner } from "../../styles/design-system";
 
 function avatarLabel(name: string | null | undefined, fallback: string): string {
   const src = (name || fallback || '?').trim();
@@ -111,7 +112,7 @@ function CommentRow({ comment, isReply = false, currentSub, onReply, onPatch, on
             ) : null}
             <div className="comment-thread-item__actions">
               <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => void submitEdit()}>
-                {busy ? <Loader2 size={14} className="ds-loading__spinner" /> : null}
+                {busy ? <Spinner size={14} /> : null}
                 {t('save')}
               </button>
               <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setEditOpen(false)}>
@@ -157,7 +158,7 @@ function CommentRow({ comment, isReply = false, currentSub, onReply, onPatch, on
                 disabled={busy || !replyDraft.trim()}
                 onClick={() => void submitReply()}
               >
-                {busy ? <Loader2 size={14} className="ds-loading__spinner" /> : null}
+                {busy ? <Spinner size={14} /> : null}
                 {t('post')}
               </button>
             </div>
@@ -254,7 +255,7 @@ export function CommentComposer({
             disabled={busy || !body.trim()}
             onClick={() => void submit()}
           >
-            {busy ? <Loader2 size={14} className="ds-loading__spinner" /> : null}
+            {busy ? <Spinner size={14} /> : null}
             {t('post')}
           </button>
         </div>

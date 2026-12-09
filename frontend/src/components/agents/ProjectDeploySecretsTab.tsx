@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   createProjectDeploySecret,
@@ -24,6 +24,7 @@ import {
   TableRowActions,
 } from '../../styles/design-system';
 import './ProjectSettings.scss';
+import { Spinner } from "../../styles/design-system";
 
 type KvRow = { key: string; value: string };
 
@@ -235,7 +236,7 @@ export function ProjectDeploySecretsTab({ projectId }: { projectId: string }) {
 
       {loading ? (
         <div className="ds-loading">
-          <Loader2 size={24} className="ds-loading__spinner" aria-hidden />
+          <Spinner size={24} />
         </div>
       ) : (
         <div className="ds-table-wrap">
@@ -282,7 +283,7 @@ export function ProjectDeploySecretsTab({ projectId }: { projectId: string }) {
                           aria-label={t('settings.deploySync')}
                           icon={
                             syncingId === row.id ? (
-                              <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
+                              <Spinner size={16} />
                             ) : (
                               <RefreshCw size={16} aria-hidden />
                             )

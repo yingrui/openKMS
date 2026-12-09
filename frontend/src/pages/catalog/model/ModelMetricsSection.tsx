@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CircleCheck, CircleHelp, CircleX, ListChecks, Loader2, Pencil, Plus, Terminal, Trash2 } from 'lucide-react';
+import { CircleCheck, CircleHelp, CircleX, ListChecks, Pencil, Plus, Terminal, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { fetchDatasets, type DatasetResponse } from '../../../data/datasetsApi';
@@ -35,7 +35,7 @@ import { useSemanticModelDetail } from './useSemanticModelDetail';
 import { datasetLabel } from '../../shared/datasetLabel';
 import '../../../styles/metrics.scss';
 import { aiContextFields, aiContextPayload } from './metricAiContext';
-import { Loading } from "../../../styles/design-system";
+import { Loading, Spinner } from "../../../styles/design-system";
 
 const ADDITIVITY = ['additive', 'non_additive'] as const;
 
@@ -465,7 +465,7 @@ export function ModelMetricsSection() {
                 disabled={submitting}
               >
                 {submitting ? (
-                  <Loader2 size={16} className="ds-loading__spinner" />
+                  <Spinner size={16} />
                 ) : (
                   t('shared.save')
                 )}

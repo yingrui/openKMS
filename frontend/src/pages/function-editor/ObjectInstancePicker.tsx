@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { fetchObjectInstances, type ObjectInstanceResponse } from '../../data/ontologyApi';
+import { Spinner } from "../../styles/design-system";
 
 export type PickedInstance = { id: string; data: Record<string, unknown> };
 
@@ -67,7 +68,7 @@ export function ObjectInstancePicker({
           disabled={disabled}
         />
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => void lookup()} disabled={disabled || loading}>
-          {loading ? <Loader2 size={14} className="ds-loading__spinner" aria-hidden /> : <Search size={14} aria-hidden />}
+          {loading ? <Spinner size={14} /> : <Search size={14} aria-hidden />}
           {t('editor.logicPickFind')}
         </button>
       </div>

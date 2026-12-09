@@ -6,6 +6,7 @@ import { useArticleChannels } from '../../contexts/ArticleChannelsContext';
 import { useDocumentChannels } from '../../contexts/DocumentChannelsContext';
 import { useMediaChannels } from '../../contexts/MediaChannelsContext';
 import { getAllExpandableChannelIds, getFirstLeafChannelId } from '../../data/channelUtils';
+import { Loading } from '../../styles/design-system';
 import { ChannelTree } from './ChannelTree';
 import './ContentChannelRail.scss';
 
@@ -39,9 +40,21 @@ export function ContentChannelRail({ variant }: { variant: Variant }) {
   const { t } = useTranslation('layout');
   const location = useLocation();
   const navigate = useNavigate();
-  const { channels: documentChannels, ensureLoaded: ensureDocumentChannels } = useDocumentChannels();
-  const { channels: articleChannels, ensureLoaded: ensureArticleChannels } = useArticleChannels();
-  const { channels: mediaChannels, ensureLoaded: ensureMediaChannels } = useMediaChannels();
+  const {
+    channels: documentChannels,
+    loading: documentChannelsLoading,
+    ensureLoaded: ensureDocumentChannels,
+  } = useDocumentChannels();
+  const {
+    channels: articleChannels,
+    loading: articleChannelsLoading,
+    ensureLoaded: ensureArticleChannels,
+  } = useArticleChannels();
+  const {
+    channels: mediaChannels,
+    loading: mediaChannelsLoading,
+    ensureLoaded: ensureMediaChannels,
+  } = useMediaChannels();
 
   const config = VARIANT_CONFIG[variant];
   const channels =
@@ -50,6 +63,13 @@ export function ContentChannelRail({ variant }: { variant: Variant }) {
       : variant === 'articles'
         ? articleChannels
         : mediaChannels;
+  // A rail that has not read its tree yet says "no channels" about a question it has not asked.
+  const loading =
+    variant === 'documents'
+      ? documentChannelsLoading
+      : variant === 'articles'
+        ? articleChannelsLoading
+        : mediaChannelsLoading;
   const title = t(config.titleKey);
   const manageLabel = t(config.manageKey);
 
@@ -101,7 +121,9 @@ export function ContentChannelRail({ variant }: { variant: Variant }) {
         </div>
       </div>
       <div className="content-channel-rail-scroll">
-        {channels.length > 0 ? (
+        {loading ? (
+          <Loading label={t('loading')} inline />
+        ) : channels.length > 0 ? (
           <ChannelTree
             channels={channels}
             selectedId={selectedId}

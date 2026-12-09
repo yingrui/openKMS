@@ -1,5 +1,6 @@
-import { Loader2 } from 'lucide-react';
+
 import { useTranslation } from 'react-i18next';
+import { Spinner } from "../../styles/design-system";
 
 function Sk({ className }: { className?: string }) {
   return <div className={['document-detail-sk', className].filter(Boolean).join(' ')} aria-hidden />;
@@ -56,7 +57,7 @@ export function DocumentDetailLoading() {
       </div>
 
       <p className="document-detail-loading-status">
-        <Loader2 size={18} className="ds-loading__spinner" aria-hidden />
+        <Spinner size={18} />
         <span>{t('detail.loadingDocument')}</span>
       </p>
     </div>

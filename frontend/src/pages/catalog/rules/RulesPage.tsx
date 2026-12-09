@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
-import { BellRing, Loader2, Play, Plus } from "lucide-react";
+import { BellRing, Play, Plus } from "lucide-react";
 import { toast } from "sonner";
 import {
   EmptyState,
@@ -41,7 +41,7 @@ import { fetchMetrics, type MetricResponse } from "../../../data/metricsApi";
 import { fetchDatasets, type DatasetResponse } from "../../../data/datasetsApi";
 import { datasetLabel } from "../../shared/datasetLabel";
 import { DatasetAppTabs } from "../../../components/ontology/DatasetAppTabs";
-import { ListPage } from "../../../styles/design-system";
+import { ListPage, Spinner } from "../../../styles/design-system";
 import "../../../styles/ontology-admin.scss";
 import "../../../styles/rules.scss";
 
@@ -284,7 +284,7 @@ export function RulesPage() {
             disabled={running || rules.length === 0}
           >
             {running ? (
-              <Loader2 size={16} className="ds-loading__spinner" aria-hidden />
+              <Spinner size={16} />
             ) : (
               <Play size={16} aria-hidden />
             )}

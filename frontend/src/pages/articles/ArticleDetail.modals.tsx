@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, ClipboardCheck, GitBranch, Loader2, Paperclip, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, ClipboardCheck, GitBranch, Paperclip, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
@@ -8,7 +8,7 @@ import {
   type ArticleRelationshipsResponse,
   type ArticleReviewOut,
 } from '../../data/articlesApi';
-import { Loading } from "../../styles/design-system";
+import { Loading, Spinner } from "../../styles/design-system";
 
 /**
  * Article detail has no true dialog overlays (delete / restore use the shared
@@ -183,7 +183,7 @@ export function ArticleRelationshipsPanel({
                       onClick={onAddRelationship}
                       disabled={relSaving}
                     >
-                      {relSaving ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
+                      {relSaving ? <Spinner size={12} /> : null}
                       Add
                     </button>
                   </div>
@@ -269,7 +269,7 @@ export function ArticleReviewPanel({
               onClick={onRunReview}
               disabled={reviewRunning || !channelReviewConfigured}
             >
-              {reviewRunning ? <Loader2 size={12} className="ds-loading__spinner" /> : null}
+              {reviewRunning ? <Spinner size={12} /> : null}
               {reviewRunning ? t('articleDetail.reviewRunning') : t('articleDetail.reviewRun')}
             </button>
           </div>

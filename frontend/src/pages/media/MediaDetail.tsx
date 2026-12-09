@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ChevronLeft, ChevronRight, Image as ImageIcon, Loader2, Trash2, Video } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Image as ImageIcon, Trash2, Video } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   deleteMediaAsset,
@@ -15,6 +15,7 @@ import { useConfirm } from '../../contexts/ConfirmContext';
 import '../../styles/document-detail.scss';
 import '../../styles/channel-page.scss';
 import './Media.scss';
+import { Spinner } from "../../styles/design-system";
 
 type MediaDetailFormProps = {
   title: string;
@@ -165,7 +166,7 @@ function MediaDetailFormPanel({
         <div className="media-detail-footer">
           <div className="document-detail-metadata-edit-actions">
             <button type="button" className="btn btn-primary btn-sm" disabled={saving} onClick={onSave}>
-              {saving ? <Loader2 size={14} className="ds-loading__spinner" /> : null}
+              {saving ? <Spinner size={14} /> : null}
               <span>{saving ? t('detail.saving') : t('detail.save')}</span>
             </button>
             <button type="button" className="btn btn-secondary btn-sm channel-page-bulk-delete" onClick={onDelete}>
@@ -293,7 +294,7 @@ export function MediaDetail() {
     return (
       <div className="document-detail media-detail-page">
         <div className="document-detail-loading">
-          <Loader2 size={24} className="ds-loading__spinner" />
+          <Spinner size={24} />
           <span>{t('detail.loading')}</span>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Loader2, Settings, Users } from 'lucide-react';
+import { ArrowLeft, Settings, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { useEnsureMediaChannels } from '../../contexts/MediaChannelsContext';
 import { updateMediaChannel } from '../../data/mediaChannelsApi';
@@ -17,6 +17,7 @@ import { ResourceSharePanel } from '../../components/ResourceSharePanel';
 import { RESOURCE_TYPES } from '../../data/resourceAclApi';
 import '../../styles/settings-page.scss';
 import '../../styles/channel-page.scss';
+import { Spinner } from "../../styles/design-system";
 
 function flattenForParent(nodes: ChannelNode[], depth = 0): { id: string; name: string; depth: number }[] {
   const out: { id: string; name: string; depth: number }[] = [];
@@ -166,7 +167,7 @@ export function MediaChannelSettings() {
     return (
       <div className="settings-page">
         <div className="document-detail-loading">
-          <Loader2 size={24} className="ds-loading__spinner" />
+          <Spinner size={24} />
           <span>{t('common.loading')}</span>
         </div>
       </div>
@@ -325,7 +326,7 @@ export function MediaChannelSettings() {
 
             <div className="settings-page-actions">
               <button type="button" className="btn btn-primary" disabled={saving} onClick={() => void onSave()}>
-                {saving ? <Loader2 size={16} className="ds-loading__spinner" /> : null}
+                {saving ? <Spinner size={16} /> : null}
                 <span>{saving ? t('settings.saving') : t('settings.save')}</span>
               </button>
               <button type="button" className="btn btn-secondary" onClick={() => navigate(`/media/channels/${channelId}`)}>

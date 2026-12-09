@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Loader2, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
@@ -9,6 +9,7 @@ import {
 import type { DataSourceResponse } from '../../data/dataSourcesApi';
 import type { DatasetResponse } from '../../data/datasetsApi';
 import { datasetOptionLabel } from './connectorFormUtils';
+import { Spinner } from "../../styles/design-system";
 
 export function ConnectorOutputSlotField({
   slot,
@@ -181,7 +182,7 @@ export function ConnectorOutputSlotField({
                 >
                   {provisioning ? (
                     <>
-                      <Loader2 size={14} className="ds-loading__spinner" />
+                      <Spinner size={14} />
                       <span>{t('connectors.provisioning')}</span>
                     </>
                   ) : (
