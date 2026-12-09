@@ -29,6 +29,7 @@ import {
   writableFieldsFromParameters,
 } from '../shared/actionRuleTypes';
 import '../../styles/ontology-admin.scss';
+import './ActionDetailPage.scss';
 
 type ActionDetailContext = {
   action: OntologyActionTypeResponse;

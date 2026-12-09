@@ -1,5 +1,5 @@
-@use './design-system/mixins' as *;
-@use './design-system/tokens' as ds;
+@use '../../styles/design-system/mixins' as *;
+@use '../../styles/design-system/tokens' as ds;
 
 // One story (the list page uses the shared `resource-list.scss`, like Knowledge Bases and Wiki).
 //
@@ -95,10 +95,4 @@
   display: flex;
   justify-content: flex-start;
   margin-top: var(--space-1);
-}
-
-/* A Function whose source calls an unregistered external service: it will fail at run time. */
-.function-detail__missing-service {
-  color: var(--color-warning-fg);
-  text-decoration: underline dotted;
 }

@@ -41,6 +41,7 @@ import {
   EntityViewStats,
 } from '../shared/EntityViewShell';
 import '../../styles/ontology-admin.scss';
+import './FunctionDetailPage.scss';
 
 type FunctionDetailContext = {
   fn: OntologyFunctionResponse;

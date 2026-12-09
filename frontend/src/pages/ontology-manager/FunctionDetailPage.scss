@@ -1,0 +1,6 @@
+/* A Function whose source calls an unregistered external service: it will fail at run time.
+   Page-local on purpose — only this route loads it. */
+.function-detail__missing-service {
+  color: var(--color-warning-fg);
+  text-decoration: underline dotted;
+}

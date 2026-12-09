@@ -28,10 +28,9 @@ import { StoryFindingView } from './StoryFindingView';
 import { EntityViewLoading, EntityViewPanel, EntityViewShell } from '../shared/EntityViewShell';
 import { AddFindingDialog } from './AddFindingDialog';
 import { findingSource } from './findingSource';
-import '../../styles/data-insights.scss';
+import './data-insights.scss';
 import { EditFindingDialog } from './EditFindingDialog';
 import { applyFindingFields, moveFinding, removeFinding, replaceFinding } from './storyEdits';
-import '../../styles/data-insights.scss';
 
 export function StoryDetailPage() {
   const { t } = useTranslation('ontology');
