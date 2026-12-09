@@ -33,6 +33,12 @@ export function useListFetch<T, F extends object>(
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(initialPageSize);
   const [loading, setLoading] = useState(false);
+  /**
+   * Whether a list has ever arrived. `loading` starts false and only turns true inside `load`, so the first paint of a
+   * page was `loading: false, items: []` — one frame (or one slow request) of "nothing here yet" before anything had
+   * been asked for.
+   */
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
   const filtersKey = JSON.stringify(filters);
@@ -61,11 +67,14 @@ export function useListFetch<T, F extends object>(
       if (latestRef.current.requestKey !== started) return;
       setItems(res.items);
       setTotal(res.total);
+      setLoaded(true);
     } catch (e) {
       if (latestRef.current.requestKey !== started) return;
       setError(e instanceof Error ? e : new Error(String(e)));
       setItems([]);
       setTotal(0);
+      // The read finished, however it finished: the page's job now is to show the error, not to keep waiting.
+      setLoaded(true);
     } finally {
       if (latestRef.current.requestKey === started) setLoading(false);
     }
@@ -83,5 +92,9 @@ export function useListFetch<T, F extends object>(
     setPage(0);
   }
 
-  return { items, total, page, setPage, pageSize, setPageSize, loading, error, reload: load };
+  // A list nobody has read yet is loading, not empty. `enabled: false` means there will be no request, so there is
+  // nothing to wait for.
+  const pending = loading || (!loaded && enabled);
+
+  return { items, total, page, setPage, pageSize, setPageSize, loading: pending, error, reload: load };
 }

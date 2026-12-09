@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Image, Video, Upload, Trash2, Settings, Sparkles, Loader2, X, Folder, ArrowLeft } from 'lucide-react';
+import { Image, Video, Upload, Trash2, Settings, Sparkles, X, Folder, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { useEnsureMediaChannels } from '../../contexts/MediaChannelsContext';
 import {
@@ -246,10 +246,7 @@ export function MediaChannel() {
         )}
 
         {listLoading ? (
-          <div className="media-loading-wrap">
-            <Loader2 size={24} className="channel-page-spinner" />
-            <span>{t('channel.loading')}</span>
-          </div>
+          <Loading label={t('channel.loading')} page />
         ) : items.length === 0 ? (
           <div className="media-empty-wrap channel-page-empty">
             <Image size={48} strokeWidth={1.25} />
