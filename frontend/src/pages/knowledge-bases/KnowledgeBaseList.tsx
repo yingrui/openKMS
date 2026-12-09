@@ -25,6 +25,7 @@ import {
   EmptyState,
 } from "../../styles/design-system";
 import "./KnowledgeBaseList.scss";
+import { Loading } from "../../styles/design-system";
 
 const VIEW_STORAGE_KEY = "knowledge-bases-list-view";
 
@@ -188,7 +189,7 @@ export function KnowledgeBaseList() {
       }
     >
       {loading && (
-        <p className="ds-resource-list-loading">{ts("shared.loading")}</p>
+        <Loading label={ts("shared.loading")} page />
       )}
 
       {!loading && total === 0 && (

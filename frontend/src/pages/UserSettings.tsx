@@ -13,7 +13,7 @@ import { patchAuthUiLocale, changePassword } from '../data/authApi';
 import { useAuth } from '../contexts/AuthContext';
 import { GitCredentialsSection } from '../components/agents/GitCredentialsSection';
 import { useConfirm } from '../contexts/ConfirmContext';
-import { Dialog, FormField, Spinner } from '../styles/design-system';
+import { Dialog, FormField, Spinner, Loading } from '../styles/design-system';
 import i18n from '../i18n/config';
 import './UserSettings.scss';
 
@@ -380,10 +380,7 @@ export function UserSettings() {
               </div>
 
               {keysLoading && (
-                <div className="account-loading" role="status">
-                  <Spinner size={22} />
-                  <span>{t('loadingKeys')}</span>
-                </div>
+                <Loading label={t('loadingKeys')} inline />
               )}
 
               {!keysLoading && keys.length > 0 && (

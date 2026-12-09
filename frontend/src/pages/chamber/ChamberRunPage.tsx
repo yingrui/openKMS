@@ -13,6 +13,7 @@ import { probeService, type Probe } from './chamberProbe';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDocumentTheme } from '../../hooks/useDocumentTheme';
 import './ChamberPages.scss';
+import { Loading } from "../../styles/design-system";
 
 const EXIT_BTN_MARGIN = 12;
 const DRAG_THRESHOLD_PX = 4;
@@ -188,7 +189,7 @@ export function ChamberRunPage() {
       </div>
     );
   }
-  if (!app) return <div className="chamber-page">{t('loading')}</div>;
+  if (!app) return <Loading label={t('loading')} page />;
 
   return (
     <div

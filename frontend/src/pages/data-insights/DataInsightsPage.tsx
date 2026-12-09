@@ -116,10 +116,7 @@ export function DataInsightsPage() {
         }
       >
         {loading && (
-          <p className="ds-resource-list-loading">
-            <Loading page />
-            {t("shared.loading")}
-          </p>
+          <Loading label={t("shared.loading")} page />
         )}
 
         {!loading && stories.length === 0 && debouncedSearch.trim() && (

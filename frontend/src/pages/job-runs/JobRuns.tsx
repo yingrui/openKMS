@@ -28,7 +28,7 @@ import {
 } from '../../styles/design-system';
 import { JobsAreaNav } from '../../components/jobs/JobsAreaNav';
 import './Jobs.scss';
-import { Spinner } from "../../styles/design-system";
+import { Loading } from "../../styles/design-system";
 
 const JOBS_PAGE_SIZE_DEFAULT = 25;
 
@@ -213,10 +213,7 @@ export function JobRuns() {
         {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
         <div className="ds-table-wrap">
           {loading ? (
-            <div className="jobs-loading">
-              <Spinner size={32} />
-              <p>{t('jobs.loadingJobs')}</p>
-            </div>
+            <Loading label={t('jobs.loadingJobs')} />
           ) : (
             <>
               <table className="ds-table jobs-table">

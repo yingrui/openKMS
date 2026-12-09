@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { UserCircle } from 'lucide-react';
 import { fetchAuthMe, type AuthMeResponse } from '../data/authApi';
 import './Profile.scss';
-import { Spinner } from "../styles/design-system";
+import { Loading } from "../styles/design-system";
 
 export function Profile() {
   const { t } = useTranslation('profile');
@@ -51,10 +51,7 @@ export function Profile() {
       <div className="account-stack">
         {loading && (
           <section className="account-card">
-            <div className="account-loading" role="status">
-              <Spinner size={22} />
-              <span>{t('loading')}</span>
-            </div>
+            <Loading label={t('loading')} inline />
           </section>
         )}
 

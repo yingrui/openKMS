@@ -5,7 +5,7 @@ import {
   RichMarkdown,
 } from '../../components/markdown/richMarkdown';
 import { ContentCommentsShell } from '../../components/comments/ContentCommentsShell';
-import { PanelToolbar, Spinner } from '../../styles/design-system';
+import { PanelToolbar, Spinner, Loading } from '../../styles/design-system';
 import { ArticleAttachmentsPanel, ArticleRelationshipsPanel, ArticleReviewPanel } from './ArticleDetail.modals';
 import { useArticleDetail } from './useArticleDetail';
 import '../../styles/document-detail.scss';
@@ -41,7 +41,7 @@ export function ArticleDetail() {
       {error ? (
         <div className="document-detail-error">{error}</div>
       ) : !article ? (
-        <div className="document-detail-loading">{t('detail.loading')}</div>
+        <Loading label={t('detail.loading')} page />
       ) : (
         <>
           <section className={`document-detail-info document-detail-info-combined ${infoVisible ? '' : 'document-detail-info--collapsed'}`}>

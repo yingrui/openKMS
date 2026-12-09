@@ -305,7 +305,7 @@ export function ConsoleKubernetesDetail() {
                 {loadingResources ? (
                   <tr>
                     <td colSpan={5} className="ds-table-empty">
-                      {t('kubernetes.loading')}
+                      <Loading label={t('kubernetes.loading')} inline />
                     </td>
                   </tr>
                 ) : deployments.length === 0 ? (
@@ -372,7 +372,7 @@ export function ConsoleKubernetesDetail() {
                 {loadingResources ? (
                   <tr>
                     <td colSpan={5} className="ds-table-empty">
-                      {t('kubernetes.loading')}
+                      <Loading label={t('kubernetes.loading')} inline />
                     </td>
                   </tr>
                 ) : services.length === 0 ? (
@@ -431,7 +431,7 @@ export function ConsoleKubernetesDetail() {
                 {loadingResources ? (
                   <tr>
                     <td colSpan={6} className="ds-table-empty">
-                      {t('kubernetes.loading')}
+                      <Loading label={t('kubernetes.loading')} inline />
                     </td>
                   </tr>
                 ) : pods.length === 0 ? (

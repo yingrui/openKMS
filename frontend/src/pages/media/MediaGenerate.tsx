@@ -176,7 +176,7 @@ export function MediaGenerate() {
   const canGenerate = !busy && !imageUploading && modelId && (prompt.trim() || imageUrl.trim());
 
   if (chLoading) {
-    return <div className="channel-page"><p className="page-subtitle">{t('channel.loadingChannels')}</p></div>;
+    return <Loading label={t('channel.loadingChannels')} page />;
   }
 
   return (

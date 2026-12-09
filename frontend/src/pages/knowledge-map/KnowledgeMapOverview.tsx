@@ -333,7 +333,7 @@ export function KnowledgeMapOverview({ canRead, canWrite }: Props) {
 
         <div className="km-html-copilot__chats" aria-label={t('overviewDesignerChatsAria')}>
           {convBootstrapBusy ? (
-            <span className="km-html-copilot__chats-empty">{t('overviewDesignerChatsLoading')}</span>
+            <Loading label={t('overviewDesignerChatsLoading')} inline />
           ) : conversations.length === 0 ? (
             <span className="km-html-copilot__chats-empty">{t('overviewDesignerChatsEmpty')}</span>
           ) : (

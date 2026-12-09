@@ -399,7 +399,7 @@ export function DocumentDetailInfoPanel({
                     {docConfig ? (
                       '—'
                     ) : versionSnapshotLoading ? (
-                      <span className="document-detail-muted">{t('common.loading')}</span>
+                      <Loading label={t('common.loading')} inline />
                     ) : latestVersionSnapshot ? (
                       <span className="document-detail-info-version-text">
                         v{latestVersionSnapshot.version_number}

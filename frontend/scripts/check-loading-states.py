@@ -51,6 +51,9 @@ LOADING_FLAG_TRUE = re.compile(
 LOADED_FLAG = re.compile(r"(?:loaded|hasLoaded|isLoaded|everLoaded)", re.I)
 EMPTY_STATE = "<EmptyState"
 LOADER_ICON = re.compile(r"<Loader2\b[^>]*>", re.S)
+
+#: A "loading" string rendered as plain text: the word alone, with no spinner beside it.
+LOADING_TEXT = re.compile(r"\{(?:t|ts)\(\s*['\"][^'\"]*[lL]oading[^'\"]*['\"]\s*\)\}")
 CLASS_ATTR = re.compile(r"className=(?:\"([^\"]*)\"|'([^']*)'|\{([^}]*)\})", re.S)
 
 
@@ -112,6 +115,33 @@ def spinner_key(problem: str) -> str:
     return f"{path}|{cls.split(' —')[0].strip()}"
 
 
+def check_loading_text(path: Path, text: str) -> list[str]:
+    """The word "Loading" drawn on its own: a wait with no indicator beside it.
+
+    `sr-only` is exempt — that string is for a screen reader, and it sits inside a skeleton that has its own shapes.
+    """
+    problems = []
+    lines = text.split("\n")
+    for index, line in enumerate(lines):
+        if not LOADING_TEXT.search(line):
+            continue
+        # The indicator may be on the line above (a cell that stacks the spinner over its label, or a `<p>` whose first
+        # child is the spinner), so look at the neighbourhood rather than the single line.
+        window = "\n".join(lines[max(0, index - 2) : index + 1])
+        if "<Loading" in window or "<Spinner" in window or "label=" in line:
+            continue
+        if "sr-only" in window or "aria-label" in line:
+            continue
+        # A component that takes a `loading` prop draws its own indicator (`<PickerState loading>`).
+        if re.search(r"<[A-Z][\w.]*[^>]*\bloading\b", line):
+            continue
+        number = index + 1
+        problems.append(
+            f"{path.relative_to(ROOT)}:{number}: a loading string with no spinner beside it — render <Loading label=…>"
+        )
+    return problems
+
+
 def main() -> int:
     show_list = "--list" in sys.argv
     update = "--update-baseline" in sys.argv
@@ -123,6 +153,7 @@ def main() -> int:
         if PARENT_GUARDED.search(text):
             continue
         lies.extend(check_loading_flag(path, text))
+        lies.extend(check_loading_text(path, text))
         spinners.extend(check_spinner_classes(path, text))
 
     keys = sorted({spinner_key(p) for p in spinners})

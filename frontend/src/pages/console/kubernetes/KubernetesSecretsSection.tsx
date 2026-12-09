@@ -25,6 +25,7 @@ import {
   KubernetesResourceYamlPanel,
   type KubernetesDetailTab,
 } from './KubernetesResourceYamlPanel';
+import { Loading } from "../../../styles/design-system";
 
 type KvRow = { key: string; value: string };
 
@@ -284,7 +285,7 @@ export function KubernetesSecretsSection({ clusterId, namespace, loadingResource
               {busy ? (
                 <tr>
                   <td colSpan={4} className="ds-table-empty">
-                    {t('kubernetes.loading')}
+                    <Loading label={t('kubernetes.loading')} inline />
                   </td>
                 </tr>
               ) : secrets.length === 0 ? (
@@ -355,7 +356,7 @@ export function KubernetesSecretsSection({ clusterId, namespace, loadingResource
               {busy ? (
                 <tr>
                   <td colSpan={3} className="ds-table-empty">
-                    {t('kubernetes.loading')}
+                    <Loading label={t('kubernetes.loading')} inline />
                   </td>
                 </tr>
               ) : configmaps.length === 0 ? (

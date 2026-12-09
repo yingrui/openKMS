@@ -57,7 +57,6 @@ document-detail-lineage-rel-block	pages/articles,pages/documents
 document-detail-lineage-rm	pages/articles,pages/documents
 document-detail-lineage-table	pages/articles,pages/documents
 document-detail-lineage-tables	pages/articles,pages/documents
-document-detail-loading	pages/articles,pages/media
 document-detail-markdown-body	components/agents,pages/documents
 document-detail-metadata-actions	pages/articles,pages/documents
 document-detail-metadata-edit-actions	pages/documents,pages/media

@@ -14,6 +14,7 @@ import {
 } from '../../data/chamberApi';
 import { ModuleServiceBindingEditor } from './ModuleServiceBindingEditor';
 import '../../styles/settings-page.scss';
+import { Loading } from "../../styles/design-system";
 
 type SettingsTab = 'general' | 'service';
 
@@ -131,7 +132,7 @@ export function ChamberSettingsPage() {
     }
   };
 
-  if (!app) return <div className="settings-page">{t('loading')}</div>;
+  if (!app) return <Loading label={t('loading')} page />;
 
   const tabs: { id: SettingsTab; label: string; icon: typeof Settings }[] = [
     { id: 'general', label: t('tabGeneral'), icon: Settings },

@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { fetchWikiSpaceGraph } from '../../data/wikiSpacesApi';
 import type { WikiLinkGraphResponse } from '../../data/wikiSpacesApi';
 import './WikiSpaceGraph.scss';
-import { Spinner } from "../../styles/design-system";
+import { Loading } from "../../styles/design-system";
 
 /** Reusable graph canvas + controls (wiki workspace **Graph** tab / embedded pane). */
 export type WikiSpaceGraphPanelProps = {
@@ -399,10 +399,7 @@ export function WikiSpaceGraphPanel({ spaceId, focusPageId }: WikiSpaceGraphPane
   return (
     <div className="wiki-space-graph wiki-space-graph--embedded">
       {loading && (
-        <p className="wiki-space-graph-status">
-          <Spinner size={18} />
-          {t('graphLoading')}
-        </p>
+        <Loading label={t('graphLoading')} inline />
       )}
       {!loading && data && (
         <div className="wiki-space-graph-body">

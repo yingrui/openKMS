@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { useAuth } from "../../../contexts/AuthContext";
 import { PERM_CONSOLE_GROUPS } from "../../../config/permissions";
 import { ResourceSharePanel } from "../../../components/ResourceSharePanel";
-import { ListPage } from "../../../styles/design-system";
+import { ListPage, Loading } from "../../../styles/design-system";
 import {
   fetchResourceAclIssuesPage,
   fetchResourceAclIssuesSummary,
@@ -90,9 +90,7 @@ function IssueTable({
 
   if (loading && items.length === 0) {
     return (
-      <p className="console-group-access-muted">
-        {t("dataSecurityIssues.loading")}
-      </p>
+      <Loading label={t("dataSecurityIssues.loading")} inline />
     );
   }
 
@@ -429,9 +427,7 @@ export function ConsoleDataSecurityIssues() {
       subtitle={t("dataSecurityIssues.subtitle")}
     >
       {loading && !summary ? (
-        <p className="console-group-access-muted">
-          {t("dataSecurityIssues.loading")}
-        </p>
+        <Loading label={t("dataSecurityIssues.loading")} inline />
       ) : (
         <>
           {summary && (

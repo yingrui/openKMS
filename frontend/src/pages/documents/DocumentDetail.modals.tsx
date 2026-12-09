@@ -5,7 +5,7 @@ import {
   RichMarkdown,
 } from '../../components/markdown/richMarkdown';
 import type { DocumentVersionDetail, DocumentVersionListItem } from '../../data/documentsApi';
-import { Dialog, FormField, Spinner } from '../../styles/design-system';
+import { Dialog, FormField, Spinner, Loading } from '../../styles/design-system';
 
 export interface DocumentDetailVersionModalsProps {
   saveVersionModalOpen: boolean;
@@ -117,10 +117,7 @@ export function DocumentDetailVersionModals({
         size="lg"
       >
         {versionsLoading ? (
-          <div className="document-detail-pageindex-loading">
-            <Spinner size={20} />
-            <span>{t('common.loading')}</span>
-          </div>
+          <Loading label={t('common.loading')} inline />
         ) : versionsItems.length === 0 ? (
           <p className="document-detail-muted">{t('detail.noVersionsYet')}</p>
         ) : (
