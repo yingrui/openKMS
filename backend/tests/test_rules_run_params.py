@@ -5,8 +5,8 @@ import pytest
 from fastapi import HTTPException
 
 from app.api.rules import _validate_metric_refs
-from app.services.data.rules.evaluator import _finish
-from app.services.data.rules.run_params import (
+from app.services.catalog.rules.evaluator import _finish
+from app.services.catalog.rules.run_params import (
     declared_arguments,
     period_argument,
     period_value,
@@ -36,7 +36,7 @@ def test_an_operand_naming_an_unknown_metric_is_a_400():
 
 def test_run_params_survive_the_payload_json_encoding():
     """`MetricRule.payload` keeps nested documents as JSON strings; the evaluator must decode, not guess."""
-    from app.services.data.rules.evaluator import _json_field
+    from app.services.catalog.rules.evaluator import _json_field
 
     payload = {"run_params": '{"arguments": [{"key": "cycle", "kind": "filter", "role": "period"}]}'}
     config = _json_field(payload.get("run_params")) or {}

@@ -6,8 +6,8 @@ import pytest
 from fastapi import HTTPException
 
 from app.api.rules import RuleArgument, RuleRunParams, _validate_run_params
-from app.services.data.rules.evaluator import RulePeriod
-from app.services.data.rules.periods import PeriodError, kind_of_dimension, parse_period
+from app.services.catalog.rules.evaluator import RulePeriod
+from app.services.catalog.rules.periods import PeriodError, kind_of_dimension, parse_period
 
 
 # --- calendars ---------------------------------------------------------------------------------

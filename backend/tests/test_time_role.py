@@ -2,8 +2,8 @@
 
 import pytest
 
-from app.services.data.semantic.time_role import kind_of_format, resolve_time_role
-from app.services.data.rules.periods import kind_of_dimension
+from app.services.catalog.semantic.time_role import kind_of_format, resolve_time_role
+from app.services.catalog.rules.periods import kind_of_dimension
 
 
 def test_format_names_the_calendar():
@@ -44,7 +44,7 @@ def test_a_field_may_opt_out_of_the_time_axis():
 
 def test_a_field_cannot_declare_its_calendar():
     """`period_kind` on a field is retired: it is neither written nor read any more."""
-    from app.services.data.semantic.semantic_model_fields import FieldError, validate_dimension
+    from app.services.catalog.semantic.semantic_model_fields import FieldError, validate_dimension
 
     assert kind_of_dimension({"period_kind": "week"}, "String") == "custom"
     assert kind_of_dimension({"period_kind": "week"}, "String", "%G-W%V") == "week"
@@ -56,22 +56,22 @@ def test_a_field_cannot_declare_its_calendar():
 
 def test_the_field_role_agrees_with_the_column_for_a_text_period():
     """A text column with `%G-W%V` is a week, whether you ask the columns page or the field API."""
-    from app.services.data.semantic.semantic_model_fields import resolve_is_time
-    from app.services.data.semantic.time_role import resolve_time_role
+    from app.services.catalog.semantic.semantic_model_fields import resolve_is_time
+    from app.services.catalog.semantic.time_role import resolve_time_role
 
     assert resolve_is_time(None, "String", "%G-W%V") is True
     assert resolve_time_role(datatype="String", time_format="%G-W%V") == (True, "week")
 
 
 def test_the_field_override_still_wins_over_the_column():
-    from app.services.data.semantic.semantic_model_fields import resolve_is_time
+    from app.services.catalog.semantic.semantic_model_fields import resolve_is_time
 
     assert resolve_is_time({"is_time": False}, "String", "%G-W%V") is False
     assert resolve_is_time({"is_time": False}, "Date", None) is False
 
 
 def test_a_temporal_datatype_needs_no_format():
-    from app.services.data.semantic.semantic_model_fields import resolve_is_time
+    from app.services.catalog.semantic.semantic_model_fields import resolve_is_time
 
     assert resolve_is_time(None, "Date", None) is True
     assert resolve_is_time(None, "String", None) is False

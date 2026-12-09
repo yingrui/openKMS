@@ -4,13 +4,13 @@ from __future__ import annotations
 import pytest
 
 from app.models.dataset import Dataset
-from app.services.data.sql.model_sql import (
+from app.services.catalog.sql.model_sql import (
     assert_tables_allowed,
     extract_relations,
     normalize_lab_sql,
     wrap_with_limit,
 )
-from app.services.data.sql.query import QueryError
+from app.services.catalog.sql.query import QueryError
 
 
 def test_normalize_accepts_select_and_with():

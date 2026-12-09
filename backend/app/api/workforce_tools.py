@@ -77,7 +77,7 @@ async def _annotate_availability(db: AsyncSession, payload: dict[str, Any]) -> d
 
     The qa-agent cannot see the connector table; a capability whose dependency lives here is decided here.
     """
-    from app.services.data.connectors.web_search import web_search_connector
+    from app.services.connectors.web_search import web_search_connector
 
     has_web_search = await web_search_connector(db) is not None
     for capability in payload.get("capabilities") or []:

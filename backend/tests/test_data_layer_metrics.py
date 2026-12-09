@@ -1,7 +1,7 @@
 """Metric definition validation (pure, no DB)."""
 import pytest
 
-from app.services.data.semantic.metrics import (
+from app.services.catalog.semantic.metrics import (
     MetricError,
     validate_ai_context,
     validate_metric_definition,

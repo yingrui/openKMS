@@ -18,8 +18,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.auth import require_internal_client
 from app.database import get_db
 from app.models.connector import Connector
-from app.services.data.connectors.connector_catalog import CATEGORY_SEARCH_TOOL, get_kind_spec
-from app.services.data.connectors.web_search import run_web_search, web_search_connector
+from app.services.connectors.connector_catalog import CATEGORY_SEARCH_TOOL, get_kind_spec
+from app.services.connectors.web_search import run_web_search, web_search_connector
 
 logger = logging.getLogger(__name__)
 

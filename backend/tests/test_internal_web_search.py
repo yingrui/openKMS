@@ -79,16 +79,16 @@ class TestEverySearchHandlerTakesTheSameContract:
     def test_both_kinds_accept_param_overrides_and_return_the_common_shape(self):
         import inspect
 
-        from app.services.data.connectors.deepseek import run_deepseek_web_search
-        from app.services.data.connectors.zhipu import run_zhipu_web_search
+        from app.services.connectors.deepseek import run_deepseek_web_search
+        from app.services.connectors.zhipu import run_zhipu_web_search
 
         for handler in (run_zhipu_web_search, run_deepseek_web_search):
             params = inspect.signature(handler).parameters
             assert "param_overrides" in params and "include_debug" in params, handler.__name__
 
     def test_the_catalogue_lists_every_handler_and_vice_versa(self):
-        from app.services.data.connectors.connector_catalog import CONNECTOR_KINDS, CATEGORY_SEARCH_TOOL
-        from app.services.data.connectors.web_search import _HANDLERS
+        from app.services.connectors.connector_catalog import CONNECTOR_KINDS, CATEGORY_SEARCH_TOOL
+        from app.services.connectors.web_search import _HANDLERS
 
         kinds_with_handler = {k for k, spec in CONNECTOR_KINDS.items() if spec.category == CATEGORY_SEARCH_TOOL}
         assert kinds_with_handler == set(_HANDLERS)

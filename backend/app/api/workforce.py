@@ -315,7 +315,7 @@ async def set_web_search_connector(
         agent.web_search_connector_id = None
     else:
         connector = await db.get(Connector, body.connector_id)
-        from app.services.data.connectors.connector_catalog import CATEGORY_SEARCH_TOOL, get_kind_spec
+        from app.services.connectors.connector_catalog import CATEGORY_SEARCH_TOOL, get_kind_spec
 
         spec = get_kind_spec(connector.kind) if connector is not None else None
         if connector is None or spec is None or spec.category != CATEGORY_SEARCH_TOOL:

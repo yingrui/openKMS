@@ -153,5 +153,5 @@ All three must hold — any one alone is satisfied by a query:
 
 - `semantica-agi/semantica`: README, `ARCHITECTURE.md`, `GROWTH.md`, `semantica/context/decision_models.py`,
   repository tree (1514 files), PyPI release metadata for 0.7.0.
-- openKMS: `backend/app/services/data/rules/`, `backend/app/services/data/joins.py`,
-  `backend/app/services/data/query.py`, [Rules & events](../features/rules-and-events.md).
+- openKMS: `backend/app/services/catalog/rules/`, `backend/app/services/catalog/datasets/joins.py`,
+  `backend/app/services/catalog/sql/query.py`, [Rules & events](../features/rules-and-events.md).

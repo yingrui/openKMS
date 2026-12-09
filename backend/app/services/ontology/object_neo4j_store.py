@@ -20,7 +20,7 @@ from app.models.link_type import LinkType
 from app.models.object_instance import ObjectInstance
 from app.models.object_type import ObjectType
 from app.services.platform.boundaries import boundary
-from app.services.data.neo4j_async import NEO4J_ERRORS, run_with_neo4j_driver
+from app.services.platform.neo4j_async import NEO4J_ERRORS, run_with_neo4j_driver
 
 
 def neo4j_safe_label(name: str) -> str:
@@ -241,8 +241,8 @@ async def refresh_object_type_from_source(
     so without this the screens that just acted report "nothing changed". Built-in edits already merge the ids they
     touched; a Function's effects are invisible to us, which is why the whole (small) type is re-read.
     """
-    from app.services.data.datasets.dataset_tables import fetch_dataset_rows, get_dataset_row_count
-    from app.services.data.neo4j_async import open_neo4j_driver
+    from app.services.catalog.datasets.dataset_tables import fetch_dataset_rows, get_dataset_row_count
+    from app.services.platform.neo4j_async import open_neo4j_driver
 
     if not obj_type.dataset_id:
         return False

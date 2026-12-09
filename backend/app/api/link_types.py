@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth import require_any_permission, require_auth
 from app.services.identity.permissions.permission_catalog import PERM_CONSOLE_LINK_TYPES, PERM_ONTOLOGY_WRITE
-from app.services.data.datasets.dataset_tables import (
+from app.services.catalog.datasets.dataset_tables import (
     dataset_display_name,
     fetch_dataset_rows,
     get_dataset_row_count,
@@ -41,7 +41,7 @@ from app.services.ontology.ontology_type_scope import require_link_type_permissi
 from app.services.identity.acl.resource_acl_constants import PERM_READ, PERM_WRITE, RT_LINK_TYPE
 from app.models.data_source import DataSource
 from app.models.link_instance import LinkInstance
-from app.services.data.neo4j_async import (
+from app.services.platform.neo4j_async import (
     NEO4J_ERRORS,
     neo4j_driver_available,
     open_neo4j_driver,
