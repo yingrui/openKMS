@@ -64,22 +64,6 @@
   font-size: var(--text-base);
 }
 
-/* A ring in the accent colour, not the stock icon: the boot screen is the first thing a reader sees, so the
-   spinner is drawn on purpose — a light track with an accent head, turning at an even speed. */
-.app-loading__spinner {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 2.5px solid var(--color-border);
-  border-top-color: var(--color-accent);
-  animation: app-loading-spin 0.8s linear infinite;
-}
-
-@keyframes app-loading-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 
 /* Scrollable main column inside channel / ontology layouts */
 .app-page-pane {
