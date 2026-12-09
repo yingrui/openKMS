@@ -32,6 +32,15 @@ export function createChannelTreeContext<Node>(
     const [loaded, setLoaded] = useState(false);
     const inflightRef = useRef<Promise<void> | null>(null);
 
+    /**
+     * "The tree is not available yet" — which is not the same as "the request is in flight".
+     *
+     * `loading` starts false and only turns true once `refetch` runs, so the first paint had `loading: false,
+     * channels: []`: every page that renders an empty state for an empty tree ("No channels yet") painted that state
+     * for one frame, and for the whole first request on a slow connection. A tree that has never been read is loading.
+     */
+    const pending = loading || (!loaded && enabled && (authLoading || isAuthenticated));
+
     const refetch = useCallback(async () => {
       if (!enabled) {
         setChannels([]);
@@ -74,7 +83,7 @@ export function createChannelTreeContext<Node>(
     }, [isAuthenticated, authLoading, enabled]);
 
     return (
-      <Ctx.Provider value={{ channels, loading, error, loaded, refetch, ensureLoaded }}>{children}</Ctx.Provider>
+      <Ctx.Provider value={{ channels, loading: pending, error, loaded, refetch, ensureLoaded }}>{children}</Ctx.Provider>
     );
   }
   Provider.displayName = `${name}Provider`;
