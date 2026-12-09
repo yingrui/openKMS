@@ -17,7 +17,7 @@ import { DocumentChannelsProvider } from './contexts/DocumentChannelsContext';
 import { ArticleChannelsProvider } from './contexts/ArticleChannelsContext';
 import { MediaChannelsProvider } from './contexts/MediaChannelsContext';
 import { MainLayout } from './components/Layout/MainLayout';
-import { savedExplorationPath } from './pages/ontology/explorationPath';
+import { savedExplorationPath } from './pages/shared/explorationPath';
 import { PagePaneLayout } from './components/Layout/PagePaneLayout';
 import {
   ArticlesSectionLayout,

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { savedExplorationPath } from '../../pages/ontology/explorationPath';
+import { savedExplorationPath } from '../../pages/shared/explorationPath';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { fetchExplorations, type ExplorationResponse } from '../../data/explorationsApi';

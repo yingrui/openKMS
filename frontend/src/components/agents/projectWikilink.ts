@@ -1,4 +1,4 @@
-import { preprocessWikilinksForPreview } from '../../pages/wiki/wikiPreviewMarkdown';
+import { preprocessWikilinksForPreview } from '../../pages/shared/wikiPreviewMarkdown';
 
 /** Same `[[target|label]]` rewrite as wiki preview (`wiki:` pseudo-URL). */
 export function preprocessProjectWikilinks(markdown: string): string {

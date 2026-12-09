@@ -18,7 +18,7 @@ import { toast } from 'sonner';
 import { config } from '../../config';
 import { fetchWikiPage, updateWikiPage } from '../../data/wikiSpacesApi';
 import type { WikiPageListItem, WikiPageResponse } from '../../data/wikiSpacesApi';
-import { findPageIdByWikilinkTarget, prepareWikiPreviewMarkdown } from './wikiPreviewMarkdown';
+import { findPageIdByWikilinkTarget, prepareWikiPreviewMarkdown } from '../shared/wikiPreviewMarkdown';
 import './WikiPageEditor.scss';
 
 function previewUrlTransform(url: string): string {

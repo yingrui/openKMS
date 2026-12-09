@@ -30,7 +30,7 @@ import {
 import { ExplorationResultsView } from './ExplorationResultsView';
 import { ExplorationExploreView } from './ExplorationExploreView';
 import { formatObjectRef, parseObjectRef, useObjectView } from './useObjectView';
-import { savedExplorationPath } from './explorationPath';
+import { savedExplorationPath } from '../shared/explorationPath';
 import { ExplorationControls } from './ExplorationControls';
 import { isComparableMetric } from './objectSetChartsModel';
 import { useObjectSetCompare } from './useObjectSetCompare';

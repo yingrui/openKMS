@@ -19,7 +19,7 @@ import { ObjectSearchResults } from './ObjectSearchResults';
 import { savedExplorationSummary } from './explorationSubtitle';
 import { isSearchableQuery, useObjectSearch } from './useObjectSearch';
 import { queryTerms } from './searchTerms';
-import { explorationTypePath, savedExplorationPath } from './explorationPath';
+import { explorationTypePath, savedExplorationPath } from '../shared/explorationPath';
 import { typeOption } from './ontologyScopeOption';
 import './ObjectSet.scss';
 

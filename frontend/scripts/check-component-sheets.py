@@ -22,7 +22,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-CHECKED = (SRC / "components", SRC / "styles")
+# `pages/` was left out of this check until an orphan sheet was found there by hand:
+# `ActionDetailPage.scss` defined a class its page used but never imported, and nothing failed.
+# Coverage is cheap (a page sheet nobody imports is the same bug wherever it lives).
+CHECKED = (SRC / "components", SRC / "styles", SRC / "pages")
 
 _TS_IMPORT = re.compile(r"""from\s+['"]([^'"]+\.scss)['"]|import\s+['"]([^'"]+\.scss)['"]""")
 _SCSS_IMPORT = re.compile(r"""@(?:use|forward|import)\s+['"]([^'"]+)['"]""")

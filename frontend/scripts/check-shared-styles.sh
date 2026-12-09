@@ -18,6 +18,10 @@ report() {
 # --- 0. Undefined custom properties -------------------------------------------
 # `var(--x)` with no definition does not fall back to a theme colour: fill goes black, stroke disappears.
 python3 scripts/check-undefined-tokens.py || status=1
+# 一个产品面 import 另一个产品面的模块：没有任何门禁拦过这一半（样式表那一半在下面第 1 条），
+# 所以 catalog ⇄ insights、ontology ⇄ ontology-manager、knowledge-bases ⇄ workforce 这三对
+# 一直躺在那儿没人发现。基线只减不增。
+python3 scripts/check-surface-imports.py || status=1
 # 页头那一行是一个整体：控件自带 `btn-sm` 就会比邻居矮一截，而调用方只写 `<ExplorerMenu />`，从外面改不了。
 python3 scripts/check-header-action-size.py || status=1
 # 一个页面"是否按设计系统"是组成问题，不是观感问题：颜色字面量（token 说得清）、原语导入、重造皮肤，逐页可数。

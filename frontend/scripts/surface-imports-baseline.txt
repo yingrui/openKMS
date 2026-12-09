@@ -1,0 +1,34 @@
+# Surface → surface module imports that exist today. This list may only shrink.
+#
+# Each edge names the shared thing that is still living on the wrong side. Fix one by moving that
+# thing to `pages/shared/` (plain values) or `components/` (UI that several routes render), not by
+# adding a re-export.
+#
+# catalog -> insights
+#   The "save this result as a story finding" cluster (dialog, draft, renderers). Used by both the
+#   data grid / Playground and the story pages, so it is `components/` material.
+catalog -> insights
+#
+# console -> chamber
+#   One dialog reading another surface's registration defaults. Small enough that it was never worth
+#   a shared module; it is a URL-shaped handoff more than a dependency.
+console -> chamber
+#
+# ontology -> ontology-manager
+#   Explorer's list pages open Manager's create wizard and reuse its naming rule. The wizard is a
+#   Manager form; Explorer should receive it (or the naming rule moves to `shared/`, which it partly
+#   has — `objectTypeIdentity` is already there).
+ontology -> ontology-manager
+#
+# ontology-manager -> ontology
+#   Manager embeds Explorer's instance browser (`<ObjectTypeDetail embedded />`) — genuinely shared
+#   UI that belongs in `components/`.
+ontology-manager -> ontology
+#
+# ontology-manager -> function-editor
+#   The Functions list reuses the Function Editor's list hook.
+ontology-manager -> function-editor
+#
+# workforce -> operations
+#   The workforce route table mounts the Operations screens (Issues / Usage) under its own path.
+workforce -> operations
