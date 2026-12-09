@@ -32,7 +32,7 @@ _MAX = 128
 
 
 def _derive(name: str | None) -> str | None:
-    """Same rules as app/services/ontology/api_names.derive_api_name (kept local: a migration
+    """Same rules as app/services/ontology_manager/api_names.derive_api_name (kept local: a migration
     must not change behaviour when that module evolves)."""
     if name and len(name) <= _MAX and _VALID.match(name):
         return name

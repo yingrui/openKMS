@@ -19,7 +19,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    """A rule's metric references become a queryable fact (see `services/ontology/rules/refs.py`).
+    """A rule's metric references become a queryable fact (see `services/catalog/rules/refs.py`).
 
     Derived from the rule JSONB on every write; the backfill runs at startup for rules that predate this
     table, so the migration itself only creates the shape.

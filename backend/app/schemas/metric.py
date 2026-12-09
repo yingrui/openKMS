@@ -17,7 +17,7 @@ class MetricCreate(BaseModel):
     base_dataset_id: str
     business_definition: str | None = None
     additivity: str = "additive"
-    #: period | snapshot | none — how the metric relates to time (see `services/ontology/rules/evaluator`).
+    #: period | snapshot | none — how the metric relates to time (see `services/catalog/rules/evaluator`).
     time_dimension: str | None = None
     expression: dict[str, Any]
     datatype: str | None = None

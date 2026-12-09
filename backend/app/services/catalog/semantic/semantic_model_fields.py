@@ -122,7 +122,7 @@ def resolve_is_time(
     This is a delegate on purpose. The role used to be decided here from the datatype alone, while the
     dataset's columns were decided from `time_format` too — so a text column holding weeks (`%G-W%V`) was a
     time dimension on the columns page and not one here, and a metric could not name it as its period.
-    One question, one implementation (`services/data/time_role.py`).
+    One question, one implementation (`services/catalog/semantic/time_role.py`).
     """
     return resolve_time_role(
         datatype=datatype, time_format=time_format, field_dimension=dimension

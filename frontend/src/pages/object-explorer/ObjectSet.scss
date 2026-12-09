@@ -1329,6 +1329,15 @@
 .object-set-preview {
   position: sticky;
   top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: calc(100dvh - 12rem);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+
   /* Under the charts it is a strip, not a column. */
   @include max-width(ds.$bp-wide-max) {
     position: static;
@@ -1338,14 +1347,6 @@
   @include max-width(ds.$bp-md-min) {
     display: none;
   }
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  max-height: calc(100dvh - 12rem);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-elevated);
 }
 
 .object-set-preview__head {
