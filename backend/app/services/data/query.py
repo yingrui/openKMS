@@ -55,7 +55,7 @@ from app.services.data.sql_build import (
     build_joins_sql,
 )
 from app.services.data.sql_runner import run_readonly
-from app.services.ontology.dataset_tables import is_valid_identifier
+from app.services.data.dataset_tables import is_valid_identifier
 from app.services.data.sql_build import quote_identifier
 
 _BASE_ALIAS = "base"

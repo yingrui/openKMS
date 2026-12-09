@@ -31,7 +31,7 @@ from app.services.data.entity_scope import EntityScopeError, _owner_of
 from app.services.data.row_policy import RowPolicyError, _claim_value, validate_policy
 from app.services.identity.acl.resource_acl_constants import PERM_READ
 from app.services.ontology.object_query import PropertyFilter
-from app.services.ontology.rules.scoping import restricted_models_for_dataset
+from app.services.data.rules.scoping import restricted_models_for_dataset
 
 #: A policy operator expressed in the object-set vocabulary. `between` becomes two conditions and `like` a
 #: `contains`, because that is what the caller's own filters mean.

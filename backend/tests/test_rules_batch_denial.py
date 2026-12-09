@@ -16,7 +16,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.services.identity.acl.caller import Caller
-from app.services.ontology.rules import evaluator as ev
+from app.services.data.rules import evaluator as ev
 
 
 class _Rows:

@@ -17,7 +17,7 @@ from app.models.data_source import DataSource
 from app.models.dataset import Dataset
 from app.models.dataset_profile import DatasetProfile
 from app.services.data.columns import cached_column_names
-from app.services.ontology.dataset_tables import is_valid_identifier
+from app.services.data.dataset_tables import is_valid_identifier
 
 
 class JoinValidationError(ValueError):

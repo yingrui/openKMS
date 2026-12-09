@@ -43,8 +43,8 @@ from app.services.data.metrics import (
     validate_metric_filters,
 )
 from app.api.catalog_scoped import require_metric_access, readable_model_ids
-from app.services.ontology.rules.refs import metrics_with_rules, rules_for_metric
-from app.services.ontology.rules.relations import list_relation_rules
+from app.services.data.rules.refs import metrics_with_rules, rules_for_metric
+from app.services.data.rules.relations import list_relation_rules
 from app.api.query_errors import query_failure_detail
 from app.services.data.query_errors import DEFINITION, QueryFailure
 from app.services.data.query import QueryError, run_query

@@ -8,7 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.models.data_source import DataSource
 from app.services.platform.credentials.credential_encryption import decrypt
-from app.services.ontology.neo4j_async import NEO4J_ERRORS
+from app.services.data.neo4j_async import NEO4J_ERRORS
 
 
 def test_data_source_connection(ds: DataSource) -> tuple[bool, str]:

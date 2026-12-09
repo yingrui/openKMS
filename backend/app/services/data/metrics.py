@@ -17,7 +17,7 @@ from app.models.dataset import Dataset
 from app.models.dataset_join import DatasetJoin
 from app.services.data.expressions import ANSI, dialect_sql
 from app.services.data.sql_build import VALID_OPS
-from app.services.ontology.dataset_tables import is_valid_identifier
+from app.services.data.dataset_tables import is_valid_identifier
 
 #: Whether the number may be summed over a finer grain. This is the only metric property that
 #: changes what a consumer is allowed to do — and the one that prevents summing ratios.

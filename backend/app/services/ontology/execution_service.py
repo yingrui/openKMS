@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.services.ontology.neo4j_async import NEO4J_ERRORS
+from app.services.data.neo4j_async import NEO4J_ERRORS
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.ontology_function import (
@@ -46,7 +46,7 @@ from app.services.ontology.builtin_action_service import (
     exclusive_spec,
 )
 from app.services.ontology.edit_apply_service import apply_edit_batch_to_objects, extract_edits
-from app.services.ontology.neo4j_async import run_with_neo4j_driver
+from app.services.data.neo4j_async import run_with_neo4j_driver
 from app.services.ontology.object_neo4j_store import (
     clear_exclusive_flag,
     decode_object_id,

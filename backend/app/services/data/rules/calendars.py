@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.dataset_column import DatasetColumn
 from app.models.semantic_model_field import SemanticModelField
-from app.services.ontology.rules.periods import kind_of_dimension
+from app.services.data.rules.periods import kind_of_dimension
 
 
 async def column_time_format(db: AsyncSession, field: SemanticModelField | None) -> str | None:

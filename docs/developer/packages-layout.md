@@ -59,23 +59,22 @@ question `check_import_cycles.py` asks.
 Stated as facts, because a layout page that only describes the target is how the last one drifted. Each item names
 the **cause**, not a count — so the list shrinks when the cause moves, and does not need re-counting meanwhile.
 
-- **`data` and `ontology` import each other.** `data` reaches for `ontology.dataset_tables` (reading the PostgreSQL
-  tables behind a dataset) and `ontology.property_types` (native column types → the canonical set). Both are
-  **data** concerns that happen to have landed in `ontology`; `ontology/rules/` reaches back for `data.query` and
-  `data.dataset_rows` to evaluate a rule over rows. Moving the two primitives down to `data` removes the forward
-  arm; the backward arm needs the rule evaluator to receive a query port instead of importing the SQL layer.
-- **`ontology` reaches into `runtime`.** `external_calls` uses the Kubernetes service proxy, and `knowledge_map`
-  uses the agent's shared helpers. The proxy belongs with the transport concern; the knowledge-map helpers are
-  prompt plumbing that should sit in `platform` with the other provider adapters.
-- **`workspace` and `runtime` import each other.** A schedule runs an agent turn, and job visibility asks whether
-  the calling user may read the evaluation behind a run. The visibility question is `identity`'s to answer, not
-  `runtime`'s to reach into `workspace` for.
+- **`data` no longer imports `ontology`.** It used to reach for `ontology.dataset_tables` (reading the PostgreSQL
+  tables behind a dataset), `ontology.property_types` (native column types → the canonical set) and
+  `ontology.neo4j_async` (the driver). All three are data-layer concerns — a table reader, a type adapter, a driver —
+  so they moved into `data/`, and the metric rules moved with them (`ontology/rules/` → `data/rules/`; they are the
+  Catalog feature, which the frontend and the permissions already said by living under `pages/catalog/rules/` and
+  taking `data:read`). What remains is one direction only: `ontology → data`, when an object type reads its dataset.
+- **`ontology`, `runtime` and `workspace` form a three-way loop.** `ontology → runtime` (the Kubernetes service proxy
+  in `external_calls`, the agent helpers in `knowledge_map`), `runtime → workspace` (job visibility asks whether the
+  caller may read the evaluation behind a run), `workspace → ontology` (evaluation runs execute Functions). No pair of
+  these is a two-way cycle, which is why `check_import_cycles.py` reports zero for them.
 - **`content` imports `workforce`.** An agent's configuration is a product object; content should receive the
   resolved config, not read the fleet's tables.
 
 `check_import_cycles.py` reports the pairs it can see and carries a baseline for what exists. Note its limit: it
-detects **two-area** cycles only, so the four-area knot above (`data ↔ ontology ↔ runtime ↔ workspace`) is real but
-mostly invisible to it — the honest statement is "the foundation order above is the target, not a measurement".
+detects **two-area** cycles only, so the `ontology → runtime → workspace → ontology` loop is real but invisible to
+it — the honest statement is "the foundation order above is the target, not a measurement".
 
 ## Frontend: `pages/`
 

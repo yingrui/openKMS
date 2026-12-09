@@ -231,7 +231,7 @@ async def test_a_later_version_reuses_files_instead_of_copying_them(storage, db)
 async def test_a_file_dataset_is_refused_where_sql_is_required():
     """The guard every row reader shares, tested at its source rather than through HTTP."""
     from app.models.dataset import Dataset
-    from app.services.ontology.dataset_tables import fetch_dataset_rows_page
+    from app.services.data.dataset_tables import fetch_dataset_rows_page
 
     file_dataset = Dataset(
         id=str(uuid.uuid4()),

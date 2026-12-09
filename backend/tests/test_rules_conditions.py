@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.ontology.rules.conditions import (
+from app.services.data.rules.conditions import (
     ConditionError,
     evaluate_groups,
     collect_datasets,

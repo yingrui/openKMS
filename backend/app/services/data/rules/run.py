@@ -15,7 +15,7 @@ from sqlalchemy.exc import DBAPIError
 from app.database import async_session_maker
 from app.models.metric_rule import MetricRule
 from app.services.identity.acl.caller import Caller
-from app.services.ontology.rules.evaluator import EvalResult, evaluate_rule, evaluate_rules_for_subject
+from app.services.data.rules.evaluator import EvalResult, evaluate_rule, evaluate_rules_for_subject
 
 
 #: Serialisation failures under `REPEATABLE READ` are retried rather than serialised up front: a run is

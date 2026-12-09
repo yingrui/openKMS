@@ -10,7 +10,7 @@ import pytest
 
 from app.models.metric_rule import MetricRule
 from app.services.identity.acl.caller import Caller
-from app.services.ontology.rules import evaluator as ev
+from app.services.data.rules import evaluator as ev
 
 
 class _FakeDB:

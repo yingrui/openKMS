@@ -48,7 +48,7 @@ from app.services.ontology.builtin_action_service import (
 )
 from app.services.ontology.input_schema import validate_input_against_schema
 from app.services.ontology.object_query import QueryError, parse_filter
-from app.services.ontology.neo4j_async import NEO4J_ERRORS
+from app.services.data.neo4j_async import NEO4J_ERRORS
 from app.services.ontology.object_neo4j_store import (
     get_first_neo4j_datasource,
     ids_satisfying,

@@ -13,8 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.data_source import DataSource
 from app.models.dataset import Dataset
 from app.models.dataset_profile import DatasetProfile, SchemaSnapshot
-from app.services.ontology.dataset_tables import is_valid_identifier, pg_engine_for_datasource
-from app.services.ontology.property_types import serialize_cell_value
+from app.services.data.dataset_tables import is_valid_identifier, pg_engine_for_datasource
+from app.services.data.property_types import serialize_cell_value
 
 
 class ProfileError(ValueError):

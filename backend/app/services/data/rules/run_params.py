@@ -38,8 +38,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.metric_definition import MetricDefinition
 from app.models.metric_rule import MetricRule
 from app.models.semantic_model_field import SemanticModelField
-from app.services.ontology.rules.calendars import field_calendar
-from app.services.ontology.rules.periods import LABEL_FORMATS
+from app.services.data.rules.calendars import field_calendar
+from app.services.data.rules.periods import LABEL_FORMATS
 
 FILTER = "filter"
 KEY = "key"

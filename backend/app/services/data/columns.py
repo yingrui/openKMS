@@ -16,8 +16,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.data_source import DataSource
 from app.models.dataset import Dataset
 from app.models.dataset_column import DatasetColumn
-from app.services.ontology.dataset_tables import is_valid_identifier, pg_engine_for_datasource
-from app.services.ontology.property_types import (
+from app.services.data.dataset_tables import is_valid_identifier, pg_engine_for_datasource
+from app.services.data.property_types import (
     map_source_type_to_ontology,
     normalize_postgresql_column_type,
 )

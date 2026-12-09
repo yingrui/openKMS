@@ -45,7 +45,7 @@ from app.services.data.row_policy import (
     policy_conditions,
     validate_policy,
 )
-from app.services.ontology.dataset_tables import is_valid_identifier
+from app.services.data.dataset_tables import is_valid_identifier
 from app.services.data.sql_build import quote_identifier
 
 QUALIFIER_SEP = "."

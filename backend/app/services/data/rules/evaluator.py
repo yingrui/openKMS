@@ -30,12 +30,12 @@ from app.models.semantic_model_field import SemanticModelField
 from app.services.data.catalog_access import can_read_model
 from app.services.data.dataset_rows import query_dataset_summary
 from app.services.identity.acl.caller import Caller
-from app.services.ontology.rules.scoping import restricted_models_for_dataset, run_entity_scope
+from app.services.data.rules.scoping import restricted_models_for_dataset, run_entity_scope
 from app.services.data.query import QueryError, run_query
 from app.services.data.semantic_model_fields import is_temporal_datatype
 from app.services.identity.acl.resource_acl_constants import PERM_READ, RT_DATASET
 from app.services.identity.acl.resource_guard import load_scoped_resource
-from app.services.ontology.rules.relations import (
+from app.services.data.rules.relations import (
     RelationError,
     residual,
     tolerance_of,
@@ -43,15 +43,15 @@ from app.services.ontology.rules.relations import (
     weight_of,
     within_tolerance,
 )
-from app.services.ontology.rules.calendars import field_calendar
-from app.services.ontology.rules.periods import PeriodError, parse_period
-from app.services.ontology.rules.run_params import (
+from app.services.data.rules.calendars import field_calendar
+from app.services.data.rules.periods import PeriodError, parse_period
+from app.services.data.rules.run_params import (
     period_argument,
     period_value,
     run_filters as run_filter_arguments,
     scope_filter,
 )
-from app.services.ontology.rules.conditions import (
+from app.services.data.rules.conditions import (
     ConditionError,
     collect_datasets,
     collect_metrics,

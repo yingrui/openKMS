@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-# Keep in sync with app.services.ontology.property_types.ONTOLOGY_PROPERTY_TYPES
+# Keep in sync with app.services.data.property_types.ONTOLOGY_PROPERTY_TYPES
 OntologyPropertyType = Literal["string", "number", "boolean", "date", "datetime", "uuid"]
 
 

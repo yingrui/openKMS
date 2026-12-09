@@ -42,7 +42,7 @@ from app.services.data.dataset_aggregates import (
     parse_group_by,
 )
 from app.services.data.row_filters import build_row_where, parse_row_filters
-from app.services.ontology.dataset_tables import (
+from app.services.data.dataset_tables import (
     is_valid_identifier,
     table_column_types,
     keyset_cursor_error,
@@ -50,7 +50,7 @@ from app.services.ontology.dataset_tables import (
     resolve_pg_dataset_source,
     table_column_names,
 )
-from app.services.ontology.property_types import serialize_cell_value
+from app.services.data.property_types import serialize_cell_value
 
 logger = logging.getLogger(__name__)
 

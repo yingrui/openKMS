@@ -21,7 +21,7 @@ from app.services.workspace.evaluations.dataset_scope import (
     require_dataset_write,
 )
 from app.services.identity.acl.resource_acl_constants import PERM_READ, RT_DATASET
-from app.services.ontology.property_types import (
+from app.services.data.property_types import (
     map_source_type_to_ontology,
     normalize_postgresql_column_type,
 )
@@ -66,7 +66,7 @@ from app.schemas.dataset import (
     SchemaSnapshotResponse,
     TableInfo,
 )
-from app.services.ontology.dataset_tables import (
+from app.services.data.dataset_tables import (
     is_valid_identifier,
     pg_engine_for_datasource,
 )

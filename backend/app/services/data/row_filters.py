@@ -17,7 +17,7 @@ from app.services.data.query_errors import (
     QueryFailureKind,
 )
 from app.services.data.sql_build import VALID_OPS, SqlBuildError, build_conditions
-from app.services.ontology.dataset_tables import is_valid_identifier
+from app.services.data.dataset_tables import is_valid_identifier
 
 #: A filter bar with more than this many conditions is a query, not browsing.
 MAX_FILTERS = 10

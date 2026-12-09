@@ -33,7 +33,7 @@ from app.services.data.time_role import resolve_time_role
 from app.services.data.metric_refs import metric_references
 from app.services.data.semantic_model_fields import OSSIE_DATATYPES
 from app.services.data.semantic_models import member_ids, set_members
-from app.services.ontology.dataset_tables import is_valid_identifier
+from app.services.data.dataset_tables import is_valid_identifier
 from app.services.platform.dataset_label import dataset_label
 
 OSSIE_VERSION = "0.2.0.dev0"

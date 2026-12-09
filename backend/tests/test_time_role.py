@@ -3,7 +3,7 @@
 import pytest
 
 from app.services.data.time_role import kind_of_format, resolve_time_role
-from app.services.ontology.rules.periods import kind_of_dimension
+from app.services.data.rules.periods import kind_of_dimension
 
 
 def test_format_names_the_calendar():
