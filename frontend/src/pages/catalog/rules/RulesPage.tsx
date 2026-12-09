@@ -38,7 +38,7 @@ import { RulesEventsTable } from "./RulesEventsTable";
 import { RunRulesDialog, type RunParams } from "./RunRulesDialog";
 import { fetchMetrics, type MetricResponse } from "../../../data/metricsApi";
 import { fetchDatasets, type DatasetResponse } from "../../../data/datasetsApi";
-import { datasetLabel } from "../datasetLabel";
+import { datasetLabel } from "../../shared/datasetLabel";
 import { DatasetAppTabs } from "../../../components/ontology/DatasetAppTabs";
 import { ListPage } from "../../../styles/design-system";
 import "../../../styles/ontology-admin.scss";

@@ -32,7 +32,7 @@ import { EntityViewHeader, EntityViewPanel } from '../../shared/EntityViewShell'
 import { evaluateRules, fetchRules, type RuleOut } from '../../../data/rulesApi';
 import { RunRulesDialog, type RunParams } from '../rules/RunRulesDialog';
 import { useSemanticModelDetail } from './useSemanticModelDetail';
-import { datasetLabel } from '../datasetLabel';
+import { datasetLabel } from '../../shared/datasetLabel';
 import '../../../styles/metrics.scss';
 import { aiContextFields, aiContextPayload } from './metricAiContext';
 

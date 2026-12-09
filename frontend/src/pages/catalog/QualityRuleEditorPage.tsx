@@ -22,7 +22,7 @@ import { SqlEditor } from '../../components/quality/SqlEditor';
 import { EntityViewHeader, EntityViewLoading, EntityViewPanel } from '../shared/EntityViewShell';
 import { readRun, type RunReading } from './qualityRunResult';
 import { isRuleDraftDirty } from './ruleDraft';
-import { datasetLabel } from './datasetLabel';
+import { datasetLabel } from '../shared/datasetLabel';
 
 const RULE_TYPES = ['not_null', 'unique', 'range', 'referential', 'freshness', 'sql'] as const;
 

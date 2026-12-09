@@ -40,7 +40,7 @@ import {
 } from "../ontology-manager/objectTypeNaming";
 import "../../styles/ontology-admin.scss";
 import { ListPage } from "../../styles/design-system";
-import { datasetLabel } from "../catalog/datasetLabel";
+import { datasetLabel } from "../shared/datasetLabel";
 
 /** True when indexing reads from a junction or source-side dataset (not only saved links). */
 function linkTypeUsesDatasetIndexing(

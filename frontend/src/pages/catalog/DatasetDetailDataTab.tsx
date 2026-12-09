@@ -29,7 +29,7 @@ import {
   operatorsFor,
   toApiFilters,
   type FilterRow,
-} from './datasetRowsFilter';
+} from '../shared/datasetRowsFilter';
 import { useDatasetDetail } from './useDatasetDetail';
 import { QuickRangeSelect } from '../shared/QuickRangeSelect';
 import { rangeError, rangeToValues } from '../shared/dateRange';
@@ -38,7 +38,7 @@ import { datasetFindingDraft } from '../insights/findingDraft';
 import { EntityViewHeader, EntityViewPanel } from '../shared/EntityViewShell';
 import { formatCell } from './datasetCellFormat';
 import { Pagination } from '../../styles/design-system/index';
-import { datasetLabel } from './datasetLabel';
+import { datasetLabel } from '../shared/datasetLabel';
 
 const UUID_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 const HEX_RE = /^[0-9a-fA-F]{16,}$/;

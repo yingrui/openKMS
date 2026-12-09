@@ -20,7 +20,7 @@ import {
   toPascalCaseApiName,
 } from './objectTypeNaming';
 import { PropertiesEditor } from './objectTypeFormParts';
-import { datasetLabel } from '../catalog/datasetLabel';
+import { datasetLabel } from '../shared/datasetLabel';
 import {
   ontologyTypeFromColumn,
   toHandCreatedPropertyDefs,

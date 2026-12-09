@@ -11,7 +11,7 @@ import {
 import { ChipPicker } from '../../components/ontology/ChipPicker';
 import { CheckRow, FormField } from '../../styles/design-system/index';
 import { EntityViewHeader, EntityViewPanel, EntityViewLoading } from '../shared/EntityViewShell';
-import { datasetLabel } from './datasetLabel';
+import { datasetLabel } from '../shared/datasetLabel';
 
 type AiContext = { instructions: string; synonyms: string; examples: string };
 

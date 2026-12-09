@@ -27,7 +27,7 @@ import { EntityViewHeader, EntityViewPanel } from '../../shared/EntityViewShell'
 import { fieldCoverage } from '../fieldCoverage';
 import { fieldTimeLabel } from './fieldTimeLabel';
 import { useSemanticModelDetail } from './useSemanticModelDetail';
-import { datasetLabel } from '../datasetLabel';
+import { datasetLabel } from '../../shared/datasetLabel';
 import './ModelDetail.scss';
 
 const PAGE_SIZE = 25;

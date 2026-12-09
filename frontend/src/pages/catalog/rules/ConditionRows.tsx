@@ -13,7 +13,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { FormField } from "../../../styles/design-system";
 import type { MetricResponse } from "../../../data/metricsApi";
 import type { DatasetResponse } from "../../../data/datasetsApi";
-import { datasetLabel } from "../datasetLabel";
+import { datasetLabel } from "../../shared/datasetLabel";
 import {
   AGG_FNS,
   OPS,

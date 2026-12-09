@@ -33,7 +33,7 @@ import {
 } from './useDatasetDetail';
 import '../../styles/ontology-admin.scss';
 import './dataset-detail.scss';
-import { datasetLabel } from './datasetLabel';
+import { datasetLabel } from '../shared/datasetLabel';
 import { fetchDatasetVersions } from '../../data/datasetVersionsApi';
 
 

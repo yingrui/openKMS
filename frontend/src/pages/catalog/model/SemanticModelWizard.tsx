@@ -10,7 +10,7 @@ import {
   type SemanticModelResponse,
 } from '../../../data/semanticModelsApi';
 import { Dialog, EmptyState, FormField } from '../../../styles/design-system/index';
-import { datasetLabel } from '../datasetLabel';
+import { datasetLabel } from '../../shared/datasetLabel';
 
 type DraftMetric = { key: string; baseDatasetId: string; name: string; expression: string };
 

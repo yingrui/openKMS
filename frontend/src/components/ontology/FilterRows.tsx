@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Plus, X } from 'lucide-react';
-import type { FilterRow } from '../../pages/catalog/datasetRowsFilter';
+import type { FilterRow } from '../../pages/shared/datasetRowsFilter';
 import './FilterRows.scss';
 import { QuickRangeSelect } from '../../pages/shared/QuickRangeSelect';
 import { rangeError, rangeToValues, valuesToRange } from '../../pages/shared/dateRange';

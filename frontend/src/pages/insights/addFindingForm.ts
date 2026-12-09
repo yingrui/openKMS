@@ -8,7 +8,7 @@
  */
 
 import type { DatasetAggregate, DatasetSummaryQuery } from '../../data/datasetsApi';
-import { toApiFilters, type FilterRow } from '../catalog/datasetRowsFilter';
+import { toApiFilters, type FilterRow } from '../shared/datasetRowsFilter';
 
 export type FindingSourceKind = 'dataset' | 'semantic_model';
 export type DatasetMode = 'rows' | 'summary';

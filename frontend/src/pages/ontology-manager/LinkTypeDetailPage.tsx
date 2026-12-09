@@ -25,7 +25,7 @@ import {
   EntityViewStats,
 } from '../shared/EntityViewShell';
 import '../../styles/ontology-admin.scss';
-import { datasetLabel } from '../catalog/datasetLabel';
+import { datasetLabel } from '../shared/datasetLabel';
 
 type LinkTypeDetailContext = {
   linkType: LinkTypeResponse;

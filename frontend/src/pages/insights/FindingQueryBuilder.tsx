@@ -5,10 +5,10 @@ import type { MetricResponse } from '../../data/metricsApi';
 import type { SemanticModelResponse } from '../../data/semanticModelsApi';
 import type { SemanticModelFieldResponse } from '../../data/semanticModelFieldsApi';
 import { FormField } from '../../styles/design-system/index';
-import { OPERATORS, columnKind } from '../catalog/datasetRowsFilter';
+import { OPERATORS, columnKind } from '../shared/datasetRowsFilter';
 import { FilterRows } from '../../components/ontology/FilterRows';
 import { AGGREGATE_FNS, GRANULARITIES, type AddFindingForm } from './addFindingForm';
-import { datasetLabel } from '../catalog/datasetLabel';
+import { datasetLabel } from '../shared/datasetLabel';
 
 /**
  * The source and the query, for a finding being added to a story.

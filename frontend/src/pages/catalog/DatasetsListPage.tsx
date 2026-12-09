@@ -49,7 +49,7 @@ import {
   ResourceViewToggle,
 } from "../../styles/design-system/index";
 import "../../styles/ontology-admin.scss";
-import { datasetLabel } from "./datasetLabel";
+import { datasetLabel } from "../shared/datasetLabel";
 
 export function DatasetsListPage() {
   const { t } = useTranslation("ontology");

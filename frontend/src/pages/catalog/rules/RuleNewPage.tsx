@@ -16,7 +16,7 @@ import { conditionFromRows, newRow, type ConditionRow } from './conditionRowsMod
 import { buildRulePayload, EMPTY_FORM, type FormState } from './ruleForm';
 import { createRule } from '../../../data/rulesApi';
 import { fetchDatasets, type DatasetResponse } from '../../../data/datasetsApi';
-import { datasetLabel } from '../datasetLabel';
+import { datasetLabel } from '../../shared/datasetLabel';
 import { fetchMetrics, type MetricResponse } from '../../../data/metricsApi';
 import { fetchModelFields, type SemanticModelFieldResponse } from '../../../data/semanticModelFieldsApi';
 import { DatasetAppTabs } from '../../../components/ontology/DatasetAppTabs';

@@ -9,8 +9,8 @@ import type { StoryFinding } from '../../data/storiesApi';
 import type { DatasetResponse } from '../../data/datasetsApi';
 import type { SemanticModelResponse } from '../../data/semanticModelsApi';
 import { playgroundHrefFromDataQuery } from '../../data/catalogPlaygroundHref';
-import { filtersToParam, type FilterRow } from '../catalog/datasetRowsFilter';
-import { datasetLabel } from '../catalog/datasetLabel';
+import { filtersToParam, type FilterRow } from '../shared/datasetRowsFilter';
+import { datasetLabel } from '../shared/datasetLabel';
 
 export interface FindingSource {
   label: string;

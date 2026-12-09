@@ -51,7 +51,7 @@ import {
 import { ObjectTypeDetail } from '../ontology/ObjectTypeDetail';
 import { ObjectTypeDetailCtx, useObjectTypeDetail } from './useObjectTypeDetail';
 import '../../styles/ontology-admin.scss';
-import { datasetLabel } from '../catalog/datasetLabel';
+import { datasetLabel } from '../shared/datasetLabel';
 
 export function ObjectTypeDetailPage() {
   const { t } = useTranslation('ontology');
