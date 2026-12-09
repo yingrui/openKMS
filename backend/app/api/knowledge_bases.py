@@ -27,8 +27,8 @@ from app.services.content.knowledge_bases.knowledge_base_read import (
     list_knowledge_bases_page,
 )
 from app.services.content.knowledge_bases.kb_scope import require_knowledge_base_manage
-from app.services.content.wiki.wiki_page_scope import require_wiki_page_by_id_read
-from app.services.content.wiki.wiki_scope import load_wiki_space_scoped
+from app.services.content.wiki_spaces.wiki_page_scope import require_wiki_page_by_id_read
+from app.services.content.wiki_spaces.wiki_scope import load_wiki_space_scoped
 from app.services.identity.acl.resource_acl_constants import PERM_WRITE, RT_KNOWLEDGE_BASE
 from app.models.chunk import Chunk
 from app.models.document import Document

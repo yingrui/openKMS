@@ -784,7 +784,7 @@ def _upload_page_index_from_hash(file_hash: str, doc_name: str | None, markdown:
         return
     try:
         from app.services.content.documents.document_storage import document_object_key
-        from app.services.content.wiki.page_index import md_to_tree_from_markdown
+        from app.services.content.wiki_spaces.page_index import md_to_tree_from_markdown
         from app.services.platform.storage import STORAGE_ERRORS, upload_object
 
         page_index = md_to_tree_from_markdown(markdown, doc_name=doc_name or "document")

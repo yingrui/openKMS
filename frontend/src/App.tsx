@@ -30,7 +30,7 @@ import { UserSettings } from './pages/UserSettings';
 import { Login } from './pages/auth/Login';
 import { Signup } from './pages/auth/Signup';
 import { KnowledgeBaseList } from './pages/knowledge-bases/KnowledgeBaseList';
-import { WikiSpaceList } from './pages/wiki/WikiSpaceList';
+import { WikiSpaceList } from './pages/wiki-spaces/WikiSpaceList';
 import { GlossaryList } from './pages/glossaries/GlossaryList';
 import { GlossaryDetail } from './pages/glossaries/GlossaryDetail';
 import { GlossarySettings } from './pages/glossaries/GlossarySettings';
@@ -252,9 +252,9 @@ const ObjectExplorationPage = lazy(() =>
 );
 const DocumentDetail = lazy(() => import('./pages/documents/DocumentDetail').then((m) => ({ default: m.DocumentDetail })));
 const WikiSpaceSettings = lazy(() =>
-  import('./pages/wiki/WikiSpaceSettings').then((m) => ({ default: m.WikiSpaceSettings })),
+  import('./pages/wiki-spaces/WikiSpaceSettings').then((m) => ({ default: m.WikiSpaceSettings })),
 );
-const WikiWorkspace = lazy(() => import('./pages/wiki/WikiWorkspace').then((m) => ({ default: m.WikiWorkspace })));
+const WikiWorkspace = lazy(() => import('./pages/wiki-spaces/WikiWorkspace').then((m) => ({ default: m.WikiWorkspace })));
 const DocumentChannelSettings = lazy(() =>
   import('./pages/documents/DocumentChannelSettings').then((m) => ({ default: m.DocumentChannelSettings })),
 );

@@ -33,8 +33,8 @@ src/pages/knowledge-map/KnowledgeMapHtmlCopilot.scss
 src/pages/knowledge-map/KnowledgeMapOverview.scss
 src/pages/ontology/LinksList.scss
 src/pages/ontology/ObjectsList.scss
-src/pages/wiki/WikiPageEditor.scss
-src/pages/wiki/WikiSpaceSettings.scss
+src/pages/wiki-spaces/WikiPageEditor.scss
+src/pages/wiki-spaces/WikiSpaceSettings.scss
 src/styles/channel-page.scss
 src/styles/document-detail.print.scss
 src/styles/document-detail.scss

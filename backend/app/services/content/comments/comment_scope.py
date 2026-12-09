@@ -19,7 +19,7 @@ from app.services.content.documents.document_scope import load_document_scoped
 from app.services.platform.feature_toggles import is_feature_enabled
 from app.services.content.knowledge_bases.kb_scope import load_knowledge_base_scoped
 from app.services.identity.acl.resource_acl_constants import PERM_READ
-from app.services.content.wiki.wiki_scope import load_wiki_space_scoped
+from app.services.content.wiki_spaces.wiki_scope import load_wiki_space_scoped
 
 
 def validate_resource_type(resource_type: str) -> str:

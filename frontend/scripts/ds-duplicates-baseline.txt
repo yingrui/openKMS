@@ -35,7 +35,7 @@ pages/jobs/JobDetail.scss 1
 pages/jobs/Jobs.scss 1
 pages/object-explorer/ObjectExplorer.scss 1
 pages/ontology/ObjectTypeDetail.scss 1
-pages/wiki/WikiPageEditor.scss 1
+pages/wiki-spaces/WikiPageEditor.scss 1
 pages/workforce/chat/ChatRetrievalProvenancePanel.scss 1
 pages/workforce/skills/workforceSkills.scss 1
 styles/account-page.scss 1
