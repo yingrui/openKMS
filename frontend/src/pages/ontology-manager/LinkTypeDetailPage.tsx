@@ -12,7 +12,7 @@ import {
   type ObjectTypeResponse,
 } from '../../data/ontologyApi';
 import { fetchDatasets, fetchDatasetMetadata, type DatasetResponse } from '../../data/datasetsApi';
-import { LinkTypeDetail } from '../ontology/LinkTypeDetail';
+import { LinkTypeDetail } from './LinkTypeDetail';
 import { ResourceSharePanel } from '../../components/ResourceSharePanel';
 import { RESOURCE_TYPES } from '../../data/resourceAclApi';
 import {

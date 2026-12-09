@@ -1,0 +1,100 @@
+// Graph overlays: the layout controls in a corner of a graph canvas, and the zoom/reset column.
+//
+// Two products draw a force graph — Object Explorer and the Ontology Manager's schema view — and both
+// need the same corner chrome. The classes were `object-explorer-*`, which named the first page that
+// needed them; a capability two products share cannot be named after one of them.
+
+.ds-graph-layout-controls {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  z-index: var(--z-sticky);
+  display: inline-flex;
+  flex-direction: row;
+  align-items: stretch;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+
+  > *:not(:first-child) {
+    border-left: 1px solid var(--color-border);
+  }
+
+  .ds-graph-control-btn {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    &:last-child {
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+  }
+}
+
+.ds-graph-layout-select {
+  height: 28px;
+  padding: 0 8px;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-bg-muted);
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.ds-graph-controls {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: var(--z-sticky);
+  display: inline-flex;
+  flex-direction: column;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+
+  .ds-graph-control-btn {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    &:not(:first-child) {
+      border-top: 1px solid var(--color-border);
+    }
+
+    &:first-child {
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    }
+
+    &:last-child {
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    }
+  }
+}
+
+.ds-graph-control-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--color-text);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+
+  &:hover {
+    background: var(--color-bg-muted);
+  }
+}

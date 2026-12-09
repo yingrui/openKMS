@@ -41,8 +41,8 @@ import { ConsoleUsers } from './pages/console/permissions/ConsoleUsers';
 import { ConsoleFeatureToggles } from './pages/console/operations/ConsoleFeatureToggles';
 import { ConsoleStorage } from './pages/console/data/ConsoleStorage';
 import { ConsoleHealth } from './pages/console/operations/ConsoleHealth';
-import { ObjectTypesPage } from './pages/ontology/ObjectTypesPage';
-import { LinkTypesPage } from './pages/ontology/LinkTypesPage';
+import { ObjectTypesPage } from './pages/ontology-manager/ObjectTypesPage';
+import { LinkTypesPage } from './pages/ontology-manager/LinkTypesPage';
 import { ConsoleDataSources } from './pages/console/data/ConsoleDataSources';
 import { ConsoleKubernetes } from './pages/console/kubernetes/ConsoleKubernetes';
 import { ConsoleKubernetesDetail } from './pages/console/kubernetes/ConsoleKubernetesDetail';
@@ -115,8 +115,8 @@ const SchedulesPage = lazy(() => import('./pages/jobs/SchedulesPage').then((m) =
 const JobDetail = lazy(() => import('./pages/jobs/JobDetail').then((m) => ({ default: m.JobDetail })));
 const Models = lazy(() => import('./pages/models/Models').then((m) => ({ default: m.Models })));
 const ModelDetail = lazy(() => import('./pages/models/ModelDetail').then((m) => ({ default: m.ModelDetail })));
-const OntologyList = lazy(() => import('./pages/ontology/OntologyList').then((m) => ({ default: m.OntologyList })));
-const ObjectsList = lazy(() => import('./pages/ontology/ObjectsList').then((m) => ({ default: m.ObjectsList })));
+const OntologyList = lazy(() => import('./pages/ontology-manager/OntologyList').then((m) => ({ default: m.OntologyList })));
+const ObjectsList = lazy(() => import('./pages/object-explorer/ObjectsList').then((m) => ({ default: m.ObjectsList })));
 const FunctionsListPage = lazy(() =>
   import('./pages/ontology-manager/FunctionsListPage').then((m) => ({ default: m.FunctionsListPage })),
 );
@@ -246,9 +246,9 @@ const ChamberRunPage = lazy(() =>
 const ChamberSettingsPage = lazy(() =>
   import('./pages/chamber/ChamberSettingsPage').then((m) => ({ default: m.ChamberSettingsPage })),
 );
-const ObjectExplorer = lazy(() => import('./pages/ontology/ObjectExplorer').then((m) => ({ default: m.ObjectExplorer })));
+const ObjectExplorer = lazy(() => import('./pages/object-explorer/ObjectExplorer').then((m) => ({ default: m.ObjectExplorer })));
 const ObjectExplorationPage = lazy(() =>
-  import('./pages/ontology/ObjectExplorationPage').then((m) => ({ default: m.ObjectExplorationPage })),
+  import('./pages/object-explorer/ObjectExplorationPage').then((m) => ({ default: m.ObjectExplorationPage })),
 );
 const DocumentDetail = lazy(() => import('./pages/documents/DocumentDetail').then((m) => ({ default: m.DocumentDetail })));
 const WikiSpaceSettings = lazy(() =>

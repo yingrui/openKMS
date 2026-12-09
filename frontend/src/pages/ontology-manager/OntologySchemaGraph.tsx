@@ -13,7 +13,6 @@ import {
   type OntologySchemaLink,
   type OntologySchemaNode,
 } from '../../graph/ontologySchemaGraphModel';
-import './ObjectExplorer.scss';
 
 type LayoutMode = 'schema' | 'lr' | 'rl' | 'td' | 'bu' | 'radialout' | 'radialin';
 
@@ -133,9 +132,9 @@ export function OntologySchemaGraph({
         </label>
       </div>
       <div ref={graphContainerRef} className="ontology-graph-canvas">
-        <div className="object-explorer-layout-controls">
+        <div className="ds-graph-layout-controls">
           <select
-            className="object-explorer-layout-select"
+            className="ds-graph-layout-select"
             value={layoutMode}
             onChange={(e) => setLayoutMode(e.target.value as LayoutMode)}
             title={t('layoutMode')}
@@ -151,7 +150,7 @@ export function OntologySchemaGraph({
           </select>
           <button
             type="button"
-            className="object-explorer-graph-control-btn"
+            className="ds-graph-control-btn"
             onClick={reheatLayout}
             title={t('reheatLayout')}
             aria-label={t('reheatLayout')}
@@ -160,7 +159,7 @@ export function OntologySchemaGraph({
           </button>
           <button
             type="button"
-            className="object-explorer-graph-control-btn"
+            className="ds-graph-control-btn"
             onClick={centerView}
             title={t('centerView')}
             aria-label={t('centerView')}
@@ -168,10 +167,10 @@ export function OntologySchemaGraph({
             <Crosshair size={16} aria-hidden />
           </button>
         </div>
-        <div className="object-explorer-graph-controls">
+        <div className="ds-graph-controls">
           <button
             type="button"
-            className="object-explorer-graph-control-btn"
+            className="ds-graph-control-btn"
             onClick={zoomIn}
             title={t('zoomIn')}
             aria-label={t('zoomIn')}
@@ -180,7 +179,7 @@ export function OntologySchemaGraph({
           </button>
           <button
             type="button"
-            className="object-explorer-graph-control-btn"
+            className="ds-graph-control-btn"
             onClick={zoomOut}
             title={t('zoomOut')}
             aria-label={t('zoomOut')}
@@ -189,7 +188,7 @@ export function OntologySchemaGraph({
           </button>
           <button
             type="button"
-            className="object-explorer-graph-control-btn"
+            className="ds-graph-control-btn"
             onClick={fitView}
             title={t('zoomToFit')}
             aria-label={t('zoomToFit')}

@@ -33,7 +33,7 @@ pages/function-editor/function-editor.scss 1
 pages/glossaries/GlossaryDetail.scss 1
 pages/jobs/JobDetail.scss 1
 pages/jobs/Jobs.scss 1
-pages/ontology/ObjectExplorer.scss 1
+pages/object-explorer/ObjectExplorer.scss 1
 pages/ontology/ObjectTypeDetail.scss 1
 pages/wiki/WikiPageEditor.scss 1
 pages/workforce/chat/ChatRetrievalProvenancePanel.scss 1

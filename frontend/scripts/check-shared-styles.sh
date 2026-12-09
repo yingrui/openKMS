@@ -155,9 +155,9 @@ PAGE_SIZE_ALLOW='src/pages/knowledge-map/KnowledgeMap.tsx
 src/pages/documents/DocumentDetail.infoPanel.tsx
 src/pages/documents/useDocumentDetail.tsx
 src/data/knowledgeBasesApi.ts
-src/pages/ontology/ObjectExplorer.tsx
+src/pages/object-explorer/ObjectExplorer.tsx
 src/pages/console/permissions/ConsoleAccessGroups.tsx
-src/pages/ontology/LinkTypesPage.tsx
+src/pages/ontology-manager/LinkTypesPage.tsx
 src/graph/ontologySchemaGraphModel.ts'
 
 while IFS= read -r file; do

@@ -14,17 +14,6 @@ catalog -> insights
 #   a shared module; it is a URL-shaped handoff more than a dependency.
 console -> chamber
 #
-# ontology -> ontology-manager
-#   Explorer's list pages open Manager's create wizard and reuse its naming rule. The wizard is a
-#   Manager form; Explorer should receive it (or the naming rule moves to `shared/`, which it partly
-#   has — `objectTypeIdentity` is already there).
-ontology -> ontology-manager
-#
-# ontology-manager -> ontology
-#   Manager embeds Explorer's instance browser (`<ObjectTypeDetail embedded />`) — genuinely shared
-#   UI that belongs in `components/`.
-ontology-manager -> ontology
-#
 # ontology-manager -> function-editor
 #   The Functions list reuses the Function Editor's list hook.
 ontology-manager -> function-editor

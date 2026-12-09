@@ -794,9 +794,9 @@ export function ObjectExplorer() {
                     ref={graphContainerRef}
                     className={`object-explorer-graph ${canvasFullscreen ? 'object-explorer-graph-fullscreen' : ''}`}
                   >
-                    <div className="object-explorer-layout-controls">
+                    <div className="ds-graph-layout-controls">
                       <select
-                        className="object-explorer-layout-select"
+                        className="ds-graph-layout-select"
                         value={dagLayoutMode}
                         onChange={(e) =>
                           setDagLayoutMode(
@@ -816,7 +816,7 @@ export function ObjectExplorer() {
                       </select>
                       <button
                         type="button"
-                        className="object-explorer-graph-control-btn"
+                        className="ds-graph-control-btn"
                         onClick={() => {
                           const g = graphRef.current;
                           if (g && typeof g.d3ReheatSimulation === 'function') g.d3ReheatSimulation();
@@ -828,7 +828,7 @@ export function ObjectExplorer() {
                       </button>
                       <button
                         type="button"
-                        className="object-explorer-graph-control-btn"
+                        className="ds-graph-control-btn"
                         onClick={() => {
                           const g = graphRef.current;
                           if (g && typeof g.centerAt === 'function') g.centerAt(0, 0, 200);
@@ -839,10 +839,10 @@ export function ObjectExplorer() {
                         <Crosshair size={16} aria-hidden />
                       </button>
                     </div>
-                    <div className="object-explorer-graph-controls">
+                    <div className="ds-graph-controls">
                       <button
                         type="button"
-                        className="object-explorer-graph-control-btn"
+                        className="ds-graph-control-btn"
                         onClick={() => {
                           const g = graphRef.current;
                           if (g && typeof g.zoom === 'function') {
@@ -857,7 +857,7 @@ export function ObjectExplorer() {
                       </button>
                       <button
                         type="button"
-                        className="object-explorer-graph-control-btn"
+                        className="ds-graph-control-btn"
                         onClick={() => {
                           const g = graphRef.current;
                           if (g && typeof g.zoom === 'function') {
@@ -872,7 +872,7 @@ export function ObjectExplorer() {
                       </button>
                       <button
                         type="button"
-                        className="object-explorer-graph-control-btn"
+                        className="ds-graph-control-btn"
                         onClick={() => {
                           const g = graphRef.current;
                           if (g && typeof g.zoomToFit === 'function') g.zoomToFit(200, 50);
@@ -884,7 +884,7 @@ export function ObjectExplorer() {
                       </button>
                       <button
                         type="button"
-                        className="object-explorer-graph-control-btn"
+                        className="ds-graph-control-btn"
                         onClick={() => setCanvasFullscreen((v) => !v)}
                         title={canvasFullscreen ? t('exitFullscreen') : t('fullscreen')}
                         aria-label={canvasFullscreen ? t('exitFullscreen') : t('fullscreen')}

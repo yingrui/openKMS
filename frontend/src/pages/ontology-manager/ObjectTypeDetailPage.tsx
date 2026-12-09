@@ -48,7 +48,7 @@ import {
   EntityViewPanel,
   EntityViewShell,
 } from '../shared/EntityViewShell';
-import { ObjectTypeDetail } from '../ontology/ObjectTypeDetail';
+import { ObjectTypeDetail } from './ObjectTypeDetail';
 import { ObjectTypeDetailCtx, useObjectTypeDetail } from './useObjectTypeDetail';
 import '../../styles/ontology-admin.scss';
 import { datasetLabel } from '../shared/datasetLabel';
