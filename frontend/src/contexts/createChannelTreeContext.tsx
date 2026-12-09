@@ -55,6 +55,8 @@ export function createChannelTreeContext<Node>(
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Failed to load channels');
         setChannels([]);
+        // The read finished, however it finished: the page's job now is to show the error, not to keep waiting.
+        setLoaded(true);
       } finally {
         setLoading(false);
       }

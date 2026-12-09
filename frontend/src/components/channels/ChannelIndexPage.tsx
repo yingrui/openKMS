@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Folder, type LucideIcon } from 'lucide-react';
 import { flattenChannels, getFirstLeafChannelId, type ChannelNode } from '../../data/channelUtils';
+import { Loading } from '../../styles/design-system';
 import '../../styles/list-index.scss';
 
 export interface ChannelIndexPageProps {
@@ -39,11 +40,19 @@ export function ChannelIndexPage({
   const firstLeafId = getFirstLeafChannelId(channels);
   const browsePath = firstLeafId ? `${channelsPath}/${firstLeafId}` : channelsPath;
 
-  if (loading || error) {
+  if (loading) {
+    return (
+      <div className="list-index">
+        <Loading label={labels.loading} page />
+      </div>
+    );
+  }
+
+  if (error) {
     return (
       <div className="list-index">
         <div className="page-header">
-          <p className={error ? 'page-subtitle page-subtitle--error' : 'page-subtitle'}>{error || labels.loading}</p>
+          <p className="page-subtitle page-subtitle--error">{error}</p>
         </div>
       </div>
     );
