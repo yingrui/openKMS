@@ -26,6 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.auth import require_auth
 from app.database import get_db
 from app.models.semantic_model import SemanticModel
+from app.services.data.catalog_access import can_read_model
 from app.services.identity.acl.acl_resolve import check_resource_access
 from app.services.identity.acl.resource_acl_constants import PERM_READ, RT_SEMANTIC_MODEL
 
@@ -59,9 +60,12 @@ async def require_model_read(model_id: str, request: Request, db: AsyncSession) 
     # Model sharing comes first: it answers "may this caller use the model at all". A model with
     # an ACL row is closed to callers outside its grants, whether or not it is `public` — the
     # `access_mode` below only decides the row scope within the model.
-    if not await check_resource_access(
-        db, payload, sub or "", RT_SEMANTIC_MODEL, model_id, PERM_READ
-    ):
+    verdict, _reason = await can_read_model(
+        db, payload=payload, sub=sub, model_id=model_id
+    )
+    if verdict == "missing":
+        raise HTTPException(status_code=404, detail="Semantic model not found")
+    if verdict == "forbidden":
         raise HTTPException(
             status_code=403,
             detail={

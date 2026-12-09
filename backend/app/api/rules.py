@@ -21,6 +21,7 @@ from app.database import get_db
 from app.models.metric_definition import MetricDefinition
 from app.models.metric_rule import MetricEvent, MetricRule, MetricRuleRef
 from app.models.semantic_model_field import SemanticModelField
+from app.services.identity.acl.caller import Caller
 from app.services.identity.permissions.permission_catalog import (
     PERM_DATA_READ,
     PERM_DATA_WRITE,
@@ -543,7 +544,7 @@ async def evaluate_one(
     rule = await _load_rule(db, rule_id)
     try:
         results = await evaluate_rule_in_snapshot(
-            request,
+            Caller.from_request(request),
             rule_id=rule.id,
             dry_run=body.dry_run,
             values=body.values,
@@ -566,7 +567,7 @@ async def evaluate_many(
 ):
     """Every active rule, or just the ones watching one metric."""
     results = await evaluate_subject_in_snapshot(
-        request,
+        Caller.from_request(request),
         metric_id=body.metric_id,
         values=body.values,
     )

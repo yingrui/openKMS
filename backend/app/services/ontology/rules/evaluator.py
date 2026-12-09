@@ -19,16 +19,17 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import Request
+from fastapi import HTTPException
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.catalog_scoped import require_model_read
 from app.models.metric_definition import MetricDefinition
 from app.models.metric_rule import MetricEvent, MetricRule
 from app.models.semantic_model import SemanticModel
 from app.models.semantic_model_field import SemanticModelField
+from app.services.data.catalog_access import can_read_model
 from app.services.data.dataset_rows import query_dataset_summary
+from app.services.identity.acl.caller import Caller
 from app.services.ontology.rules.scoping import restricted_models_for_dataset, run_entity_scope
 from app.services.data.query import QueryError, run_query
 from app.services.data.semantic_model_fields import is_temporal_datatype
@@ -208,7 +209,7 @@ def _today() -> str:
 
 async def _metric_value(
     db: AsyncSession,
-    request: Request,
+    caller: Caller,
     metric_id: str,
     filters: list | None = None,
     group_field: str | None = None,
@@ -219,11 +220,25 @@ async def _metric_value(
     metric = await db.get(MetricDefinition, metric_id)
     if metric is None:
         return None, f"metric {metric_id} not found"
-    await require_model_read(metric.semantic_model_id, request, db)
+    payload, sub = caller.payload, caller.sub
+    verdict, deny_reason = await can_read_model(
+        db, payload=payload, sub=sub, model_id=metric.semantic_model_id
+    )
+    if verdict != "ok":
+        # A rule whose model the caller may not read is `unknown` with a reason — never an
+        # exception: one such rule must not abort a batch of others.
+        return None, deny_reason
     model = await db.get(SemanticModel, metric.semantic_model_id)
     if model is None:
         return None, f"metric {metric_id} has no semantic model"
-    entity_scope, reason = await run_entity_scope(db, request, model)
+    try:
+        entity_scope, reason = await run_entity_scope(db, caller, model)
+    except HTTPException as exc:
+        # The scope resolver denies with 400/403 (no grant, several grants). Inside a batch that
+        # is one rule's `unknown`, not the caller's whole request failing.
+        detail = exc.detail
+        message = detail.get("message") if isinstance(detail, dict) else str(detail)
+        return None, message
     if reason:
         return None, reason
     period_scope = period.filters(period_field) if period else []
@@ -252,7 +267,7 @@ async def _metric_value(
 
 async def _dataset_agg_value(
     db: AsyncSession,
-    request: Request,
+    caller: Caller,
     spec: dict,
     group_field: str | None = None,
     *,
@@ -264,7 +279,14 @@ async def _dataset_agg_value(
     # Same resource gate as the data grid: a rule may only read what the runner may read. Named here rather than
     # through the workspace's dataset alias: that package imports this one, and a cycle between two service packages
     # is a design fact, not a detail.
-    await load_scoped_resource(db, request, RT_DATASET, dataset_id, PERM_READ)
+    try:
+        await load_scoped_resource(db, caller, RT_DATASET, dataset_id, PERM_READ)
+    except HTTPException as exc:
+        # A rule over a dataset this caller may not read is `unknown` + reason. Raising here would
+        # abort the whole batch, and the other rules have nothing to do with this grant.
+        detail = exc.detail
+        reason = detail.get("message") if isinstance(detail, dict) else str(detail)
+        return None, f"cannot read dataset {dataset_id}: {reason}"
     restricted = await restricted_models_for_dataset(db, dataset_id)
     if restricted:
         # A dataset aggregate has no row policy (policies live on a model's data resources), so a rule over
@@ -305,7 +327,7 @@ async def _dataset_agg_value(
 
 async def _resolve_operand(
     db: AsyncSession,
-    request: Request,
+    caller: Caller,
     operand: dict,
     group_field: str | None = None,
     period: "RulePeriod | None" = None,
@@ -316,7 +338,7 @@ async def _resolve_operand(
     if kind == "metric":
         return await _metric_value(
             db,
-            request,
+            caller,
             str(operand["metric"]),
             [*(operand.get("filters") or []), *(run_filters or [])] or None,
             group_field,
@@ -326,7 +348,7 @@ async def _resolve_operand(
     if kind == "dataset_agg":
         return await _dataset_agg_value(
             db,
-            request,
+            caller,
             dict(operand["dataset_agg"]),
             group_field,
             period_field=operand_period,
@@ -335,12 +357,12 @@ async def _resolve_operand(
         )
     pair = (operand[kind][0], operand[kind][1])
     left, left_reason = await _resolve_operand(
-        db, request, pair[0], group_field, period, run_filters
+        db, caller, pair[0], group_field, period, run_filters
     )
     if left is None:
         return None, left_reason
     right, right_reason = await _resolve_operand(
-        db, request, pair[1], group_field, period, run_filters
+        db, caller, pair[1], group_field, period, run_filters
     )
     if right is None:
         return None, right_reason
@@ -521,7 +543,7 @@ async def _upsert_event(
 
 async def evaluate_rule(
     db: AsyncSession,
-    request: Request,
+    caller: Caller,
     *,
     rule: MetricRule,
     values: dict[str, Any] | None = None,
@@ -552,7 +574,7 @@ async def evaluate_rule(
     if identities:
         return await _evaluate_identities(
             db,
-            request,
+            caller,
             rule=rule,
             rule_data=rule_data,
             identities=identities,
@@ -578,7 +600,7 @@ async def evaluate_rule(
     reasons: list[str] = []
     for operand in operands:
         value, operand_reason = await _resolve_operand(
-            db, request, operand, group_field, period, extra_filters
+            db, caller, operand, group_field, period, extra_filters
         )
         resolved_by_operand[operand_key(operand)] = value
         if value is None and operand_reason:
@@ -587,7 +609,7 @@ async def evaluate_rule(
     grouped = evaluate_groups(condition, resolved_by_operand, group_field)
     return await _finish(
         db,
-        request,
+        caller,
         rule=rule,
         rule_data=rule_data,
         grouped=grouped,
@@ -602,7 +624,7 @@ async def evaluate_rule(
 
 async def _finish(
     db: AsyncSession,
-    request: Request,
+    caller: Caller,
     *,
     rule: MetricRule,
     rule_data: dict,
@@ -725,7 +747,7 @@ async def _finish(
 
 async def _identity_verdicts(
     db: AsyncSession,
-    request: Request,
+    caller: Caller,
     *,
     relation: dict,
     group_field: str | None,
@@ -747,7 +769,7 @@ async def _identity_verdicts(
     target = dict(relation["target"])
     target_group = target.pop("group_field", None) or group_field
     target_value, reason = await _resolve_operand(
-        db, request, target, target_group, period, run_filters
+        db, caller, target, target_group, period, run_filters
     )
     reasons = [reason] if (target_value is None and reason) else []
 
@@ -756,7 +778,7 @@ async def _identity_verdicts(
         member = dict(raw)
         member_group = member.pop("group_field", None) or group_field
         value, member_reason = await _resolve_operand(
-            db, request, member, member_group, period, run_filters
+            db, caller, member, member_group, period, run_filters
         )
         if value is None and member_reason:
             reasons.append(member_reason)
@@ -808,7 +830,7 @@ async def _identity_verdicts(
 
 async def _evaluate_identities(
     db: AsyncSession,
-    request: Request,
+    caller: Caller,
     *,
     rule: MetricRule,
     rule_data: dict,
@@ -836,7 +858,7 @@ async def _evaluate_identities(
     for relation in identities:
         verdicts, scope_order, identity_reasons = await _identity_verdicts(
             db,
-            request,
+            caller,
             relation=relation,
             group_field=group_field,
             period=period,
@@ -872,7 +894,7 @@ async def _evaluate_identities(
 
     return await _finish(
         db,
-        request,
+        caller,
         rule=rule,
         rule_data=rule_data,
         grouped=grouped,
@@ -888,7 +910,7 @@ async def _evaluate_identities(
 
 async def evaluate_rules_for_subject(
     db: AsyncSession,
-    request: Request,
+    caller: Caller,
     *,
     subject_type: str | None = None,
     subject_id: str | None = None,
@@ -911,13 +933,20 @@ async def evaluate_rules_for_subject(
             results.extend(
                 await evaluate_rule(
                     db,
-                    request,
+                    caller,
                     rule=rule,
                     values=values,
                 )
             )
         except ConditionError as exc:
             results.append(EvalResult(rule_id=rule.id, status="skipped", reason=str(exc)))
+        except HTTPException as exc:
+            # A gate deeper in the pipeline (an unreadable data resource, a scope it cannot pick)
+            # denies this one rule. Reporting the whole batch as forbidden would hide the rules the
+            # caller *can* read, and the run is a report — not a mutation that must fail whole.
+            detail = exc.detail
+            reason = detail.get("message") if isinstance(detail, dict) else str(detail)
+            results.append(EvalResult(rule_id=rule.id, status="unknown", reason=reason))
     return results
 
 

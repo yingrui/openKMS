@@ -62,7 +62,7 @@ def _model_sharing_open(monkeypatch):
     async def allowed(*_args, **_kwargs):
         return True
 
-    monkeypatch.setattr("app.api.catalog_scoped.check_resource_access", allowed)
+    monkeypatch.setattr("app.services.data.catalog_access.check_resource_access", allowed)
 
 
 @pytest.fixture
@@ -213,6 +213,7 @@ def test_readable_model_ids_still_hides_models_sharing_denies(monkeypatch):
     async def denied(*_args, **_kwargs):
         return False
 
+    # `readable_model_ids` still lives in the API layer, so that is where its seam is.
     monkeypatch.setattr("app.api.catalog_scoped.check_resource_access", denied)
 
     db = _ModelRowsDB([("m1", "public"), ("m2", "restricted")])
@@ -240,7 +241,7 @@ def test_a_restricted_model_opens_with_model_sharing_alone(monkeypatch):
     async def allowed(*_args, **_kwargs):
         return True
 
-    monkeypatch.setattr("app.api.catalog_scoped.check_resource_access", allowed)
+    monkeypatch.setattr("app.services.data.catalog_access.check_resource_access", allowed)
 
     class _DB:
         async def get(self, cls, key):
@@ -259,7 +260,7 @@ def test_a_public_model_still_honours_model_sharing(monkeypatch):
     async def denied(*_args, **_kwargs):
         return False
 
-    monkeypatch.setattr("app.api.catalog_scoped.check_resource_access", denied)
+    monkeypatch.setattr("app.services.data.catalog_access.check_resource_access", denied)
 
     class _DB:
         async def get(self, cls, key):
@@ -280,7 +281,7 @@ def test_a_model_granted_read_is_readable_even_when_public(monkeypatch):
     async def allowed(*_args, **_kwargs):
         return True
 
-    monkeypatch.setattr("app.api.catalog_scoped.check_resource_access", allowed)
+    monkeypatch.setattr("app.services.data.catalog_access.check_resource_access", allowed)
 
     class _DB:
         async def get(self, cls, key):

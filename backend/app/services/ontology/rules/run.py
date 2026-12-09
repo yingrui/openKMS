@@ -9,12 +9,12 @@ from __future__ import annotations
 
 import asyncio
 
-from fastapi import Request
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from app.database import async_session_maker
 from app.models.metric_rule import MetricRule
+from app.services.identity.acl.caller import Caller
 from app.services.ontology.rules.evaluator import EvalResult, evaluate_rule, evaluate_rules_for_subject
 
 
@@ -37,7 +37,7 @@ def _is_serialization_error(exc: BaseException) -> bool:
 
 
 async def evaluate_rule_in_snapshot(
-    request: Request,
+    caller: Caller,
     *,
     rule_id: str,
     dry_run: bool = False,
@@ -53,7 +53,7 @@ async def evaluate_rule_in_snapshot(
                 return []
             results = await evaluate_rule(
                 session,
-                request,
+                caller,
                 rule=rule,
                 dry_run=dry_run,
                 values=values,
@@ -73,7 +73,7 @@ async def evaluate_rule_in_snapshot(
 
 
 async def evaluate_subject_in_snapshot(
-    request: Request,
+    caller: Caller,
     *,
     metric_id: str | None = None,
     limit: int = 100,
@@ -86,7 +86,7 @@ async def evaluate_subject_in_snapshot(
             await session.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"))
             results = await evaluate_rules_for_subject(
                 session,
-                request,
+                caller,
                 subject_id=metric_id,
                 limit=limit,
                 values=values,

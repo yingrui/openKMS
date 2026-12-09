@@ -37,6 +37,7 @@ from app.services.identity.acl.resource_acl_constants import (
     RT_SEMANTIC_MODEL,
     RT_WIKI_SPACE,
 )
+from app.services.identity.acl.caller import Caller
 from app.services.identity.acl.resource_acl_service import check_resource_access, scope_applies
 
 
@@ -69,14 +70,20 @@ def not_found_detail(resource_type: str) -> str:
 
 async def resource_allowed(
     db: AsyncSession,
-    request: Request,
+    caller: Caller | Request,
     resource_type: str,
     resource_id: str,
     required: int,
 ) -> bool:
-    """Return whether the caller may perform ``required`` on the resource instance."""
-    p = request.state.openkms_jwt_payload
-    sub = p.get("sub")
+    """Return whether the caller may perform ``required`` on the resource instance.
+
+    Accepts either a `Caller` (service code, a scheduled run) or a `Request` (a FastAPI route):
+    the conversion happens here, once, so a service never has to hold a request object to ask
+    this question.
+    """
+    who = caller if isinstance(caller, Caller) else Caller.from_request(caller)
+    p = who.payload
+    sub = who.sub
     if not isinstance(sub, str) or not scope_applies(p, sub):
         return True
     return await check_resource_access(db, p, sub, resource_type, resource_id, required)
@@ -84,21 +91,21 @@ async def resource_allowed(
 
 async def require_resource_access(
     db: AsyncSession,
-    request: Request,
+    caller: Caller | Request,
     resource_type: str,
     resource: Any,
     required: int,
 ) -> Any:
     """Enforce ACL on a loaded model; raise 404 when denied."""
     resource_id = str(resource.id)
-    if not await resource_allowed(db, request, resource_type, resource_id, required):
+    if not await resource_allowed(db, caller, resource_type, resource_id, required):
         raise HTTPException(status_code=404, detail=not_found_detail(resource_type))
     return resource
 
 
 async def require_resource_by_id(
     db: AsyncSession,
-    request: Request,
+    caller: Caller | Request,
     resource_type: str,
     resource_id: str,
     required: int,
@@ -110,34 +117,34 @@ async def require_resource_by_id(
     row = await db.get(spec.model, resource_id)
     if not row:
         raise HTTPException(status_code=404, detail=spec.not_found_detail)
-    return await require_resource_access(db, request, resource_type, row, required)
+    return await require_resource_access(db, caller, resource_type, row, required)
 
 
 async def load_scoped_resource(
     db: AsyncSession,
-    request: Request,
+    caller: Caller | Request,
     resource_type: str,
     resource_id: str,
     required: int = PERM_READ,
 ) -> Any:
-    """FastAPI-friendly helper for ``get_*_scoped`` dependencies."""
-    return await require_resource_by_id(db, request, resource_type, resource_id, required)
+    """`get_*_scoped` helper. Takes a `Caller` from service code, or a `Request` from a route."""
+    return await require_resource_by_id(db, caller, resource_type, resource_id, required)
 
 
 # --- Permission-level shortcuts (common Depends patterns) ---
 async def require_read(
-    db: AsyncSession, request: Request, resource_type: str, resource: Any
+    db: AsyncSession, caller: Caller | Request, resource_type: str, resource: Any
 ) -> Any:
-    return await require_resource_access(db, request, resource_type, resource, PERM_READ)
+    return await require_resource_access(db, caller, resource_type, resource, PERM_READ)
 
 
 async def require_write(
-    db: AsyncSession, request: Request, resource_type: str, resource: Any
+    db: AsyncSession, caller: Caller | Request, resource_type: str, resource: Any
 ) -> Any:
-    return await require_resource_access(db, request, resource_type, resource, PERM_WRITE)
+    return await require_resource_access(db, caller, resource_type, resource, PERM_WRITE)
 
 
 async def require_manage(
-    db: AsyncSession, request: Request, resource_type: str, resource: Any
+    db: AsyncSession, caller: Caller | Request, resource_type: str, resource: Any
 ) -> Any:
-    return await require_resource_access(db, request, resource_type, resource, PERM_MANAGE)
+    return await require_resource_access(db, caller, resource_type, resource, PERM_MANAGE)

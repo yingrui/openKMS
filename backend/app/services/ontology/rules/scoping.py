@@ -11,7 +11,6 @@ resource the same way a query does:
 """
 from __future__ import annotations
 
-from fastapi import Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,17 +18,17 @@ from app.models.data_resource import DataResource
 from app.models.semantic_model import SemanticModel
 from app.services.data.catalog_access import check_data_resource_access, resolve_catalog_scope
 from app.services.data.entity_scope import EntityScope
+from app.services.identity.acl.caller import Caller
 from app.services.identity.acl.resource_acl_constants import PERM_READ
 
 
 async def run_entity_scope(
-    db: AsyncSession, request: Request, model: SemanticModel
+    db: AsyncSession, caller: Caller, model: SemanticModel
 ) -> tuple[EntityScope | None, str]:
     """`(scope, reason)` — a reason non-empty means the run must not read anything."""
     if not model.is_restricted:
         return None, ""
-    payload = getattr(request.state, "openkms_jwt_payload", None) or {}
-    sub = payload.get("sub") if isinstance(payload.get("sub"), str) else None
+    payload, sub = caller.payload, caller.sub
     resources = (
         await db.execute(
             select(DataResource).where(DataResource.semantic_model_id == model.id)

@@ -9,6 +9,7 @@ import asyncio
 import pytest
 
 from app.models.metric_rule import MetricRule
+from app.services.identity.acl.caller import Caller
 from app.services.ontology.rules import evaluator as ev
 
 
@@ -63,7 +64,7 @@ def test_trial_publishes_nothing_and_leaves_the_rule_alone(monkeypatch, dry_run)
     before = (rule.last_status, rule.last_run_at)
     db = _FakeDB()
     results = asyncio.run(
-        ev.evaluate_rule(db, request=None, rule=rule, dry_run=dry_run)
+        ev.evaluate_rule(db, Caller.of(), rule=rule, dry_run=dry_run)
     )
 
     assert [r.status for r in results] == ["fail", "fail"]
@@ -115,7 +116,7 @@ def test_an_ungrouped_run_closes_its_alert_only_when_it_decided(monkeypatch, val
         version=1,
         condition={"left": {"metric": "m"}, "op": ">", "right": {"value": 5}},
     )
-    results = asyncio.run(ev.evaluate_rule(_FakeDB(), request=None, rule=rule))
+    results = asyncio.run(ev.evaluate_rule(_FakeDB(), Caller.of(), rule=rule))
 
     assert results[0].status == ("unknown" if value is None else "pass")
     # A pass closes with no scopes to spare; an undecidable run closes nothing at all.

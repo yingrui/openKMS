@@ -27,10 +27,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.data_resource import DataResource
 from app.models.semantic_model import SemanticModel
 from app.services.identity.acl.acl_context import acl_check_required
-from app.services.identity.acl.acl_resolve import effective_permissions
+from app.services.identity.acl.acl_resolve import check_resource_access, effective_permissions
 from app.services.identity.acl.resource_acl_constants import (
     PERM_READ,
     RT_DATA_RESOURCE,
+    RT_SEMANTIC_MODEL,
     perm_satisfies,
 )
 from app.services.data.entity_scope import (
@@ -95,6 +96,27 @@ async def load_restricted_model(db: AsyncSession, model_id: str) -> SemanticMode
     if not model:
         raise HTTPException(status_code=404, detail="Semantic model not found")
     return model
+
+
+async def can_read_model(
+    db: AsyncSession, *, payload: dict, sub: str | None, model_id: str
+) -> tuple[str, str]:
+    """`(verdict, reason)` for model sharing — the metadata gate, answered without raising.
+
+    `verdict` is `"ok"`, `"missing"` or `"forbidden"`, with `reason` for logs and rule reports.
+    Service code (a rule run, say) needs this as a value, not as an `HTTPException`: it composes
+    many reads and reports "unknown + why" for the ones it may not do, rather than aborting the
+    batch. The FastAPI dependency `app.api.catalog_scoped.require_model_read` turns the same
+    verdict into the matching 404/403 for a single route.
+    """
+    if await db.get(SemanticModel, model_id) is None:
+        return "missing", f"semantic model {model_id} not found"
+    allowed = await check_resource_access(
+        db, payload, sub or "", RT_SEMANTIC_MODEL, model_id, PERM_READ
+    )
+    if not allowed:
+        return "forbidden", "no read access to this semantic model"
+    return "ok", ""
 
 
 async def resolve_catalog_scope(
