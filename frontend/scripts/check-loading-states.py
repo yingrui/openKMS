@@ -14,8 +14,8 @@ Two rules, both objective:
   `<EmptyState>` and also owns a `loading`-named boolean initialised to `false`, the first paint is a guess: it says
   "empty" before the answer exists. Reading an error, or a response that arrives, ends the wait — a flag that starts
   `true` is how you say "not yet known".
-- **One spinner.** Every `Loader2` in JSX carries the shared class (`ds-loading__spinner`), or the table row action's
-  (`ds-table-row-action__spinner`). A page-local spinner class is a second indicator, and it drifts.
+- **One spinner.** `Spinner` is the only indicator: a CSS ring. A `<Loader2>` in JSX, or any spinner class of its own, is
+  a second spinner, and a second spinner drifts.
 
 Usage: check-loading-states.py [--list|--update-baseline]
 Exits 1 with the offending file and line.
@@ -34,9 +34,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 BASELINE = Path(__file__).resolve().parent / "loading-spinner-baseline.txt"
 
-#: The only classes a spinner icon may wear: the design system's, and the table row action's own (it runs inside a
-#: 16px button and is positioned by that row).
-SPINNER_CLASSES = ("ds-loading__spinner", "ds-table-row-action__spinner")
+#: The app has one spinner: `Spinner` (a CSS ring). An icon that spins is no longer one of the shapes.
+SPINNER_CLASSES = ("ds-loading__spinner",)
 
 #: A file whose empty state is decided by a parent that already waits (`EntityViewLoading` before the outlet mounts) has
 #: nothing to check here. The comment is the claim, and it is reviewable.
@@ -51,6 +50,8 @@ LOADING_FLAG_TRUE = re.compile(
 LOADED_FLAG = re.compile(r"(?:loaded|hasLoaded|isLoaded|everLoaded)", re.I)
 EMPTY_STATE = "<EmptyState"
 LOADER_ICON = re.compile(r"<Loader2\b[^>]*>", re.S)
+#: An icon spinner of any name: lucide has several (`Loader2`, `LoaderCircle`, `RefreshCw` used as one).
+ICON_SPINNER = re.compile(r"<(?:Loader2|LoaderCircle|Loader)\b[^>]*>", re.S)
 
 #: A "loading" string rendered as plain text: the word alone, with no spinner beside it.
 LOADING_TEXT = re.compile(r"\{(?:t|ts)\(\s*['\"][^'\"]*[lL]oading[^'\"]*['\"]\s*\)\}")
@@ -59,6 +60,14 @@ CLASS_ATTR = re.compile(r"className=(?:\"([^\"]*)\"|'([^']*)'|\{([^}]*)\})", re.
 
 def jsx_files() -> list[Path]:
     return sorted(p for p in SRC.rglob("*.tsx"))
+
+
+COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
+
+
+def without_comments(text: str) -> str:
+    """Prose is not code: a comment that quotes `<Loader2>` is documentation, not an indicator."""
+    return COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), text)
 
 
 def check_loading_flag(path: Path, text: str) -> list[str]:
@@ -90,7 +99,14 @@ def check_loading_flag_alone(path: Path, text: str) -> list[str]:
 
 def check_spinner_classes(path: Path, text: str) -> list[str]:
     problems = []
+    for match in ICON_SPINNER.finditer(text):
+        line = text[: match.start()].count("\n") + 1
+        problems.append(
+            f"{path.relative_to(ROOT)}:{line}: an icon spinner — render <Spinner size={{…}} /> instead"
+        )
     for match in LOADER_ICON.finditer(text):
+        if ICON_SPINNER.match(text, match.start()):
+            continue  # reported once, above
         tag = match.group(0)
         cls = CLASS_ATTR.search(tag)
         if not cls:
@@ -109,8 +125,13 @@ def check_spinner_classes(path: Path, text: str) -> list[str]:
 
 
 def spinner_key(problem: str) -> str:
-    """`file:class` for the baseline: the file and the class it invented, not the line number."""
+    """`file:class` for the baseline: the file and the class it invented, not the line number.
+
+    An icon spinner has no class to freeze — it is always a failure, never debt.
+    """
     path = problem.split(":", 1)[0]
+    if "className=" not in problem:
+        return ""
     cls = problem.split("className=", 1)[1].rsplit(">", 1)[0].strip(" —")
     return f"{path}|{cls.split(' —')[0].strip()}"
 
@@ -149,14 +170,16 @@ def main() -> int:
     lies: list[str] = []
     spinners: list[str] = []
     for path in jsx_files():
-        text = path.read_text(encoding="utf-8")
-        if PARENT_GUARDED.search(text):
+        raw = path.read_text(encoding="utf-8")
+        if PARENT_GUARDED.search(raw):
             continue
+        text = without_comments(raw)
         lies.extend(check_loading_flag(path, text))
         lies.extend(check_loading_text(path, text))
         spinners.extend(check_spinner_classes(path, text))
 
-    keys = sorted({spinner_key(p) for p in spinners})
+    icons = [p for p in spinners if not spinner_key(p)]
+    keys = sorted({spinner_key(p) for p in spinners if spinner_key(p)})
     known = set()
     if BASELINE.exists():
         known = {line.strip() for line in BASELINE.read_text(encoding="utf-8").splitlines() if line.strip()}
@@ -165,7 +188,7 @@ def main() -> int:
         print(f"check-loading-states: baseline updated ({len(keys)} page-local spinner classes)")
         return 0
 
-    new = [p for p in spinners if spinner_key(p) not in known]
+    new = icons + [p for p in spinners if spinner_key(p) and spinner_key(p) not in known]
     stale = sorted(known - set(keys))
 
     problems = lies + new

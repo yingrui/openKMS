@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react';
+import { Spinner } from './Spinner';
 import type { MouseEvent, ReactNode } from 'react';
 
 /** Class for `<th>` / `<td>` that holds a row action group. */
@@ -66,7 +66,7 @@ export function TableRowActionButton({
         .join(' ')}
     >
       {loading ? (
-        <Loader2 size={16} className="ds-table-row-action__spinner" aria-hidden />
+        <Spinner size={16} />
       ) : (
         icon
       )}
