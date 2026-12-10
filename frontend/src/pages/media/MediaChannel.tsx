@@ -134,7 +134,7 @@ export function MediaChannel() {
   // One wait for the page: the channel tree, then the first page of media.
   if (chLoading || (listLoading && !listLoaded)) {
     return (
-      <div className="channel-page">
+      <div className="ds-channel-page">
         <Loading label={t('channel.loading')} page />
       </div>
     );
@@ -142,8 +142,8 @@ export function MediaChannel() {
 
   if (channels.length === 0) {
     return (
-      <div className="channel-page">
-        <div className="channel-page-empty-state">
+      <div className="ds-channel-page">
+        <div className="ds-channel-page-empty-state">
           <Folder size={64} />
           <h2>{t('channels.emptyTitle')}</h2>
           <p>{t('channels.emptyHint')}</p>
@@ -158,7 +158,7 @@ export function MediaChannel() {
 
   if (!channelId || !channelIds.has(channelId)) {
     return (
-      <div className="channel-page">
+      <div className="ds-channel-page">
         <div className="page-header">
           <h1>{t('channel.notFoundTitle')}</h1>
           <p className="page-subtitle">{t('channel.notFoundSubtitle')}</p>
@@ -171,21 +171,21 @@ export function MediaChannel() {
   }
 
   return (
-    <div className="channel-page">
-      <Link to="/media" className="channel-browse-back">
+    <div className="ds-channel-page">
+      <Link to="/media" className="ds-channel-browse-back">
         <ArrowLeft size={16} strokeWidth={1.75} />
         <span>{t('channel.backToTree')}</span>
       </Link>
-      <div className="page-header channel-page-header">
+      <div className="page-header ds-channel-page-header">
         <div>
-          <div className="channel-page-header-title">
+          <div className="ds-channel-page-header-title">
             <h1>{channelName}</h1>
           </div>
           <p className="page-subtitle">
             {channelDescription?.trim() ? channelDescription : t('channel.defaultDescription')}
           </p>
         </div>
-        <div className="channel-page-header-actions">
+        <div className="ds-channel-page-header-actions">
           <Link to={`/media/channels/${channelId}/settings`} className="btn btn-secondary">
             <Settings size={18} />
             <span className="ds-compact-label">{t('channel.settings')}</span>
@@ -209,15 +209,15 @@ export function MediaChannel() {
         </div>
       </div>
 
-      <div className="channel-page-main">
-        <div className="channel-page-toolbar">
+      <div className="ds-channel-page-main">
+        <div className="ds-channel-page-toolbar">
           <SearchField
             value={search}
             onChange={setSearch}
             label={t('channel.searchAria')}
             placeholder={t('channel.searchPlaceholder')}
           />
-          {/* ds-control-exempt: .channel-page-toolbar select styles this filter */}
+          {/* ds-control-exempt: .ds-channel-page-toolbar select styles this filter */}
           <select
             aria-label={t('channel.filterKindAria')}
             value={kindFilter}
@@ -230,10 +230,10 @@ export function MediaChannel() {
         </div>
 
         {selectedCount > 0 && (
-          <div className="channel-page-bulk-bar" role="toolbar" aria-label={t('channel.selectedCount', { count: selectedCount })}>
-            <span className="channel-page-bulk-count">{t('channel.selectedCount', { count: selectedCount })}</span>
-            <div className="channel-page-bulk-actions">
-              <button type="button" className="btn btn-secondary btn-sm channel-page-bulk-delete" onClick={() => void onBulkDelete()}>
+          <div className="ds-channel-page-bulk-bar" role="toolbar" aria-label={t('channel.selectedCount', { count: selectedCount })}>
+            <span className="ds-channel-page-bulk-count">{t('channel.selectedCount', { count: selectedCount })}</span>
+            <div className="ds-channel-page-bulk-actions">
+              <button type="button" className="btn btn-secondary btn-sm ds-channel-page-bulk-delete" onClick={() => void onBulkDelete()}>
                 <Trash2 size={16} />
                 <span>{t('channel.bulkDelete')}</span>
               </button>
@@ -248,9 +248,9 @@ export function MediaChannel() {
         {listLoading && items.length === 0 ? (
           <Loading label={t('channel.loading')} />
         ) : items.length === 0 ? (
-          <div className="media-empty-wrap channel-page-empty">
+          <div className="media-empty-wrap ds-channel-page-empty">
             <Image size={48} strokeWidth={1.25} />
-            <p className="channel-page-empty-hint">{t('channel.empty')}</p>
+            <p className="ds-channel-page-empty-hint">{t('channel.empty')}</p>
             <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()}>
               <Upload size={16} />
               <span>{t('channel.upload')}</span>

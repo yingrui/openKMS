@@ -341,13 +341,13 @@ textarea.ds-document-metadata-input {
   padding: 0;
 }
 
-.media-empty-wrap.channel-page-empty {
+.media-empty-wrap.ds-channel-page-empty {
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-8);
 }
 
-.media-empty-wrap.channel-page-empty svg {
+.media-empty-wrap.ds-channel-page-empty svg {
   margin-bottom: 0;
   opacity: 0.45;
   color: var(--color-text-muted);

@@ -169,7 +169,7 @@ function MediaDetailFormPanel({
               {saving ? <Spinner size={14} /> : null}
               <span>{saving ? t('detail.saving') : t('detail.save')}</span>
             </button>
-            <button type="button" className="btn btn-secondary btn-sm channel-page-bulk-delete" onClick={onDelete}>
+            <button type="button" className="btn btn-secondary btn-sm ds-channel-page-bulk-delete" onClick={onDelete}>
               <Trash2 size={14} />
               <span>{t('detail.delete')}</span>
             </button>

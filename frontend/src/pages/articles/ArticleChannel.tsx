@@ -272,7 +272,7 @@ export function ArticleChannel() {
   // One wait for the page: the channel tree, then the first page of articles. Two spinners in a row is the plumbing.
   if (loading || (listLoading && !listLoaded)) {
     return (
-      <div className="channel-page">
+      <div className="ds-channel-page">
         <Loading label={t('channel.loading')} page />
       </div>
     );
@@ -280,7 +280,7 @@ export function ArticleChannel() {
 
   if (error) {
     return (
-      <div className="channel-page">
+      <div className="ds-channel-page">
         <div className="page-header">
           <p className="page-subtitle page-subtitle--error">{error}</p>
         </div>
@@ -290,8 +290,8 @@ export function ArticleChannel() {
 
   if (channels.length === 0) {
     return (
-      <div className="channel-page">
-        <div className="channel-page-empty-state">
+      <div className="ds-channel-page">
+        <div className="ds-channel-page-empty-state">
           <Folder size={64} />
           <h2>{t('channel.noChannelsTitle')}</h2>
           <p>{t('channel.noChannelsHint')}</p>
@@ -306,7 +306,7 @@ export function ArticleChannel() {
 
   if (!channelId || !channelIds.has(channelId)) {
     return (
-      <div className="channel-page">
+      <div className="ds-channel-page">
         <div className="page-header">
           <h1>{t('channel.notFoundTitle')}</h1>
           <p className="page-subtitle">{t('channel.notFoundSubtitle')}</p>
@@ -319,14 +319,14 @@ export function ArticleChannel() {
   }
 
   return (
-    <div className="channel-page">
-      <Link to="/articles" className="channel-browse-back">
+    <div className="ds-channel-page">
+      <Link to="/articles" className="ds-channel-browse-back">
         <ArrowLeft size={16} strokeWidth={1.75} />
         <span>{t('channel.backToTree')}</span>
       </Link>
-      <div className="page-header channel-page-header">
+      <div className="page-header ds-channel-page-header">
         <div>
-          <div className="channel-page-header-title">
+          <div className="ds-channel-page-header-title">
             <h1>{channelName}</h1>
           </div>
           <p className="page-subtitle">
@@ -335,7 +335,7 @@ export function ArticleChannel() {
               : t('channel.defaultDescription')}
           </p>
         </div>
-        <div className="channel-page-header-actions">
+        <div className="ds-channel-page-header-actions">
           <Link to={`/articles/channels/${channelId}/settings`} className="btn btn-secondary">
             <Settings size={18} />
             <span className="ds-compact-label">{t('channel.channelSettings')}</span>
@@ -347,8 +347,8 @@ export function ArticleChannel() {
         </div>
       </div>
 
-      <div className="channel-page-main">
-        <div className="channel-page-toolbar">
+      <div className="ds-channel-page-main">
+        <div className="ds-channel-page-toolbar">
           <SearchField
             value={search}
             onChange={setSearch}
@@ -357,9 +357,9 @@ export function ArticleChannel() {
           />
         </div>
         {selectedCount > 0 && (
-          <div className="channel-page-bulk-bar" role="toolbar" aria-label={t('channel.selectedCount', { count: selectedCount })}>
-            <span className="channel-page-bulk-count">{t('channel.selectedCount', { count: selectedCount })}</span>
-            <div className="channel-page-bulk-actions">
+          <div className="ds-channel-page-bulk-bar" role="toolbar" aria-label={t('channel.selectedCount', { count: selectedCount })}>
+            <span className="ds-channel-page-bulk-count">{t('channel.selectedCount', { count: selectedCount })}</span>
+            <div className="ds-channel-page-bulk-actions">
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -375,7 +375,7 @@ export function ArticleChannel() {
               </button>
               <button
                 type="button"
-                className="btn btn-secondary btn-sm channel-page-bulk-delete"
+                className="btn btn-secondary btn-sm ds-channel-page-bulk-delete"
                 disabled={bulkActionsDisabled}
                 onClick={() => void deleteArticlesById([...selectedArticleIds])}
               >
@@ -398,15 +398,15 @@ export function ArticleChannel() {
             </div>
           </div>
         )}
-        <div className="ds-table-wrap channel-table-wrap">
+        <div className="ds-table-wrap ds-channel-table-wrap">
           {listLoading && items.length === 0 ? (
             <Loading label={t('channel.loading')} />
           ) : items.length > 0 ? (
             <>
-            <table className="channel-table">
+            <table className="ds-channel-table">
               <thead>
                 <tr>
-                  <th className="channel-table-select-col">
+                  <th className="ds-channel-table-select-col">
                     <input
                       type="checkbox"
                       checked={allVisibleSelected}
@@ -418,7 +418,7 @@ export function ArticleChannel() {
                       onClick={(e) => e.stopPropagation()}
                     />
                   </th>
-                  <th className="channel-table-cell--primary">{t('channel.colTitle')}</th>
+                  <th className="ds-channel-table-cell--primary">{t('channel.colTitle')}</th>
                   <th>{t('channel.colSource')}</th>
                   <th>{t('channel.colLifecycle')}</th>
                   <th>{t('channel.colApplicable')}</th>
@@ -450,13 +450,13 @@ export function ArticleChannel() {
                   return (
                     <tr
                       key={article.id}
-                      className={`channel-table-row${selectedArticleIds.has(article.id) ? ' channel-table-row--selected' : ''}`}
+                      className={`ds-channel-table-row${selectedArticleIds.has(article.id) ? ' ds-channel-table-row--selected' : ''}`}
                       onClick={() => navigate(`/articles/view/${article.id}`)}
                       role="button"
                       tabIndex={0}
                       onKeyDown={(e) => e.key === 'Enter' && navigate(`/articles/view/${article.id}`)}
                     >
-                      <td className="channel-table-select-col" onClick={(e) => e.stopPropagation()}>
+                      <td className="ds-channel-table-select-col" onClick={(e) => e.stopPropagation()}>
                         <input
                           type="checkbox"
                           checked={selectedArticleIds.has(article.id)}
@@ -464,19 +464,19 @@ export function ArticleChannel() {
                           aria-label={t('channel.selectArticleAria', { name: article.name })}
                         />
                       </td>
-                      <td className="channel-table-cell--primary">
-                        <div className="channel-item">
+                      <td className="ds-channel-table-cell--primary">
+                        <div className="ds-channel-item">
                           <FileText size={18} strokeWidth={1.5} />
-                          <div className="channel-item-text">
-                            <span className="channel-item-title">{article.name}</span>
-                            <div className="channel-item-meta-row">
-                              <span className="channel-item-meta">
+                          <div className="ds-channel-item-text">
+                            <span className="ds-channel-item-title">{article.name}</span>
+                            <div className="ds-channel-item-meta-row">
+                              <span className="ds-channel-item-meta">
                                 {article.lifecycle_status ?? t('channel.dash')}
                                 {' · '}
                                 {formatUpdated(article.updated_at)}
                               </span>
                               <div
-                                className="channel-item-actions"
+                                className="ds-channel-item-actions"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 {rowActions}
@@ -542,10 +542,10 @@ export function ArticleChannel() {
             />
             </>
           ) : (
-            <div className="channel-page-empty">
+            <div className="ds-channel-page-empty">
               <Folder size={48} />
               <p>{t('channel.emptyTitle')}</p>
-              <p className="channel-page-empty-hint">
+              <p className="ds-channel-page-empty-hint">
                 {total === 0 && debouncedSearch ? t('channel.emptyHintSearch') : t('channel.emptyHintDefault')}
               </p>
             </div>

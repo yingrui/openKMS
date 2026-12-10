@@ -127,7 +127,7 @@
 
 // Legacy class aliases — same chrome as .ds-dialog-* so unmigrated pages
 // pick up backdrop token + viewport-safe sizing. Prefer migrating to <Dialog>.
-.channel-page-modal-overlay,
+.ds-channel-page-modal-overlay,
 .jobs-modal-overlay,
 .pipelines-modal-overlay,
 .models-modal-overlay,
@@ -166,7 +166,7 @@
 }
 
 .console-modal,
-.channel-page-modal,
+.ds-channel-page-modal,
 .jobs-modal,
 .pipelines-modal,
 .models-modal,

@@ -3,23 +3,23 @@
 // channel area belongs here.
 //
 // Mobile (<= $bp-md-min): see _channel-toolbar-compact.scss + _channel-table-as-cards.scss.
-// Row actions always live in .channel-item-actions (no useIsMobile placement fork).
+// Row actions always live in .ds-channel-item-actions (no useIsMobile placement fork).
 
 @use 'design-system/mixins' as *;
 @use 'design-system/tokens' as ds;
 @use 'channel-toolbar-compact';
 @use 'channel-table-as-cards';
 
-.channel-page {
+.ds-channel-page {
   width: 100%;
 }
 
-.channel-page .page-header {
+.ds-channel-page .page-header {
   margin-bottom: var(--space-8);
 }
 
 /* Mobile: return from a channel browse page to the full-page channel tree. */
-.channel-browse-back {
+.ds-channel-browse-back {
   display: none;
   align-items: center;
   gap: var(--space-2);
@@ -30,13 +30,13 @@
   transition: color 0.15s;
 }
 
-.channel-browse-back:hover {
+.ds-channel-browse-back:hover {
   color: var(--color-accent);
 }
 
 /* --- Header --- */
 
-.channel-page-header {
+.ds-channel-page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -45,14 +45,14 @@
   margin-bottom: var(--space-6);
 }
 
-.channel-page-header-title {
+.ds-channel-page-header-title {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   flex-wrap: wrap;
 }
 
-.channel-page-header-title h1 {
+.ds-channel-page-header-title h1 {
   margin: 0 0 var(--space-2) 0;
   font-size: var(--text-page-title);
   font-weight: 600;
@@ -60,13 +60,13 @@
   color: var(--color-text);
 }
 
-.channel-page-header-actions {
+.ds-channel-page-header-actions {
   display: flex;
   align-items: center;
   gap: var(--space-3);
 }
 
-.channel-page-header-actions .btn {
+.ds-channel-page-header-actions .btn {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -78,36 +78,36 @@
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
-.channel-page-header-actions .btn-primary {
+.ds-channel-page-header-actions .btn-primary {
   background: var(--color-accent);
   color: white;
   border: none;
 }
 
-.channel-page-header-actions .btn-primary:hover {
+.ds-channel-page-header-actions .btn-primary:hover {
   background: var(--color-accent-hover);
 }
 
-.channel-page-header-actions .btn-secondary {
+.ds-channel-page-header-actions .btn-secondary {
   background: var(--color-bg-elevated);
   color: var(--color-text);
   border: 1px solid var(--color-border);
 }
 
-.channel-page-header-actions .btn-secondary:hover {
+.ds-channel-page-header-actions .btn-secondary:hover {
   background: var(--color-bg-muted);
   border-color: var(--color-accent);
   color: var(--color-accent);
 }
 
-.channel-page-main {
+.ds-channel-page-main {
   flex: 1;
   min-width: 0;
 }
 
 /* --- Toolbar --- */
 
-.channel-page-toolbar {
+.ds-channel-page-toolbar {
   display: flex;
   gap: var(--space-4);
   margin-bottom: var(--space-5);
@@ -115,7 +115,7 @@
   align-items: center;
 }
 
-.channel-page-toolbar select {
+.ds-channel-page-toolbar select {
   height: 2.25rem;
   padding: 0 calc(var(--space-3) + var(--space-1) / 2);
   background: var(--color-bg-elevated);
@@ -126,7 +126,7 @@
   cursor: pointer;
 }
 
-.channel-page-toolbar-refresh {
+.ds-channel-page-toolbar-refresh {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -137,7 +137,7 @@
 
 /* --- Bulk selection bar --- */
 
-.channel-page-bulk-bar {
+.ds-channel-page-bulk-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -150,26 +150,26 @@
   border-radius: var(--radius-md);
 }
 
-.channel-page-bulk-count {
+.ds-channel-page-bulk-count {
   font-size: var(--text-md);
   font-weight: 500;
   color: var(--color-text);
 }
 
-.channel-page-bulk-actions {
+.ds-channel-page-bulk-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
 
-.channel-page-bulk-actions .btn {
+.ds-channel-page-bulk-actions .btn {
   display: inline-flex;
   align-items: center;
   gap: var(--gap-compact);
 }
 
-.channel-page-bulk-actions .btn:disabled {
+.ds-channel-page-bulk-actions .btn:disabled {
   opacity: 0.5;
   color: var(--color-text-muted);
   border-color: var(--color-border);
@@ -177,62 +177,62 @@
   box-shadow: none;
 }
 
-.channel-page-bulk-action-wrap {
+.ds-channel-page-bulk-action-wrap {
   display: inline-flex;
   cursor: not-allowed;
 }
 
-.channel-page-bulk-delete:hover:not(:disabled) {
+.ds-channel-page-bulk-delete:hover:not(:disabled) {
   color: var(--color-error);
   border-color: var(--color-error);
 }
 
 /* --- Table shell --- */
-/* Base card+scroll: .ds-table-wrap. Keep .channel-table-wrap class for mobile card layout. */
+/* Base card+scroll: .ds-table-wrap. Keep .ds-channel-table-wrap class for mobile card layout. */
 
-.channel-table {
+.ds-channel-table {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--text-base);
 }
 
-.channel-table th,
-.channel-table td {
+.ds-channel-table th,
+.ds-channel-table td {
   padding: var(--space-3) var(--space-4);
   text-align: left;
   border-bottom: 1px solid var(--color-border);
 }
 
-.channel-table th {
+.ds-channel-table th {
   @include table-header;
 }
 
-.channel-table tbody tr:hover {
+.ds-channel-table tbody tr:hover {
   background: var(--color-bg-muted);
 }
 
-.channel-table tbody tr:last-child td {
+.ds-channel-table tbody tr:last-child td {
   border-bottom: none;
 }
 
-.channel-table-row {
+.ds-channel-table-row {
   cursor: pointer;
 }
 
-.channel-table-row--selected,
-.channel-table-row--selected:hover {
+.ds-channel-table-row--selected,
+.ds-channel-table-row--selected:hover {
   background: var(--color-accent-subtle);
 }
 
-.channel-table th.channel-table-select-col,
-.channel-table td.channel-table-select-col {
+.ds-channel-table th.ds-channel-table-select-col,
+.ds-channel-table td.ds-channel-table-select-col {
   width: 40px;
   padding-left: var(--space-3);
   padding-right: var(--space-2);
   vertical-align: middle;
 }
 
-.channel-table-select-col input[type='checkbox'] {
+.ds-channel-table-select-col input[type='checkbox'] {
   width: 16px;
   height: 16px;
   cursor: pointer;
@@ -241,7 +241,7 @@
 
 /* --- Primary cell: icon + title (+ meta and row actions) --- */
 
-.channel-item {
+.ds-channel-item {
   display: flex;
   align-items: center;
   gap: calc(var(--space-2) + var(--space-1) / 2);
@@ -249,12 +249,12 @@
   width: 100%;
 }
 
-.channel-item > svg {
+.ds-channel-item > svg {
   flex-shrink: 0;
   color: var(--color-accent);
 }
 
-.channel-item-text {
+.ds-channel-item-text {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -263,14 +263,14 @@
   gap: var(--space-2);
 }
 
-.channel-item-title {
+.ds-channel-item-title {
   flex: 1;
   min-width: 0;
   @include text-truncate;
 }
 
 /* Desktop: actions sit in the primary cell; meta text stays in table columns. */
-.channel-item-meta-row {
+.ds-channel-item-meta-row {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -278,11 +278,11 @@
   min-width: 0;
 }
 
-.channel-item-meta {
+.ds-channel-item-meta {
   display: none;
 }
 
-.channel-item-actions {
+.ds-channel-item-actions {
   display: flex;
   flex-shrink: 0;
 }
@@ -290,36 +290,36 @@
 /* --- Empty / loading / error --- */
 /* Base chrome: .ds-empty-state (+ aliases in _empty-state.scss). */
 
-.ds-table-wrap .channel-page-empty,
-.channel-table-wrap .channel-page-empty {
+.ds-table-wrap .ds-channel-page-empty,
+.ds-channel-table-wrap .ds-channel-page-empty {
   min-height: calc(var(--space-16) * 3.75);
 }
 
-.channel-page-empty-hint {
+.ds-channel-page-empty-hint {
   font-size: var(--text-md);
   margin-top: var(--space-1);
 }
 
-.channel-page-empty-state h2 {
+.ds-channel-page-empty-state h2 {
   font-size: var(--text-xl);
   font-weight: 600;
   color: var(--color-text);
   margin: 0 0 var(--space-2) 0;
 }
 
-.channel-page-empty-state p {
+.ds-channel-page-empty-state p {
   margin: 0 0 var(--space-6) 0;
   font-size: var(--text-base);
 }
 
-.channel-page-empty-state .btn {
+.ds-channel-page-empty-state .btn {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.channel-page-loading,
-.channel-page-error {
+.ds-channel-page-loading,
+.ds-channel-page-error {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -328,7 +328,7 @@
   color: var(--color-text-muted);
 }
 
-.channel-page-error p {
+.ds-channel-page-error p {
   color: var(--color-error);
 }
 
@@ -339,11 +339,11 @@
 
 /* --- Move form (move to channel, generate-to-channel) --- */
 
-.channel-page-move-select {
+.ds-channel-page-move-select {
   width: 100%;
 }
 
-.channel-page-move-checkbox-label {
+.ds-channel-page-move-checkbox-label {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -352,7 +352,7 @@
   cursor: pointer;
 }
 
-.channel-page-move-checkbox-label input[type='checkbox'] {
+.ds-channel-page-move-checkbox-label input[type='checkbox'] {
   width: 16px;
   height: 16px;
   cursor: pointer;
