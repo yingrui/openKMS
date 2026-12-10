@@ -58,7 +58,7 @@ describe('EntityViewShell', () => {
     try {
       renderShell([{ sectionId: 'finding-0', label: '按月' }]);
       fireEvent.click(screen.getByRole('link', { name: /按月/ }));
-      expect(scrolled).toEqual(['entity-view__main']);
+      expect(scrolled).toEqual(['ds-entity-view__main']);
       expect(intoView).toEqual([]);
       expect(document.documentElement.scrollTop).toBe(0);
     } finally {
@@ -96,7 +96,7 @@ describe('EntityViewShell', () => {
 
   it('leaves the rail without a nav when a page has no sections', () => {
     const { container } = renderShell([]);
-    expect(container.querySelector('.entity-view__nav')).toBeNull();
+    expect(container.querySelector('.ds-entity-view__nav')).toBeNull();
   });
 });
 
@@ -127,12 +127,12 @@ describe('EntityViewShell — the rail follows the reader', () => {
       renderShell([{ sectionId: 'finding-0', label: '按月' }]);
       const item = screen.getByRole('link', { name: /按月/ });
       // At the top of the page the header is what is being read, so nothing is highlighted yet.
-      expect(item.className).not.toContain('entity-view__nav-item--active');
+      expect(item.className).not.toContain('ds-entity-view__nav-item--active');
 
-      const pane = document.querySelector('.entity-view__main') as HTMLElement;
+      const pane = document.querySelector('.ds-entity-view__main') as HTMLElement;
       pane.scrollTop = 120;
       fireEvent.scroll(pane);
-      await waitFor(() => expect(item.className).toContain('entity-view__nav-item--active'));
+      await waitFor(() => expect(item.className).toContain('ds-entity-view__nav-item--active'));
       expect(item).toHaveAttribute('aria-current', 'true');
     } finally {
       restore();

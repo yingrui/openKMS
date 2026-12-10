@@ -111,15 +111,15 @@ const MessageRow = memo(function MessageRow({
   if (message.role === 'user') {
     const showRevert = onRevertUserMessage && message.id && PERSISTED_AGENT_MESSAGE_ID.test(message.id);
     return (
-      <div className="agents-chat-msg agents-chat-msg--user">
-        <div className="agents-chat-msg-user-col">
+      <div className="ds-agents-chat-msg ds-agents-chat-msg--user">
+        <div className="ds-agents-chat-msg-user-col">
           {message.attachments?.length ? (
-            <div className="agents-chat-msg-attachments">
+            <div className="ds-agents-chat-msg-attachments">
               {message.attachments.map((a) =>
                 a.url ? (
                   <a
                     key={a.id}
-                    className="agents-chat-msg-attachment"
+                    className="ds-agents-chat-msg-attachment"
                     href={a.url}
                     target="_blank"
                     rel="noreferrer"
@@ -131,10 +131,10 @@ const MessageRow = memo(function MessageRow({
               )}
             </div>
           ) : null}
-          {message.content ? <div className="agents-chat-msg-body">{message.content}</div> : null}
+          {message.content ? <div className="ds-agents-chat-msg-body">{message.content}</div> : null}
           {(showRevert || time) ? (
-            <div className="agents-chat-msg-meta">
-              {time ? <span className="agents-chat-msg-time">{time}</span> : null}
+            <div className="ds-agents-chat-msg-meta">
+              {time ? <span className="ds-agents-chat-msg-time">{time}</span> : null}
               {showRevert ? (
                 <button
                   type="button"
@@ -154,8 +154,8 @@ const MessageRow = memo(function MessageRow({
     );
   }
   return (
-    <div className="agents-chat-msg agents-chat-msg--assistant">
-      <div className="agents-chat-msg-body">
+    <div className="ds-agents-chat-msg ds-agents-chat-msg--assistant">
+      <div className="ds-agents-chat-msg-body">
         <AgentAssistantStreamBody
           streamParts={message.streamParts}
           fallbackText={message.content}
@@ -163,7 +163,7 @@ const MessageRow = memo(function MessageRow({
         />
       </div>
       {message.content ? (
-        <div className="agents-chat-msg-meta">
+        <div className="ds-agents-chat-msg-meta">
           <button
             type="button"
             className="agents-chat-copy-btn"
@@ -174,7 +174,7 @@ const MessageRow = memo(function MessageRow({
           >
             <Copy size={13} strokeWidth={2} aria-hidden />
           </button>
-          {time ? <span className="agents-chat-msg-time">{time}</span> : null}
+          {time ? <span className="ds-agents-chat-msg-time">{time}</span> : null}
         </div>
       ) : null}
     </div>

@@ -76,7 +76,7 @@
 }
 
 /* What changed since the last query at these settings: a note, not a result. */
-/* The results use the panel's width: they were inside `.entity-view__form` (560px), which is a form's measure — half the
+/* The results use the panel's width: they were inside `.ds-entity-view__form` (560px), which is a form's measure — half the
    panel was empty beside a list that could have used it. */
 .kb-search-results-wrap {
   display: flex;

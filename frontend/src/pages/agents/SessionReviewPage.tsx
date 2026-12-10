@@ -425,17 +425,17 @@ export function SessionReviewPage() {
                   </div>
                 ) : (
                   chatMessages.map((m, i) => (
-                    <div key={i} className={`agents-chat-msg agents-chat-msg--${m.role}`}>
+                    <div key={i} className={`ds-agents-chat-msg ds-agents-chat-msg--${m.role}`}>
                       {m.role === 'tool' ? (
                         <div className="sreview-chat-tool">
                           <span className="sreview-chat-tool-name">{m.toolName}</span>
                         </div>
                       ) : m.role === 'user' ? (
-                        <div className="agents-chat-msg-user-col">
-                          <div className="agents-chat-msg-body">{m.content}</div>
+                        <div className="ds-agents-chat-msg-user-col">
+                          <div className="ds-agents-chat-msg-body">{m.content}</div>
                         </div>
                       ) : (
-                        <div className="agents-chat-msg-body">
+                        <div className="ds-agents-chat-msg-body">
                           <AgentMessageBody text={m.content} variant="assistant" />
                         </div>
                       )}
@@ -573,10 +573,10 @@ function ArtifactPanel({
                 className="sreview-artifact-textarea"
               />
               <div className="sreview-artifact-edit-actions">
-                <button type="button" className="sreview-btn sreview-btn--save" disabled={saving} onClick={handleSave}>
+                <button type="button" className="ds-sreview-btn ds-sreview-btn--save" disabled={saving} onClick={handleSave}>
                   {saving ? 'Saving…' : 'Save'}
                 </button>
-                <button type="button" className="sreview-btn sreview-btn--cancel" onClick={() => { setEditContent(artifact.content); setEditing(false); }}>
+                <button type="button" className="ds-sreview-btn ds-sreview-btn--cancel" onClick={() => { setEditContent(artifact.content); setEditing(false); }}>
                   {t('shared.cancel')}
                 </button>
               </div>
@@ -590,7 +590,7 @@ function ArtifactPanel({
               )}
               <button
                 type="button"
-                className="sreview-btn"
+                className="ds-sreview-btn"
                 onClick={() => { setEditContent(artifact.content); setEditing(true); }}
               >
                 {t('shared.edit')}

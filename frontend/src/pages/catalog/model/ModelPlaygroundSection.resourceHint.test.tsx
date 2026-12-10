@@ -97,7 +97,7 @@ describe('the selected resource hint', () => {
     const scope = matches[0];
     // It is its own card, not one of the query editor's fields.
     expect(scope.closest('section.account-card')).not.toBeNull();
-    expect(scope.closest('.entity-view__form')).toBeNull();
+    expect(scope.closest('.ds-entity-view__form')).toBeNull();
   });
 
   it('explains, on the condition itself, that the caller may still narrow', async () => {

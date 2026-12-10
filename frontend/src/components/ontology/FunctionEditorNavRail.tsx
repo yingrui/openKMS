@@ -17,15 +17,15 @@ export function FunctionEditorNavRail() {
     location.pathname === '/function-editor/logic/';
 
   return (
-    <aside className="filter-rail" aria-label={t('functionEditorNav')}>
-      <div className="filter-rail__head">
-        <h2 className="filter-rail__title">{t('functionEditor')}</h2>
+    <aside className="ds-filter-rail" aria-label={t('functionEditorNav')}>
+      <div className="ds-filter-rail__head">
+        <h2 className="ds-filter-rail__title">{t('functionEditor')}</h2>
       </div>
-      <nav className="filter-rail__nav">
+      <nav className="ds-filter-rail__nav">
         <NavLink
           to="/function-editor"
           end
-          className={`filter-rail__link${listActive ? ' filter-rail__link--active' : ''}`}
+          className={`ds-filter-rail__link${listActive ? ' ds-filter-rail__link--active' : ''}`}
           title={t('allFunctions')}
         >
           <List size={16} strokeWidth={1.75} aria-hidden />
@@ -33,7 +33,7 @@ export function FunctionEditorNavRail() {
         </NavLink>
         <NavLink
           to="/function-editor/logic"
-          className={`filter-rail__link${logicActive ? ' filter-rail__link--active' : ''}`}
+          className={`ds-filter-rail__link${logicActive ? ' ds-filter-rail__link--active' : ''}`}
           title={t('logicFunctions')}
         >
           <Workflow size={16} strokeWidth={1.75} aria-hidden />

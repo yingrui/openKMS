@@ -92,7 +92,7 @@ export function WorkforceModelTab() {
         }
       />
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <FormField label={t('model')} hint={t('modelHint')}>
             <select
               className="ds-control"

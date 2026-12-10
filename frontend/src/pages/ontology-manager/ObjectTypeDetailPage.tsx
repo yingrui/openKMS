@@ -465,7 +465,7 @@ export function ObjectTypeDatasourcesTab() {
         }
       />
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <EntityViewField label={t('objectTypes.dataset')}>
             <select
               className="ds-control"
@@ -481,7 +481,7 @@ export function ObjectTypeDatasourcesTab() {
             </select>
           </EntityViewField>
           {datasetId ? (
-            <p className="entity-view__field-hint">
+            <p className="ds-entity-view__field-hint">
               <Link to={`/datasets/${datasetId}`}>{t('objectTypes.openDataset')}</Link>
               {objectType.dataset_name ? ` — ${objectType.dataset_name}` : null}
             </p>

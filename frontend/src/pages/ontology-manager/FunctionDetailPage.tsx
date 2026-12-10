@@ -298,7 +298,7 @@ function SchemaFieldsEditor({
 
   return (
     <EntityViewPanel title={title}>
-      <div className="entity-view__embedded-table">
+      <div className="ds-entity-view__embedded-table">
         <div className="ds-table-wrap ds-table-wrap--flush">
           <table className="ds-table">
             <thead>
@@ -517,7 +517,7 @@ export function FunctionOverviewTab() {
         />
       </EntityViewStats>
       <EntityViewPanel title={t('functions.general')} description={t('functions.objectTypeHint')}>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <EntityViewField label={t('functions.objectType')}>
             <select
               className="ds-control"
@@ -578,7 +578,7 @@ export function FunctionOverviewTab() {
             }
           />
         </EntityViewStats>
-        <div className="entity-view__form" style={{ marginTop: 'var(--space-3)' }}>
+        <div className="ds-entity-view__form" style={{ marginTop: 'var(--space-3)' }}>
           <button
             type="button"
             className="btn btn-primary"
@@ -608,13 +608,13 @@ export function FunctionOverviewTab() {
 
       <EntityViewPanel title={t('functions.usage')} description={t('functions.usageHint')}>
         {boundActions.length === 0 ? (
-          <p className="entity-view__field-hint">{t('functions.usageEmpty')}</p>
+          <p className="ds-entity-view__field-hint">{t('functions.usageEmpty')}</p>
         ) : (
-          <ul className="entity-view__related-list">
+          <ul className="ds-entity-view__related-list">
             {boundActions.map((action) => (
               <li key={action.id}>
                 <Link to={`/ontology-manager/action-types/${action.id}`}>{action.display_name}</Link>
-                <span className="entity-view__related-meta">{action.api_name}</span>
+                <span className="ds-entity-view__related-meta">{action.api_name}</span>
               </li>
             ))}
           </ul>
@@ -642,7 +642,7 @@ export function FunctionObservabilityTab() {
         subtitle={t('functions.recentExecutions')}
       />
       <EntityViewPanel>
-        <div className="entity-view__embedded-table">
+        <div className="ds-entity-view__embedded-table">
           <div className="ds-table-wrap ds-table-wrap--flush">
             <table className="ds-table">
               <thead>

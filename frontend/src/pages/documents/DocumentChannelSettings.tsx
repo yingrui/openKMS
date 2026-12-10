@@ -280,8 +280,8 @@ export function DocumentChannelSettings() {
 
 
   return (
-    <div className="settings-page">
-      <Link to={`/documents/channels/${channelId}`} className="settings-page-back">
+    <div className="ds-settings">
+      <Link to={`/documents/channels/${channelId}`} className="ds-settings-back">
         <ArrowLeft size={18} />
         <span>{t('common.backToDocuments')}</span>
       </Link>
@@ -293,12 +293,12 @@ export function DocumentChannelSettings() {
         </p>
       </div>
 
-      <div className="settings-page-tabs">
+      <div className="ds-settings-tabs">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
-            className={`settings-page-tab ${activeTab === tab.id ? 'active' : ''}`}
+            className={`ds-settings-tab ${activeTab === tab.id ? 'active' : ''}`}
             onClick={() => setActiveTab(tab.id)}
           >
             <tab.icon size={16} />
@@ -307,11 +307,11 @@ export function DocumentChannelSettings() {
         ))}
       </div>
 
-      <div className="settings-page-form">
+      <div className="ds-settings-form">
         {activeTab === 'general' && (
-        <section className="settings-page-section">
+        <section className="ds-settings-section">
           <h2>{t('settings.generalHeading')}</h2>
-          <div className="settings-page-field">
+          <div className="ds-settings-field">
             <label htmlFor="channel-name">{t('common.name')}</label>
             <input
               id="channel-name"
@@ -322,7 +322,7 @@ export function DocumentChannelSettings() {
               className="ds-control"
             />
           </div>
-          <div className="settings-page-field">
+          <div className="ds-settings-field">
             <label htmlFor="channel-description">{t('common.description')}</label>
             <textarea
               id="channel-description"
@@ -336,9 +336,9 @@ export function DocumentChannelSettings() {
         )}
 
         {activeTab === 'processing' && (
-        <section className="settings-page-section">
+        <section className="ds-settings-section">
           <h2>{t('settings.pipelineHeading')}</h2>
-          <div className="settings-page-field">
+          <div className="ds-settings-field">
             <label htmlFor="pipeline">{t('settings.pipelineLabel')}</label>
             {pipelinesLoading ? (
               <Loading label={t('settings.loadingPipelines')} inline />
@@ -361,7 +361,7 @@ export function DocumentChannelSettings() {
           </div>
 
           <h2>{t('settings.autoProcessHeading')}</h2>
-          <div className="settings-page-field">
+          <div className="ds-settings-field">
             <label>
               <input
                 type="checkbox"
@@ -370,7 +370,7 @@ export function DocumentChannelSettings() {
               />
               <span>{t('settings.autoProcessLabel')}</span>
             </label>
-            <p className="settings-page-hint">
+            <p className="ds-settings-hint">
               {t('settings.autoProcessHint')}
             </p>
           </div>
@@ -378,12 +378,12 @@ export function DocumentChannelSettings() {
         )}
 
         {activeTab === 'extraction' && (
-        <section className="settings-page-section">
+        <section className="ds-settings-section">
           <h2>{t('settings.extractionHeading')}</h2>
-          <p className="settings-page-hint">
+          <p className="ds-settings-hint">
             {t('settings.extractionIntro')}
           </p>
-          <div className="settings-page-field">
+          <div className="ds-settings-field">
             <label htmlFor="extraction-model">{t('settings.extractionModel')}</label>
             {modelsLoading ? (
               <Loading label={t('settings.loadingModels')} inline />
@@ -403,9 +403,9 @@ export function DocumentChannelSettings() {
               </select>
             )}
           </div>
-          <div className="settings-page-field">
+          <div className="ds-settings-field">
             <label>{t('settings.schemaLabel')}</label>
-            <p className="settings-page-hint">
+            <p className="ds-settings-hint">
               {t('settings.schemaHint')}
             </p>
             <div className="dcs-schema-presets">
@@ -547,7 +547,7 @@ export function DocumentChannelSettings() {
                   : '{\n  "type": "object",\n  "properties": {},\n  "required": []\n}'}
               </pre>
             )}
-            <div className="settings-page-field settings-page-field--spaced">
+            <div className="ds-settings-field ds-settings-field--spaced">
               <label htmlFor="extraction-max-instances">{t('settings.maxInstancesLabel')}</label>
               <input
                 id="extraction-max-instances"
@@ -558,12 +558,12 @@ export function DocumentChannelSettings() {
                 onChange={(e) => setObjectTypeExtractionMaxInstances(e.target.value === '' ? '' : Number(e.target.value))}
                 className="ds-control ds-control--compact dcs-schema-input dcs-input-w-120"
               />
-              <p className="settings-page-hint">
+              <p className="ds-settings-hint">
                 {t('settings.maxInstancesHint')}
               </p>
             </div>
             {extractionModelId && extractionSchema.length === 0 && (
-              <p className="settings-page-hint dcs-schema-empty-hint">
+              <p className="ds-settings-hint dcs-schema-empty-hint">
                 {t('settings.schemaEmptyHint')}
               </p>
             )}
@@ -572,12 +572,12 @@ export function DocumentChannelSettings() {
         )}
 
         {activeTab === 'labels' && (
-        <section className="settings-page-section">
+        <section className="ds-settings-section">
           <h2>{t('settings.labelsHeading')}</h2>
-          <p className="settings-page-hint">
+          <p className="ds-settings-hint">
             {t('settings.labelsIntro')}
           </p>
-          <div className="settings-page-field">
+          <div className="ds-settings-field">
             <label>{t('settings.labelConfigs')}</label>
             <div className="dcs-schema-list">
               {labelConfig.map((item, i) => (
@@ -632,7 +632,7 @@ export function DocumentChannelSettings() {
             {objectTypesLoading ? (
               <Loading label={t('settings.loadingObjectTypes')} inline className="ds-loading--spaced" />
             ) : masterDataObjectTypes.length === 0 ? (
-              <p className="settings-page-hint">
+              <p className="ds-settings-hint">
                 {t('settings.noMasterDataTypes')}
               </p>
             ) : null}
@@ -653,7 +653,7 @@ export function DocumentChannelSettings() {
         )}
 
         {activeTab !== 'sharing' && (
-        <div className="settings-page-actions">
+        <div className="ds-settings-actions">
           <button type="button" className="btn btn-primary" onClick={handleSave} disabled={saving}>
             {saving ? t('settings.saving') : t('settings.save')}
           </button>

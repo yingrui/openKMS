@@ -222,8 +222,8 @@ export function ProjectDeploySecretsTab({ projectId }: { projectId: string }) {
   })();
 
   return (
-    <section className="project-settings-section">
-      <div className="project-settings-section-head">
+    <section className="ds-project-settings-section">
+      <div className="ds-project-settings-section-head">
         <div>
           <h2>{t('settings.deployHeading')}</h2>
           <p className="page-subtitle">{t('settings.deployHint')}</p>
@@ -238,7 +238,7 @@ export function ProjectDeploySecretsTab({ projectId }: { projectId: string }) {
         <Loading />
       ) : (
         <div className="ds-table-wrap">
-          <table className="project-settings-skills-table">
+          <table className="ds-project-settings-skills-table">
             <thead>
               <tr>
                 <th>{t('settings.deployColName')}</th>

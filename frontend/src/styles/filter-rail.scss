@@ -5,7 +5,7 @@
  * lifts on hover, the accent pair when selected) so the rails in this app read as one family rather than
  * four interpretations of the same idea.
  */
-.filter-rail {
+.ds-filter-rail {
   width: 240px;
   min-width: 240px;
   flex-shrink: 0;
@@ -18,7 +18,7 @@
   align-self: stretch;
 }
 
-.filter-rail__head {
+.ds-filter-rail__head {
   padding: 14px 12px 10px;
   border-bottom: 1px solid var(--color-border);
   display: flex;
@@ -26,7 +26,7 @@
   gap: 2px;
 }
 
-.filter-rail__title {
+.ds-filter-rail__title {
   margin: 0;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -34,12 +34,12 @@
   letter-spacing: -0.01em;
 }
 
-.filter-rail__hint {
+.ds-filter-rail__hint {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
 
-.filter-rail__nav {
+.ds-filter-rail__nav {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -50,14 +50,14 @@
 }
 
 /* A quiet section label, not a banner: the rail is scanned top to bottom. */
-.filter-rail__group {
+.ds-filter-rail__group {
   padding: 10px 8px 4px;
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--color-text-muted);
 }
 
-.filter-rail__link {
+.ds-filter-rail__link {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -76,22 +76,22 @@
   transition: background 0.15s, color 0.15s;
 }
 
-.filter-rail__link:hover {
+.ds-filter-rail__link:hover {
   background: var(--color-bg-muted);
   color: var(--color-text);
 }
 
-.filter-rail__link--active {
+.ds-filter-rail__link--active {
   background: var(--color-accent-subtle);
   color: var(--color-accent);
 }
 
-.filter-rail__link svg {
+.ds-filter-rail__link svg {
   color: var(--color-accent);
   flex-shrink: 0;
 }
 
-.filter-rail__label {
+.ds-filter-rail__label {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -100,7 +100,7 @@
 }
 
 /* A count reads as a quiet badge, not as a second label. */
-.filter-rail__count {
+.ds-filter-rail__count {
   flex-shrink: 0;
   padding: 0 6px;
   border-radius: 999px;

@@ -52,7 +52,7 @@ export function WorkforceBehaviorTab() {
       />
 
       <EntityViewPanel title={t('answerPolicy')}>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <FormField label={t('unknownMeasure')}>
             <select
               className="ds-control"
@@ -110,7 +110,7 @@ export function WorkforceBehaviorTab() {
 
       {/* A refusal is an interface contract: the caller reads this text, not a sentence the model improvised. */}
       <EntityViewPanel title={t('refusalTitle')} description={t('refusalLead')}>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <FormField label={t('refusalText')} hint={t('refusalTextHint')}>
             <textarea
               className="ds-control"
@@ -138,7 +138,7 @@ export function WorkforceBehaviorTab() {
       </EntityViewPanel>
 
       <EntityViewPanel title={t('orchestration')}>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
         </div>
       </EntityViewPanel>
     </>

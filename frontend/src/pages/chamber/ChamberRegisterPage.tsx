@@ -163,7 +163,7 @@ export function ChamberRegisterPage() {
               </p>
             ) : null}
             {!loading && !error && !clusters.length ? (
-              <p className="settings-page-hint">{t('registerNoClusters')}</p>
+              <p className="ds-settings-hint">{t('registerNoClusters')}</p>
             ) : null}
             <div className="chamber-register__list">
               {clusters.map((item) => (
@@ -194,7 +194,7 @@ export function ChamberRegisterPage() {
         {step === 1 ? (
           <section className="chamber-register__section">
             <h2>{t('registerStepService')}</h2>
-            <p className="settings-page-hint">
+            <p className="ds-settings-hint">
               {cluster?.name}
               {namespace ? ` · ${namespace}` : ''}
             </p>
@@ -234,12 +234,12 @@ export function ChamberRegisterPage() {
               </FormField>
             ) : null}
             {namespaces && !namespaces.length ? (
-              <p className="settings-page-hint">{t('registerNoNamespaces')}</p>
+              <p className="ds-settings-hint">{t('registerNoNamespaces')}</p>
             ) : null}
 
 
             {services && !services.length ? (
-              <p className="settings-page-hint">{t('registerNoServices')}</p>
+              <p className="ds-settings-hint">{t('registerNoServices')}</p>
             ) : null}
             <div className="chamber-register__list">
               {(services ?? []).map((svc) => (
@@ -263,7 +263,7 @@ export function ChamberRegisterPage() {
         {step === 2 && cluster && service ? (
           <section className="chamber-register__section">
             <h2>{t('registerStepApp')}</h2>
-            <p className="settings-page-hint">
+            <p className="ds-settings-hint">
               {cluster.name} · {namespace}/{service.name}:{port}
             </p>
             <FormField label={t('name')} htmlFor="chamber-register-name">

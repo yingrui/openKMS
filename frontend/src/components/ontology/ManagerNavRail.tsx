@@ -66,11 +66,11 @@ export function ManagerNavRail() {
   if (items.length === 0) return null;
 
   return (
-    <aside className="filter-rail" aria-label={t('ontologyManagerNav')}>
-      <div className="filter-rail__head">
-        <h2 className="filter-rail__title">{t('ontologyManager')}</h2>
+    <aside className="ds-filter-rail" aria-label={t('ontologyManagerNav')}>
+      <div className="ds-filter-rail__head">
+        <h2 className="ds-filter-rail__title">{t('ontologyManager')}</h2>
       </div>
-      <nav className="filter-rail__nav">
+      <nav className="ds-filter-rail__nav">
         {items.map((item) => {
           const Icon = item.icon;
           const active = item.match(location.pathname);
@@ -79,7 +79,7 @@ export function ManagerNavRail() {
               key={item.to}
               to={item.to}
               end={item.to === '/ontology-manager'}
-              className={`filter-rail__link${active ? ' filter-rail__link--active' : ''}`}
+              className={`ds-filter-rail__link${active ? ' ds-filter-rail__link--active' : ''}`}
               title={t(item.labelKey)}
             >
               <Icon size={16} strokeWidth={1.75} aria-hidden />

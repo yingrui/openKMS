@@ -255,7 +255,7 @@ export function DatasetOverviewTab() {
       
       {/* Read-only summary: everything editable lives in Settings, so this page never saves. */}
       <EntityViewPanel>
-        <dl className="entity-view__dl">
+        <dl className="ds-entity-view__dl">
           <dt>{t('datasets.dataSource')}</dt>
           <dd>
             {/* By kind, not by pipe: a file dataset has no schema.table, and `a || b` would print "null.null". */}

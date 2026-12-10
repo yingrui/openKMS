@@ -262,7 +262,7 @@ export function RuleDetailPage() {
   }
 
   if (!rule) {
-    return <p className="entity-view__readonly">{t("rules.notFound")}</p>;
+    return <p className="ds-entity-view__readonly">{t("rules.notFound")}</p>;
   }
 
   const shellTitle = rule?.name ?? "—";

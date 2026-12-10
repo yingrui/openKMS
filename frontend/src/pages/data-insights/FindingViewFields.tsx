@@ -235,7 +235,7 @@ export function FindingViewFields({
               <FindingChart spec={spec} series={series} />
             ) : null
           ) : (
-            <p className="entity-view__readonly">{t('dataInsights.saveFindingNoChart')}</p>
+            <p className="ds-entity-view__readonly">{t('dataInsights.saveFindingNoChart')}</p>
           )}
         </>
       )}

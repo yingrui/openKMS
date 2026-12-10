@@ -71,7 +71,7 @@ export function ModelRelationshipsSection() {
         {loading ? (
           <Loading label={t('shared.loading')} inline />
         ) : (joins?.length ?? 0) === 0 ? (
-          <p className="entity-view__readonly">{t('dataModel.noRelationships')}</p>
+          <p className="ds-entity-view__readonly">{t('dataModel.noRelationships')}</p>
         ) : (
           <div className="ds-table-wrap ds-table-wrap--flush">
             <table className="ds-table">

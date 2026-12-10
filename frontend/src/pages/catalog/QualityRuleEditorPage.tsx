@@ -362,7 +362,7 @@ export function QualityRuleEditorPage() {
       />
 
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <fieldset className="quality-severity">
             <legend>{t('datasets.qualitySeverity')}</legend>
             <p className="quality-severity__hint">{t('datasets.qualitySeverityHint')}</p>
@@ -447,7 +447,7 @@ export function QualityRuleEditorPage() {
         </div>
 
         {ruleType === 'sql' && (
-          /* Outside `.entity-view__form` on purpose: a query wants the width. */
+          /* Outside `.ds-entity-view__form` on purpose: a query wants the width. */
           <div className="quality-rule-sql">
             <FormField label={t('datasets.qualitySql')} hint={t('datasets.qualitySqlHint')}>
               <SqlEditor
@@ -523,7 +523,7 @@ export function QualityRuleEditorPage() {
         )}
 
         {/* The draft's commit pair, together and on the right — one job per row. */}
-        <div className="entity-view__panel-footer">
+        <div className="ds-entity-view__panel-footer">
           <div className="quality-rule-savebar">
             <Link to={`${base}/quality`} className="btn btn-secondary">
               {t('shared.cancel')}
@@ -622,7 +622,7 @@ export function QualityRuleEditorPage() {
       )}
       {!isNew && (
         /* Its own zone, not a button in a toolbar: the app deletes datasets the same way. */
-        <div className="ontology-danger-zone">
+        <div className="ds-ontology-danger-zone">
           <h2>{t('datasets.dangerZone')}</h2>
           <p className="page-subtitle">{t('datasets.qualityDeleteHint')}</p>
           <button type="button" className="btn btn-danger" onClick={() => void handleDelete()}>

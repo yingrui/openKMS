@@ -56,11 +56,11 @@ export function EntityViewHeader({
       <div>
         {/* A shell-level toolbar has actions but no section title — do not render an empty h1. */}
         {title ? (
-          <div className="entity-view__title-row">
+          <div className="ds-entity-view__title-row">
             <h1>{title}</h1>
             {hint ? (
               <span
-                className="entity-view__hint-icon"
+                className="ds-entity-view__hint-icon"
                 title={hint}
                 aria-label={hint}
                 role="img"
@@ -73,7 +73,7 @@ export function EntityViewHeader({
         ) : null}
         {subtitle != null && subtitle !== '' ? <p className="page-subtitle">{subtitle}</p> : null}
       </div>
-      {actions ? <div className="entity-view__actions">{actions}</div> : null}
+      {actions ? <div className="ds-entity-view__actions">{actions}</div> : null}
     </header>
   );
 }
@@ -111,13 +111,13 @@ export function EntityViewPanel({
   const [open, setOpen] = useState(!defaultCollapsed);
 
   return (
-    <section id={id} className="account-card entity-view__panel">
+    <section id={id} className="account-card ds-entity-view__panel">
       {title || description || actions ? (
         <div className="account-card-head">
           {collapsible ? (
             <button
               type="button"
-              className="entity-view__panel-toggle"
+              className="ds-entity-view__panel-toggle"
               aria-expanded={open}
               onClick={() => setOpen((v) => !v)}
             >
@@ -127,7 +127,7 @@ export function EntityViewPanel({
               </div>
               <ChevronDown
                 size={18}
-                className={`entity-view__panel-chevron${open ? ' is-open' : ''}`}
+                className={`ds-entity-view__panel-chevron${open ? ' is-open' : ''}`}
                 aria-hidden
               />
             </button>
@@ -137,13 +137,13 @@ export function EntityViewPanel({
               {description ? <p className="account-card-desc">{description}</p> : null}
             </div>
           )}
-          {actions ? <div className="entity-view__panel-actions">{actions}</div> : null}
+          {actions ? <div className="ds-entity-view__panel-actions">{actions}</div> : null}
         </div>
       ) : null}
       {open ? (
         <>
           {children}
-          {footer ? <div className="entity-view__panel-footer">{footer}</div> : null}
+          {footer ? <div className="ds-entity-view__panel-footer">{footer}</div> : null}
         </>
       ) : null}
     </section>
@@ -179,7 +179,7 @@ export function EntityViewField({
 const SECTION_SCROLL_MARGIN = 16;
 
 function scrollPaneTo(target: HTMLElement): void {
-  const pane = target.closest<HTMLElement>('.entity-view__main');
+  const pane = target.closest<HTMLElement>('.ds-entity-view__main');
   if (!pane) {
     target.scrollIntoView({ block: 'start', behavior: 'smooth' });
     return;
@@ -211,21 +211,21 @@ export function EntityViewShell({
   const { active: activeSection, markActive } = useActiveSection(sectionIds);
 
   return (
-    <div className="entity-view">
-      <aside className="entity-view__sidebar">
-        <button type="button" className="entity-view__back" onClick={() => navigate(backTo)}>
+    <div className="ds-entity-view">
+      <aside className="ds-entity-view__sidebar">
+        <button type="button" className="ds-entity-view__back" onClick={() => navigate(backTo)}>
           <ArrowLeft size={16} aria-hidden />
           {backLabel}
         </button>
-        <div className="entity-view__identity">
-          <h2 className="entity-view__title">{title}</h2>
-          {meta != null && meta !== '' ? <p className="entity-view__meta">{meta}</p> : null}
+        <div className="ds-entity-view__identity">
+          <h2 className="ds-entity-view__title">{title}</h2>
+          {meta != null && meta !== '' ? <p className="ds-entity-view__meta">{meta}</p> : null}
           {identityAction ? (
-            <div className="entity-view__identity-action">{identityAction}</div>
+            <div className="ds-entity-view__identity-action">{identityAction}</div>
           ) : null}
         </div>
         {navItems.length > 0 ? (
-          <nav className="entity-view__nav">
+          <nav className="ds-entity-view__nav">
             {navItems.map((item) => (
               item.to ? (
                 <NavLink
@@ -233,7 +233,7 @@ export function EntityViewShell({
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `entity-view__nav-item${isActive ? ' entity-view__nav-item--active' : ''}`
+                    `ds-entity-view__nav-item${isActive ? ' ds-entity-view__nav-item--active' : ''}`
                   }
                 >
                   {item.label}
@@ -241,8 +241,8 @@ export function EntityViewShell({
               ) : (
                 <a
                   key={item.sectionId}
-                  className={`entity-view__nav-item${
-                    activeSection === item.sectionId ? ' entity-view__nav-item--active' : ''
+                  className={`ds-entity-view__nav-item${
+                    activeSection === item.sectionId ? ' ds-entity-view__nav-item--active' : ''
                   }`}
                   aria-current={activeSection === item.sectionId ? 'true' : undefined}
                   href={`#${item.sectionId}`}
@@ -259,15 +259,15 @@ export function EntityViewShell({
                   }}
                 >
                   {item.label}
-                  {item.hint ? <span className="entity-view__nav-item-hint">{item.hint}</span> : null}
+                  {item.hint ? <span className="ds-entity-view__nav-item-hint">{item.hint}</span> : null}
                 </a>
               )
             ))}
           </nav>
         ) : null}
       </aside>
-      <div className="entity-view__main">
-        <div className="entity-view__main-inner account-stack">{children}</div>
+      <div className="ds-entity-view__main">
+        <div className="ds-entity-view__main-inner account-stack">{children}</div>
       </div>
     </div>
   );

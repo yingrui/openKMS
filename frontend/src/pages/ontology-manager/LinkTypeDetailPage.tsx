@@ -338,13 +338,13 @@ export function LinkTypeOverviewTab() {
         <EntityViewStat label={t('linkTypes.instances')} value={linkType.link_count} />
       </EntityViewStats>
       <EntityViewPanel title={t('linkTypes.general')} description={t('linkTypes.generalHint')}>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <EntityViewField label={t('linkTypes.name')}>
             <input className="ds-control" value={name} onChange={(e) => setName(e.target.value)} />
           </EntityViewField>
           <EntityViewField label={t('linkTypes.apiName')}>
             {linkType.api_name ? (
-              <code className="entity-view__code" title={t('linkTypes.apiNameFixed')}>
+              <code className="ds-entity-view__code" title={t('linkTypes.apiNameFixed')}>
                 {linkType.api_name}
               </code>
             ) : (
@@ -471,7 +471,7 @@ export function LinkTypeDatasourcesTab() {
         }
       />
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <EntityViewField
             label={t('linkTypes.junctionDataset')}
             hint={cardinality !== 'many-to-many' ? t('linkTypes.datasetOnlyM2M') : undefined}
@@ -520,7 +520,7 @@ export function LinkTypeDatasourcesTab() {
                   ))}
                 </select>
               </EntityViewField>
-              <p className="entity-view__field-hint">
+              <p className="ds-entity-view__field-hint">
                 <Link to={`/datasets/${datasetId}`}>{t('objectTypes.openDataset')}</Link>
               </p>
             </>

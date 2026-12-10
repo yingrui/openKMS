@@ -404,7 +404,7 @@ export function DatasetRelationshipsTab() {
           </>
         }
       >
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           {formError ? (
             <p className="dataset-joins__error" role="alert">
               {formError}

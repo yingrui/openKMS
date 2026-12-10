@@ -146,10 +146,10 @@ export function SessionReviewEventCard({
               <textarea value={editWfi} onChange={(e) => setEditWfi(e.target.value)} rows={2} />
             </label>
             <div className="sreview-card-edit-actions">
-              <button type="button" className="sreview-btn sreview-btn--save" onClick={handleSave}>
+              <button type="button" className="ds-sreview-btn ds-sreview-btn--save" onClick={handleSave}>
                 {t('shared.save')}
               </button>
-              <button type="button" className="sreview-btn sreview-btn--cancel" onClick={() => setEditing(false)}>
+              <button type="button" className="ds-sreview-btn ds-sreview-btn--cancel" onClick={() => setEditing(false)}>
                 {t('shared.cancel')}
               </button>
             </div>
@@ -177,7 +177,7 @@ export function SessionReviewEventCard({
               {isSkillCandidate ? (
                 <button
                   type="button"
-                  className="sreview-btn sreview-btn--skill"
+                  className="ds-sreview-btn ds-sreview-btn--skill"
                   disabled={generating}
                   onClick={handleGenerateSkill}
                 >
@@ -189,7 +189,7 @@ export function SessionReviewEventCard({
                 <>
                   <button
                     type="button"
-                    className="sreview-btn sreview-btn--approve"
+                    className="ds-sreview-btn ds-sreview-btn--approve"
                     disabled={isApproved}
                     onClick={() => onApprove(event, 'approved')}
                   >
@@ -197,7 +197,7 @@ export function SessionReviewEventCard({
                   </button>
                   <button
                     type="button"
-                    className="sreview-btn"
+                    className="ds-sreview-btn"
                     onClick={() => setEditing(true)}
                   >
                     <Pencil size={14} /> {t('sessionReview.edit')}
@@ -207,7 +207,7 @@ export function SessionReviewEventCard({
               {!isApproved ? (
                 <button
                   type="button"
-                  className="sreview-btn sreview-btn--reject"
+                  className="ds-sreview-btn ds-sreview-btn--reject"
                   disabled={isRejected}
                   onClick={onReject}
                 >
@@ -216,7 +216,7 @@ export function SessionReviewEventCard({
               ) : (
                 <button
                   type="button"
-                  className="sreview-btn"
+                  className="ds-sreview-btn"
                   onClick={() => { onApprove(event, 'pending'); }}
                 >
                   {t('sessionReview.unapprove')}

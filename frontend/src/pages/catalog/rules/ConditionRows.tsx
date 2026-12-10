@@ -250,7 +250,7 @@ export function ConditionRows({
           <Plus size={14} aria-hidden />
           {t("rules.conditionAdd")}
         </button>
-        <span className="settings-page-hint">
+        <span className="ds-settings-hint">
           {t("rules.conditionAllHint")}
         </span>
       </div>

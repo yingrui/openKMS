@@ -204,7 +204,7 @@ export function AgentSkillsPage() {
 
   return (
     <ListPage
-      className={`agents-list${isEmpty ? ' agents-list--empty' : ''}`}
+      className={`ds-agents-list${isEmpty ? ' ds-agents-list--empty' : ''}`}
       title={t('skills.pageTitle')}
       subtitle={t('skills.pageLead')}
       actions={

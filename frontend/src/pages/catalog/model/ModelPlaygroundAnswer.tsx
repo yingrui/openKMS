@@ -61,7 +61,7 @@ export function ModelPlaygroundAnswer({
             detailsLabel={t('dataModel.playgroundErrorDetails')}
           />
         ) : !result ? (
-          <p className="entity-view__readonly">{t('dataModel.playgroundEmpty')}</p>
+          <p className="ds-entity-view__readonly">{t('dataModel.playgroundEmpty')}</p>
         ) : (
           <>
             <p className="page-subtitle">
@@ -70,7 +70,7 @@ export function ModelPlaygroundAnswer({
               {` · ${result.duration_ms} ms`}
             </p>
             {result.rows.length === 0 ? (
-              <p className="entity-view__readonly">
+              <p className="ds-entity-view__readonly">
                 {filtersApplied
                   ? t('dataModel.playgroundNoRowsFiltered')
                   : t('dataModel.playgroundNoRowsEmpty')}

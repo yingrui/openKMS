@@ -1,25 +1,25 @@
 @use '../../styles/design-system/mixins' as *;
 @use '../../styles/design-system/tokens' as ds;
 
-.project-settings {
+.ds-project-settings {
   width: 100%;
   max-width: ds.$km-layout-max;
 }
 
-.project-settings .page-header {
+.ds-project-settings .page-header {
   margin-bottom: var(--space-6);
 }
 
-.project-settings .page-header h1 {
+.ds-project-settings .page-header h1 {
   margin: 0 0 var(--space-2);
 }
 
-.project-settings .page-subtitle {
+.ds-project-settings .page-subtitle {
   margin: 0;
   line-height: 1.5;
 }
 
-.project-settings-loading {
+.ds-project-settings-loading {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -27,7 +27,7 @@
   padding: var(--space-6) 0;
 }
 
-.project-settings-back {
+.ds-project-settings-back {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -38,11 +38,11 @@
   transition: color 0.15s;
 }
 
-.project-settings-back:hover {
+.ds-project-settings-back:hover {
   color: var(--color-accent);
 }
 
-.project-settings-tabs {
+.ds-project-settings-tabs {
   display: flex;
   gap: var(--space-1);
   margin-bottom: 0;
@@ -56,7 +56,7 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.project-settings-tab {
+.ds-project-settings-tab {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -73,16 +73,16 @@
   white-space: nowrap;
 }
 
-.project-settings-tab:hover {
+.ds-project-settings-tab:hover {
   color: var(--color-text);
 }
 
-.project-settings-tab.active {
+.ds-project-settings-tab.active {
   color: var(--color-accent);
   border-bottom-color: var(--color-accent);
 }
 
-.project-settings-form {
+.ds-project-settings-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
@@ -94,21 +94,21 @@
   padding: var(--space-6);
 }
 
-.project-settings-section {
+.ds-project-settings-section {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   margin: 0;
 }
 
-.project-settings-section h2 {
+.ds-project-settings-section h2 {
   font-size: var(--text-base);
   font-weight: 600;
   margin: 0;
   color: var(--color-text);
 }
 
-.project-settings-danger {
+.ds-project-settings-danger {
   margin-top: var(--space-6);
   display: flex;
   flex-direction: column;
@@ -119,14 +119,14 @@
   border-radius: var(--radius-lg);
 }
 
-.project-settings-danger h2 {
+.ds-project-settings-danger h2 {
   font-size: var(--text-base);
   font-weight: 600;
   margin: 0;
   color: var(--color-error);
 }
 
-.project-settings-delete {
+.ds-project-settings-delete {
   align-self: flex-start;
   background: transparent;
   color: var(--color-error);
@@ -137,25 +137,25 @@
   }
 }
 
-.project-settings-hint {
+.ds-project-settings-hint {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   margin: 0;
   line-height: 1.45;
 }
 
-.project-settings-hint--intro {
+.ds-project-settings-hint--intro {
   margin: 0;
 }
 
-.project-settings-actions {
+.ds-project-settings-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-3);
 }
 
-.project-settings-git-actions {
+.ds-project-settings-git-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -168,26 +168,26 @@
   }
 }
 
-.project-settings-actions .btn-primary {
+.ds-project-settings-actions .btn-primary {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.project-settings-error {
+.ds-project-settings-error {
   color: var(--color-error);
   font-size: var(--text-md);
   margin-top: var(--space-2);
 }
 
 
-.project-settings-skills-empty {
+.ds-project-settings-skills-empty {
   margin: 0;
   font-size: var(--text-md);
   color: var(--color-text-secondary);
 }
 
-.project-settings-skills-table {
+.ds-project-settings-skills-table {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--text-md);
@@ -205,10 +205,10 @@
   }
 }
 
-.project-settings-skills-table-skill {
+.ds-project-settings-skills-table-skill {
   min-width: 160px;
 
-  .project-settings-skills-table-name {
+  .ds-project-settings-skills-table-name {
     display: block;
     font-weight: 600;
     margin-bottom: var(--space-1);
@@ -220,7 +220,7 @@
   }
 }
 
-.project-settings-skills-badge {
+.ds-project-settings-skills-badge {
   display: inline-block;
   padding: calc(var(--space-1) / 2) var(--space-2);
   border-radius: var(--radius-sm);
@@ -228,24 +228,24 @@
   font-weight: 500;
 }
 
-.project-settings-skills-badge--installed {
+.ds-project-settings-skills-badge--installed {
   color: var(--color-success, #15803d);
   background: color-mix(in srgb, var(--color-success, #15803d) 12%, transparent);
 }
 
-.project-settings-skills-badge--missing {
+.ds-project-settings-skills-badge--missing {
   color: var(--color-text-muted);
   background: var(--color-bg-muted);
 }
 
-.project-settings-skills-table-installed-meta {
+.ds-project-settings-skills-table-installed-meta {
   display: block;
   margin-top: var(--gap-compact);
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
-.project-settings-skills-table-select {
+.ds-project-settings-skills-table-select {
   min-width: 140px;
   padding: var(--space-2) calc(var(--space-2) + var(--space-1) / 2);
   border-radius: var(--radius-sm);
@@ -255,7 +255,7 @@
   font-size: var(--text-md);
 }
 
-.project-settings-skills-table-actions {
+.ds-project-settings-skills-table-actions {
   white-space: nowrap;
 
   .btn {
@@ -267,17 +267,17 @@
   }
 }
 
-.project-settings-schedule-status-failed {
+.ds-project-settings-schedule-status-failed {
   color: var(--color-error);
   font-weight: var(--font-weight-medium);
 }
 
-.project-settings-schedule-job-link {
+.ds-project-settings-schedule-job-link {
   font-size: var(--text-sm);
   font-weight: var(--font-weight-medium);
 }
 
-.project-settings-section-head {
+.ds-project-settings-section-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -316,11 +316,11 @@
 }
 
 @include max-width(ds.$bp-md-min) {
-  .project-settings-tab {
+  .ds-project-settings-tab {
     min-height: var(--tap-min);
   }
 
-  .project-settings-form {
+  .ds-project-settings-form {
     padding: var(--space-4);
   }
 
@@ -331,7 +331,7 @@
 
 /* The schedule form's field rows and its enable checkbox: written by the tab, styled by nothing, so the
    inputs rendered as naked browser controls next to fully styled settings fields. */
-.project-settings-field {
+.ds-project-settings-field {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -361,20 +361,20 @@
   }
 }
 
-.project-settings-checkbox {
+.ds-project-settings-checkbox {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   cursor: pointer;
 }
 
-.project-settings-schedules {
+.ds-project-settings-schedules {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-.project-settings-schedules-form {
+.ds-project-settings-schedules-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);

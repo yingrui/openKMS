@@ -173,7 +173,7 @@ export function ModelPlaygroundSection() {
       <>
         <EntityViewHeader title={t('dataModel.playgroundTitle')} subtitle={t('dataModel.playgroundHint')} />
         <EntityViewPanel>
-          <p className="entity-view__readonly">{t('dataModel.playgroundNoResource')}</p>
+          <p className="ds-entity-view__readonly">{t('dataModel.playgroundNoResource')}</p>
         </EntityViewPanel>
       </>
     );
@@ -185,7 +185,7 @@ export function ModelPlaygroundSection() {
         <EntityViewHeader title={t('dataModel.playgroundTitle')} subtitle={t('dataModel.playgroundHint')} />
         <EntityViewPanel>
           {modeTabs}
-          <p className="entity-view__readonly">{t('dataModel.playgroundNoMetrics')}</p>
+          <p className="ds-entity-view__readonly">{t('dataModel.playgroundNoMetrics')}</p>
         </EntityViewPanel>
         {resourcePanel}
       </>
@@ -237,7 +237,7 @@ export function ModelPlaygroundSection() {
             {modeTabs}
 
             {mode === 'sql' ? (
-              <div className="entity-view__form playground__form">
+              <div className="ds-entity-view__form playground__form">
                 {modelDatasets.length > 0 ? (
                   <div className="playground__sql-tables">
                     <span className="playground__label">{t('dataModel.playgroundSqlTables')}</span>
@@ -255,7 +255,7 @@ export function ModelPlaygroundSection() {
                     </ul>
                   </div>
                 ) : (
-                  <p className="entity-view__readonly">{t('dataModel.playgroundSqlNoTables')}</p>
+                  <p className="ds-entity-view__readonly">{t('dataModel.playgroundSqlNoTables')}</p>
                 )}
                 <FormField label={t('dataModel.playgroundSql')}>
                   <textarea
@@ -283,7 +283,7 @@ export function ModelPlaygroundSection() {
                 </div>
               </div>
             ) : (
-              <div className="entity-view__form playground__form">
+              <div className="ds-entity-view__form playground__form">
                 {mode === 'builder' ? (
                   <FormField label={t('datasets.metricName')}>
                     <select
@@ -574,7 +574,7 @@ export function ModelPlaygroundSection() {
 
           {mode === 'builder' && metric && (
             <EntityViewPanel title={t('dataModel.playgroundDefinition')} defaultCollapsed>
-              <dl className="entity-view__dl">
+              <dl className="ds-entity-view__dl">
                 <dt>{t('dataModel.playgroundExpression')}</dt>
                 <dd>
                   <code>{metricExpressionText(metric)}</code>

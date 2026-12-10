@@ -132,13 +132,13 @@ export function AuditLogPage() {
   }) => (
     <button
       type="button"
-      className={`filter-rail__link${active ? ' filter-rail__link--active' : ''}`}
+      className={`ds-filter-rail__link${active ? ' ds-filter-rail__link--active' : ''}`}
       aria-pressed={active}
       onClick={onClick}
       title={label}
     >
-      <span className="filter-rail__label">{label}</span>
-      <span className="filter-rail__count">{count}</span>
+      <span className="ds-filter-rail__label">{label}</span>
+      <span className="ds-filter-rail__count">{count}</span>
     </button>
   );
 
@@ -158,12 +158,12 @@ export function AuditLogPage() {
 
   return (
     <div className="audit-log">
-        <aside className="filter-rail" aria-label={t('auditLog.scopeAria')}>
-          <div className="filter-rail__head">
-            <h2 className="filter-rail__title">{t('auditLog.scope')}</h2>
-            <span className="filter-rail__hint">{t('auditLog.window', { days: 30 })}</span>
+        <aside className="ds-filter-rail" aria-label={t('auditLog.scopeAria')}>
+          <div className="ds-filter-rail__head">
+            <h2 className="ds-filter-rail__title">{t('auditLog.scope')}</h2>
+            <span className="ds-filter-rail__hint">{t('auditLog.window', { days: 30 })}</span>
           </div>
-          <nav className="filter-rail__nav">
+          <nav className="ds-filter-rail__nav">
             <RailItem
               active={scope.kind === 'all'}
               label={t('auditLog.all')}
@@ -171,7 +171,7 @@ export function AuditLogPage() {
               onClick={() => setScope({ kind: 'all', value: '' })}
             />
 
-            <div className="filter-rail__group">{t('auditLog.byResource')}</div>
+            <div className="ds-filter-rail__group">{t('auditLog.byResource')}</div>
             {facets.resource_types.map((facet) => (
               <RailItem
                 key={facet.value}
@@ -182,7 +182,7 @@ export function AuditLogPage() {
               />
             ))}
 
-            <div className="filter-rail__group">{t('auditLog.byResult')}</div>
+            <div className="ds-filter-rail__group">{t('auditLog.byResult')}</div>
             {facets.statuses.map((facet) => (
               <RailItem
                 key={facet.value}

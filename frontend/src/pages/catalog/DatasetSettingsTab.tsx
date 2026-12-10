@@ -130,7 +130,7 @@ export function DatasetSettingsTab() {
       />
 
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <FormField label={t('datasets.displayName')}>
             <input
               type="text"
@@ -177,7 +177,7 @@ export function DatasetSettingsTab() {
       </EntityViewPanel>
 
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <h3>{t('datasets.rowEditingSection')}</h3>
           <CheckRow
             checked={editable}
@@ -189,7 +189,7 @@ export function DatasetSettingsTab() {
       </EntityViewPanel>
 
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <h3>{t('datasets.keysSection')}</h3>
           <p className="page-subtitle">{t('datasets.primaryKeyHint')}</p>
           {/* Type-ahead, not a checkbox per column: nineteen columns and two keys made ~57 rows. */}
@@ -248,7 +248,7 @@ export function DatasetSettingsTab() {
       </EntityViewPanel>
 
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <h3>{t('datasets.aiContext')}</h3>
           <p className="page-subtitle">{t('datasets.aiContextHint')}</p>
           <FormField label={t('datasets.aiInstructions')}>
@@ -275,7 +275,7 @@ export function DatasetSettingsTab() {
         </div>
       </EntityViewPanel>
 
-      <div className="ontology-danger-zone">
+      <div className="ds-ontology-danger-zone">
         <h2>{t('datasets.dangerZone')}</h2>
         <p className="page-subtitle">{t('datasets.deleteHint')}</p>
         <button type="button" className="btn btn-danger" onClick={() => void onDelete()}>

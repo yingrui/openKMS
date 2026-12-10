@@ -81,7 +81,7 @@ export function useActiveSection(ids: string[]): {
       .filter((element): element is HTMLElement => element !== null);
     if (elements.length === 0) return;
 
-    const root = document.querySelector<HTMLElement>('.entity-view__main');
+    const root = document.querySelector<HTMLElement>('.ds-entity-view__main');
     const inside = new Set<string>();
 
     /* Recomputed from the observer *and* from scrolling. The observer alone is not enough: it reports

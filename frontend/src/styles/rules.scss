@@ -239,7 +239,7 @@
   }
 }
 
-/* Full-width tab strip: `.settings-page` caps at 900px, which is right for a form and wrong for a table. */
+/* Full-width tab strip: `.ds-settings` caps at 900px, which is right for a form and wrong for a table. */
 /* Condition editing: the stored condition is always shown, then either the form or the JSON. */
 .rules-condition-current {
   display: block;

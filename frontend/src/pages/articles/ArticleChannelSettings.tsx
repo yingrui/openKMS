@@ -199,7 +199,7 @@ export function ArticleChannelSettings() {
 
   if (loading) {
     return (
-      <div className="settings-page">
+      <div className="ds-settings">
         <Loading label={t('channelSettings.loading')} page />
       </div>
     );
@@ -207,7 +207,7 @@ export function ArticleChannelSettings() {
 
   if (error) {
     return (
-      <div className="settings-page">
+      <div className="ds-settings">
         <p className="page-subtitle page-subtitle--error">{error}</p>
       </div>
     );
@@ -216,8 +216,8 @@ export function ArticleChannelSettings() {
   const channelIds = new Set(flattenChannels(channels).map((c) => c.id));
   if (!channelIds.has(channelId)) {
     return (
-      <div className="settings-page">
-        <Link to="/articles/channels" className="settings-page-back">
+      <div className="ds-settings">
+        <Link to="/articles/channels" className="ds-settings-back">
           <ArrowLeft size={18} />
           <span>{t('channelSettings.backToManagement')}</span>
         </Link>
@@ -245,8 +245,8 @@ export function ArticleChannelSettings() {
   };
 
   return (
-    <div className="settings-page">
-      <Link to={`/articles/channels/${channelId}`} className="settings-page-back">
+    <div className="ds-settings">
+      <Link to={`/articles/channels/${channelId}`} className="ds-settings-back">
         <ArrowLeft size={18} />
         <span>{t('channelSettings.backToChannel')}</span>
       </Link>
@@ -256,12 +256,12 @@ export function ArticleChannelSettings() {
         <p className="page-subtitle">{t('channelSettings.configureSubtitle', { name: channelName })}</p>
       </div>
 
-      <div className="settings-page-tabs">
+      <div className="ds-settings-tabs">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
-            className={`settings-page-tab ${activeTab === tab.id ? 'active' : ''}`}
+            className={`ds-settings-tab ${activeTab === tab.id ? 'active' : ''}`}
             onClick={() => selectTab(tab.id)}
           >
             <tab.icon size={16} />
@@ -270,12 +270,12 @@ export function ArticleChannelSettings() {
         ))}
       </div>
 
-      <div className="settings-page-form">
+      <div className="ds-settings-form">
         {activeTab === 'general' && (
-          <section className="settings-page-section">
+          <section className="ds-settings-section">
             <h2>{t('channelSettings.general')}</h2>
-            <p className="settings-page-hint">{t('channelSettings.generalHint')}</p>
-            <div className="settings-page-field">
+            <p className="ds-settings-hint">{t('channelSettings.generalHint')}</p>
+            <div className="ds-settings-field">
               <label htmlFor="ac-settings-name">{t('channelSettings.name')}</label>
               <input
                 id="ac-settings-name"
@@ -286,7 +286,7 @@ export function ArticleChannelSettings() {
                 className="ds-control"
               />
             </div>
-            <div className="settings-page-field">
+            <div className="ds-settings-field">
               <label htmlFor="ac-settings-description">{t('channelSettings.description')}</label>
               <textarea
                 id="ac-settings-description"
@@ -296,7 +296,7 @@ export function ArticleChannelSettings() {
                 rows={3}
               />
             </div>
-            <div className="settings-page-field">
+            <div className="ds-settings-field">
               <label htmlFor="ac-settings-parent">{t('channelSettings.parent')}</label>
               <select
                 id="ac-settings-parent"
@@ -310,9 +310,9 @@ export function ArticleChannelSettings() {
                   </option>
                 ))}
               </select>
-              <p className="settings-page-hint">{t('channelSettings.parentHint')}</p>
+              <p className="ds-settings-hint">{t('channelSettings.parentHint')}</p>
             </div>
-            <div className="settings-page-actions">
+            <div className="ds-settings-actions">
               <button type="button" className="btn btn-primary" onClick={() => void handleSave()} disabled={saving}>
                 {saving ? t('channelSettings.saving') : t('channelSettings.save')}
               </button>
@@ -321,11 +321,11 @@ export function ArticleChannelSettings() {
         )}
 
         {activeTab === 'review' && (
-          <section className="settings-page-section ac-review-settings">
+          <section className="ds-settings-section ac-review-settings">
             <div className="ac-review-settings-header">
               <div>
                 <h2>{t('channelSettings.tabReview')}</h2>
-                <p className="settings-page-hint ac-review-settings-lead">{t('channelSettings.reviewHint')}</p>
+                <p className="ds-settings-hint ac-review-settings-lead">{t('channelSettings.reviewHint')}</p>
               </div>
               <div
                 className={`ac-review-status ${reviewReady ? 'ac-review-status--ready' : 'ac-review-status--warn'}`}
@@ -344,7 +344,7 @@ export function ArticleChannelSettings() {
 
             <div className="ac-review-card">
               <h3 className="ac-review-card-title">{t('channelSettings.reviewModel')}</h3>
-              <div className="settings-page-field ac-review-card-field">
+              <div className="ds-settings-field ac-review-card-field">
                 <select
                   id="ac-settings-review-model"
                   className="ds-control ac-review-model-select"
@@ -360,7 +360,7 @@ export function ArticleChannelSettings() {
                     </option>
                   ))}
                 </select>
-                <p className="settings-page-hint">{t('channelSettings.reviewModelHint')}</p>
+                <p className="ds-settings-hint">{t('channelSettings.reviewModelHint')}</p>
               </div>
             </div>
 
@@ -387,7 +387,7 @@ export function ArticleChannelSettings() {
                   </div>
                 </div>
               </div>
-              <div className="settings-page-field ac-review-card-field">
+              <div className="ds-settings-field ac-review-card-field">
                 <textarea
                   id="ac-settings-review-prompt"
                   className="ac-review-prompt-textarea"
@@ -396,7 +396,7 @@ export function ArticleChannelSettings() {
                   placeholder={t('channelSettings.reviewPromptPlaceholder')}
                   rows={12}
                 />
-                <p className="settings-page-hint">{t('channelSettings.reviewPromptHint')}</p>
+                <p className="ds-settings-hint">{t('channelSettings.reviewPromptHint')}</p>
               </div>
             </div>
 
@@ -410,7 +410,7 @@ export function ArticleChannelSettings() {
                     </p>
                   )}
                 </div>
-                <div className="settings-page-inline-actions">
+                <div className="ds-settings-inline-actions">
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
@@ -454,7 +454,7 @@ export function ArticleChannelSettings() {
                       </li>
                     ))}
                   </ul>
-                  <p className="settings-page-hint">{t('channelSettings.reviewCriteriaEmpty')}</p>
+                  <p className="ds-settings-hint">{t('channelSettings.reviewCriteriaEmpty')}</p>
                 </div>
               ) : (
                 <div className="ds-table-wrap">
@@ -525,10 +525,10 @@ export function ArticleChannelSettings() {
                   </table>
                 </div>
               )}
-              <p className="settings-page-hint ac-review-criteria-foot">{t('channelSettings.reviewCriteriaHint')}</p>
+              <p className="ds-settings-hint ac-review-criteria-foot">{t('channelSettings.reviewCriteriaHint')}</p>
             </div>
 
-            <div className="settings-page-actions ac-review-save-bar">
+            <div className="ds-settings-actions ac-review-save-bar">
               <button
                 type="button"
                 className="btn btn-primary"
@@ -543,7 +543,7 @@ export function ArticleChannelSettings() {
 
         {activeTab === 'sharing' && channelId && (
           <>
-            <p className="settings-page-hint">{t('channelSettings.sharingHint')}</p>
+            <p className="ds-settings-hint">{t('channelSettings.sharingHint')}</p>
             <ResourceSharePanel
               resourceType={RESOURCE_TYPES.articleChannel}
               resourceId={channelId}

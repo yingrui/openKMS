@@ -13,9 +13,9 @@ function LoadingLabel() {
 
 export function AgentsWorkspaceSkeleton() {
   return (
-    <div className="agents-workspace agents-page-skeleton" aria-busy="true" aria-live="polite">
+    <div className="ds-agents-workspace agents-page-skeleton" aria-busy="true" aria-live="polite">
       <LoadingLabel />
-      <div className="agents-workspace-body">
+      <div className="ds-agents-workspace-body">
         <aside className="agents-loading-sessions">
           <Sk className="agents-sk--back" />
           <div className="agents-loading-project-block">
@@ -57,7 +57,7 @@ export function AgentsWorkspaceSkeleton() {
 
 export function AgentsListSkeleton() {
   return (
-    <div className="agents-list agents-page-skeleton" aria-busy="true" aria-live="polite">
+    <div className="ds-agents-list agents-page-skeleton" aria-busy="true" aria-live="polite">
       <LoadingLabel />
       <div className="agents-loading-list-head">
         <Sk className="agents-sk--list-title" />
@@ -85,7 +85,7 @@ export function AgentsListSkeleton() {
 
 export function AgentsSettingsSkeleton() {
   return (
-    <div className="project-settings agents-page-skeleton" aria-busy="true" aria-live="polite">
+    <div className="ds-project-settings agents-page-skeleton" aria-busy="true" aria-live="polite">
       <LoadingLabel />
       <Sk className="agents-sk--settings-back" />
       <Sk className="agents-sk--settings-title" />

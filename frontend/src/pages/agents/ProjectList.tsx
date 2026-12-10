@@ -155,7 +155,7 @@ export function ProjectList() {
 
   return (
     <ListPage
-      className={`agents-list${!loading && projects.length === 0 ? ' agents-list--empty' : ''}`}
+      className={`ds-agents-list${!loading && projects.length === 0 ? ' ds-agents-list--empty' : ''}`}
       title={t('list.pageTitle')}
       subtitle={t('list.pageLead')}
       actions={

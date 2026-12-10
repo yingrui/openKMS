@@ -1,6 +1,6 @@
 # Classes used from 2+ routes but defined in one route's SCSS. Frozen so the
 # list only shrinks; move a class to src/styles/ and delete its line here.
-agents-list
+ds-agents-list
 auth-mode-compat-banner
 console-obj-prop-col-enable
 console-obj-prop-col-name

@@ -16,7 +16,7 @@ import './SettingsTab.scss';
  *
  * The form is a plain controlled form: no local draft, because the page already holds the draft and Save
  * writes it — a second copy inside the tab is how two screens end up disagreeing. It is written with the
- * shared `FormField` + `.entity-view__form` like every other settings page, so a field is a field here too.
+ * shared `FormField` + `.ds-entity-view__form` like every other settings page, so a field is a field here too.
  */
 export function SettingsTab({
   t,
@@ -87,7 +87,7 @@ export function SettingsTab({
       />
 
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <FormField label={t('detail.embeddingModel')} hint={t('detail.embeddingHelp')}>
             <select
               value={embeddingModelId}
@@ -105,7 +105,7 @@ export function SettingsTab({
       </EntityViewPanel>
 
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <h3>{t('detail.chunkingFieldset')}</h3>
           <FormField label={t('detail.strategy')}>
             <select
@@ -139,7 +139,7 @@ export function SettingsTab({
       </EntityViewPanel>
 
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <h3>{t('detail.retrievalFieldset')}</h3>
           <FormField label={t('detail.retrievalTopK')} hint={t('detail.retrievalTopKHelp')}>
             <input
@@ -182,7 +182,7 @@ export function SettingsTab({
       </EntityViewPanel>
 
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <FormField label={t('detail.faqGenPrompt')} hint={t('detail.faqGenPromptHelp')}>
             <textarea
               rows={6}
@@ -203,7 +203,7 @@ export function SettingsTab({
       </EntityViewPanel>
 
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <h3>{t('detail.indexJobTitle')}</h3>
           <p className="ds-field__hint">{t('detail.indexJobHelp')}</p>
           <div className="openkms-flex-row-gap">

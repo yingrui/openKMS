@@ -95,7 +95,7 @@ export function RunRulesDialog({
       <p className="rules-run-args__title">{t("rules.runValues")}</p>
       {periodSpec ? (
         <>
-          <p className="settings-page-hint">
+          <p className="ds-settings-hint">
             {periodSpec.has_interval
               ? t("rules.runParamsRequired", {
                   formats:

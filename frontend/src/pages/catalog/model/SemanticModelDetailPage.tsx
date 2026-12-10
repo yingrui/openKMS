@@ -48,7 +48,7 @@ export function SemanticModelDetailPage() {
   }
   if (!model) {
     return (
-      <p className="entity-view__readonly">{t('dataModel.modelNotFound')}</p>
+      <p className="ds-entity-view__readonly">{t('dataModel.modelNotFound')}</p>
     );
   }
 

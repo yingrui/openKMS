@@ -14,7 +14,7 @@ import { useConfirm } from '../../../contexts/ConfirmContext';
 import { EntityViewHeader, EntityViewLoading } from '../../shared/EntityViewShell';
 import { ResourceRowEditor } from './ResourceRowEditor';
 import { describePolicy, toDrafts, toPolicy, type RowDraft } from './modelRowPolicy';
-// The shared tab + form chrome. Without this import the `settings-page-*` classes below match
+// The shared tab + form chrome. Without this import the `ds-settings-*` classes below match
 // no rule, which is why the tabs rendered as unstyled buttons with a stray white gap.
 import '../../../styles/settings-page.scss';
 
@@ -103,13 +103,13 @@ export function ModelDataResourceDetail() {
   }
   if (!resource) {
     return (
-      <p className="entity-view__readonly">{t('dataModel.resourceNotFound')}</p>
+      <p className="ds-entity-view__readonly">{t('dataModel.resourceNotFound')}</p>
     );
   }
 
   return (
     <>
-      <button type="button" className="entity-view__back" onClick={() => navigate(base)}>
+      <button type="button" className="ds-entity-view__back" onClick={() => navigate(base)}>
         <ArrowLeft size={16} aria-hidden />
         {t('dataModel.resources')}
       </button>
@@ -131,16 +131,16 @@ export function ModelDataResourceDetail() {
 
       {/* Tabs + panel must be one account-stack child. The shell wraps every page in
           `.account-stack` (gap: space-5); leaving the strip and form as siblings puts that gap
-          between them and breaks the connected card the settings-page classes assume. */}
-      <div className="settings-page">
-        <div className="settings-page-tabs" role="tablist" aria-label={resource.name}>
+          between them and breaks the connected card the ds-settings classes assume. */}
+      <div className="ds-settings">
+        <div className="ds-settings-tabs" role="tablist" aria-label={resource.name}>
           {TABS.map((tab) => (
             <button
               key={tab}
               type="button"
               role="tab"
               aria-selected={activeTab === tab}
-              className={`settings-page-tab${activeTab === tab ? ' active' : ''}`}
+              className={`ds-settings-tab${activeTab === tab ? ' active' : ''}`}
               onClick={() => setActiveTab(tab)}
             >
               {t(`dataModel.resourceTab_${tab}`)}
@@ -149,9 +149,9 @@ export function ModelDataResourceDetail() {
         </div>
 
         {activeTab === 'definition' ? (
-          <div className="settings-page-form">
-            <section className="settings-page-section">
-              <div className="settings-page-field">
+          <div className="ds-settings-form">
+            <section className="ds-settings-section">
+              <div className="ds-settings-field">
                 <label htmlFor="data-resource-name">{t('dataModel.resourceName')}</label>
                 <input
                   id="data-resource-name"
@@ -161,16 +161,16 @@ export function ModelDataResourceDetail() {
                   onChange={(e) => setName(e.target.value)}
                 />
               </div>
-              <div className="settings-page-field">
+              <div className="ds-settings-field">
                 <label>{t('dataModel.resourceRows')}</label>
-                <p className="settings-page-hint">{t('dataModel.resourceRowsHint')}</p>
+                <p className="ds-settings-hint">{t('dataModel.resourceRowsHint')}</p>
                 <ResourceRowEditor rows={rows} onChange={setRows} />
               </div>
             </section>
             {/* Save belongs to the tab that owns the fields it writes. In the page header it
                 read as "save this page" while the Grantees tab had already saved itself on
                 every click — the same button meant two different things depending on the tab. */}
-            <div className="settings-page-actions">
+            <div className="ds-settings-actions">
               <button
                 type="button"
                 className="btn btn-primary"

@@ -29,7 +29,7 @@
 // A line that stands where a value would be: "nothing here yet", "not run", "no rows".
 // Used by ~10 pages across several routes, so it belongs to the shared layer (it was defined in one
 // page's sheet, which meant every other page rendered it unstyled).
-.entity-view__readonly {
+.ds-entity-view__readonly {
   margin: 0;
   padding: var(--padding-compact-y) 0;
   font-size: var(--text-base);

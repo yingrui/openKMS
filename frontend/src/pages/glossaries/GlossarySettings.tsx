@@ -93,7 +93,7 @@ export function GlossarySettings() {
 
   if (loading) {
     return (
-      <div className="glossary-settings settings-page">
+      <div className="glossary-settings ds-settings">
         <Loading label={t('glossary.settings.loading')} page />
       </div>
     );
@@ -101,8 +101,8 @@ export function GlossarySettings() {
 
   if (!glossary) {
     return (
-      <div className="glossary-settings settings-page">
-        <Link to="/glossaries" className="settings-page-back">
+      <div className="glossary-settings ds-settings">
+        <Link to="/glossaries" className="ds-settings-back">
           <ArrowLeft size={18} />
           <span>{t('glossary.settings.backToGlossaries')}</span>
         </Link>
@@ -114,8 +114,8 @@ export function GlossarySettings() {
   }
 
   return (
-    <div className="glossary-settings settings-page">
-      <Link to={`/glossaries/${glossaryId}`} className="settings-page-back">
+    <div className="glossary-settings ds-settings">
+      <Link to={`/glossaries/${glossaryId}`} className="ds-settings-back">
         <ArrowLeft size={18} />
         <span>{t('glossary.settings.backToGlossary')}</span>
       </Link>
@@ -124,12 +124,12 @@ export function GlossarySettings() {
         <p className="page-subtitle">{glossary.name}</p>
       </div>
 
-      <div className="settings-page-tabs">
+      <div className="ds-settings-tabs">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
-            className={`settings-page-tab ${activeTab === tab.id ? 'active' : ''}`}
+            className={`ds-settings-tab ${activeTab === tab.id ? 'active' : ''}`}
             onClick={() => setActiveTab(tab.id)}
           >
             <tab.icon size={16} />
@@ -139,7 +139,7 @@ export function GlossarySettings() {
       </div>
 
       {activeTab === 'sharing' ? (
-        <div className="settings-page-form glossary-settings-panel">
+        <div className="ds-settings-form glossary-settings-panel">
           <ResourceSharePanel
             resourceType={RESOURCE_TYPES.glossary}
             resourceId={glossaryId}
@@ -149,11 +149,11 @@ export function GlossarySettings() {
       ) : null}
 
       {activeTab === 'general' ? (
-        <div className="settings-page-form glossary-settings-panel">
-          <section className="settings-page-section">
+        <div className="ds-settings-form glossary-settings-panel">
+          <section className="ds-settings-section">
             <h2>{t('glossary.settings.generalHeading')}</h2>
-            <p className="settings-page-hint">{t('glossary.settings.generalHint')}</p>
-            <div className="settings-page-field">
+            <p className="ds-settings-hint">{t('glossary.settings.generalHint')}</p>
+            <div className="ds-settings-field">
               <label htmlFor="glossary-settings-name">{t('shared.name')}</label>
               <input
                 id="glossary-settings-name"
@@ -164,7 +164,7 @@ export function GlossarySettings() {
                 className="ds-control"
               />
             </div>
-            <div className="settings-page-field">
+            <div className="ds-settings-field">
               <label htmlFor="glossary-settings-description">{t('shared.description')}</label>
               <textarea
                 id="glossary-settings-description"
@@ -175,7 +175,7 @@ export function GlossarySettings() {
               />
             </div>
           </section>
-          <div className="settings-page-actions">
+          <div className="ds-settings-actions">
             <button
               type="button"
               className="btn btn-primary"

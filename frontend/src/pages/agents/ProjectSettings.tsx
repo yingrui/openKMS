@@ -250,16 +250,16 @@ export function ProjectSettings() {
 
   if (!project) {
     return (
-      <div className="project-settings">
-        <p className="project-settings-loading">{t('settings.notFound')}</p>
+      <div className="ds-project-settings">
+        <p className="ds-project-settings-loading">{t('settings.notFound')}</p>
       </div>
     );
   }
 
   const saveBar = (
     <>
-      {error ? <p className="project-settings-error">{error}</p> : null}
-      <div className="project-settings-actions">
+      {error ? <p className="ds-project-settings-error">{error}</p> : null}
+      <div className="ds-project-settings-actions">
         <button type="button" className="btn btn-primary" disabled={saving || !name.trim()} onClick={() => void save()}>
           {saving ? (
             <>
@@ -276,10 +276,10 @@ export function ProjectSettings() {
 
   return (
     <ContentCommentsShell resourceType="project" resourceId={projectId}>
-    <div className="project-settings">
+    <div className="ds-project-settings">
       <Link
         to={projectWorkspacePath(projectId, getStoredProjectConversationId(projectId))}
-        className="project-settings-back"
+        className="ds-project-settings-back"
       >
         <ArrowLeft size={18} />
         <span>{t('settings.backToWorkspace')}</span>
@@ -290,14 +290,14 @@ export function ProjectSettings() {
         <p className="page-subtitle">{t('settings.pageSubtitle', { name: project.name })}</p>
       </div>
 
-      <div className="project-settings-tabs" role="tablist" aria-label={t('settings.pageTitle')}>
+      <div className="ds-project-settings-tabs" role="tablist" aria-label={t('settings.pageTitle')}>
         {tabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
             role="tab"
             aria-selected={activeTab === tab.id}
-            className={`project-settings-tab${activeTab === tab.id ? ' active' : ''}`}
+            className={`ds-project-settings-tab${activeTab === tab.id ? ' active' : ''}`}
             onClick={() => setActiveTab(tab.id)}
           >
             <tab.icon size={16} />
@@ -306,10 +306,10 @@ export function ProjectSettings() {
         ))}
       </div>
 
-      <div className="project-settings-form" role="tabpanel">
+      <div className="ds-project-settings-form" role="tabpanel">
         {activeTab === 'general' ? (
           <>
-            <section className="project-settings-section">
+            <section className="ds-project-settings-section">
               <h2>{t('settings.generalHeading')}</h2>
               <FormField label={ts('shared.name')} htmlFor="project-name">
                 <input
@@ -352,9 +352,9 @@ export function ProjectSettings() {
 
         {activeTab === 'agent' ? (
           <>
-          <section className="project-settings-section">
+          <section className="ds-project-settings-section">
             <h2>{t('settings.agentHeading')}</h2>
-            <p className="project-settings-hint project-settings-hint--intro">{t('settings.agentHint')}</p>
+            <p className="ds-project-settings-hint ds-project-settings-hint--intro">{t('settings.agentHint')}</p>
             <CheckRow
               checked={webSearchEnabled}
               onChange={setWebSearchEnabled}
@@ -399,17 +399,17 @@ export function ProjectSettings() {
         ) : null}
 
         {activeTab === 'skills' ? (
-          <section className="project-settings-section">
+          <section className="ds-project-settings-section">
             <h2>{t('settings.skills.heading')}</h2>
-            <p className="project-settings-hint project-settings-hint--intro">{t('settings.skills.hint')}</p>
+            <p className="ds-project-settings-hint ds-project-settings-hint--intro">{t('settings.skills.hint')}</p>
             {registrySkills.length === 0 ? (
-              <p className="project-settings-skills-empty">
+              <p className="ds-project-settings-skills-empty">
                 {t('settings.skills.registryEmpty')}{' '}
                 <Link to="/agents/skills">{t('settings.skills.uploadSkills')}</Link>
               </p>
             ) : (
               <div className="ds-table-wrap">
-                <table className="project-settings-skills-table">
+                <table className="ds-project-settings-skills-table">
                   <thead>
                     <tr>
                       <th>{t('settings.skills.colSkill')}</th>
@@ -424,22 +424,22 @@ export function ProjectSettings() {
                       const loading = skillActionLoading === skill.id;
                       return (
                         <tr key={skill.id}>
-                          <td className="project-settings-skills-table-skill">
-                            <span className="project-settings-skills-table-name">{skill.display_name}</span>
+                          <td className="ds-project-settings-skills-table-skill">
+                            <span className="ds-project-settings-skills-table-name">{skill.display_name}</span>
                             <code>{skill.id}</code>
                           </td>
                           <td>
                             {installed ? (
-                              <span className="project-settings-skills-badge project-settings-skills-badge--installed">
+                              <span className="ds-project-settings-skills-badge ds-project-settings-skills-badge--installed">
                                 {t('settings.skills.statusInstalled')}
                               </span>
                             ) : (
-                              <span className="project-settings-skills-badge project-settings-skills-badge--missing">
+                              <span className="ds-project-settings-skills-badge ds-project-settings-skills-badge--missing">
                                 {t('settings.skills.statusNotInstalled')}
                               </span>
                             )}
                             {installed ? (
-                              <span className="project-settings-skills-table-installed-meta">
+                              <span className="ds-project-settings-skills-table-installed-meta">
                                 {t('settings.skills.installedMeta', {
                                   version: installed.version,
                                   hash: shortHash(installed.content_hash),
@@ -450,7 +450,7 @@ export function ProjectSettings() {
                           <td>
                             <select
                               id={`skill-version-${skill.id}`}
-                              className="ds-control ds-control--compact project-settings-skills-table-select"
+                              className="ds-control ds-control--compact ds-project-settings-skills-table-select"
                               value={selectedVersions[skill.id] ?? ''}
                               onChange={(e) =>
                                 setSelectedVersions((prev) => ({ ...prev, [skill.id]: e.target.value }))
@@ -466,7 +466,7 @@ export function ProjectSettings() {
                               ))}
                             </select>
                           </td>
-                          <td className="project-settings-skills-table-actions">
+                          <td className="ds-project-settings-skills-table-actions">
                             <button
                               type="button"
                               className="btn btn-secondary btn-sm"
@@ -507,7 +507,7 @@ export function ProjectSettings() {
         {activeTab === 'schedules' ? <ProjectSchedulesTab projectId={projectId} /> : null}
 
         {activeTab === 'sharing' ? (
-          <section className="project-settings-section">
+          <section className="ds-project-settings-section">
             <ResourceSharePanel
               resourceType={RESOURCE_TYPES.project}
               resourceId={projectId}
@@ -518,12 +518,12 @@ export function ProjectSettings() {
       </div>
 
       {activeTab === 'general' ? (
-        <section className="project-settings-danger">
+        <section className="ds-project-settings-danger">
           <h2>{t('settings.dangerZone')}</h2>
-          <p className="project-settings-hint">{t('settings.dangerHint')}</p>
+          <p className="ds-project-settings-hint">{t('settings.dangerHint')}</p>
           <button
             type="button"
-            className="btn project-settings-delete"
+            className="btn ds-project-settings-delete"
             disabled={deleting}
             onClick={() => void onDeleteProject()}
           >

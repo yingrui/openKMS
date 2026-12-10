@@ -16,7 +16,7 @@
 
 /* The rail that holds the conversation's files. Same surface as the project's files panel — it is the same
    object beside the same kind of chat — and the chrome it shares with it (head, chip, resize handle) lives in
-   `styles/files-rail.scss`. */
+   `styles/ds-files-rail.scss`. */
 .agent-chat-files-rail {
   flex-shrink: 0;
   min-width: 0;

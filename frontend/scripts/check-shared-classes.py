@@ -26,7 +26,9 @@ TOKEN = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:__[a-z0-9-]+)?$")
 #: Names that are design-system already, or global utilities / vendor hooks.
 EXEMPT = {"btn", "animate-spin", "spin", "sr-only"}
 EXEMPT_PREFIXES = ("ds-", "btn-", "page-", "account-", "app-", "is-", "has-",
-                   "a2ui-", "force-graph", "mermaid", "katex", "cm-", "recharts-", "rc-")
+                   "a2ui-", "force-graph", "mermaid", "katex", "cm-", "recharts-", "rc-",
+                   # The global utility namespace: exactly the role `app-`/`page-` already play.
+                   "openkms-")
 
 
 def area_of(path: Path) -> str:
@@ -41,7 +43,10 @@ def offenders() -> dict[str, set[str]]:
             continue
         text = tsx.read_text(errors="ignore")
         for match in CLASSNAME.finditer(text):
-            for token in (match.group(1) or match.group(2) or "").split():
+            # A template literal's `${…}` is an expression, not a class: `activeProvider === null` was counted as a
+            # class named `null`, and three of those sat in this list.
+            raw = re.sub(r"\$\{[^}]*\}", " ", match.group(2) or "")
+            for token in ((match.group(1) or "") or raw).split():
                 if TOKEN.match(token) and token not in EXEMPT and not token.startswith(EXEMPT_PREFIXES):
                     usage[token].add(area_of(tsx))
     return {token: areas for token, areas in usage.items() if len(areas) > 1}

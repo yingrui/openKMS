@@ -188,7 +188,7 @@ export function ModuleServiceBindingEditor({ initial, saving, readOnly = false, 
         />
       </FormField>
 
-      <div className="settings-page-actions">
+      <div className="ds-settings-actions">
         <button
           type="button"
           className="btn btn-primary"

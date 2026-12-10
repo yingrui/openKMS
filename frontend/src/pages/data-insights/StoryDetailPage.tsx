@@ -163,7 +163,7 @@ export function StoryDetailPage() {
             <StatusChip tone={story.status === 'ready' ? 'ok' : 'neutral'}>
               {t(`dataInsights.status_${story.status}`, { defaultValue: story.status })}
             </StatusChip>
-            <span className="entity-view__identity-note">
+            <span className="ds-entity-view__identity-note">
               {t('dataInsights.findingCount', { count: findings.length })}
             </span>
           {/* An icon with the platform's own tooltip. The label used to *expand* on hover, which
@@ -216,7 +216,7 @@ export function StoryDetailPage() {
           story.narrative ? (
             <RichMarkdown className="story-narrative">{story.narrative}</RichMarkdown>
           ) : (
-            <p className="entity-view__readonly">{t('dataInsights.noNarrative')}</p>
+            <p className="ds-entity-view__readonly">{t('dataInsights.noNarrative')}</p>
           )
         ) : (
           <>
@@ -254,7 +254,7 @@ export function StoryDetailPage() {
         )}
       </EntityViewPanel>
       {findings.length === 0 && (
-        <p className="entity-view__readonly">{t('dataInsights.findingsEmpty')}</p>
+        <p className="ds-entity-view__readonly">{t('dataInsights.findingsEmpty')}</p>
       )}
         {findings.map((finding, i) => (
           <StoryFindingView

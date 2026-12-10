@@ -1,11 +1,11 @@
 @use '../../styles/design-system/mixins' as *;
 @use '../../styles/design-system/tokens' as ds;
 
-.agents-list {
+.ds-agents-list {
   width: 100%;
 }
 
-.agents-list--empty {
+.ds-agents-list--empty {
   display: flex;
   flex: 1;
   flex-direction: column;

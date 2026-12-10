@@ -117,7 +117,7 @@ export function ModelSettingsTab() {
       />
 
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <FormField label={t('dataModel.modelName')}>
             <input type="text" value={name} onChange={(e) => setName(e.target.value)} />
           </FormField>
@@ -192,7 +192,7 @@ export function ModelSettingsTab() {
       </EntityViewPanel>
 
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <h3>{t('datasets.aiContext')}</h3>
           <p className="page-subtitle">{t('datasets.aiContextHint')}</p>
           <FormField label={t('datasets.aiInstructions')}>
@@ -219,7 +219,7 @@ export function ModelSettingsTab() {
         </div>
       </EntityViewPanel>
 
-      <div className="ontology-danger-zone">
+      <div className="ds-ontology-danger-zone">
         <h2>{t('dataModel.dangerZone')}</h2>
         <p className="page-subtitle">{t('dataModel.deleteHint')}</p>
         <button type="button" className="btn btn-danger" onClick={() => void handleDelete()}>

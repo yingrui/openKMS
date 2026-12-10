@@ -190,13 +190,13 @@ export function ObjectTypeOverviewTab() {
         </p>
       ) : null}
       <EntityViewPanel title={t('objectTypes.general')} description={t('objectTypes.generalHint')}>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <EntityViewField label={t('objectTypes.name')}>
             <input className="ds-control" value={name} onChange={(e) => setName(e.target.value)} />
           </EntityViewField>
           <EntityViewField label={t('objectTypes.apiName')}>
             {objectType.api_name ? (
-              <code className="entity-view__code" title={t('objectTypes.apiNameFixed')}>
+              <code className="ds-entity-view__code" title={t('objectTypes.apiNameFixed')}>
                 {objectType.api_name}
               </code>
             ) : (
@@ -274,7 +274,7 @@ export function ObjectTypeOverviewTab() {
             </button>
           }
         >
-          <div className="entity-view__form">
+          <div className="ds-entity-view__form">
             <EntityViewField label={t('objectTypes.neo4jSource')}>
               <select
                 className="ds-control"
@@ -297,7 +297,7 @@ export function ObjectTypeOverviewTab() {
         description={t('objectTypes.purgeTypeHint')}
         defaultCollapsed
       >
-        <div className="entity-view__form ontology-danger-zone ontology-danger-zone--embedded">
+        <div className="ds-entity-view__form ds-ontology-danger-zone ds-ontology-danger-zone--embedded">
           {neo4jDataSources.length > 0 ? (
             <EntityViewField label={t('objectTypes.neo4jSource')}>
               <select

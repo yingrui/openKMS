@@ -117,9 +117,9 @@ export function ProjectGitRemoteSection({
     : t('settings.git.urlHint');
 
   return (
-    <section className="project-settings-section">
+    <section className="ds-project-settings-section">
       <h2>{t('settings.git.heading')}</h2>
-      <p className="project-settings-hint project-settings-hint--intro">{t('settings.git.hint')}</p>
+      <p className="ds-project-settings-hint ds-project-settings-hint--intro">{t('settings.git.hint')}</p>
       <FormField label={t('settings.git.url')} hint={urlHint}>
         <input
           type="url"
@@ -152,7 +152,7 @@ export function ProjectGitRemoteSection({
           ))}
         </select>
       </FormField>
-      <div className="project-settings-git-actions">
+      <div className="ds-project-settings-git-actions">
         <button
           type="button"
           className="btn btn-primary"

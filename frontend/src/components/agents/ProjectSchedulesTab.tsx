@@ -173,22 +173,22 @@ export function ProjectSchedulesTab({ projectId }: Props) {
   }
 
   return (
-    <section className="project-settings-section project-settings-schedules">
+    <section className="ds-project-settings-section ds-project-settings-schedules">
       <h2>{t('settings.schedules.heading')}</h2>
-      <p className="project-settings-hint project-settings-hint--intro">{t('settings.schedules.hint')}</p>
-      <p className="project-settings-hint">
+      <p className="ds-project-settings-hint ds-project-settings-hint--intro">{t('settings.schedules.hint')}</p>
+      <p className="ds-project-settings-hint">
         <CalendarClock size={14} aria-hidden />
         {t('settings.schedules.hubHint')}{' '}
         <Link to="/job-runs/schedules">{t('settings.schedules.hubLink')}</Link>
       </p>
 
       {items.length === 0 && !showForm ? (
-        <p className="project-settings-skills-empty">{t('settings.schedules.empty')}</p>
+        <p className="ds-project-settings-skills-empty">{t('settings.schedules.empty')}</p>
       ) : null}
 
       {items.length > 0 ? (
         <div className="ds-table-wrap">
-          <table className="project-settings-skills-table">
+          <table className="ds-project-settings-skills-table">
             <thead>
               <tr>
                 <th>{t('settings.schedules.colName')}</th>
@@ -207,10 +207,10 @@ export function ProjectSchedulesTab({ projectId }: Props) {
                   <td>{t(`settings.schedules.mode.${row.mode}`)}</td>
                   <td>
                     <code>{row.cron ?? t('settings.schedules.dash')}</code>
-                    {row.timezone ? <span className="project-settings-hint"> ({row.timezone})</span> : null}
+                    {row.timezone ? <span className="ds-project-settings-hint"> ({row.timezone})</span> : null}
                   </td>
                   <td>
-                    <label className="project-settings-checkbox">
+                    <label className="ds-project-settings-checkbox">
                       <input
                         type="checkbox"
                         checked={row.enabled}
@@ -221,19 +221,19 @@ export function ProjectSchedulesTab({ projectId }: Props) {
                   </td>
                   <td>{formatDate(row.next_run_at)}</td>
                   <td>
-                    <span className={row.last_status === 'failed' ? 'project-settings-schedule-status-failed' : undefined}>
+                    <span className={row.last_status === 'failed' ? 'ds-project-settings-schedule-status-failed' : undefined}>
                       {row.last_status ?? t('settings.schedules.dash')}
                     </span>
                     {row.last_job_id != null ? (
                       <>
                         {' '}
-                        <Link to={`/job-runs/${row.last_job_id}`} className="project-settings-schedule-job-link">
+                        <Link to={`/job-runs/${row.last_job_id}`} className="ds-project-settings-schedule-job-link">
                           #{row.last_job_id}
                         </Link>
                       </>
                     ) : null}
                   </td>
-                  <td className="project-settings-skills-table-actions">
+                  <td className="ds-project-settings-skills-table-actions">
                     {scheduleSessionId(row) ? (
                       <Link
                         to={projectWorkspacePath(projectId, scheduleSessionId(row))}
@@ -269,9 +269,9 @@ export function ProjectSchedulesTab({ projectId }: Props) {
       ) : null}
 
       {showForm ? (
-        <div className="project-settings-schedules-form">
+        <div className="ds-project-settings-schedules-form">
           <h3>{t('settings.schedules.formTitle')}</h3>
-          <div className="project-settings-field">
+          <div className="ds-project-settings-field">
             <label htmlFor="schedule-name">{t('settings.schedules.fieldName')}</label>
             <input
               id="schedule-name"
@@ -281,7 +281,7 @@ export function ProjectSchedulesTab({ projectId }: Props) {
               className="ds-control"
             />
           </div>
-          <div className="project-settings-field">
+          <div className="ds-project-settings-field">
             <label htmlFor="schedule-mode">{t('settings.schedules.fieldMode')}</label>
             <select
               id="schedule-mode"
@@ -292,10 +292,10 @@ export function ProjectSchedulesTab({ projectId }: Props) {
               <option value="stateless">{t('settings.schedules.mode.stateless')}</option>
               <option value="stateful">{t('settings.schedules.mode.stateful')}</option>
             </select>
-            <p className="project-settings-hint">{t(`settings.schedules.modeHint.${form.mode}`)}</p>
+            <p className="ds-project-settings-hint">{t(`settings.schedules.modeHint.${form.mode}`)}</p>
           </div>
           {form.mode === 'stateful' ? (
-            <div className="project-settings-field">
+            <div className="ds-project-settings-field">
               <label htmlFor="schedule-conversation">{t('settings.schedules.fieldConversation')}</label>
               <select
                 id="schedule-conversation"
@@ -312,7 +312,7 @@ export function ProjectSchedulesTab({ projectId }: Props) {
               </select>
             </div>
           ) : (
-            <div className="project-settings-field">
+            <div className="ds-project-settings-field">
               <label htmlFor="schedule-on-complete">{t('settings.schedules.fieldOnComplete')}</label>
               <select
                 id="schedule-on-complete"
@@ -327,7 +327,7 @@ export function ProjectSchedulesTab({ projectId }: Props) {
               </select>
             </div>
           )}
-          <div className="project-settings-field">
+          <div className="ds-project-settings-field">
             <label htmlFor="schedule-cron">{t('settings.schedules.fieldCron')}</label>
             <input
               id="schedule-cron"
@@ -338,7 +338,7 @@ export function ProjectSchedulesTab({ projectId }: Props) {
               className="ds-control"
             />
           </div>
-          <div className="project-settings-field">
+          <div className="ds-project-settings-field">
             <label htmlFor="schedule-timezone">{t('settings.schedules.fieldTimezone')}</label>
             <select
               id="schedule-timezone"
@@ -353,7 +353,7 @@ export function ProjectSchedulesTab({ projectId }: Props) {
               ))}
             </select>
           </div>
-          <div className="project-settings-field">
+          <div className="ds-project-settings-field">
             <label htmlFor="schedule-prompt">{t('settings.schedules.fieldPrompt')}</label>
             <textarea
               id="schedule-prompt"
@@ -362,8 +362,8 @@ export function ProjectSchedulesTab({ projectId }: Props) {
               rows={5}
             />
           </div>
-          <div className="project-settings-field">
-            <label className="project-settings-checkbox">
+          <div className="ds-project-settings-field">
+            <label className="ds-project-settings-checkbox">
               <input
                 type="checkbox"
                 checked={form.enabled}
@@ -372,7 +372,7 @@ export function ProjectSchedulesTab({ projectId }: Props) {
               <span>{t('settings.schedules.fieldEnabled')}</span>
             </label>
           </div>
-          <div className="project-settings-actions">
+          <div className="ds-project-settings-actions">
             <button
               type="button"
               className="btn btn-primary"
@@ -388,7 +388,7 @@ export function ProjectSchedulesTab({ projectId }: Props) {
           </div>
         </div>
       ) : (
-        <div className="project-settings-actions">
+        <div className="ds-project-settings-actions">
           <button type="button" className="btn btn-secondary" onClick={openCreateForm}>
             <Plus size={16} aria-hidden />
             {t('settings.schedules.add')}

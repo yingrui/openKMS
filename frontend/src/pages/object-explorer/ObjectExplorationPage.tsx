@@ -547,7 +547,7 @@ export function ObjectExplorationPage() {
     <ListPage
       className="object-exploration"
       back={
-        <Link className="entity-view__back" to="/object-explorer/explorations">
+        <Link className="ds-entity-view__back" to="/object-explorer/explorations">
           <ArrowLeft size={16} aria-hidden />
           {t('objects.title')}
         </Link>

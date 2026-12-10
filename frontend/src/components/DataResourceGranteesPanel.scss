@@ -1,4 +1,4 @@
-/* Grantees list for one data resource. Layout chrome comes from `settings-page-form`. */
+/* Grantees list for one data resource. Layout chrome comes from `ds-settings-form`. */
 
 /* Primary action on the left; compact list filter on the right — not one long search row. */
 .data-resource-grantees__toolbar {
@@ -25,7 +25,7 @@
 
 /* Global `.page-subtitle { margin: 0 }` has the same specificity and loads later, so this needs
    to be scoped under the form to win. Without it the hint sits flush against the toolbar. */
-.settings-page-form .data-resource-grantees__intro {
+.ds-settings-form .data-resource-grantees__intro {
   margin: 0 0 var(--space-4);
 }
 

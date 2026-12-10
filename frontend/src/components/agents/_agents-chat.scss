@@ -51,24 +51,24 @@
   line-height: 1.6;
 }
 
-.agents-chat-msg {
+.ds-agents-chat-msg {
   max-width: 42rem;
   margin: 0 auto 20px;
 }
 
-.agents-chat-msg--user {
+.ds-agents-chat-msg--user {
   display: flex;
   justify-content: flex-end;
 }
 
-.agents-chat-msg-user-col {
+.ds-agents-chat-msg-user-col {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   max-width: 85%;
 }
 
-.agents-chat-msg--user .agents-chat-msg-body {
+.ds-agents-chat-msg--user .ds-agents-chat-msg-body {
   max-width: 100%;
   padding: 10px 14px;
   border-radius: 14px 14px 4px 14px;
@@ -78,7 +78,7 @@
   line-height: 1.55;
 }
 
-.agents-chat-msg-meta {
+.ds-agents-chat-msg-meta {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -88,17 +88,17 @@
   transition: opacity 0.15s ease;
 }
 
-.agents-chat-msg:hover .agents-chat-msg-meta,
-.agents-chat-msg:focus-within .agents-chat-msg-meta {
+.agents-chat-msg:hover .ds-agents-chat-msg-meta,
+.agents-chat-msg:focus-within .ds-agents-chat-msg-meta {
   opacity: 1;
 }
 
-.agents-chat-msg--assistant .agents-chat-msg-meta {
+.ds-agents-chat-msg--assistant .ds-agents-chat-msg-meta {
   justify-content: flex-start;
   margin-left: 0;
 }
 
-.agents-chat-msg-time {
+.ds-agents-chat-msg-time {
   font-size: var(--text-2xs);
   color: var(--color-text-muted);
   user-select: none;
@@ -129,7 +129,7 @@
   cursor: not-allowed;
 }
 
-.agents-chat-msg--assistant .agents-chat-msg-body {
+.ds-agents-chat-msg--assistant .ds-agents-chat-msg-body {
   font-size: var(--text-chat);
   line-height: 1.65;
   color: var(--color-text);
@@ -469,7 +469,7 @@
   pointer-events: none;
 }
 
-.agents-chat-msg-attachments {
+.ds-agents-chat-msg-attachments {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -477,7 +477,7 @@
   justify-content: flex-end;
 }
 
-.agents-chat-msg-attachment {
+.ds-agents-chat-msg-attachment {
   display: block;
   width: 132px;
   max-width: 100%;

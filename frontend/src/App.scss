@@ -148,7 +148,7 @@
 }
 
 /* Agents project list (empty): center onboarding in the main column below the header */
-.app-content:has(.agents-list--empty) {
+.app-content:has(.ds-agents-list--empty) {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -291,7 +291,7 @@ body:has(
   height: 100%;
 }
 
-.ontology-section-layout__rail .filter-rail {
+.ontology-section-layout__rail .ds-filter-rail {
   height: 100%;
 }
 
@@ -471,7 +471,7 @@ body.openkms-agents-fullpage .app-main {
   overflow: hidden;
 }
 
-body.openkms-agents-fullpage .agents-workspace {
+body.openkms-agents-fullpage .ds-agents-workspace {
   flex: 1;
   min-height: 0;
   height: 100%;
@@ -520,7 +520,7 @@ body.openkms-agents-fullpage .agents-workspace {
     }
   }
 
-  .ontology-section-layout__rail .filter-rail {
+  .ontology-section-layout__rail .ds-filter-rail {
     box-shadow: var(--shadow-lg);
   }
 

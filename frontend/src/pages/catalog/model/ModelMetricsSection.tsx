@@ -316,7 +316,7 @@ export function ModelMetricsSection() {
         {loading ? (
           <Loading label={t('shared.loading')} inline />
         ) : metrics.length === 0 ? (
-          <p className="entity-view__readonly">{t('datasets.metricEmpty')}</p>
+          <p className="ds-entity-view__readonly">{t('datasets.metricEmpty')}</p>
         ) : (
         <div className="ds-table-wrap ds-table-wrap--flush">
           <table className="ds-table">

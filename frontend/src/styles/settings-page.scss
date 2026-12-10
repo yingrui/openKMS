@@ -1,27 +1,27 @@
-// Shared settings-page chrome (tabs, form sections, fields, actions).
+// Shared ds-settings chrome (tabs, form sections, fields, actions).
 // Area-specific rules stay in the page SCSS (e.g. schema editor, review tab).
 
 @use 'design-system/tokens' as ds;
 
-.settings-page {
+.ds-settings {
   width: 100%;
   max-width: ds.$km-layout-max;
 }
 
-.settings-page .page-header {
+.ds-settings .page-header {
   margin-bottom: var(--space-6);
 }
 
-.settings-page .page-header h1 {
+.ds-settings .page-header h1 {
   margin: 0 0 var(--space-2);
 }
 
-.settings-page .page-subtitle {
+.ds-settings .page-subtitle {
   margin: 0;
   line-height: 1.5;
 }
 
-.settings-page-back {
+.ds-settings-back {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -31,11 +31,11 @@
   transition: color 0.15s;
 }
 
-.settings-page-back:hover {
+.ds-settings-back:hover {
   color: var(--color-accent);
 }
 
-.settings-page-tabs {
+.ds-settings-tabs {
   display: flex;
   gap: var(--space-1);
   margin-bottom: 0;
@@ -47,7 +47,7 @@
   flex-shrink: 0;
 }
 
-.settings-page-tab {
+.ds-settings-tab {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -64,16 +64,16 @@
   white-space: nowrap;
 }
 
-.settings-page-tab:hover {
+.ds-settings-tab:hover {
   color: var(--color-text);
 }
 
-.settings-page-tab.active {
+.ds-settings-tab.active {
   color: var(--color-accent);
   border-bottom-color: var(--color-accent);
 }
 
-.settings-page-form {
+.ds-settings-form {
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -82,30 +82,30 @@
   padding: var(--space-6);
 }
 
-.settings-page-section {
+.ds-settings-section {
   margin-bottom: var(--space-6);
 }
 
-.settings-page-section:last-of-type {
+.ds-settings-section:last-of-type {
   margin-bottom: 0;
 }
 
-.settings-page-section h2 {
+.ds-settings-section h2 {
   font-size: var(--text-base);
   font-weight: 600;
   margin: 0 0 var(--space-4) 0;
   color: var(--color-text);
 }
 
-.settings-page-field {
+.ds-settings-field {
   margin-bottom: var(--space-4);
 }
 
-.settings-page-field:last-child {
+.ds-settings-field:last-child {
   margin-bottom: 0;
 }
 
-.settings-page-field label {
+.ds-settings-field label {
   display: block;
   font-size: var(--text-md);
   font-weight: 500;
@@ -113,17 +113,17 @@
   margin-bottom: var(--gap-compact);
 }
 
-.settings-page-field label:has(input[type="checkbox"]) {
+.ds-settings-field label:has(input[type="checkbox"]) {
   display: flex;
   align-items: center;
   gap: calc(var(--space-2) + var(--space-1) / 2);
   cursor: pointer;
 }
 
-.settings-page-field input[type="text"],
-.settings-page-field input[type="number"],
-.settings-page-field textarea,
-.settings-page-field select {
+.ds-settings-field input[type="text"],
+.ds-settings-field input[type="number"],
+.ds-settings-field textarea,
+.ds-settings-field select {
   padding: var(--padding-compact-y) calc(var(--space-3) + var(--space-1) / 2);
   font-size: var(--text-base);
   background: var(--color-bg-muted);
@@ -134,35 +134,35 @@
 }
 
 /* .ds-control owns the 36px box; a second vertical padding would clip the select's text. */
-.settings-page-field select.ds-control,
-.settings-page-field input.ds-control {
+.ds-settings-field select.ds-control,
+.ds-settings-field input.ds-control {
   padding-block: 0;
 }
 
-.settings-page-field input[type="text"],
-.settings-page-field textarea {
+.ds-settings-field input[type="text"],
+.ds-settings-field textarea {
   width: 100%;
 }
 
-.settings-page-field input[type="number"],
-.settings-page-field select {
+.ds-settings-field input[type="number"],
+.ds-settings-field select {
   max-width: 200px;
 }
 
-.settings-page-field textarea {
+.ds-settings-field textarea {
   min-height: calc(var(--space-12) + var(--space-1) * 3);
   resize: vertical;
 }
 
-.settings-page-field input[type="text"]:focus,
-.settings-page-field input[type="number"]:focus,
-.settings-page-field textarea:focus,
-.settings-page-field select:focus {
+.ds-settings-field input[type="text"]:focus,
+.ds-settings-field input[type="number"]:focus,
+.ds-settings-field textarea:focus,
+.ds-settings-field select:focus {
   outline: none;
   border-color: var(--color-accent);
 }
 
-.settings-page-actions {
+.ds-settings-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -170,18 +170,18 @@
   margin-top: var(--space-6);
 }
 
-.settings-page-saved {
+.ds-settings-saved {
   font-size: var(--text-md);
   color: var(--color-success);
 }
 
-.settings-page-error {
+.ds-settings-error {
   color: var(--color-error);
   font-size: var(--text-md);
   margin-top: var(--space-2);
 }
 
-.settings-page-hint {
+.ds-settings-hint {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   margin-top: var(--space-1);
@@ -189,14 +189,14 @@
 
 /* A row of inline actions beside a section title, and the danger block at the bottom of a settings page.
    Both were written by pages and styled by none. */
-.settings-page-inline-actions {
+.ds-settings-inline-actions {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   flex-shrink: 0;
 }
 
-.settings-page-danger {
+.ds-settings-danger {
   margin-top: var(--space-6);
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-border);

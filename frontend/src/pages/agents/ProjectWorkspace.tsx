@@ -285,7 +285,7 @@ export function ProjectWorkspace() {
   );
 
   return (
-    <div className={`agents-workspace${isMobile ? ' agents-workspace--mobile' : ''}`}>
+    <div className={`ds-agents-workspace${isMobile ? ' ds-agents-workspace--mobile' : ''}`}>
       {isMobile ? (
         <PanelToolbar
           as="div"
@@ -337,7 +337,7 @@ export function ProjectWorkspace() {
         />
       ) : null}
 
-      <div className="agents-workspace-body" ref={bodyRef}>
+      <div className="ds-agents-workspace-body" ref={bodyRef}>
         {isMobile ? (
           <>
             <div
@@ -372,7 +372,7 @@ export function ProjectWorkspace() {
             {filesRailOpen ? (
               <>
                 <div
-                  className="files-rail-resize-handle"
+                  className="ds-files-rail-resize-handle"
                   role="separator"
                   aria-orientation="vertical"
                   aria-valuenow={filesRailWidth}
@@ -396,7 +396,7 @@ export function ProjectWorkspace() {
               // Collapsed: one chip over the chat's top-right, the mirror of the head's collapse button.
               <button
                 type="button"
-                className="files-rail-toggle files-rail-chip"
+                className="ds-files-rail-toggle ds-files-rail-chip"
                 onClick={() => setFilesRailOpenPersisted(true)}
                 aria-expanded={false}
                 aria-controls="agents-files-rail"

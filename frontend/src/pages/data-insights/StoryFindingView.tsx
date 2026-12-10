@@ -101,9 +101,9 @@ export function StoryFindingView({
           detailsLabel={t('dataModel.playgroundErrorDetails')}
         />
       ) : !finding.ran_at ? (
-        <p className="entity-view__readonly">{t('dataInsights.findingNotRun')}</p>
+        <p className="ds-entity-view__readonly">{t('dataInsights.findingNotRun')}</p>
       ) : rows.length === 0 ? (
-        <p className="entity-view__readonly">{t('dataInsights.findingNoRows')}</p>
+        <p className="ds-entity-view__readonly">{t('dataInsights.findingNoRows')}</p>
       ) : (
         <>
           {/* Provenance: how much, how fresh, how slow — quieter than the takeaway above it. */}

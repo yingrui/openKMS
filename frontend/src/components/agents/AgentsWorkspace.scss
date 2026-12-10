@@ -5,7 +5,7 @@
 @use 'agents-chat';
 @use 'agents-files';
 
-.agents-workspace {
+.ds-agents-workspace {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -14,20 +14,20 @@
   background: var(--color-bg);
 }
 
-.agents-workspace-body {
+.ds-agents-workspace-body {
   display: flex;
   flex: 1;
   min-height: 0;
   overflow: hidden;
   width: 100%;
-  /* Anchor for the collapsed rail's chip (`.files-rail-toggle`). */
+  /* Anchor for the collapsed rail's chip (`.ds-files-rail-toggle`). */
   position: relative;
 }
 
 /* Phone: chat-primary + sessions drawer + files sheet (see ProjectWorkspace + design-system). */
 @include max-width(ds.$bp-md-min) {
-  .agents-workspace--mobile {
-    .agents-workspace-body {
+  .ds-agents-workspace--mobile {
+    .ds-agents-workspace-body {
       position: relative;
       flex-direction: column;
     }
@@ -177,7 +177,7 @@
 
   /* Always-visible actions (no hover) on phone. */
   .agents-session-more,
-  .agents-chat-msg-meta,
+  .ds-agents-chat-msg-meta,
   .agents-file-delete {
     opacity: 1;
   }
@@ -186,10 +186,10 @@
   .agents-session-more,
   .agents-composer-send,
   .agents-file-viewer-close,
-  .files-rail-back-btn,
-  .files-rail-icon-btn,
+  .ds-files-rail-back-btn,
+  .ds-files-rail-icon-btn,
   .agents-file-delete,
-  .agents-chat-msg-meta button,
+  .ds-agents-chat-msg-meta button,
   .agents-mobile-back,
   .agents-mobile-chrome-btn {
     min-width: var(--tap-min);

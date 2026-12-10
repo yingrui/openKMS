@@ -80,9 +80,9 @@ describe('type hierarchy', () => {
 
   it('a detail view names its object at least as loudly as the section it is on', () => {
     const css = readFileSync(join(STYLES, 'entity-view.scss'), 'utf8');
-    const object = sizeOf(css, '.entity-view__title');
+    const object = sizeOf(css, '.ds-entity-view__title');
     const section = sizeOf(css, '  .page-header h1');
-    const heading = section ?? sizeOf(css, '.entity-view__main .page-header h1');
+    const heading = section ?? sizeOf(css, '.ds-entity-view__main .page-header h1');
     expect(object).not.toBeNull();
     expect(heading).not.toBeNull();
     expect(object!).toBeGreaterThanOrEqual(heading!);

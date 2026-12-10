@@ -342,7 +342,7 @@ export function ActionOverviewTab() {
         />
       </EntityViewStats>
       <EntityViewPanel title={t('actions.general')} description={t('actions.generalHint')}>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <EntityViewField label={t('actions.displayName')}>
             <input
               className="ds-control"
@@ -429,9 +429,9 @@ export function ActionWebhookTab() {
         />
       </EntityViewStats>
       <EntityViewPanel title={t('actions.webhook')} description={t('actions.webhookHint')}>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <EntityViewField label={t('actions.webhookService')}>
-            <div className="entity-view__inline-controls">
+            <div className="ds-entity-view__inline-controls">
               <select
                 className="ds-control"
                 value={webhookServiceId}
@@ -569,7 +569,7 @@ export function ActionRulesTab() {
       <EntityViewPanel>
         {action ? <ActionBehaviourFields parameters={behaviour} onChange={setBehaviour} /> : null}
         {isBuiltin ? (
-          <div className="entity-view__form">
+          <div className="ds-entity-view__form">
             <p className="ds-dialog__hint">
               {t(`actions.builtinRulesHint.${action.rule_type}`, {
                 defaultValue: t('actions.builtinRulesHint.default'),
@@ -598,7 +598,7 @@ export function ActionRulesTab() {
             ) : null}
           </div>
         ) : (
-          <div className="entity-view__form">
+          <div className="ds-entity-view__form">
             <EntityViewField
               label={t('actions.function')}
               hint={publishedFunctions.length === 0 ? t('actions.publishFirstHint') : undefined}
@@ -632,7 +632,7 @@ export function ActionLogTab() {
     <>
       <EntityViewHeader title={t('actions.log')} subtitle={t('actions.recentLogs')} />
       <EntityViewPanel>
-        <div className="entity-view__embedded-table">
+        <div className="ds-entity-view__embedded-table">
           <div className="ds-table-wrap ds-table-wrap--flush">
             <table className="ds-table">
               <thead>

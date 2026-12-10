@@ -283,7 +283,7 @@ export function SemanticModelWizard({
         <div className="model-wizard__pane">
           <p className="page-subtitle">{t('dataModel.metricsStepHint')}</p>
           {selectedDatasets.length === 0 ? (
-            <p className="entity-view__readonly">{t('dataModel.pickDatasetsFirst')}</p>
+            <p className="ds-entity-view__readonly">{t('dataModel.pickDatasetsFirst')}</p>
           ) : (
             <>
               {metrics.map((m) => (

@@ -164,12 +164,12 @@ export function ConnectorDetailPage() {
       >
         {isTabbedDetail ? (
           <>
-            <div className="settings-page-tabs" role="tablist" aria-label={t('connectors.detailTabsAria')}>
+            <div className="ds-settings-tabs" role="tablist" aria-label={t('connectors.detailTabsAria')}>
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeTab === 'general'}
-                className={`settings-page-tab${activeTab === 'general' ? ' active' : ''}`}
+                className={`ds-settings-tab${activeTab === 'general' ? ' active' : ''}`}
                 onClick={() => setActiveTab('general')}
               >
                 <Settings size={18} />
@@ -180,7 +180,7 @@ export function ConnectorDetailPage() {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'datasets'}
-                  className={`settings-page-tab${activeTab === 'datasets' ? ' active' : ''}`}
+                  className={`ds-settings-tab${activeTab === 'datasets' ? ' active' : ''}`}
                   onClick={() => setActiveTab('datasets')}
                 >
                   <Database size={18} />
@@ -192,7 +192,7 @@ export function ConnectorDetailPage() {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'cron'}
-                  className={`settings-page-tab${activeTab === 'cron' ? ' active' : ''}`}
+                  className={`ds-settings-tab${activeTab === 'cron' ? ' active' : ''}`}
                   onClick={() => setActiveTab('cron')}
                 >
                   <Clock size={18} />
@@ -204,7 +204,7 @@ export function ConnectorDetailPage() {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'probe'}
-                  className={`settings-page-tab${activeTab === 'probe' ? ' active' : ''}`}
+                  className={`ds-settings-tab${activeTab === 'probe' ? ' active' : ''}`}
                   onClick={() => setActiveTab('probe')}
                 >
                   <FlaskConical size={18} />
@@ -216,7 +216,7 @@ export function ConnectorDetailPage() {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'playground'}
-                  className={`settings-page-tab${activeTab === 'playground' ? ' active' : ''}`}
+                  className={`ds-settings-tab${activeTab === 'playground' ? ' active' : ''}`}
                   onClick={() => setActiveTab('playground')}
                 >
                   <FlaskConical size={18} />
@@ -225,7 +225,7 @@ export function ConnectorDetailPage() {
               ) : null}
             </div>
             <div
-              className={`settings-page-form${
+              className={`ds-settings-form${
                 activeTab === 'playground' || activeTab === 'probe'
                   ? ' connector-detail-tab-panel--playground'
                   : ''

@@ -245,7 +245,7 @@ export function GroupOverviewTab() {
       />
 
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <EntityViewField label={t('groups.displayName')}>
             <input
               className="ds-control"
@@ -269,25 +269,25 @@ export function GroupOverviewTab() {
         description={t('groups.assignObjectTypesHint', { count: selectedTypeIds.size })}
       >
         {objectTypes.length === 0 ? (
-          <p className="entity-view__field-hint">
+          <p className="ds-entity-view__field-hint">
             {t('groups.noObjectTypes')}{' '}
             <Link to={`/ontology-manager/object-types?group=${encodeURIComponent(groupId)}`}>
               {t('groups.createObjectTypes')}
             </Link>
           </p>
         ) : (
-          <div className="entity-view__assign">
+          <div className="ds-entity-view__assign">
             {selectedTypes.length > 0 && (
-              <div className="entity-view__assign-selected">
-                <span className="entity-view__assign-selected-label">{t('groups.selectedTypes')}</span>
-                <ul className="entity-view__assign-chips">
+              <div className="ds-entity-view__assign-selected">
+                <span className="ds-entity-view__assign-selected-label">{t('groups.selectedTypes')}</span>
+                <ul className="ds-entity-view__assign-chips">
                   {selectedTypes.map((ot) => (
                     <li key={ot.id}>
-                      <span className="account-pill account-pill--accent entity-view__assign-chip">
+                      <span className="account-pill account-pill--accent ds-entity-view__assign-chip">
                         <Link to={`/ontology-manager/object-types/${ot.id}`}>{ot.name}</Link>
                         <button
                           type="button"
-                          className="entity-view__assign-chip-remove"
+                          className="ds-entity-view__assign-chip-remove"
                           onClick={() => setTypeSelected(ot.id, false)}
                           aria-label={t('groups.removeType', { name: ot.name })}
                         >
@@ -305,13 +305,13 @@ export function GroupOverviewTab() {
               onChange={setTypeQuery}
               label={t('groups.searchObjectTypes')}
               placeholder={t('groups.searchObjectTypesPlaceholder')}
-              className="entity-view__assign-search"
+              className="ds-entity-view__assign-search"
             />
 
             {filteredTypes.length === 0 ? (
-              <p className="entity-view__field-hint">{t('groups.noMatchingTypes')}</p>
+              <p className="ds-entity-view__field-hint">{t('groups.noMatchingTypes')}</p>
             ) : (
-              <CheckList className="entity-view__assign-list">
+              <CheckList className="ds-entity-view__assign-list">
                 {filteredTypes.map((ot) => (
                   <CheckListItem
                     key={ot.id}
@@ -359,11 +359,11 @@ export function GroupRelatedTab() {
         </p>
       ) : !related || related.object_type_ids.length === 0 ? (
         <EntityViewPanel>
-          <p className="entity-view__field-hint">{t('groups.relatedEmptyNoTypes')}</p>
+          <p className="ds-entity-view__field-hint">{t('groups.relatedEmptyNoTypes')}</p>
         </EntityViewPanel>
       ) : (
         <EntityViewPanel>
-          <div className="entity-view__related">
+          <div className="ds-entity-view__related">
             <RelatedResourceBlock
               label={t('groups.relatedLinkTypes')}
               empty={t('groups.relatedNone')}
@@ -414,20 +414,20 @@ function RelatedResourceBlock({
   items: { id: string; to: string; primary: string; secondary?: string }[];
 }) {
   return (
-    <div className="entity-view__related-block">
-      <h3 className="entity-view__related-heading">
+    <div className="ds-entity-view__related-block">
+      <h3 className="ds-entity-view__related-heading">
         {label}
-        <span className="entity-view__related-count">{items.length}</span>
+        <span className="ds-entity-view__related-count">{items.length}</span>
       </h3>
       {items.length === 0 ? (
-        <p className="entity-view__field-hint">{empty}</p>
+        <p className="ds-entity-view__field-hint">{empty}</p>
       ) : (
-        <ul className="entity-view__related-list">
+        <ul className="ds-entity-view__related-list">
           {items.map((item) => (
             <li key={item.id}>
               <Link to={item.to}>{item.primary}</Link>
               {item.secondary ? (
-                <span className="entity-view__related-meta">{item.secondary}</span>
+                <span className="ds-entity-view__related-meta">{item.secondary}</span>
               ) : null}
             </li>
           ))}

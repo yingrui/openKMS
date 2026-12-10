@@ -217,7 +217,7 @@ export function DatasetErGraph({
   }, [hovered, links]);
 
   if (nodes.length === 0) {
-    return <p className="entity-view__readonly">{emptyLabel}</p>;
+    return <p className="ds-entity-view__readonly">{emptyLabel}</p>;
   }
 
   const startDrag = (event: React.PointerEvent, id: string) => {

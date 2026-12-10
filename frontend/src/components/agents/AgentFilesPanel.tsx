@@ -67,7 +67,7 @@ export function AgentFilesPanel({
       ) : null}
       {fileOpen && !isSheet ? (
         <div
-          className="files-rail-resize-handle files-rail-resize-handle--inner"
+          className="ds-files-rail-resize-handle ds-files-rail-resize-handle--inner"
           role="separator"
           aria-orientation="vertical"
           aria-valuenow={treeWidth}
@@ -83,12 +83,12 @@ export function AgentFilesPanel({
         style={treeStyle}
         aria-label={t('files.title')}
       >
-        <div className="files-rail-head">
-          <div className="files-rail-head-title-row">
+        <div className="ds-files-rail-head">
+          <div className="ds-files-rail-head-title-row">
             {!scmOpen && cwd ? (
               <button
                 type="button"
-                className="files-rail-back-btn"
+                className="ds-files-rail-back-btn"
                 onClick={goUp}
                 title={t('files.goUpHint')}
                 aria-label={t('files.goUp')}
@@ -96,11 +96,11 @@ export function AgentFilesPanel({
                 <ChevronLeft size={16} />
               </button>
             ) : null}
-            <span className="files-rail-head-title" title={!scmOpen ? cwd || undefined : undefined}>
+            <span className="ds-files-rail-head-title" title={!scmOpen ? cwd || undefined : undefined}>
               {headTitle}
             </span>
           </div>
-          <div className="files-rail-head-actions">
+          <div className="ds-files-rail-head-actions">
             {!scmOpen ? (
               <div className="agents-files-upload" ref={uploadMenuOpen ? uploadMenuRef : undefined}>
                 {uploadMenuOpen ? (
@@ -131,7 +131,7 @@ export function AgentFilesPanel({
                 ) : null}
                 <button
                   type="button"
-                  className="files-rail-icon-btn"
+                  className="ds-files-rail-icon-btn"
                   onClick={() => setUploadMenuOpen((v) => !v)}
                   title={t('files.upload')}
                   aria-label={t('files.upload')}
@@ -145,7 +145,7 @@ export function AgentFilesPanel({
             ) : null}
             <button
               type="button"
-              className="files-rail-icon-btn"
+              className="ds-files-rail-icon-btn"
               onClick={() => void onRefresh()}
               title={t('files.refreshHint')}
               aria-label={t('files.refresh')}
@@ -175,7 +175,7 @@ export function AgentFilesPanel({
             {!gitInitialized ? (
               <button
                 type="button"
-                className="files-rail-icon-btn"
+                className="ds-files-rail-icon-btn"
                 onClick={() => void onGitInit()}
                 title={t('files.gitInit')}
                 aria-label={t('files.gitInit')}
@@ -185,7 +185,7 @@ export function AgentFilesPanel({
             ) : (
               <button
                 type="button"
-                className={`files-rail-icon-btn${scmOpen ? ' files-rail-icon-btn--active' : ''}`}
+                className={`ds-files-rail-icon-btn${scmOpen ? ' ds-files-rail-icon-btn--active' : ''}`}
                 onClick={() => setPanelMode((m) => (m === 'scm' ? 'files' : 'scm'))}
                 title={scmOpen ? t('files.showFiles') : t('files.sourceControl')}
                 aria-label={scmOpen ? t('files.showFiles') : t('files.sourceControl')}
@@ -200,11 +200,11 @@ export function AgentFilesPanel({
               </button>
             )}
             {!scmOpen && !cwd ? (
-              <span className="files-rail-chip files-rail-chip--static">{t('files.allFiles')}</span>
+              <span className="ds-files-rail-chip ds-files-rail-chip--static">{t('files.allFiles')}</span>
             ) : !scmOpen ? (
               <button
                 type="button"
-                className="files-rail-chip"
+                className="ds-files-rail-chip"
                 onClick={() => {
                   setCwd('');
                   closeFile();
@@ -216,7 +216,7 @@ export function AgentFilesPanel({
             ) : (
               <button
                 type="button"
-                className="files-rail-chip"
+                className="ds-files-rail-chip"
                 onClick={() => setPanelMode('files')}
                 title={t('files.showFiles')}
               >
@@ -225,7 +225,7 @@ export function AgentFilesPanel({
             )}
             <button
               type="button"
-              className="files-rail-icon-btn"
+              className="ds-files-rail-icon-btn"
               onClick={onCollapse}
               aria-label={t('workspace.closeFiles')}
               title={t('workspace.closeFiles')}

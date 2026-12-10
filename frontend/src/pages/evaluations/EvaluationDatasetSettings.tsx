@@ -148,7 +148,7 @@ export function EvaluationDatasetSettings() {
 
   if (loading) {
     return (
-      <div className="settings-page">
+      <div className="ds-settings">
         <EntityViewLoading label={t('evaluationSettings.loading')} />
       </div>
     );
@@ -156,8 +156,8 @@ export function EvaluationDatasetSettings() {
 
   if (!dataset) {
     return (
-      <div className="settings-page">
-        <Link to="/evaluations" className="settings-page-back">
+      <div className="ds-settings">
+        <Link to="/evaluations" className="ds-settings-back">
           <ArrowLeft size={18} />
           <span>{t('evaluationDetail.back')}</span>
         </Link>
@@ -201,7 +201,7 @@ export function EvaluationDatasetSettings() {
         title={t('evaluationSettings.general')}
         description={t('evaluationSettings.generalHint')}
       >
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <FormField label={t('shared.name')}>
             <input
               type="text"
@@ -223,7 +223,7 @@ export function EvaluationDatasetSettings() {
 
       {dataset.kind === 'function' ? (
         <EntityViewPanel title={t('evaluationSettings.target')} description={t('evaluationSettings.targetHint')}>
-          <div className="entity-view__form">
+          <div className="ds-entity-view__form">
             <FormField label={t('evaluationSettings.targetFunction')}>
               <div className="eval-settings-target">
                 <span className="eval-settings-fn">{dataset.function_display_name || dataset.function_api_name}</span>
@@ -246,7 +246,7 @@ export function EvaluationDatasetSettings() {
         title={t('evaluationSettings.knowledgeBase')}
         description={t('evaluationSettings.knowledgeBaseHint')}
       >
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <FormField
             label={t('evaluationSettings.knowledgeBaseLabel')}
             hint={
@@ -286,7 +286,7 @@ export function EvaluationDatasetSettings() {
         title={t('evaluationSettings.semanticModel')}
         description={t('evaluationSettings.semanticModelHint')}
       >
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <FormField label={t('evaluationSettings.semanticModelLabel')}>
             <select
               value={semanticModelIdField}
@@ -314,7 +314,7 @@ export function EvaluationDatasetSettings() {
         title={t('evaluationSettings.wikiSpace')}
         description={t('evaluationSettings.wikiSpaceHint')}
       >
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <FormField
             label={t('evaluationSettings.wikiSpaceLabel')}
             hint={

@@ -164,7 +164,7 @@ export function DataResourceGranteesPanel({ resourceId, resourceName }: Props) {
 
   return (
     <>
-      <div className="settings-page-form">
+      <div className="ds-settings-form">
         <p className="page-subtitle data-resource-grantees__intro">
           {t('dataModel.resourceAccessHint')}
         </p>

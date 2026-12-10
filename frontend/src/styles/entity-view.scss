@@ -2,7 +2,7 @@
 @use './design-system/mixins' as mix;
 
 // app-layout-exception: entity detail fills ontology pane; scroll inside __main only
-.app-page-pane:has(> .entity-view) {
+.app-page-pane:has(> .ds-entity-view) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -13,22 +13,22 @@
 // semantic models) have no rail, so the shell asks for the same contract itself — keyed on the
 // DOM, so no route list has to be kept in sync with the CSS.
 // app-layout-exception: entity detail — gutter on the pane, window-height chain (no rail marker).
-body:has(.app-page-pane > .entity-view) {
+body:has(.app-page-pane > .ds-entity-view) {
   height: 100vh;
   max-height: 100dvh;
   overflow: hidden;
 }
 
-body:has(.app-page-pane > .entity-view) #root,
-body:has(.app-page-pane > .entity-view) .app-layout,
-body:has(.app-page-pane > .entity-view) .app-shell-body,
-body:has(.app-page-pane > .entity-view) .app-main {
+body:has(.app-page-pane > .ds-entity-view) #root,
+body:has(.app-page-pane > .ds-entity-view) .app-layout,
+body:has(.app-page-pane > .ds-entity-view) .app-shell-body,
+body:has(.app-page-pane > .ds-entity-view) .app-main {
   height: 100%;
   min-height: 0;
   overflow: hidden;
 }
 
-.app-content:has(> .app-page-pane > .entity-view) {
+.app-content:has(> .app-page-pane > .ds-entity-view) {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -38,7 +38,7 @@ body:has(.app-page-pane > .entity-view) .app-main {
   overflow: hidden;
 }
 
-.entity-view {
+.ds-entity-view {
   display: flex;
   flex: 1;
   gap: 0;
@@ -48,7 +48,7 @@ body:has(.app-page-pane > .entity-view) .app-main {
   background: var(--color-bg);
 }
 
-.entity-view__sidebar {
+.ds-entity-view__sidebar {
   width: 220px;
   flex-shrink: 0;
   align-self: stretch;
@@ -56,7 +56,7 @@ body:has(.app-page-pane > .entity-view) .app-main {
   padding: 0 var(--space-4) var(--space-6) 0;
 }
 
-.entity-view__back {
+.ds-entity-view__back {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -69,17 +69,17 @@ body:has(.app-page-pane > .entity-view) .app-main {
   padding: var(--space-1) 0;
 }
 
-.entity-view__back:hover {
+.ds-entity-view__back:hover {
   color: var(--color-accent);
 }
 
-.entity-view__identity {
+.ds-entity-view__identity {
   margin-bottom: var(--space-5);
   padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--color-border);
 }
 
-.entity-view__title {
+.ds-entity-view__title {
   font-size: var(--text-xl);
   font-weight: var(--font-weight-semibold);
   line-height: 1.25;
@@ -87,7 +87,7 @@ body:has(.app-page-pane > .entity-view) .app-main {
   word-break: break-word;
 }
 
-.entity-view__meta {
+.ds-entity-view__meta {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   margin: 0;
@@ -100,7 +100,7 @@ body:has(.app-page-pane > .entity-view) .app-main {
 }
 
 /* A model-wide read action (e.g. View YAML): same weight as the back link, not a header button. */
-.entity-view__identity-action {
+.ds-entity-view__identity-action {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -109,13 +109,13 @@ body:has(.app-page-pane > .entity-view) .app-main {
 }
 
 // A quiet fact on that row (a report count): muted, and never louder than the action beside it.
-.entity-view__identity-note {
+.ds-entity-view__identity-note {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
 
 /* Text-style identity actions (View YAML, a quiet delete). A `.btn` beside them keeps its skin. */
-.entity-view__identity-action button:not(.btn) {
+.ds-entity-view__identity-action button:not(.btn) {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -128,16 +128,16 @@ body:has(.app-page-pane > .entity-view) .app-main {
 }
 
 // A destructive identity action is still a text link, but it says so on hover.
-.entity-view__identity-action button:not(.btn).is-danger:hover {
+.ds-entity-view__identity-action button:not(.btn).is-danger:hover {
   color: var(--color-error);
 }
 
-.entity-view__identity-action button:not(.btn):hover {
+.ds-entity-view__identity-action button:not(.btn):hover {
   color: var(--color-accent);
 }
 
 // The second line of a nav item: where a report's numbers come from, or any quiet annotation.
-.entity-view__nav-item-hint {
+.ds-entity-view__nav-item-hint {
   display: block;
   margin-top: 2px;
   font-size: var(--text-xs);
@@ -148,17 +148,17 @@ body:has(.app-page-pane > .entity-view) .app-main {
 }
 
 // A section linked from the rail must not sit flush under the pane's top edge when scrolled to.
-.entity-view__panel {
+.ds-entity-view__panel {
   scroll-margin-top: var(--space-4);
 }
 
-.entity-view__nav {
+.ds-entity-view__nav {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
 
-.entity-view__nav-item {
+.ds-entity-view__nav-item {
   display: block;
   /* The rail is navigation, not a footnote: same size as the content it leads to. */
   font-size: var(--text-base);
@@ -175,19 +175,19 @@ body:has(.app-page-pane > .entity-view) .app-main {
   border-left: 2px solid transparent;
 }
 
-.entity-view__nav-item:hover {
+.ds-entity-view__nav-item:hover {
   color: var(--color-text);
   background: var(--color-bg-muted);
 }
 
-.entity-view__nav-item--active {
+.ds-entity-view__nav-item--active {
   background: var(--color-bg-muted);
   color: var(--color-text);
   font-weight: 600;
   border-left-color: var(--color-accent);
 }
 
-.entity-view__main {
+.ds-entity-view__main {
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -197,7 +197,7 @@ body:has(.app-page-pane > .entity-view) .app-main {
 
 /*
  * Domain-model Overview fills the pane under the header (no main scrollbar).
- * Shell children sit in `.entity-view__main-inner.account-stack`, so the fill
+ * Shell children sit in `.ds-entity-view__main-inner.account-stack`, so the fill
  * chain must include that wrapper. Header→diagram gap matches `.account-stack`
  * (`--space-5`); do not zero it.
  */
@@ -210,7 +210,7 @@ body:has(.app-page-pane > .entity-view) .app-main {
   padding-bottom: 0;
 }
 
-.entity-view__main:has(.domain-model-overview) > .entity-view__main-inner {
+.entity-view__main:has(.domain-model-overview) > .ds-entity-view__main-inner {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -237,11 +237,11 @@ body:has(.app-page-pane > .entity-view) .app-main {
  * read along the top), and the pane keeps owning the scroll so the height chain is unchanged.
  */
 @include mix.max-width(ds.$bp-md-min) {
-  .entity-view {
+  .ds-entity-view {
     flex-direction: column;
   }
 
-  .entity-view__sidebar {
+  .ds-entity-view__sidebar {
     width: 100%;
     flex-shrink: 0;
     align-self: auto;
@@ -250,7 +250,7 @@ body:has(.app-page-pane > .entity-view) .app-main {
     border-bottom: 1px solid var(--color-border);
   }
 
-  .entity-view__nav {
+  .ds-entity-view__nav {
     flex-direction: row;
     gap: var(--space-2);
     overflow-x: auto;
@@ -262,7 +262,7 @@ body:has(.app-page-pane > .entity-view) .app-main {
     }
   }
 
-  .entity-view__nav-item {
+  .ds-entity-view__nav-item {
     width: auto;
     flex: 0 0 auto;
     white-space: nowrap;
@@ -270,30 +270,30 @@ body:has(.app-page-pane > .entity-view) .app-main {
     border-bottom: 2px solid transparent;
   }
 
-  .entity-view__nav-item--active {
+  .ds-entity-view__nav-item--active {
     border-left-color: transparent;
     border-bottom-color: var(--color-accent);
   }
 
-  .entity-view__main {
+  .ds-entity-view__main {
     padding: 0 0 var(--space-6);
   }
 }
 
-/* Fill the ontology pane; keep readability on forms via .entity-view__form max-width. */
-.entity-view__main-inner {
+/* Fill the ontology pane; keep readability on forms via .ds-entity-view__form max-width. */
+.ds-entity-view__main-inner {
   width: 100%;
   max-width: none;
 }
 
-.entity-view__title-row {
+.ds-entity-view__title-row {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
 /* The page's contract lives here, not in a paragraph above the controls it describes. */
-.entity-view__hint-icon {
+.ds-entity-view__hint-icon {
   display: inline-flex;
   color: var(--color-text-muted);
   cursor: help;
@@ -304,7 +304,7 @@ body:has(.app-page-pane > .entity-view) .app-main {
   }
 }
 
-.entity-view__main .page-header {
+.ds-entity-view__main .page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -317,35 +317,35 @@ body:has(.app-page-pane > .entity-view) .app-main {
 
 /* A page header followed by settings chrome keeps no divider of its own: the tab strip draws
    the top edge of the card, so header border + padding read as a stray gap between the two.
-   The strip may be a direct sibling, or nested in `.settings-page` so account-stack gap cannot
+   The strip may be a direct sibling, or nested in `.ds-settings` so account-stack gap cannot
    sit between the strip and the form. */
-.entity-view__main .page-header:has(+ .settings-page-tabs),
-.entity-view__main .page-header:has(+ .settings-page) {
+.ds-entity-view__main .page-header:has(+ .ds-settings-tabs),
+.ds-entity-view__main .page-header:has(+ .ds-settings) {
   padding-bottom: 0;
   border-bottom: none;
 }
 
 /* The rail names the object, the header names the view: both name the page you are on, so they are one size. At
    `--text-2xl` the view shouted louder than the thing it belongs to ("Usage" above "Operations"). */
-.entity-view__main .page-header h1 {
+.ds-entity-view__main .page-header h1 {
   margin: 0;
   font-size: var(--text-xl);
   font-weight: var(--font-weight-semibold);
   line-height: 1.25;
 }
 
-.entity-view__main .page-header .page-subtitle {
+.ds-entity-view__main .page-header .page-subtitle {
   margin: var(--space-1) 0 0;
   /* A description is a sentence, not a lead paragraph: 52ch wrapped it after ~26 Chinese characters. */
   max-width: 96ch;
 }
 
-.entity-view__main .page-header > div:first-child {
+.ds-entity-view__main .page-header > div:first-child {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.entity-view__actions {
+.ds-entity-view__actions {
   display: flex;
   gap: var(--space-2);
   flex-wrap: wrap;
@@ -355,11 +355,11 @@ body:has(.app-page-pane > .entity-view) .app-main {
 }
 
 /* account-card provides surface; only OM-specific footer spacing here */
-.entity-view__panel.account-card {
+.ds-entity-view__panel.account-card {
   margin: 0;
 }
 
-.entity-view__panel-footer {
+.ds-entity-view__panel-footer {
   margin-top: var(--space-5);
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-border);
@@ -369,7 +369,7 @@ body:has(.app-page-pane > .entity-view) .app-main {
   align-items: flex-end;
 }
 
-.entity-view__panel-toggle {
+.ds-entity-view__panel-toggle {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -388,7 +388,7 @@ body:has(.app-page-pane > .entity-view) .app-main {
   }
 }
 
-.entity-view__panel-chevron {
+.ds-entity-view__panel-chevron {
   flex-shrink: 0;
   margin-top: 0.15rem;
   color: var(--color-text-muted);
@@ -401,7 +401,7 @@ body:has(.app-page-pane > .entity-view) .app-main {
 
 /* A field's hint inside the entity view — the muted line under an input in a settings panel. It was
    written by four detail pages and styled by none, so it rendered as body text next to styled hints. */
-.entity-view__field-hint {
+.ds-entity-view__field-hint {
   margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
@@ -409,20 +409,20 @@ body:has(.app-page-pane > .entity-view) .app-main {
 }
 
 /* A related-objects block inside a panel (a group's members, a type's links). */
-.entity-view__related-block {
+.ds-entity-view__related-block {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
-.entity-view__form {
+.ds-entity-view__form {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   max-width: 560px;
 }
 
-.entity-view__assign {
+.ds-entity-view__assign {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -430,19 +430,19 @@ body:has(.app-page-pane > .entity-view) .app-main {
   max-width: 720px;
 }
 
-.entity-view__assign-selected {
+.ds-entity-view__assign-selected {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
-.entity-view__assign-selected-label {
+.ds-entity-view__assign-selected-label {
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-text-secondary);
 }
 
-.entity-view__assign-chips {
+.ds-entity-view__assign-chips {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -451,21 +451,21 @@ body:has(.app-page-pane > .entity-view) .app-main {
   gap: var(--space-2);
 }
 
-.entity-view__assign-chip {
+.ds-entity-view__assign-chip {
   gap: var(--space-1);
   padding-right: var(--space-1);
 }
 
-.entity-view__assign-chip a {
+.ds-entity-view__assign-chip a {
   color: inherit;
   text-decoration: none;
 }
 
-.entity-view__assign-chip a:hover {
+.ds-entity-view__assign-chip a:hover {
   text-decoration: underline;
 }
 
-.entity-view__assign-chip-remove {
+.ds-entity-view__assign-chip-remove {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -478,29 +478,29 @@ body:has(.app-page-pane > .entity-view) .app-main {
   opacity: 0.75;
 }
 
-.entity-view__assign-chip-remove:hover {
+.ds-entity-view__assign-chip-remove:hover {
   opacity: 1;
   background: color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 
-.entity-view__assign-search {
+.ds-entity-view__assign-search {
   flex: 0 0 auto;
   width: 100%;
   max-width: none;
 }
 
-.entity-view__assign-list.ds-check-list {
+.ds-entity-view__assign-list.ds-check-list {
   max-height: min(420px, 50vh);
 }
 
-.entity-view__related {
+.ds-entity-view__related {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--space-5);
   width: 100%;
 }
 
-.entity-view__related-heading {
+.ds-entity-view__related-heading {
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
@@ -510,12 +510,12 @@ body:has(.app-page-pane > .entity-view) .app-main {
   color: var(--color-text);
 }
 
-.entity-view__related-count {
+.ds-entity-view__related-count {
   font-weight: 500;
   color: var(--color-text-muted);
 }
 
-.entity-view__related-list {
+.ds-entity-view__related-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -524,36 +524,36 @@ body:has(.app-page-pane > .entity-view) .app-main {
   gap: var(--space-2);
 }
 
-.entity-view__related-list a {
+.ds-entity-view__related-list a {
   color: var(--color-accent);
   text-decoration: none;
   font-size: var(--text-sm);
 }
 
-.entity-view__related-list a:hover {
+.ds-entity-view__related-list a:hover {
   text-decoration: underline;
 }
 
-.entity-view__related-meta {
+.ds-entity-view__related-meta {
   display: block;
   margin-top: 0.125rem;
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
 
-.entity-view__form .ds-control,
-.entity-view__form textarea.ds-control {
+.ds-entity-view__form .ds-control,
+.ds-entity-view__form textarea.ds-control {
   width: 100%;
 }
 
-.entity-view__form textarea.ds-control {
+.ds-entity-view__form textarea.ds-control {
   min-height: 88px;
   resize: vertical;
   font-family: inherit;
   line-height: 1.45;
 }
 
-.entity-view__dl {
+.ds-entity-view__dl {
   display: grid;
   grid-template-columns: 160px 1fr;
   gap: var(--space-2) var(--space-4);
@@ -561,23 +561,23 @@ body:has(.app-page-pane > .entity-view) .app-main {
   font-size: var(--text-sm);
 }
 
-.entity-view__dl dt {
+.ds-entity-view__dl dt {
   color: var(--color-text-muted);
 }
 
-.entity-view__dl dd {
+.ds-entity-view__dl dd {
   margin: 0;
   color: var(--color-text);
   word-break: break-word;
 }
 
-.entity-view__embedded-table {
+.ds-entity-view__embedded-table {
   margin: calc(-1 * (var(--space-5) + var(--space-1) / 2)) calc(-1 * var(--space-6))
     calc(-1 * var(--space-6));
 }
 
 /* Compact search input in a tab header's actions. */
-.entity-view__search {
+.ds-entity-view__search {
   width: 240px;
   max-width: 40vw;
 }
@@ -586,7 +586,7 @@ body:has(.app-page-pane > .entity-view) .app-main {
 /* Dataset scope editor: only the selected datasets are listed, the rest via a picker. */
 /* One dataset inside the model's Datasets view: catalog facts + its fields. */
 /* A frozen identifier is read, not edited — show it as code rather than as a field. */
-.entity-view__code {
+.ds-entity-view__code {
   align-self: flex-start;
   padding: 2px var(--space-2);
   border: 1px solid var(--color-border);

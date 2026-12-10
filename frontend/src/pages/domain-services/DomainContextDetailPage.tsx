@@ -286,7 +286,7 @@ export function DomainContextSettingsTab() {
         }
       />
       <EntityViewPanel>
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <EntityViewField label={t("editor.external.contextApiName")}>
             <input className="ds-control" value={context.api_name} disabled />
           </EntityViewField>

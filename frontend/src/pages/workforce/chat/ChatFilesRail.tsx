@@ -58,7 +58,7 @@ export function ChatFilesRail({
     return (
       <button
         type="button"
-        className="files-rail-toggle files-rail-chip"
+        className="ds-files-rail-toggle ds-files-rail-chip"
         onClick={onOpen}
         aria-expanded={false}
         aria-controls="agent-chat-files-rail"
@@ -74,7 +74,7 @@ export function ChatFilesRail({
     <>
       {!isMobile ? (
         <div
-          className="files-rail-resize-handle"
+          className="ds-files-rail-resize-handle"
           role="separator"
           aria-orientation="vertical"
           aria-valuenow={rail.width}

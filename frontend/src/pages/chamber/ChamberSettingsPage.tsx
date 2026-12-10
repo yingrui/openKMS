@@ -140,8 +140,8 @@ export function ChamberSettingsPage() {
   ];
 
   return (
-    <div className="settings-page">
-      <Link to="/chamber" className="settings-page-back">
+    <div className="ds-settings">
+      <Link to="/chamber" className="ds-settings-back">
         <ArrowLeft size={18} />
         <span>{t('backToGallery')}</span>
       </Link>
@@ -153,14 +153,14 @@ export function ChamberSettingsPage() {
         </p>
       </div>
 
-      <div className="settings-page-tabs" role="tablist" aria-label={t('settingsTitle')}>
+      <div className="ds-settings-tabs" role="tablist" aria-label={t('settingsTitle')}>
         {tabs.map((item) => (
           <button
             key={item.id}
             type="button"
             role="tab"
             aria-selected={tab === item.id}
-            className={`settings-page-tab${tab === item.id ? ' active' : ''}`}
+            className={`ds-settings-tab${tab === item.id ? ' active' : ''}`}
             onClick={() => setTab(item.id)}
           >
             <item.icon size={16} />
@@ -170,17 +170,17 @@ export function ChamberSettingsPage() {
       </div>
 
       {!canWrite ? (
-        <p className="settings-page-hint" role="status">
+        <p className="ds-settings-hint" role="status">
           {t('readOnlyHint')}
         </p>
       ) : null}
 
-      <div className="settings-page-form" role="tabpanel">
+      <div className="ds-settings-form" role="tabpanel">
         {tab === 'general' ? (
-          <section className="settings-page-section">
+          <section className="ds-settings-section">
             <h2>{t('tabGeneral')}</h2>
-            <p className="settings-page-hint">{t('settingsGeneralHint')}</p>
-            <div className="settings-page-field">
+            <p className="ds-settings-hint">{t('settingsGeneralHint')}</p>
+            <div className="ds-settings-field">
               <label htmlFor="chamber-name">{t('name')}</label>
               <input
                 id="chamber-name"
@@ -191,7 +191,7 @@ export function ChamberSettingsPage() {
                 disabled={!canWrite}
               />
             </div>
-            <div className="settings-page-field">
+            <div className="ds-settings-field">
               <label htmlFor="chamber-desc">{t('description')}</label>
               <textarea
                 id="chamber-desc"
@@ -201,16 +201,16 @@ export function ChamberSettingsPage() {
                 disabled={!canWrite}
               />
             </div>
-            <div className="settings-page-field">
+            <div className="ds-settings-field">
               <label>{t('apiName')}</label>
               <input type="text" value={app.api_name} disabled readOnly className="ds-control"/>
             </div>
             {error ? (
-              <p className="settings-page-error" role="alert">
+              <p className="ds-settings-error" role="alert">
                 {error}
               </p>
             ) : null}
-            <div className="settings-page-actions">
+            <div className="ds-settings-actions">
               <button
                 type="button"
                 className="btn btn-primary"
@@ -219,12 +219,12 @@ export function ChamberSettingsPage() {
               >
                 {saving ? t('saving') : t('save')}
               </button>
-              {saved ? <span className="settings-page-saved">{t('saved')}</span> : null}
+              {saved ? <span className="ds-settings-saved">{t('saved')}</span> : null}
             </div>
 
-            <div className="settings-page-danger">
+            <div className="ds-settings-danger">
               <h3>{t('dangerZone')}</h3>
-              <p className="settings-page-hint">{t('deleteHint')}</p>
+              <p className="ds-settings-hint">{t('deleteHint')}</p>
               <button
                 type="button"
                 className="btn btn-danger"
@@ -238,15 +238,15 @@ export function ChamberSettingsPage() {
         ) : null}
 
         {tab === 'service' ? (
-          <section className="settings-page-section">
+          <section className="ds-settings-section">
             <h2>{t('tabService')}</h2>
-            <p className="settings-page-hint">{t('settingsServiceHint')}</p>
+            <p className="ds-settings-hint">{t('settingsServiceHint')}</p>
             {error ? (
-              <p className="settings-page-error" role="alert">
+              <p className="ds-settings-error" role="alert">
                 {error}
               </p>
             ) : null}
-            {serviceSavedFlash ? <p className="settings-page-saved">{t('saved')}</p> : null}
+            {serviceSavedFlash ? <p className="ds-settings-saved">{t('saved')}</p> : null}
             <ModuleServiceBindingEditor
               initial={app.bindings?.k8s}
               saving={serviceSaving}

@@ -1,7 +1,7 @@
 // The model detail's dataset scope and its per-dataset sections.
 //
 // These classes were split across two sheets that this page does not load — the scope editor and dataset
-// head lived in the shared `entity-view.scss`, and the coverage block in `dataset-detail.scss`, which only
+// head lived in the shared `ds-entity-view.scss`, and the coverage block in `dataset-detail.scss`, which only
 // the *dataset* page's chunk loads. So the coverage box (the reason the tab exists) rendered unstyled here,
 // and the others were only styled because the entity shell happened to pull a global sheet in. They are now
 // beside the components that render them.

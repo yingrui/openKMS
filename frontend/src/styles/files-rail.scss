@@ -14,7 +14,7 @@
 
 /* The drag handle beside a rail. Shared with the rail itself: the same gesture widens the
  * project's files pane, its inner tree, and the KB conversation's files. */
-.files-rail-resize-handle {
+.ds-files-rail-resize-handle {
   flex-shrink: 0;
   width: 6px;
   margin: 0 -3px;
@@ -39,7 +39,7 @@
   }
 }
 
-.files-rail-head {
+.ds-files-rail-head {
   flex-shrink: 0;
   min-height: ds.$pane-header-height;
   padding: 0 12px;
@@ -50,7 +50,7 @@
   gap: 8px;
 }
 
-.files-rail-head-title-row {
+.ds-files-rail-head-title-row {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -58,7 +58,7 @@
   flex: 1;
 }
 
-.files-rail-head-title {
+.ds-files-rail-head-title {
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-text-secondary);
@@ -68,7 +68,7 @@
   white-space: nowrap;
 }
 
-.files-rail-back-btn {
+.ds-files-rail-back-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -88,13 +88,13 @@
   }
 }
 
-.files-rail-head-actions {
+.ds-files-rail-head-actions {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-.files-rail-icon-btn {
+.ds-files-rail-icon-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -120,7 +120,7 @@
 
 /* A bordered chip in the head (the project's "All files", the KB's count) and, when the rail is
  * collapsed, the same chip over the chat's top-right corner to bring it back. */
-.files-rail-chip {
+.ds-files-rail-chip {
   padding: 4px 8px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -143,7 +143,7 @@
 }
 
 /* Collapsed rail: one control per state — the head's collapse button while open, this while closed. */
-.files-rail-toggle {
+.ds-files-rail-toggle {
   position: absolute;
   top: var(--space-3);
   right: var(--space-4);
@@ -153,7 +153,7 @@
   gap: var(--space-2);
 }
 
-.files-rail-list {
+.ds-files-rail-list {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -162,7 +162,7 @@
   list-style: none;
 }
 
-.files-rail-row {
+.ds-files-rail-row {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -184,7 +184,7 @@
   }
 }
 
-.files-rail-row-name {
+.ds-files-rail-row-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -192,14 +192,14 @@
   white-space: nowrap;
 }
 
-.files-rail-row-meta {
+.ds-files-rail-row-meta {
   flex-shrink: 0;
   font-size: var(--text-2xs);
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.files-rail-empty {
+.ds-files-rail-empty {
   padding: var(--space-3);
   margin: 0;
   font-size: var(--text-sm);

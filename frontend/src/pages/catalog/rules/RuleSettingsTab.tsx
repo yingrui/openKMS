@@ -105,7 +105,7 @@ export function RuleSettingsTab() {
         />
       </EntityViewPanel>
 
-      <div className="ontology-danger-zone">
+      <div className="ds-ontology-danger-zone">
         <h2>{t('dataModel.dangerZone')}</h2>
         <p className="page-subtitle">{t('rules.deleteConfirmShort')}</p>
         <button type="button" className="btn btn-danger" onClick={() => void remove()}>

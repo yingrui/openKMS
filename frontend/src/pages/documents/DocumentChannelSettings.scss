@@ -1,5 +1,5 @@
 // Document channel settings — schema editor and related helpers.
-// Shared chrome lives in styles/settings-page.scss.
+// Shared chrome lives in styles/ds-settings.scss.
 
 
 .dcs-schema-presets {
@@ -178,7 +178,7 @@
 
 
 
-.settings-page-field--spaced {
+.ds-settings-field--spaced {
   margin-top: var(--space-4);
 }
 

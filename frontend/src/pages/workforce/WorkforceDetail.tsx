@@ -49,7 +49,7 @@ export function WorkforceDetail() {
   }, [load]);
 
   if (loading) return <EntityViewLoading label={t('loading')} />;
-  if (!agent) return <p className="entity-view__readonly">{t('loadFailed')}</p>;
+  if (!agent) return <p className="ds-entity-view__readonly">{t('loadFailed')}</p>;
 
   const base = `/workforce/${agent.id}`;
   return (

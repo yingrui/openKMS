@@ -311,7 +311,7 @@ export function ModelDatasetsSection() {
         actions={
           <input
             type="search"
-            className="ds-control entity-view__search"
+            className="ds-control ds-entity-view__search"
             aria-label={t('datasets.searchAria')}
             placeholder={t('dataModel.datasetFieldSearch')}
             value={search}
@@ -326,11 +326,11 @@ export function ModelDatasetsSection() {
         </EntityViewPanel>
       ) : scope.length === 0 ? (
         <EntityViewPanel>
-          <p className="entity-view__readonly">{t('dataModel.noDatasetsSelected')}</p>
+          <p className="ds-entity-view__readonly">{t('dataModel.noDatasetsSelected')}</p>
         </EntityViewPanel>
       ) : visible.length === 0 ? (
         <EntityViewPanel>
-          <p className="entity-view__readonly">{t('dataModel.noSearchMatch')}</p>
+          <p className="ds-entity-view__readonly">{t('dataModel.noSearchMatch')}</p>
         </EntityViewPanel>
       ) : (
         visible.map((ref) => {
@@ -345,7 +345,7 @@ export function ModelDatasetsSection() {
 
           return (
             <EntityViewPanel key={ref.id} title={ref.name}>
-              <dl className="entity-view__dl model-dataset__facts">
+              <dl className="ds-entity-view__dl model-dataset__facts">
                 <dt>{t('datasets.dataSource')}</dt>
                 <dd>
                   {catalog ? `${catalog.schema_name}.${catalog.table_name}` : t('datasets.dash')}
@@ -458,9 +458,9 @@ export function ModelDatasetsSection() {
               </div>
 
               {own.length === 0 ? (
-                <p className="entity-view__readonly">{t('dataModel.fieldsEmptyHint')}</p>
+                <p className="ds-entity-view__readonly">{t('dataModel.fieldsEmptyHint')}</p>
               ) : shown.length === 0 ? (
-                <p className="entity-view__readonly">{t('dataModel.noSearchMatch')}</p>
+                <p className="ds-entity-view__readonly">{t('dataModel.noSearchMatch')}</p>
               ) : (
                 <>
                   <div className="ds-table-wrap ds-table-wrap--flush">
@@ -564,7 +564,7 @@ export function ModelDatasetsSection() {
           </>
         }
       >
-        <div className="entity-view__form">
+        <div className="ds-entity-view__form">
           <FormField label={t('datasets.fieldName')}>
             <input type="text" value={name} onChange={(e) => setName(e.target.value)} />
           </FormField>

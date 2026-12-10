@@ -49,19 +49,19 @@ export function ChatFilesPanel({
 
   return (
     <>
-      <div className="files-rail-head">
-        <div className="files-rail-head-title-row">
-          <span className="files-rail-head-title" title={t('chat.files')}>
+      <div className="ds-files-rail-head">
+        <div className="ds-files-rail-head-title-row">
+          <span className="ds-files-rail-head-title" title={t('chat.files')}>
             {t('chat.files')}
           </span>
           {files.length > 0 ? (
-            <span className="files-rail-chip files-rail-chip--static">{files.length}</span>
+            <span className="ds-files-rail-chip ds-files-rail-chip--static">{files.length}</span>
           ) : null}
         </div>
-        <div className="files-rail-head-actions">
+        <div className="ds-files-rail-head-actions">
           <button
             type="button"
-            className="files-rail-icon-btn"
+            className="ds-files-rail-icon-btn"
             onClick={() => void load()}
             disabled={loading || !sessionId}
             title={t('chat.filesRefresh')}
@@ -71,7 +71,7 @@ export function ChatFilesPanel({
           </button>
           <button
             type="button"
-            className="files-rail-icon-btn"
+            className="ds-files-rail-icon-btn"
             onClick={onCollapse}
             title={t('chat.filesClose')}
             aria-label={t('chat.filesClose')}
@@ -81,29 +81,29 @@ export function ChatFilesPanel({
         </div>
       </div>
       {sessionId && files.length > 0 ? (
-        <ul className="files-rail-list">
+        <ul className="ds-files-rail-list">
           {files.map((f) => (
             <li key={f.path}>
               <button
                 type="button"
-                className="files-rail-row"
+                className="ds-files-rail-row"
                 onClick={() => void downloadQaSessionFile(kbId, sessionId, f.path)}
                 title={f.path}
               >
                 <File size={14} aria-hidden />
-                <span className="files-rail-row-name">{f.path}</span>
-                <span className="files-rail-row-meta">{formatBytes(f.size ?? 0)}</span>
+                <span className="ds-files-rail-row-name">{f.path}</span>
+                <span className="ds-files-rail-row-meta">{formatBytes(f.size ?? 0)}</span>
                 <Download size={14} aria-hidden />
               </button>
             </li>
           ))}
         </ul>
       ) : loading ? (
-        <p className="files-rail-empty">
+        <p className="ds-files-rail-empty">
           <Spinner size={14} /> {t('chat.filesLoading')}
         </p>
       ) : (
-        <p className="files-rail-empty">{t('chat.filesEmpty')}</p>
+        <p className="ds-files-rail-empty">{t('chat.filesEmpty')}</p>
       )}
     </>
   );

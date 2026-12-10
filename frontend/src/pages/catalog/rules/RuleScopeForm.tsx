@@ -55,7 +55,7 @@ export function RuleScopeForm({
 
       <div className="rules-run-args">
         <p className="rules-run-args__title">{t("rules.runArgsTitle")}</p>
-        <p className="settings-page-hint">{t("rules.runArgsHint")}</p>
+        <p className="ds-settings-hint">{t("rules.runArgsHint")}</p>
         {value.runArgs.map((argument, index) => (
           <div
             className="rules-run-args__row"
