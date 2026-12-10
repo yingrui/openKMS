@@ -116,6 +116,7 @@ export function Login() {
         <form onSubmit={onSubmit}>
           <div className="auth-local-field">
             <label htmlFor="login-username">{t('usernameLabel')}</label>
+            {/* ds-control-exempt: the auth card has its own field style (`.auth-local-*`) */}
             <input
               id="login-username"
               type="text"
@@ -127,6 +128,7 @@ export function Login() {
           </div>
           <div className="auth-local-field">
             <label htmlFor="login-password">{t('passwordLabel')}</label>
+            {/* ds-control-exempt: the auth card has its own field style (`.auth-local-*`) */}
             <input
               id="login-password"
               type="password"

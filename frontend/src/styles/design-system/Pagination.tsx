@@ -52,6 +52,7 @@ export function Pagination({
         </span>
         <label className="ds-pagination__size">
           <span>{t('pagination.perPage')}</span>
+          {/* ds-control-exempt: `.ds-pagination__size select` gives it a small inline skin */}
           <select
             value={safePageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}

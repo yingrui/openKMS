@@ -796,6 +796,7 @@ export function ObjectExplorer() {
                     className={`object-explorer-graph ${canvasFullscreen ? 'object-explorer-graph-fullscreen' : ''}`}
                   >
                     <div className="ds-graph-layout-controls">
+                      {/* ds-control-exempt: compact `.ds-graph-layout-select`: a toolbar control, not a form field */}
                       <select
                         className="ds-graph-layout-select"
                         value={dagLayoutMode}

@@ -95,6 +95,7 @@ export function Header() {
         </Link>
         <div className="header-search">
           <Search size={18} className="header-search-icon" />
+          {/* ds-control-exempt: the search pill (`.header-search`) owns the border, radius and focus ring */}
           <input
             ref={searchInputRef}
             type="search"

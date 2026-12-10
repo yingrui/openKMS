@@ -138,6 +138,7 @@ export function ChatSessionSidebar({
               className={`agent-chat-session-row${activeId === c.id ? ' agent-chat-session-row--active' : ''}`}
             >
               {renamingId === c.id ? (
+                // ds-control-exempt: inline rename inside a session row: sized by the row, not by a form
                 <input
                   ref={renameInputRef}
                   type="text"

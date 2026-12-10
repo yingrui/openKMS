@@ -136,6 +136,7 @@ export function AgentSessionSidebar({
             className={`agents-session-row${activeId === c.id ? ' agents-session-row--active' : ''}`}
           >
             {renamingId === c.id ? (
+              // ds-control-exempt: inline rename inside a session row: sized by the row, not by a form
               <input
                 ref={renameInputRef}
                 type="text"

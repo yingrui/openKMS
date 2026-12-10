@@ -67,6 +67,7 @@ function TagInput({
             </button>
           </span>
         ))}
+        {/* ds-control-exempt: inline add-term row inside the glossary table */}
         <input
           id={id}
           type="text"

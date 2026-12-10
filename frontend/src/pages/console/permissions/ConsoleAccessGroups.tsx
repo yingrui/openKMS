@@ -488,6 +488,7 @@ export function ConsoleAccessGroups() {
                   {membershipLocal ? (
                     <div className="console-access-groups-user-pick" ref={userPickRef}>
                       <Search size={18} />
+                      {/* ds-control-exempt: search field inside the member picker's own pill */}
                       <input
                         type="search"
                         value={userPickQuery}

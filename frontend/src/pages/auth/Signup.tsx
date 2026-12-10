@@ -78,6 +78,7 @@ export function Signup() {
         <form onSubmit={onSubmit}>
           <div className="auth-local-field">
             <label htmlFor="signup-email">{t('emailLabel')}</label>
+            {/* ds-control-exempt: the auth card has its own field style (`.auth-local-*`) */}
             <input
               id="signup-email"
               type="email"
@@ -89,6 +90,7 @@ export function Signup() {
           </div>
           <div className="auth-local-field">
             <label htmlFor="signup-username">{t('signupUsernameLabel')}</label>
+            {/* ds-control-exempt: the auth card has its own field style (`.auth-local-*`) */}
             <input
               id="signup-username"
               type="text"
@@ -101,6 +103,7 @@ export function Signup() {
           </div>
           <div className="auth-local-field">
             <label htmlFor="signup-password">{t('signupPasswordLabel')}</label>
+            {/* ds-control-exempt: the auth card has its own field style (`.auth-local-*`) */}
             <input
               id="signup-password"
               type="password"

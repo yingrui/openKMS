@@ -608,6 +608,7 @@ function EditableCell({
   const [editing, setEditing] = useState(false);
   if (editing) {
     return (
+      // ds-control-exempt: inline cell editor: it must be exactly the size of its table cell
       <input
         className="dataset-cell-input"
         autoFocus

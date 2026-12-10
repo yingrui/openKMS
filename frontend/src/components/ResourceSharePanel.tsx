@@ -420,6 +420,7 @@ export function ResourceSharePanel({ resourceType, resourceId, title, consoleAud
                 <div className="resource-share-owner-pick" ref={ownerPickRef}>
                   <div className="resource-share-owner-pick-field">
                     <Search size={16} aria-hidden />
+                    {/* ds-control-exempt: search field inside the grantee picker's own pill */}
                     <input
                       type="search"
                       value={ownerPickQuery}
