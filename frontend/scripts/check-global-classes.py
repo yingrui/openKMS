@@ -42,7 +42,28 @@ def _leads_selector(text: str, at: int) -> bool:
     compound like `.a.b`) is an *override of someone else's class*, not ownership.
     """
     boundary = max(text.rfind(ch, 0, at) for ch in "{[,\n}")
-    return not text[boundary + 1 : at].strip()
+    if text[boundary + 1 : at].strip():
+        return False
+    # Nested inside another *style rule* is an override, not ownership: `.glossary-settings-panel
+    # { .resource-share-panel { margin-top: 0 } }` adjusts the component. Nested inside an at-rule (`@media`,
+    # `@supports`) is still a definition — the rule leads its selector.
+    enclosing = _enclosing_selector(text, at)
+    return enclosing is None or enclosing.startswith("@")
+
+
+def _enclosing_selector(text: str, at: int) -> str | None:
+    """The selector of the block this position sits in, or None at the top level."""
+    depth, i = 0, at
+    while i > 0:
+        i -= 1
+        if text[i] == "}":
+            depth += 1
+        elif text[i] == "{":
+            if depth == 0:
+                start = max(text.rfind(ch, 0, i) for ch in "{};\n")
+                return text[start + 1 : i].strip()
+            depth -= 1
+    return None
 
 
 def _is_definition(text: str, at: int) -> bool:

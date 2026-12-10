@@ -1,0 +1,15 @@
+/* The agent project list frame: four route files render it (`ProjectList`, `ProjectSettings`, `ProjectWorkspace`,
+   `AgentSkillsPage`), so it cannot live in one page's sheet — Vite ships that sheet with that page's lazy chunk. */
+@use 'design-system/mixins' as *;
+
+.ds-agents-list {
+  width: 100%;
+}
+
+.ds-agents-list--empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+}

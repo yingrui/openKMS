@@ -181,3 +181,15 @@
   text-transform: uppercase;
   color: var(--color-text-muted);
 }
+
+/* The "your frontend build does not match the server's auth mode" banner: `AuthContext` renders it on every route, so it
+   is a global object, not one context's private style. */
+.auth-mode-compat-banner {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  font-size: var(--text-md);
+  text-align: center;
+  background: color-mix(in srgb, var(--color-warning) 22%, transparent);
+  color: var(--color-text, inherit);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-warning) 40%, transparent);
+}
