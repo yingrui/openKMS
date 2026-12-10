@@ -1,3 +1,4 @@
+import { EmptyState } from '../../styles/design-system/EmptyState';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -258,10 +259,11 @@ export function EvaluationDatasetList() {
       {loading && <CardGridSkeleton cards={6} />}
 
       {!loading && total === 0 && (
-        <div className="eval-empty">
-          <ClipboardList size={48} strokeWidth={1} />
-          <p>{t('evaluation.empty')}</p>
-        </div>
+        <EmptyState
+          variant="page"
+          icon={<ClipboardList size={48} strokeWidth={1} />}
+          title={t('evaluation.empty')}
+        />
       )}
 
       {!loading && total > 0 && isCardView && total > datasets.length ? (
