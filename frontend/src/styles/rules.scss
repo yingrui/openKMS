@@ -253,7 +253,7 @@
 .rules-condition-warning {
   margin: 0;
   font-size: var(--text-sm);
-  color: var(--color-warning, #d97706);
+  color: var(--color-warning);
 }
 
 /* Editor: one column of fields inside a panel (form fields carry their own label/hint). */
@@ -327,7 +327,7 @@
 .rules-open-events {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  color: var(--color-warning, #d97706);
+  color: var(--color-warning);
   background: none;
   border: 0;
   padding: 0;

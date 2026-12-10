@@ -511,11 +511,11 @@
   white-space: pre;
 
   &--add {
-    background: color-mix(in srgb, var(--color-success, #16a34a) 14%, transparent);
+    background: color-mix(in srgb, var(--color-success) 14%, transparent);
   }
 
   &--del {
-    background: color-mix(in srgb, var(--color-danger, #dc2626) 14%, transparent);
+    background: color-mix(in srgb, var(--color-danger) 14%, transparent);
   }
 
   &--hunk {

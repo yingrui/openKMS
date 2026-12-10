@@ -24,7 +24,7 @@
   height: 100dvh;
   padding: 0;
   gap: 0;
-  background: var(--color-bg, #fff);
+  background: var(--color-bg);
   overflow: hidden;
 }
 
@@ -46,7 +46,7 @@
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
   border-radius: var(--radius-sm, 6px);
-  background: var(--color-bg-elevated, var(--color-bg, #fff));
+  background: var(--color-bg-elevated, var(--color-bg));
   color: var(--color-text-muted);
   text-decoration: none;
   cursor: pointer;
@@ -67,7 +67,7 @@
   padding: 0.35rem 0.65rem;
   border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
   border-radius: var(--radius-sm, 6px);
-  background: color-mix(in srgb, var(--color-bg-elevated, #fff) 92%, transparent);
+  background: color-mix(in srgb, var(--color-bg-elevated) 92%, transparent);
   color: var(--color-text);
   font: inherit;
   font-size: var(--text-sm, 0.875rem);
@@ -78,7 +78,7 @@
 }
 
 .chamber-page__fullscreen-exit:hover {
-  background: var(--color-bg-elevated, #fff);
+  background: var(--color-bg-elevated);
 }
 
 .chamber-page__fullscreen-exit:active {
@@ -91,7 +91,7 @@
   min-height: calc(100vh - var(--header-height, 56px) - 6rem);
   border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
   border-radius: var(--radius-lg, 14px);
-  background: var(--color-bg, #fff);
+  background: var(--color-bg);
 }
 
 .chamber-page--run-fullscreen .chamber-page__module-frame {
@@ -129,7 +129,7 @@
 }
 
 .ds-resource-list-card-actions button:hover {
-  color: var(--color-danger, #b91c1c);
+  color: var(--color-danger);
 }
 
 .chamber-page__card-body {
@@ -156,19 +156,19 @@
 
 .chamber-page__badge {
   font-size: var(--text-xs);
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--color-warning-bg);
+  color: var(--color-warning-fg);
   padding: 0.15rem 0.4rem;
   border-radius: 0.25rem;
 }
 
 .chamber-page__badge--kind {
-  background: color-mix(in srgb, var(--color-accent, #2563eb) 12%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
   color: var(--color-text);
 }
 
 .chamber-page__error {
-  color: var(--danger, #b91c1c);
+  color: var(--danger);
 }
 
 .chamber-page__run-header {
@@ -201,8 +201,8 @@
   gap: 0.75rem;
   align-items: center;
   padding: 0.6rem 0.75rem;
-  background: #fffbeb;
-  border: 1px solid #fcd34d;
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
   border-radius: 0.35rem;
 }
 
@@ -243,7 +243,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--color-warning, #b45309);
+  color: var(--color-warning);
 }
 
 .chamber-page__probe-head h2 {

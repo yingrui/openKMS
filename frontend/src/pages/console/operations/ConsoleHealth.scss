@@ -51,8 +51,8 @@
 
 .console-health-overall--degraded,
 .console-health-overall--skipped {
-  background: color-mix(in srgb, var(--color-warning, #ca8a04) 12%, transparent);
-  color: var(--color-warning, #ca8a04);
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  color: var(--color-warning);
 }
 
 .console-health-checked {

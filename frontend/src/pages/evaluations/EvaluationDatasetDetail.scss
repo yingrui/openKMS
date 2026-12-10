@@ -212,7 +212,7 @@
 }
 
 .eval-item-expected-missing {
-  color: var(--color-warning, #b45309);
+  color: var(--color-warning);
   font-size: var(--font-size-sm);
 }
 
@@ -410,7 +410,7 @@
   }
 
   &--unknown {
-    border-left-color: var(--color-warning, #b45309);
+    border-left-color: var(--color-warning);
   }
 }
 

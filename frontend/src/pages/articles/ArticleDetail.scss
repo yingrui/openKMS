@@ -181,7 +181,7 @@
 }
 
 .article-detail-attachment-btn--danger:hover {
-  background: rgba(220, 38, 38, 0.08);
+  background: color-mix(in srgb, var(--color-error) 8%, transparent);
   border-color: var(--color-error);
 }
 
@@ -439,12 +439,12 @@
 }
 
 .article-detail-delete-btn:hover:not(:disabled) {
-  background: rgba(220, 38, 38, 0.08);
+  background: color-mix(in srgb, var(--color-error) 8%, transparent);
   border-color: var(--color-error);
 }
 
 [data-theme='dark'] .article-detail-delete-btn:hover:not(:disabled) {
-  background: rgba(248, 113, 113, 0.12);
+  background: color-mix(in srgb, var(--color-error) 12%, transparent);
 }
 
 .article-review-badge {

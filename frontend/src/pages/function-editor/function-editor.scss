@@ -466,13 +466,13 @@
   border-radius: var(--radius-sm);
 
   &--ok {
-    color: var(--color-success, #15803d);
-    background: color-mix(in srgb, var(--color-success, #15803d) 12%, transparent);
+    color: var(--color-success);
+    background: color-mix(in srgb, var(--color-success) 12%, transparent);
   }
 
   &--error {
-    color: var(--color-danger, #b91c1c);
-    background: color-mix(in srgb, var(--color-danger, #b91c1c) 12%, transparent);
+    color: var(--color-danger);
+    background: color-mix(in srgb, var(--color-danger) 12%, transparent);
   }
 
   &--neutral {

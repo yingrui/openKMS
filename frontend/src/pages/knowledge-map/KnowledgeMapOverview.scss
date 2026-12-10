@@ -180,7 +180,7 @@
 
 .km-overview-banner--stale,
 .km-overview-banner--warn {
-  background: color-mix(in srgb, var(--color-warning, #b45309) 12%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
   color: var(--color-text);
 }
 

@@ -52,11 +52,11 @@
     font-variant-numeric: tabular-nums;
 
     &--up {
-      color: var(--color-success, #059669);
+      color: var(--color-success);
     }
 
     &--down {
-      color: var(--color-danger, #b91c1c);
+      color: var(--color-danger);
     }
 
     &--flat {

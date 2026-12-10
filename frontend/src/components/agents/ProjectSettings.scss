@@ -229,8 +229,8 @@
 }
 
 .ds-project-settings-skills-badge--installed {
-  color: var(--color-success, #15803d);
-  background: color-mix(in srgb, var(--color-success, #15803d) 12%, transparent);
+  color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
 }
 
 .ds-project-settings-skills-badge--missing {

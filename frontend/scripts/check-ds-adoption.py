@@ -17,6 +17,13 @@ The report is the point: it prints every page with those numbers, so "is this pa
 answered with a row instead of an opinion. The only hard failure is the ratchet — colour literals are frozen per
 file and may only shrink (`--update-baseline` rewrites it).
 
+What the frozen remainder is, so it is not mistaken for unfinished work: **shadows and image overlays**. A shadow is
+black by definition (`rgba(0, 0, 0, .12)`), and an overlay that dims an image is not a theme colour either — tinting
+either one with `--color-text` would make a shadow follow the text colour and an overlay lighten in dark mode. The
+`--shadow-*` tokens cover the standard elevations; a sheet that writes its own offset does so for a specific edge.
+Semantic tints (`rgba(220, 38, 38, .08)` for an error wash) are *not* in that exempt set — they were the twelve this
+sheet converted to `color-mix` — and neither are `var(--token, #hex)` fallbacks, which were fifty.
+
 Usage: check-ds-adoption.py [--list] [--update-baseline]
 """
 from __future__ import annotations
