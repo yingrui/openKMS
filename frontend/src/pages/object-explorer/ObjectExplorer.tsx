@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import ForceGraph2D, { type ForceGraphMethods } from 'react-force-graph-2d';
-import { Box, ChevronLeft, ChevronRight, Crosshair, Expand, Link2, Maximize2, Minimize2, Play, List, Network, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
+import { Box, ChevronLeft, ChevronRight, Crosshair, Expand, Link2, Maximize2, Minimize2, Play, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   fetchObjectTypes,
@@ -14,6 +14,7 @@ import {
   type LinkTypeResponse,
 } from '../../data/ontologyApi';
 import { EmptyState } from '../../styles/design-system/EmptyState';
+import { ResourceViewToggle } from '../../styles/design-system/ResourceViewToggle';
 import { Loading } from '../../styles/design-system/Loading';
 import { Pagination } from '../../styles/design-system/Pagination';
 import { ExplorerMenu } from '../../components/ontology/ExplorerMenu';
@@ -718,28 +719,17 @@ export function ObjectExplorer() {
             ) : (
               <>
                 <div className="object-explorer-view-toggle">
-                  <button
-                    type="button"
-                    className={`object-explorer-view-btn ${resultView === 'list' ? 'active' : ''}`}
-                    onClick={() => setResultView('list')}
-                    title={t('listViewTitle')}
-                  >
-                    <List size={16} />
-                    <span>{t('listView')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`object-explorer-view-btn ${resultView === 'graph' ? 'active' : ''}`}
-                    onClick={() => setResultView('graph')}
-                    title={t('graphViewTitle')}
-                  >
-                    <Network size={16} />
-                    <span>{t('graphView')}</span>
-                  </button>
+                  {/* Two ways to read the same set: its rows, or its relationships. The shared toggle, not a local copy. */}
+                  <ResourceViewToggle
+                    modes={['list', 'graph'] as const}
+                    value={resultView}
+                    onChange={setResultView}
+                    labels={{ list: t('listView'), graph: t('graphView') }}
+                  />
                   {resultView === 'graph' && (
                     <button
                       type="button"
-                      className="object-explorer-view-btn object-explorer-view-btn-icon"
+                      className="ds-view-toggle__btn object-explorer-view-btn-icon"
                       onClick={() => setCanvasFullscreen((v) => !v)}
                       title={canvasFullscreen ? 'Exit fullscreen (Esc)' : 'Maximize graph'}
                       aria-label={canvasFullscreen ? 'Exit fullscreen' : 'Maximize graph'}
