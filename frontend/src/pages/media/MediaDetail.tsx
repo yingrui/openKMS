@@ -70,14 +70,14 @@ function MediaDetailFormPanel({
   const showVideoTabs = mediaKind === 'video' && activeTab && onTabChange;
 
   return (
-    <section className="document-detail-info media-detail-info" aria-label={t('detail.metadataPanelAria')}>
+    <section className="ds-document-info media-detail-info" aria-label={t('detail.metadataPanelAria')}>
       {showVideoTabs ? (
         <div className="media-detail-panel-tabs" role="tablist" aria-label={t('detail.videoTabsAria')}>
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'description'}
-            className={`document-detail-panel-tab${activeTab === 'description' ? ' active' : ''}`}
+            className={`ds-document-panel-tab${activeTab === 'description' ? ' active' : ''}`}
             onClick={() => onTabChange('description')}
           >
             {t('detail.tabDescription')}
@@ -86,22 +86,22 @@ function MediaDetailFormPanel({
             type="button"
             role="tab"
             aria-selected={activeTab === 'details'}
-            className={`document-detail-panel-tab${activeTab === 'details' ? ' active' : ''}`}
+            className={`ds-document-panel-tab${activeTab === 'details' ? ' active' : ''}`}
             onClick={() => onTabChange('details')}
           >
             {t('detail.tabDetails')}
           </button>
         </div>
       ) : (
-        <h2 className="document-detail-info-title">
+        <h2 className="ds-document-info-title">
           {mediaKind === 'video' ? <Video size={18} strokeWidth={1.75} /> : <ImageIcon size={18} strokeWidth={1.75} />}
           <span>{title.trim() || t('detail.untitled')}</span>
         </h2>
       )}
-      <div className="document-detail-info-body">
+      <div className="ds-document-info-body">
         {!showVideoTabs && (
           <div className="media-detail-info-meta">
-            <span className="document-detail-metadata-pill">{provenanceLabel}</span>
+            <span className="ds-document-metadata-pill">{provenanceLabel}</span>
           </div>
         )}
 
@@ -117,7 +117,7 @@ function MediaDetailFormPanel({
                 <input
                   id="media-detail-title"
                   type="text"
-                  className="ds-control ds-control--compact document-detail-metadata-input"
+                  className="ds-control ds-control--compact ds-document-metadata-input"
                   value={title}
                   onChange={(e) => onTitleChange(e.target.value)}
                 />
@@ -129,7 +129,7 @@ function MediaDetailFormPanel({
                 <input
                   id="media-detail-captured"
                   type="datetime-local"
-                  className="ds-control ds-control--compact document-detail-metadata-input"
+                  className="ds-control ds-control--compact ds-document-metadata-input"
                   value={capturedAt}
                   onChange={(e) => onCapturedAtChange(e.target.value)}
                 />
@@ -141,7 +141,7 @@ function MediaDetailFormPanel({
                 <input
                   id="media-detail-location"
                   type="text"
-                  className="ds-control ds-control--compact document-detail-metadata-input"
+                  className="ds-control ds-control--compact ds-document-metadata-input"
                   value={locationLabel}
                   onChange={(e) => onLocationChange(e.target.value)}
                 />
@@ -154,7 +154,7 @@ function MediaDetailFormPanel({
             </label>
             <textarea
               id="media-detail-desc"
-              className="ds-control ds-control--compact document-detail-metadata-input media-detail-textarea"
+              className="ds-control ds-control--compact ds-document-metadata-input media-detail-textarea"
               rows={descriptionOnly ? 12 : 6}
               value={description}
               onChange={(e) => onDescriptionChange(e.target.value)}
@@ -164,7 +164,7 @@ function MediaDetailFormPanel({
         </div>
 
         <div className="media-detail-footer">
-          <div className="document-detail-metadata-edit-actions">
+          <div className="ds-document-metadata-edit-actions">
             <button type="button" className="btn btn-primary btn-sm" disabled={saving} onClick={onSave}>
               {saving ? <Spinner size={14} /> : null}
               <span>{saving ? t('detail.saving') : t('detail.save')}</span>
@@ -292,8 +292,8 @@ export function MediaDetail() {
 
   if (loading) {
     return (
-      <div className="document-detail media-detail-page">
-        <div className="document-detail-loading">
+      <div className="ds-document media-detail-page">
+        <div className="ds-document-loading">
           <Spinner size={24} />
           <span>{t('detail.loading')}</span>
         </div>
@@ -303,8 +303,8 @@ export function MediaDetail() {
 
   if (!asset) {
     return (
-      <div className="document-detail media-detail-page">
-        <div className="document-detail-error">{t('detail.notFound')}</div>
+      <div className="ds-document media-detail-page">
+        <div className="ds-document-error">{t('detail.notFound')}</div>
       </div>
     );
   }
@@ -366,14 +366,14 @@ export function MediaDetail() {
 
   if (asset.media_kind === 'video') {
     return (
-      <div className="document-detail media-detail-page media-detail-page--video">
-        <Link to={`/media/channels/${asset.channel_id}`} className="document-detail-back">
+      <div className="ds-document media-detail-page media-detail-page--video">
+        <Link to={`/media/channels/${asset.channel_id}`} className="ds-document-back">
           <ArrowLeft size={18} />
           <span>{t('detail.back')}</span>
         </Link>
         <div className="media-detail media-detail--video">
           <div className="media-detail__main">
-            <div className="document-detail-panel media-detail__viewer-panel media-detail__viewer-panel--video">
+            <div className="ds-document-panel media-detail__viewer-panel media-detail__viewer-panel--video">
               <div className="media-detail__viewer-body media-detail__viewer-body--video">
                 {mediaUrl && <video src={mediaUrl} controls poster={posterUrl || undefined} />}
               </div>
@@ -381,7 +381,7 @@ export function MediaDetail() {
             <div className="media-detail__video-caption">
               <h1 className="media-detail__video-title">{title.trim() || t('detail.untitled')}</h1>
               <div className="media-detail__video-meta">
-                <span className="document-detail-metadata-pill">{provenanceLabel}</span>
+                <span className="ds-document-metadata-pill">{provenanceLabel}</span>
                 {dimensionsLabel ? <span className="media-detail__video-meta-item">{dimensionsLabel}</span> : null}
                 {durationLabel ? <span className="media-detail__video-meta-item">{durationLabel}</span> : null}
               </div>
@@ -401,13 +401,13 @@ export function MediaDetail() {
   }
 
   return (
-    <div className="document-detail media-detail-page">
-      <Link to={`/media/channels/${asset.channel_id}`} className="document-detail-back">
+    <div className="ds-document media-detail-page">
+      <Link to={`/media/channels/${asset.channel_id}`} className="ds-document-back">
         <ArrowLeft size={18} />
         <span>{t('detail.back')}</span>
       </Link>
       <div className="media-detail">
-        <div className="document-detail-panel media-detail__viewer-panel">
+        <div className="ds-document-panel media-detail__viewer-panel">
           <div className="media-detail__viewer-body">
             {mediaUrl ? <img src={mediaUrl} alt={title} /> : null}
           </div>

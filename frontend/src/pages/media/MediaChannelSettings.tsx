@@ -166,7 +166,7 @@ export function MediaChannelSettings() {
   if (loading) {
     return (
       <div className="settings-page">
-        <div className="document-detail-loading">
+        <div className="ds-document-loading">
           <Spinner size={24} />
           <span>{t('common.loading')}</span>
         </div>

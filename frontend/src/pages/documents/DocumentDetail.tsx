@@ -14,10 +14,10 @@ export function DocumentDetail() {
 
   return (
     <ContentCommentsShell resourceType="document" resourceId={id ?? ''} enabled={Boolean(id)}>
-    <div className="document-detail">
+    <div className="ds-document">
       <Link
         to={v.document?.channel_id ? `/documents/channels/${v.document.channel_id}` : '/documents'}
-        className="document-detail-back"
+        className="ds-document-back"
       >
         <ArrowLeft size={18} />
         <span>{v.t('common.backToDocuments')}</span>
@@ -105,7 +105,7 @@ export function DocumentDetail() {
             />
           )}
           {v.error ? (
-            <div className="document-detail-error">{v.error}</div>
+            <div className="ds-document-error">{v.error}</div>
           ) : (
             <>
               <DocumentDetailSplitPanel

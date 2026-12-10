@@ -90,7 +90,7 @@ export function DocumentChannelModals({
           </>
         }
       >
-        <p className="document-detail-muted">{t('channel.uploadModalHint')}</p>
+        <p className="ds-document-muted">{t('channel.uploadModalHint')}</p>
         <input
           ref={fileInputRef}
           type="file"
@@ -184,7 +184,7 @@ export function DocumentChannelModals({
           </>
         }
       >
-        <p className="document-detail-muted">
+        <p className="ds-document-muted">
           {moveModalDocIds && moveModalDocIds.length > 1
             ? t('channel.moveModalHintBulk', { count: moveModalDocIds.length })
             : t('channel.moveModalHint', { name: moveModalDocs[0]?.name ?? '' })}

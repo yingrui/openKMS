@@ -181,9 +181,9 @@ export function DocumentDetailInfoPanel({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <section className={`document-detail-info document-detail-info-combined ${infoVisible ? '' : 'document-detail-info--collapsed'}`}>
+    <section className={`ds-document-info ds-document-info-combined ${infoVisible ? '' : 'ds-document-info--collapsed'}`}>
       <h2
-        className="document-detail-info-title document-detail-info-toggle"
+        className="ds-document-info-title ds-document-info-toggle"
         onClick={onToggleInfo}
         role="button"
         tabIndex={0}
@@ -194,7 +194,7 @@ export function DocumentDetailInfoPanel({
         <span>{showMetadataSection ? t('detail.infoTitleMetadata') : t('detail.infoTitle')}</span>
         <button
           type="button"
-          className="document-detail-info-toggle-btn"
+          className="ds-document-info-toggle-btn"
           onClick={(e) => {
             e.stopPropagation();
             onToggleInfo();
@@ -205,21 +205,21 @@ export function DocumentDetailInfoPanel({
         </button>
       </h2>
       {infoVisible && (
-        <div className="document-detail-info-body">
-          <dl className="document-detail-info-list document-detail-info-list--name-row">
-            <div className="document-detail-info-item document-detail-info-item--name">
+        <div className="ds-document-info-body">
+          <dl className="ds-document-info-list ds-document-info-list--name-row">
+            <div className="ds-document-info-item ds-document-info-item--name">
               <dt>{t('detail.fieldName')}</dt>
               <dd>
                 {infoEditMode && !docConfig ? (
-                  <div className="document-detail-info-edit-row">
+                  <div className="ds-document-info-edit-row">
                     <input
                       type="text"
-                      className="ds-control ds-control--compact document-detail-info-input"
+                      className="ds-control ds-control--compact ds-document-info-input"
                       value={editName}
                       onChange={(e) => onEditNameChange(e.target.value)}
                       aria-label={t('detail.ariaDocumentName')}
                     />
-                    <div className="document-detail-info-edit-actions">
+                    <div className="ds-document-info-edit-actions">
                       <button
                         type="button"
                         className="btn btn-primary btn-sm"
@@ -240,12 +240,12 @@ export function DocumentDetailInfoPanel({
                     </div>
                   </div>
                 ) : (
-                  <span className="document-detail-info-value">
+                  <span className="ds-document-info-value">
                     {document.name}
                     {!docConfig && (
                       <button
                         type="button"
-                        className="document-detail-info-edit-btn"
+                        className="ds-document-info-edit-btn"
                         onClick={onEnterInfoEdit}
                         title={t('detail.editDocInfoTitle')}
                         aria-label={t('detail.ariaEdit')}
@@ -257,7 +257,7 @@ export function DocumentDetailInfoPanel({
                 )}
               </dd>
               {!docConfig && !infoEditMode && (
-                <div className="document-detail-info-name-row-actions">
+                <div className="ds-document-info-name-row-actions">
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -273,7 +273,7 @@ export function DocumentDetailInfoPanel({
                   />
                   <button
                     type="button"
-                    className="document-detail-info-name-row-btn"
+                    className="ds-document-info-name-row-btn"
                     onClick={onExport}
                     disabled={exporting || !fileHash}
                     title={t('detail.exportParsingTitle')}
@@ -282,37 +282,37 @@ export function DocumentDetailInfoPanel({
                   </button>
                   <button
                     type="button"
-                    className="document-detail-info-name-row-btn"
+                    className="ds-document-info-name-row-btn"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={importing || !fileHash}
                     title={importProgress > 0 ? `${t('detail.importing')} ${importProgress}%` : t('detail.importParsingTitle')}
                   >
-                    {importing ? (importProgress > 0 ? <span className="document-detail-info-name-row-progress">{importProgress}%</span> : <Spinner size={14} />) : <Upload size={14} />}
+                    {importing ? (importProgress > 0 ? <span className="ds-document-info-name-row-progress">{importProgress}%</span> : <Spinner size={14} />) : <Upload size={14} />}
                   </button>
                 </div>
               )}
             </div>
           </dl>
-          <div className="document-detail-info-stats-grid">
-            <div className="document-detail-info-stats-col">
-              <dl className="document-detail-info-list document-detail-info-list--col">
-                <div className="document-detail-info-item document-detail-info-item--compact">
+          <div className="ds-document-info-stats-grid">
+            <div className="ds-document-info-stats-col">
+              <dl className="ds-document-info-list ds-document-info-list--col">
+                <div className="ds-document-info-item ds-document-info-item--compact">
                   <dt>{t('detail.fieldType')}</dt>
                   <dd>{document.file_type}</dd>
                 </div>
-                <div className="document-detail-info-item document-detail-info-item--compact">
+                <div className="ds-document-info-item ds-document-info-item--compact">
                   <dt>{t('detail.fieldSize')}</dt>
                   <dd>{document.size_bytes ? `${(document.size_bytes / 1024).toFixed(1)} KB` : '—'}</dd>
                 </div>
-                <div className="document-detail-info-item document-detail-info-item--compact">
+                <div className="ds-document-info-item ds-document-info-item--compact">
                   <dt>{t('detail.fieldUploaded')}</dt>
                   <dd>{document.created_at ? new Date(document.created_at).toLocaleString() : '—'}</dd>
                 </div>
               </dl>
             </div>
-            <div className="document-detail-info-stats-col">
-              <dl className="document-detail-info-list document-detail-info-list--col">
-                <div className="document-detail-info-item document-detail-info-item--compact">
+            <div className="ds-document-info-stats-col">
+              <dl className="ds-document-info-list ds-document-info-list--col">
+                <div className="ds-document-info-item ds-document-info-item--compact">
                   <dt>{t('detail.fieldStatus')}</dt>
                   <dd>
                     <span className={`doc-status doc-status-${document.status || 'completed'}`}>
@@ -320,10 +320,10 @@ export function DocumentDetailInfoPanel({
                     </span>
                     {(document.status === 'uploaded' || document.status === 'failed') &&
                       (processBlockedByMissingPipeline ? (
-                        <span className="document-detail-process-wrap" title={t('detail.processNoPipeline')}>
+                        <span className="ds-document-process-wrap" title={t('detail.processNoPipeline')}>
                           <button
                             type="button"
-                            className="document-detail-process-btn"
+                            className="ds-document-process-btn"
                             disabled
                             aria-label={t('detail.processNoPipeline')}
                           >
@@ -334,7 +334,7 @@ export function DocumentDetailInfoPanel({
                       ) : (
                         <button
                           type="button"
-                          className="document-detail-process-btn"
+                          className="ds-document-process-btn"
                           onClick={onProcess}
                           disabled={processing}
                           title={t('detail.titleProcessDoc')}
@@ -345,7 +345,7 @@ export function DocumentDetailInfoPanel({
                       ))}
                     {(document.status === 'uploaded' || document.status === 'failed') &&
                       !['XLSX', 'XMIND'].includes(document.file_type.toUpperCase()) && (
-                        <label className="document-detail-force-reparse">
+                        <label className="ds-document-force-reparse">
                           <input
                             type="checkbox"
                             checked={forceFullReparse}
@@ -361,7 +361,7 @@ export function DocumentDetailInfoPanel({
                       document.status === 'running') && (
                       <button
                         type="button"
-                        className="document-detail-reset-btn"
+                        className="ds-document-reset-btn"
                         onClick={onReset}
                         disabled={resetting}
                         title={t('detail.titleResetStatus')}
@@ -372,48 +372,48 @@ export function DocumentDetailInfoPanel({
                     )}
                   </dd>
                 </div>
-                <div className="document-detail-info-item document-detail-info-item--compact">
+                <div className="ds-document-info-item ds-document-info-item--compact">
                   <dt>{t('detail.fieldMarkdown')}</dt>
                   <dd>{markdown ? t('detail.markdownYes') : t('detail.markdownNo')}</dd>
                 </div>
                 {fileHash ? (
-                  <div className="document-detail-info-item document-detail-info-item--compact">
+                  <div className="ds-document-info-item ds-document-info-item--compact">
                     <dt>{t('detail.fieldFileHash')}</dt>
-                    <dd className="document-detail-info-hash" title={fileHash}>
+                    <dd className="ds-document-info-hash" title={fileHash}>
                       {fileHash.length > 12 ? `${fileHash.slice(0, 10)}...` : fileHash}
                     </dd>
                   </div>
                 ) : (
-                  <div className="document-detail-info-item document-detail-info-item--compact">
+                  <div className="ds-document-info-item ds-document-info-item--compact">
                     <dt>{t('detail.fieldFileHash')}</dt>
                     <dd>—</dd>
                   </div>
                 )}
               </dl>
             </div>
-            <div className="document-detail-info-stats-col document-detail-info-stats-col--version">
-              <div className="document-detail-version-panel">
-                <div className="document-detail-version-panel-label">{t('detail.fieldVersion')}</div>
-                <div className="document-detail-version-panel-body">
-                  <div className="document-detail-version-panel-status">
+            <div className="ds-document-info-stats-col ds-document-info-stats-col--version">
+              <div className="ds-document-version-panel">
+                <div className="ds-document-version-panel-label">{t('detail.fieldVersion')}</div>
+                <div className="ds-document-version-panel-body">
+                  <div className="ds-document-version-panel-status">
                     {docConfig ? (
                       '—'
                     ) : versionSnapshotLoading ? (
                       <Loading label={t('common.loading')} inline />
                     ) : latestVersionSnapshot ? (
-                      <span className="document-detail-info-version-text">
+                      <span className="ds-document-info-version-text">
                         v{latestVersionSnapshot.version_number}
-                        <span className="document-detail-info-version-sep"> · </span>
+                        <span className="ds-document-info-version-sep"> · </span>
                         {new Date(latestVersionSnapshot.created_at).toLocaleString()}
                       </span>
                     ) : (
-                      <span className="document-detail-muted" title={t('detail.noVersionYetTitle')}>
+                      <span className="ds-document-muted" title={t('detail.noVersionYetTitle')}>
                         {t('detail.noVersionYet')}
                       </span>
                     )}
                   </div>
                   {!docConfig && (
-                    <div className="document-detail-version-panel-actions">
+                    <div className="ds-document-version-panel-actions">
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
@@ -442,15 +442,15 @@ export function DocumentDetailInfoPanel({
           </div>
           {showMetadataSection && (
             <>
-              <hr className="document-detail-info-divider" />
-              <div className="document-detail-metadata-body">
-                <h3 className="document-detail-metadata-subtitle">
+              <hr className="ds-document-info-divider" />
+              <div className="ds-document-metadata-body">
+                <h3 className="ds-document-metadata-subtitle">
                   <Sparkles size={16} />
                   {t('detail.metadataHeading')}
                   {(metaKeys.length > 0 || extractionSchemaFields.length > 0 || labelConfig.length > 0) && !metadataEditMode ? (
                     <button
                       type="button"
-                      className="document-detail-metadata-edit-btn"
+                      className="ds-document-metadata-edit-btn"
                       onClick={onEnterMetadataEdit}
                       title={t('detail.editMetadataTitle')}
                       aria-label={t('detail.ariaEditMetadata')}
@@ -461,13 +461,13 @@ export function DocumentDetailInfoPanel({
                   ) : null}
                 </h3>
                 {metaKeys.length === 0 && !metadataEditMode ? (
-                  <p className="document-detail-metadata-empty">
+                  <p className="ds-document-metadata-empty">
                     {t('detail.noMetadata')}
                     {!hasExtractionModel && t('detail.noMetadataExtractionHint')}
                   </p>
                 ) : metadataEditMode ? (
-                  <div className="document-detail-metadata-edit">
-                    <dl className="document-detail-info-list document-detail-metadata-list">
+                  <div className="ds-document-metadata-edit">
+                    <dl className="ds-document-info-list ds-document-metadata-list">
                       {metaKeys.map((key) => {
                         const field = extractionSchemaFields.find((f) => f.key === key);
                         const lc = labelConfig.find((l) => l.key === key);
@@ -476,13 +476,13 @@ export function DocumentDetailInfoPanel({
                         const val = editMeta[key];
                         const strVal = val == null ? '' : Array.isArray(val) ? (val as unknown[]).join(', ') : String(val);
                         return (
-                          <div key={key} className="document-detail-info-item document-detail-info-item--edit">
+                          <div key={key} className="ds-document-info-item ds-document-info-item--edit">
                             <dt>{label}</dt>
                             <dd>
                               {fieldType === 'date' ? (
                                 <input
                                   type="date"
-                                  className="ds-control ds-control--compact document-detail-metadata-input"
+                                  className="ds-control ds-control--compact ds-document-metadata-input"
                                   value={typeof val === 'string' && /^\d{4}-\d{2}-\d{2}/.test(val) ? (val as string).slice(0, 10) : ''}
                                   onChange={(e) => onSetEditMetaField(key, e.target.value || null)}
                                   aria-label={label}
@@ -490,7 +490,7 @@ export function DocumentDetailInfoPanel({
                               ) : fieldType === 'array' ? (
                                 <input
                                   type="text"
-                                  className="ds-control ds-control--compact document-detail-metadata-input"
+                                  className="ds-control ds-control--compact ds-document-metadata-input"
                                   value={Array.isArray(val) ? (val as unknown[]).join(', ') : (val ? String(val) : '')}
                                   onChange={(e) => {
                                     const s = e.target.value.trim();
@@ -501,7 +501,7 @@ export function DocumentDetailInfoPanel({
                                 />
                               ) : fieldType === 'enum' && field?.enum && field.enum.length > 0 ? (
                                 <select
-                                  className="ds-control ds-control--compact document-detail-metadata-input"
+                                  className="ds-control ds-control--compact ds-document-metadata-input"
                                   value={val != null ? String(val) : ''}
                                   onChange={(e) => onSetEditMetaField(key, e.target.value || null)}
                                   aria-label={label}
@@ -517,7 +517,7 @@ export function DocumentDetailInfoPanel({
                                 <input
                                   type="number"
                                   step={1}
-                                  className="ds-control ds-control--compact document-detail-metadata-input"
+                                  className="ds-control ds-control--compact ds-document-metadata-input"
                                   value={val == null || val === '' ? '' : (typeof val === 'number' ? val : parseInt(String(val), 10) || '')}
                                   onChange={(e) => {
                                     const s = e.target.value;
@@ -531,7 +531,7 @@ export function DocumentDetailInfoPanel({
                                 <input
                                   type="number"
                                   step="any"
-                                  className="ds-control ds-control--compact document-detail-metadata-input"
+                                  className="ds-control ds-control--compact ds-document-metadata-input"
                                   value={val == null || val === '' ? '' : (typeof val === 'number' ? val : parseFloat(String(val)) ?? '')}
                                   onChange={(e) => {
                                     const s = e.target.value;
@@ -543,7 +543,7 @@ export function DocumentDetailInfoPanel({
                                 />
                               ) : fieldType === 'boolean' ? (
                                 <select
-                                  className="ds-control ds-control--compact document-detail-metadata-input"
+                                  className="ds-control ds-control--compact ds-document-metadata-input"
                                   value={val === true ? 'true' : val === false ? 'false' : ''}
                                   onChange={(e) => {
                                     const v = e.target.value;
@@ -562,9 +562,9 @@ export function DocumentDetailInfoPanel({
                                   const currentVal = val;
                                   const isMulti = fieldType === 'list[object_type]';
                                   return isMulti ? (
-                                    <div className="document-detail-labels-multi">
+                                    <div className="ds-document-labels-multi">
                                       <select
-                                        className="ds-control ds-control--compact document-detail-metadata-input"
+                                        className="ds-control ds-control--compact ds-document-metadata-input"
                                         value=""
                                         onChange={(e) => {
                                           const pk = e.target.value;
@@ -584,12 +584,12 @@ export function DocumentDetailInfoPanel({
                                           </option>
                                         ))}
                                       </select>
-                                      <div className="document-detail-labels-pills">
+                                      <div className="ds-document-labels-pills">
                                         {(Array.isArray(currentVal) ? currentVal : currentVal ? [currentVal] : []).map((pk: string) => {
                                           const inst = instances.find((i) => i.id === pk);
                                           const display = inst ? getInstanceDisplay(otid, inst) : pk;
                                           return (
-                                            <span key={pk} className="document-detail-metadata-pill document-detail-labels-pill">
+                                            <span key={pk} className="ds-document-metadata-pill ds-document-labels-pill">
                                               {display}
                                               <button
                                                 type="button"
@@ -609,7 +609,7 @@ export function DocumentDetailInfoPanel({
                                     </div>
                                   ) : (
                                     <select
-                                      className="ds-control ds-control--compact document-detail-metadata-input"
+                                      className="ds-control ds-control--compact ds-document-metadata-input"
                                       value={typeof currentVal === 'string' ? currentVal : Array.isArray(currentVal) ? currentVal[0] ?? '' : ''}
                                       onChange={(e) => onSetEditMetaField(key, e.target.value || null)}
                                       aria-label={label}
@@ -626,7 +626,7 @@ export function DocumentDetailInfoPanel({
                               ) : (
                                 <input
                                   type="text"
-                                  className="ds-control ds-control--compact document-detail-metadata-input"
+                                  className="ds-control ds-control--compact ds-document-metadata-input"
                                   value={strVal}
                                   onChange={(e) => onSetEditMetaField(key, e.target.value || null)}
                                   aria-label={label}
@@ -637,7 +637,7 @@ export function DocumentDetailInfoPanel({
                         );
                       })}
                     </dl>
-                    <div className="document-detail-metadata-edit-actions">
+                    <div className="ds-document-metadata-edit-actions">
                       <button
                         type="button"
                         className="btn btn-primary btn-sm"
@@ -658,7 +658,7 @@ export function DocumentDetailInfoPanel({
                     </div>
                   </div>
                 ) : (
-                  <dl className="document-detail-info-list document-detail-metadata-list">
+                  <dl className="ds-document-info-list ds-document-metadata-list">
                     {metaKeys.map((key) => {
                       const field = extractionSchemaFields.find((f) => f.key === key);
                       const lc = labelConfig.find((l) => l.key === key);
@@ -675,13 +675,13 @@ export function DocumentDetailInfoPanel({
                         return String(v);
                       };
                       return (
-                        <div key={key} className="document-detail-info-item">
+                        <div key={key} className="ds-document-info-item">
                           <dt>{label}</dt>
                           <dd>
                             {renderMetadataValue(val, (items) => (
-                              <span className="document-detail-metadata-pills">
+                              <span className="ds-document-metadata-pills">
                                 {items.map((v, i) => (
-                                  <span key={i} className="document-detail-metadata-pill">
+                                  <span key={i} className="ds-document-metadata-pill">
                                     {formatVal(v)}
                                   </span>
                                 ))}
@@ -694,19 +694,19 @@ export function DocumentDetailInfoPanel({
                   </dl>
                 )}
                 {extractWarnings.length > 0 && (
-                  <div className="document-detail-extract-warnings">
+                  <div className="ds-document-extract-warnings">
                     {extractWarnings.map((w, i) => (
-                      <p key={i} className="document-detail-warning">
+                      <p key={i} className="ds-document-warning">
                         {w}
                       </p>
                     ))}
                   </div>
                 )}
-                <div className="document-detail-metadata-actions">
+                <div className="ds-document-metadata-actions">
                   {!metadataEditMode && (
                     <button
                       type="button"
-                      className="btn btn-primary document-detail-extract-btn"
+                      className="btn btn-primary ds-document-extract-btn"
                       onClick={onExtract}
                       disabled={
                         extracting ||
@@ -734,11 +734,11 @@ export function DocumentDetailInfoPanel({
                   )}
                 </div>
 
-                <hr className="document-detail-info-divider document-detail-metadata-lineage-divider" />
-                <div className="document-detail-lineage document-detail-lineage--in-metadata">
+                <hr className="ds-document-info-divider ds-document-metadata-lineage-divider" />
+                <div className="ds-document-lineage ds-document-lineage--in-metadata">
                   <button
                     type="button"
-                    className="document-detail-lineage-header"
+                    className="ds-document-lineage-header"
                     onClick={onToggleLineageSection}
                     aria-expanded={lineageSectionOpen}
                     aria-controls="document-lineage-panel"
@@ -749,25 +749,25 @@ export function DocumentDetailInfoPanel({
                     {lineageSectionOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
                   </button>
                   {!lineageSectionOpen && (
-                    <p className="document-detail-lineage-hint document-detail-muted">
+                    <p className="ds-document-lineage-hint ds-document-muted">
                       {t('detail.lineageCollapsedHint')}
                     </p>
                   )}
                   {lineageSectionOpen && (
                     <div
                       id="document-lineage-panel"
-                      className="document-detail-lineage-panel"
+                      className="ds-document-lineage-panel"
                       role="region"
                       aria-labelledby="document-lineage-heading"
                     >
-                      <p className="document-detail-lineage-intro document-detail-muted">
+                      <p className="ds-document-lineage-intro ds-document-muted">
                         {t('detail.lineageIntro')}
                       </p>
 
-                      <div className="document-detail-lineage-lifecycle-card">
-                        <div className="document-detail-lineage-lifecycle-toolbar">
-                          <span className="document-detail-lineage-lifecycle-toolbar-label">{t('detail.lifecycleToolbar')}</span>
-                          <div className="document-detail-lineage-lifecycle-toolbar-actions">
+                      <div className="ds-document-lineage-lifecycle-card">
+                        <div className="ds-document-lineage-lifecycle-toolbar">
+                          <span className="ds-document-lineage-lifecycle-toolbar-label">{t('detail.lifecycleToolbar')}</span>
+                          <div className="ds-document-lineage-lifecycle-toolbar-actions">
                             {lifecycleEdit ? (
                               <>
                                 <button
@@ -791,7 +791,7 @@ export function DocumentDetailInfoPanel({
                             ) : (
                               <button
                                 type="button"
-                                className="document-detail-metadata-edit-btn"
+                                className="ds-document-metadata-edit-btn"
                                 onClick={() => onSetLifecycleEdit(true)}
                               >
                                 <Edit3 size={12} />
@@ -801,27 +801,27 @@ export function DocumentDetailInfoPanel({
                           </div>
                         </div>
 
-                        <div className="document-detail-lineage-field-grid">
-                          <div className="document-detail-lineage-field">
-                            <span className="document-detail-lineage-field-label">{t('detail.fieldApplicable')}</span>
+                        <div className="ds-document-lineage-field-grid">
+                          <div className="ds-document-lineage-field">
+                            <span className="ds-document-lineage-field-label">{t('detail.fieldApplicable')}</span>
                             <div>
                               {document.is_current_for_rag === false ? (
-                                <span className="document-detail-lineage-pill document-detail-lineage-pill--off">
+                                <span className="ds-document-lineage-pill ds-document-lineage-pill--off">
                                   {t('detail.notApplicable')}
                                 </span>
                               ) : (
-                                <span className="document-detail-lineage-pill document-detail-lineage-pill--on">
+                                <span className="ds-document-lineage-pill ds-document-lineage-pill--on">
                                   {t('detail.applicableYes')}
                                 </span>
                               )}
                             </div>
                           </div>
-                          <div className="document-detail-lineage-field">
-                            <span className="document-detail-lineage-field-label">{t('detail.lifecycleStatusLabel')}</span>
-                            <div className="document-detail-lineage-field-value">
+                          <div className="ds-document-lineage-field">
+                            <span className="ds-document-lineage-field-label">{t('detail.lifecycleStatusLabel')}</span>
+                            <div className="ds-document-lineage-field-value">
                               {lifecycleEdit ? (
                                 <select
-                                  className="ds-control ds-control--compact document-detail-info-input document-detail-lineage-input"
+                                  className="ds-control ds-control--compact ds-document-info-input ds-document-lineage-input"
                                   value={editLifecycleStatus}
                                   onChange={(e) => onSetEditLifecycleStatus(e.target.value)}
                                   aria-label={t('detail.lifecycleStatusLabel')}
@@ -838,31 +838,31 @@ export function DocumentDetailInfoPanel({
                               )}
                             </div>
                           </div>
-                          <div className="document-detail-lineage-field document-detail-lineage-field--full">
-                            <span className="document-detail-lineage-field-label">{t('detail.seriesIdLabel')}</span>
-                            <div className="document-detail-lineage-field-value">
+                          <div className="ds-document-lineage-field ds-document-lineage-field--full">
+                            <span className="ds-document-lineage-field-label">{t('detail.seriesIdLabel')}</span>
+                            <div className="ds-document-lineage-field-value">
                               {lifecycleEdit ? (
                                 <input
                                   type="text"
-                                  className="ds-control ds-control--compact document-detail-info-input document-detail-lineage-input"
+                                  className="ds-control ds-control--compact ds-document-info-input ds-document-lineage-input"
                                   value={editSeriesId}
                                   onChange={(e) => onSetEditSeriesId(e.target.value)}
                                   aria-label={t('detail.seriesIdLabel')}
                                 />
                               ) : (
-                                <code className="document-detail-lineage-series-id" title={document.series_id ?? document.id}>
+                                <code className="ds-document-lineage-series-id" title={document.series_id ?? document.id}>
                                   {document.series_id ?? document.id}
                                 </code>
                               )}
                             </div>
                           </div>
-                          <div className="document-detail-lineage-field">
-                            <span className="document-detail-lineage-field-label">{t('detail.effectiveFromLabel')}</span>
-                            <div className="document-detail-lineage-field-value">
+                          <div className="ds-document-lineage-field">
+                            <span className="ds-document-lineage-field-label">{t('detail.effectiveFromLabel')}</span>
+                            <div className="ds-document-lineage-field-value">
                               {lifecycleEdit ? (
                                 <input
                                   type="datetime-local"
-                                  className="ds-control ds-control--compact document-detail-info-input document-detail-lineage-input"
+                                  className="ds-control ds-control--compact ds-document-info-input ds-document-lineage-input"
                                   value={editEffectiveFrom}
                                   onChange={(e) => onSetEditEffectiveFrom(e.target.value)}
                                   aria-label={t('detail.effectiveFromLabel')}
@@ -872,13 +872,13 @@ export function DocumentDetailInfoPanel({
                               )}
                             </div>
                           </div>
-                          <div className="document-detail-lineage-field">
-                            <span className="document-detail-lineage-field-label">{t('detail.effectiveToLabel')}</span>
-                            <div className="document-detail-lineage-field-value">
+                          <div className="ds-document-lineage-field">
+                            <span className="ds-document-lineage-field-label">{t('detail.effectiveToLabel')}</span>
+                            <div className="ds-document-lineage-field-value">
                               {lifecycleEdit ? (
                                 <input
                                   type="datetime-local"
-                                  className="ds-control ds-control--compact document-detail-info-input document-detail-lineage-input"
+                                  className="ds-control ds-control--compact ds-document-info-input ds-document-lineage-input"
                                   value={editEffectiveTo}
                                   onChange={(e) => onSetEditEffectiveTo(e.target.value)}
                                   aria-label={t('detail.effectiveToLabel')}
@@ -891,17 +891,17 @@ export function DocumentDetailInfoPanel({
                         </div>
                       </div>
 
-                      <div className="document-detail-lineage-rel-block">
-                        <h4 className="document-detail-lineage-section-title">{t('detail.relationshipsHeading')}</h4>
+                      <div className="ds-document-lineage-rel-block">
+                        <h4 className="ds-document-lineage-section-title">{t('detail.relationshipsHeading')}</h4>
                         {lineageLoading ? (
                           <Loading label={t('common.loading')} inline />
                         ) : (
                           <>
-                            <div className="document-detail-lineage-tables">
+                            <div className="ds-document-lineage-tables">
                               <div>
-                                <div className="document-detail-lineage-dir">{t('detail.relOutgoing')}</div>
+                                <div className="ds-document-lineage-dir">{t('detail.relOutgoing')}</div>
                                 {lineageRels && lineageRels.outgoing.length > 0 ? (
-                                  <table className="document-detail-lineage-table">
+                                  <table className="ds-document-lineage-table">
                                     <thead>
                                       <tr>
                                         <th>{t('detail.relColType')}</th>
@@ -919,7 +919,7 @@ export function DocumentDetailInfoPanel({
                                           <td>
                                             <button
                                               type="button"
-                                              className="document-detail-lineage-rm"
+                                              className="ds-document-lineage-rm"
                                               title={t('detail.removeRelTitle')}
                                               onClick={() => onDeleteRelationship(r.id)}
                                             >
@@ -931,13 +931,13 @@ export function DocumentDetailInfoPanel({
                                     </tbody>
                                   </table>
                                 ) : (
-                                  <p className="document-detail-muted document-detail-lineage-empty">{t('detail.noOutgoing')}</p>
+                                  <p className="ds-document-muted ds-document-lineage-empty">{t('detail.noOutgoing')}</p>
                                 )}
                               </div>
                               <div>
-                                <div className="document-detail-lineage-dir">{t('detail.relIncoming')}</div>
+                                <div className="ds-document-lineage-dir">{t('detail.relIncoming')}</div>
                                 {lineageRels && lineageRels.incoming.length > 0 ? (
-                                  <table className="document-detail-lineage-table">
+                                  <table className="ds-document-lineage-table">
                                     <thead>
                                       <tr>
                                         <th>{t('detail.relColType')}</th>
@@ -956,17 +956,17 @@ export function DocumentDetailInfoPanel({
                                     </tbody>
                                   </table>
                                 ) : (
-                                  <p className="document-detail-muted document-detail-lineage-empty">{t('detail.noIncoming')}</p>
+                                  <p className="ds-document-muted ds-document-lineage-empty">{t('detail.noIncoming')}</p>
                                 )}
                               </div>
                             </div>
-                            <div className="document-detail-lineage-add">
-                              <span className="document-detail-lineage-dir">{t('detail.addOutgoingEdge')}</span>
-                              <div className="document-detail-lineage-add-row">
+                            <div className="ds-document-lineage-add">
+                              <span className="ds-document-lineage-dir">{t('detail.addOutgoingEdge')}</span>
+                              <div className="ds-document-lineage-add-row">
                                 <select
                                   value={newRelType}
                                   onChange={(e) => onSetNewRelType(e.target.value)}
-                                  className="ds-control ds-control--compact document-detail-info-input"
+                                  className="ds-control ds-control--compact ds-document-info-input"
                                   aria-label={t('detail.relTypeAria')}
                                 >
                                   {DOCUMENT_RELATION_TYPES.map((relType) => (
@@ -977,7 +977,7 @@ export function DocumentDetailInfoPanel({
                                 </select>
                                 <input
                                   type="text"
-                                  className="ds-control ds-control--compact document-detail-info-input"
+                                  className="ds-control ds-control--compact ds-document-info-input"
                                   placeholder={t('detail.placeholderTargetDocId')}
                                   value={newRelTarget}
                                   onChange={(e) => onSetNewRelTarget(e.target.value)}
@@ -985,7 +985,7 @@ export function DocumentDetailInfoPanel({
                                 />
                                 <input
                                   type="text"
-                                  className="ds-control ds-control--compact document-detail-info-input"
+                                  className="ds-control ds-control--compact ds-document-info-input"
                                   placeholder={t('detail.placeholderRelNote')}
                                   value={newRelNote}
                                   onChange={(e) => onSetNewRelNote(e.target.value)}

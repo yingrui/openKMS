@@ -183,7 +183,7 @@ export function AgentFileViewer({
         ) : isBinary ? (
           <p className="agents-file-viewer-status">{content}</p>
         ) : showPreview && kind === 'markdown' ? (
-          <div className="agents-file-viewer-preview agents-file-viewer-preview--markdown document-detail-markdown-body">
+          <div className="agents-file-viewer-preview agents-file-viewer-preview--markdown ds-document-markdown-body">
             <RichMarkdown components={markdownComponents} urlTransform={projectWikilinkUrlTransform}>
               {previewMarkdown}
             </RichMarkdown>

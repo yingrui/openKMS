@@ -95,7 +95,7 @@ export function DocumentDetailVersionModals({
           </>
         }
       >
-        <p className="document-detail-muted">{t('detail.saveVersionHint')}</p>
+        <p className="ds-document-muted">{t('detail.saveVersionHint')}</p>
         <FormField label={`${t('detail.saveVersionTagLabel')} ${t('detail.optionalParen')}`}>
           <input
             type="text"
@@ -119,15 +119,15 @@ export function DocumentDetailVersionModals({
         {versionsLoading ? (
           <Loading label={t('common.loading')} inline />
         ) : versionsItems.length === 0 ? (
-          <p className="document-detail-muted">{t('detail.noVersionsYet')}</p>
+          <p className="ds-document-muted">{t('detail.noVersionsYet')}</p>
         ) : (
-          <table className="document-detail-versions-table">
+          <table className="ds-document-versions-table">
             <thead>
               <tr>
                 <th scope="col">{t('detail.colVersion')}</th>
                 <th scope="col">{t('detail.colTag')}</th>
                 <th scope="col">{t('detail.colSaved')}</th>
-                <th scope="col" className="document-detail-versions-th-actions">
+                <th scope="col" className="ds-document-versions-th-actions">
                   {t('detail.colActions')}
                 </th>
               </tr>
@@ -136,22 +136,22 @@ export function DocumentDetailVersionModals({
               {versionsItems.map((v) => (
                 <tr key={v.id}>
                   <td>
-                    <span className="document-detail-versions-vno">v{v.version_number}</span>
+                    <span className="ds-document-versions-vno">v{v.version_number}</span>
                   </td>
                   <td>
                     {v.tag ? (
-                      <span className="document-detail-versions-tag">{v.tag}</span>
+                      <span className="ds-document-versions-tag">{v.tag}</span>
                     ) : (
-                      <span className="document-detail-versions-empty">—</span>
+                      <span className="ds-document-versions-empty">—</span>
                     )}
                   </td>
                   <td>
-                    <time className="document-detail-versions-date" dateTime={v.created_at}>
+                    <time className="ds-document-versions-date" dateTime={v.created_at}>
                       {new Date(v.created_at).toLocaleString()}
                     </time>
                   </td>
-                  <td className="document-detail-versions-td-actions">
-                    <div className="document-detail-versions-actions">
+                  <td className="ds-document-versions-td-actions">
+                    <div className="ds-document-versions-actions">
                       <button type="button" className="btn btn-sm" onClick={() => onPreviewVersion(v.id)}>
                         {t('detail.previewVersion')}
                       </button>
@@ -177,18 +177,18 @@ export function DocumentDetailVersionModals({
         }
         closeAriaLabel={t('common.close')}
         size="lg"
-        bodyClassName="document-detail-version-preview-body"
+        bodyClassName="ds-document-version-preview-body"
       >
         {versionPreviewLoading ? (
           <Spinner size={16} />
         ) : versionPreview ? (
           <>
-            <h3 className="document-detail-version-preview-sub">{t('detail.previewMarkdownSub')}</h3>
-            <div className="document-detail-version-preview-md">
+            <h3 className="ds-document-version-preview-sub">{t('detail.previewMarkdownSub')}</h3>
+            <div className="ds-document-version-preview-md">
               <RichMarkdown components={markdownComponents}>{versionPreview.markdown || ''}</RichMarkdown>
             </div>
-            <h3 className="document-detail-version-preview-sub">{t('detail.previewMetadataSub')}</h3>
-            <pre className="document-detail-version-preview-json">
+            <h3 className="ds-document-version-preview-sub">{t('detail.previewMetadataSub')}</h3>
+            <pre className="ds-document-version-preview-json">
               {JSON.stringify(versionPreview.metadata ?? {}, null, 2)}
             </pre>
           </>
@@ -223,8 +223,8 @@ export function DocumentDetailVersionModals({
           </>
         }
       >
-        <p className="document-detail-muted">{t('detail.restoreReplacesHint')}</p>
-        <label className="document-detail-versions-check">
+        <p className="ds-document-muted">{t('detail.restoreReplacesHint')}</p>
+        <label className="ds-document-versions-check">
           <input
             type="checkbox"
             checked={restoreSaveCurrent}

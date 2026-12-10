@@ -3,7 +3,7 @@
  * Canonical for every SPA markdown surface (documents, articles, wiki, agent chat,
  * agent file Preview, etc.). Do not invent a parallel react-markdown / KaTeX stack.
  * Prefer `richMarkdownPreComponent()` for fenced code/Mermaid; long-form reading panes
- * may reuse `.document-detail-markdown-body` typography (same as document detail).
+ * may reuse `.ds-document-markdown-body` typography (same as document detail).
  */
 import { useEffect, useId, useMemo, useRef, type ComponentProps } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';

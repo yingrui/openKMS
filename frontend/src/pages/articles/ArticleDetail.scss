@@ -3,7 +3,7 @@
 
 /* Article detail: layout tweaks on top of DocumentDetail */
 
-.document-detail-lineage--article {
+.ds-document-lineage--article {
   margin-top: var(--space-3);
   padding-top: var(--space-2);
   border-top: 1px solid var(--color-border);
@@ -37,25 +37,25 @@
   flex-shrink: 0;
 }
 
-.document-detail-info-item--name dd {
+.ds-document-info-item--name dd {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.article-detail-page.document-detail {
+.article-detail-page.ds-document {
   /* Keep padding: 0 — shell/pane owns the gutter (same as channel list on mobile). */
   padding: 0;
   --article-markdown-split-panel-height: min(96dvh, calc(100dvh - var(--header-height, 56px) - 0.75rem));
 }
 
 /* Read mode: no inner scrollbar on the Markdown card — main column (`app-content`) scrolls */
-.article-detail-page .document-detail-panel.document-detail-markdown:not(.article-detail-markdown-panel--editing) {
+.article-detail-page .ds-document-panel.ds-document-markdown:not(.article-detail-markdown-panel--editing) {
   max-height: none;
 }
 
 .article-detail-page
-  .document-detail-panel.document-detail-markdown:not(.article-detail-markdown-panel--editing)
-  .document-detail-markdown-body {
+  .ds-document-panel.ds-document-markdown:not(.article-detail-markdown-panel--editing)
+  .ds-document-markdown-body {
   flex: 0 1 auto;
   min-height: 0;
   overflow-x: hidden;
@@ -64,7 +64,7 @@
 
 /* Edit, no preview: same — one page scrollbar (DocumentDetail gives markdown body overflow-y: auto by default) */
 .article-detail-page
-  .document-detail-markdown-body.article-detail-markdown-body--edit:not(:has(.article-detail-markdown-edit-layout--split)) {
+  .ds-document-markdown-body.article-detail-markdown-body--edit:not(:has(.article-detail-markdown-edit-layout--split)) {
   flex: 0 1 auto;
   min-height: 0;
   overflow-x: hidden;
@@ -72,7 +72,7 @@
 }
 
 /* Article-only: single column; avoid DocumentDetail split min-height forcing a tall empty grid */
-.article-detail-markdown-split.document-detail-split {
+.article-detail-markdown-split.ds-document-split {
   grid-template-columns: 1fr;
   min-height: 0;
 }
@@ -94,7 +94,7 @@
   max-height: var(--article-markdown-split-panel-height);
 }
 
-.article-detail-markdown-panel--editing .document-detail-markdown-body.article-detail-markdown-body--edit:has(.article-detail-markdown-edit-layout--split) {
+.article-detail-markdown-panel--editing .ds-document-markdown-body.article-detail-markdown-body--edit:has(.article-detail-markdown-edit-layout--split) {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -136,7 +136,7 @@
   gap: var(--space-2);
 }
 
-.document-detail-lineage-header .document-detail-lineage-count {
+.ds-document-lineage-header .ds-document-lineage-count {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -199,7 +199,7 @@
   background: var(--color-bg);
 }
 
-/* Single-column edit: body scrolls like read mode (DocumentDetail .document-detail-markdown-body) */
+/* Single-column edit: body scrolls like read mode (DocumentDetail .ds-document-markdown-body) */
 .article-detail-markdown-edit-layout:not(.article-detail-markdown-edit-layout--split) {
   display: block;
   overflow: visible;
@@ -361,7 +361,7 @@
   overflow-y: auto;
 }
 
-/* No preview: same scroll surface as read mode — outer .document-detail-markdown-body scrolls */
+/* No preview: same scroll surface as read mode — outer .ds-document-markdown-body scrolls */
 .article-detail-markdown-panel--editing .article-detail-markdown-edit-layout:not(.article-detail-markdown-edit-layout--split) .article-detail-markdown-textarea {
   min-height: min(55vh, 520px);
   resize: vertical;

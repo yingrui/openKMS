@@ -33,20 +33,20 @@ export function ArticleDetail() {
 
   return (
     <ContentCommentsShell resourceType="article" resourceId={id ?? ''} enabled={Boolean(id)}>
-    <div className="document-detail article-detail-page">
-      <Link to={backTo} className="document-detail-back">
+    <div className="ds-document article-detail-page">
+      <Link to={backTo} className="ds-document-back">
         <ArrowLeft size={18} />
         <span>{t('detail.back')}</span>
       </Link>
       {error ? (
-        <div className="document-detail-error">{error}</div>
+        <div className="ds-document-error">{error}</div>
       ) : !article ? (
         <Loading label={t('detail.loading')} page />
       ) : (
         <>
-          <section className={`document-detail-info document-detail-info-combined ${infoVisible ? '' : 'document-detail-info--collapsed'}`}>
+          <section className={`ds-document-info ds-document-info-combined ${infoVisible ? '' : 'ds-document-info--collapsed'}`}>
             <h2
-              className="document-detail-info-title document-detail-info-toggle"
+              className="ds-document-info-title ds-document-info-toggle"
               onClick={() => setInfoVisible((x) => !x)}
               role="button"
               tabIndex={0}
@@ -57,7 +57,7 @@ export function ArticleDetail() {
               <span>{t('detail.info')}</span>
               <button
                 type="button"
-                className="document-detail-info-toggle-btn"
+                className="ds-document-info-toggle-btn"
                 onClick={(e) => {
                   e.stopPropagation();
                   setInfoVisible((x) => !x);
@@ -68,16 +68,16 @@ export function ArticleDetail() {
               </button>
             </h2>
             {infoVisible && (
-              <div className="document-detail-info-body">
-                <dl className="document-detail-info-list document-detail-info-list--name-row">
-                  <div className="document-detail-info-item document-detail-info-item--name">
+              <div className="ds-document-info-body">
+                <dl className="ds-document-info-list ds-document-info-list--name-row">
+                  <div className="ds-document-info-item ds-document-info-item--name">
                     <dt>{t('detail.title')}</dt>
                     <dd>
                       {titleEditMode ? (
                         <div className="article-detail-inline-edit">
                           <input
                             type="text"
-                            className="ds-control ds-control--compact document-detail-info-input article-detail-inline-edit-input"
+                            className="ds-control ds-control--compact ds-document-info-input article-detail-inline-edit-input"
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
                             aria-label={t('detail.titleAria')}
@@ -109,11 +109,11 @@ export function ArticleDetail() {
                           </div>
                         </div>
                       ) : (
-                        <span className="document-detail-info-value">
+                        <span className="ds-document-info-value">
                           {editName}
                           <button
                             type="button"
-                            className="document-detail-info-edit-btn"
+                            className="ds-document-info-edit-btn"
                             onClick={() => setTitleEditMode(true)}
                             title={t('detail.editTitle')}
                             aria-label={t('detail.editTitle')}
@@ -126,21 +126,21 @@ export function ArticleDetail() {
                   </div>
                 </dl>
 
-                <div className="document-detail-info-stats-grid">
-                  <div className="document-detail-info-stats-col">
-                    <dl className="document-detail-info-list document-detail-info-list--col">
-                      <div className="document-detail-info-item document-detail-info-item--compact">
+                <div className="ds-document-info-stats-grid">
+                  <div className="ds-document-info-stats-col">
+                    <dl className="ds-document-info-list ds-document-info-list--col">
+                      <div className="ds-document-info-item ds-document-info-item--compact">
                         <dt>{t('detail.channel')}</dt>
                         <dd>{channelLabel}</dd>
                       </div>
-                      <div className="document-detail-info-item document-detail-info-item--compact">
+                      <div className="ds-document-info-item ds-document-info-item--compact">
                         <dt>{t('detail.source')}</dt>
                         <dd className="article-detail-source-dd">
                           {sourceEditMode ? (
                             <div className="article-detail-inline-edit">
                               <input
                                 type="text"
-                                className="ds-control ds-control--compact document-detail-info-input article-detail-inline-edit-input"
+                                className="ds-control ds-control--compact ds-document-info-input article-detail-inline-edit-input"
                                 value={editSourceRef}
                                 onChange={(e) => setEditSourceRef(e.target.value)}
                                 aria-label={t('detail.sourceAria')}
@@ -172,7 +172,7 @@ export function ArticleDetail() {
                               </div>
                             </div>
                           ) : (
-                            <span className="document-detail-info-value">
+                            <span className="ds-document-info-value">
                               {article.origin_article_id?.trim() ? (
                                 /^https?:\/\//i.test(article.origin_article_id.trim()) ? (
                                   <a href={article.origin_article_id.trim()} target="_blank" rel="noopener noreferrer">
@@ -182,11 +182,11 @@ export function ArticleDetail() {
                                   <span title={article.origin_article_id}>{article.origin_article_id}</span>
                                 )
                               ) : (
-                                <span className="document-detail-muted">—</span>
+                                <span className="ds-document-muted">—</span>
                               )}
                               <button
                                 type="button"
-                                className="document-detail-info-edit-btn"
+                                className="ds-document-info-edit-btn"
                                 onClick={() => setSourceEditMode(true)}
                                 title={t('detail.editSource')}
                                 aria-label={t('detail.editSource')}
@@ -197,19 +197,19 @@ export function ArticleDetail() {
                           )}
                         </dd>
                       </div>
-                      <div className="document-detail-info-item document-detail-info-item--compact">
+                      <div className="ds-document-info-item ds-document-info-item--compact">
                         <dt>{t('detail.lifecycle')}</dt>
                         <dd>{article.lifecycle_status ?? '—'}</dd>
                       </div>
                     </dl>
                   </div>
-                  <div className="document-detail-info-stats-col">
-                    <dl className="document-detail-info-list document-detail-info-list--col">
-                      <div className="document-detail-info-item document-detail-info-item--compact">
+                  <div className="ds-document-info-stats-col">
+                    <dl className="ds-document-info-list ds-document-info-list--col">
+                      <div className="ds-document-info-item ds-document-info-item--compact">
                         <dt>{t('detail.applicable')}</dt>
                         <dd>{article.is_current_for_rag ? t('detail.yes') : t('detail.no')}</dd>
                       </div>
-                      <div className="document-detail-info-item document-detail-info-item--compact">
+                      <div className="ds-document-info-item ds-document-info-item--compact">
                         <dt>{t('detail.updated')}</dt>
                         <dd>{new Date(article.updated_at).toLocaleString()}</dd>
                       </div>
@@ -254,7 +254,7 @@ export function ArticleDetail() {
                   onDeleteAttachment={(att) => void handleDeleteAttachment(att)}
                 />
 
-                <div className="document-detail-metadata-actions article-detail-danger-zone">
+                <div className="ds-document-metadata-actions article-detail-danger-zone">
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm article-detail-delete-btn"
@@ -269,10 +269,10 @@ export function ArticleDetail() {
             )}
           </section>
 
-          <div className="document-detail-split article-detail-markdown-split">
+          <div className="ds-document-split article-detail-markdown-split">
             <section
               ref={markdownSectionRef}
-              className={`document-detail-panel document-detail-markdown${markdownEditMode ? ' article-detail-markdown-panel--editing' : ''}`}
+              className={`ds-document-panel ds-document-markdown${markdownEditMode ? ' article-detail-markdown-panel--editing' : ''}`}
             >
               <PanelToolbar
                 leading={
@@ -286,7 +286,7 @@ export function ArticleDetail() {
                     <>
                       <button
                         type="button"
-                        className="document-detail-edit-toggle"
+                        className="ds-document-edit-toggle"
                         onClick={() => setMarkdownPreviewOpen((val) => !val)}
                         title={markdownPreviewOpen ? 'Hide preview' : 'Show preview on the right'}
                         aria-label={markdownPreviewOpen ? 'Hide preview' : 'Show preview on the right'}
@@ -296,7 +296,7 @@ export function ArticleDetail() {
                       </button>
                       <button
                         type="button"
-                        className="document-detail-edit-toggle"
+                        className="ds-document-edit-toggle"
                         onClick={() => imageInputRef.current?.click()}
                         disabled={uploadingMedia}
                         title={t('detail.insertImage')}
@@ -307,7 +307,7 @@ export function ArticleDetail() {
                       </button>
                       <button
                         type="button"
-                        className="document-detail-edit-toggle"
+                        className="ds-document-edit-toggle"
                         onClick={() => attachmentInputRef.current?.click()}
                         disabled={uploadingMedia}
                         title={t('detail.addAttachment')}
@@ -318,7 +318,7 @@ export function ArticleDetail() {
                       </button>
                       <button
                         type="button"
-                        className="document-detail-edit-toggle document-detail-save-btn"
+                        className="ds-document-edit-toggle ds-document-save-btn"
                         onClick={() => void handleSaveMarkdown()}
                         disabled={savingMarkdown}
                         title={t('detail.saveContent')}
@@ -333,7 +333,7 @@ export function ArticleDetail() {
                       </button>
                       <button
                         type="button"
-                        className="document-detail-edit-toggle"
+                        className="ds-document-edit-toggle"
                         onClick={handleCancelMarkdownEdit}
                         disabled={savingMarkdown}
                         title={t('detail.discard')}
@@ -347,7 +347,7 @@ export function ArticleDetail() {
                     <>
                       <button
                         type="button"
-                        className="document-detail-edit-toggle"
+                        className="ds-document-edit-toggle"
                         onClick={() => window.print()}
                         title={t('detail.print')}
                         aria-label={t('detail.print')}
@@ -357,7 +357,7 @@ export function ArticleDetail() {
                       </button>
                       <button
                         type="button"
-                        className="document-detail-edit-toggle"
+                        className="ds-document-edit-toggle"
                         onClick={() => setMarkdownEditMode(true)}
                         title={t('detail.editMarkdown')}
                         aria-label={t('detail.editMarkdown')}
@@ -371,7 +371,7 @@ export function ArticleDetail() {
                 }
               />
               <div
-                className={`document-detail-markdown-body${markdownEditMode ? ' article-detail-markdown-body--edit' : ''}`}
+                className={`ds-document-markdown-body${markdownEditMode ? ' article-detail-markdown-body--edit' : ''}`}
               >
                 {markdownEditMode ? (
                   <div
@@ -451,10 +451,10 @@ export function ArticleDetail() {
                   </div>
                 ) : editMarkdown.trim() ? (
                   <div className="article-detail-markdown-read">
-                    <div className="document-detail-print-header" aria-hidden>
-                      <h1 className="document-detail-print-title">{article.name}</h1>
+                    <div className="ds-document-print-header" aria-hidden>
+                      <h1 className="ds-document-print-title">{article.name}</h1>
                       {article.origin_article_id ? (
-                        <p className="document-detail-print-subtitle">{article.origin_article_id}</p>
+                        <p className="ds-document-print-subtitle">{article.origin_article_id}</p>
                       ) : null}
                     </div>
                     <RichMarkdown components={mdComponents}>
@@ -462,7 +462,7 @@ export function ArticleDetail() {
                     </RichMarkdown>
                   </div>
                 ) : (
-                  <p className="document-detail-muted">{t('detail.emptyContent')}</p>
+                  <p className="ds-document-muted">{t('detail.emptyContent')}</p>
                 )}
               </div>
             </section>

@@ -580,7 +580,7 @@ export function ArticleChannel() {
           </>
         }
       >
-        <p className="document-detail-muted">
+        <p className="ds-document-muted">
           {moveModalArticleIds && moveModalArticleIds.length === 1
             ? t('channel.moveModalHint', {
                 name: items.find((a) => a.id === moveModalArticleIds[0])?.name ?? '',
@@ -625,7 +625,7 @@ export function ArticleChannel() {
           </>
         }
       >
-        <p className="document-detail-muted">{t('channel.modalHint')}</p>
+        <p className="ds-document-muted">{t('channel.modalHint')}</p>
         <FormField label={t('channel.titleLabel')}>
           <input
             type="text"

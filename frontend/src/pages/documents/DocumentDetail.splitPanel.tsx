@@ -123,11 +123,11 @@ export function DocumentDetailSplitPanel({
 
   return (
     <div
-      className="document-detail-split"
+      className="ds-document-split"
       data-extended-images={extendedPanel === 'images'}
       data-extended-markdown={extendedPanel === 'markdown'}
     >
-      <section className="document-detail-panel document-detail-images">
+      <section className="ds-document-panel ds-document-images">
         <PanelToolbar
           leading={
             <>
@@ -144,7 +144,7 @@ export function DocumentDetailSplitPanel({
           actions={
             <button
               type="button"
-              className="document-detail-extend-btn ds-panel-toolbar__extend"
+              className="ds-document-extend-btn ds-panel-toolbar__extend"
               onClick={onToggleImagesPanel}
               title={extendedPanel === 'images' ? t('detail.restoreSplit') : t('detail.extendView')}
               aria-label={extendedPanel === 'images' ? t('detail.restoreSplit') : t('detail.ariaExtendPages')}
@@ -153,22 +153,22 @@ export function DocumentDetailSplitPanel({
             </button>
           }
         />
-        <div className="document-detail-images-body">
+        <div className="ds-document-images-body">
           {isSpreadsheetLayout ? (
-            <div className="document-detail-spreadsheet">
+            <div className="ds-document-spreadsheet">
               {parsingResult?.error ? (
-                <p className="document-detail-spreadsheet-error">{parsingResult.error}</p>
+                <p className="ds-document-spreadsheet-error">{parsingResult.error}</p>
               ) : null}
               {spreadsheetSheets && spreadsheetSheets.length > 0 ? (
                 <>
-                  <div className="document-detail-spreadsheet-tabs" role="tablist">
+                  <div className="ds-document-spreadsheet-tabs" role="tablist">
                     {spreadsheetSheets.map((sh, i) => (
                       <button
                         key={sh.name + i}
                         type="button"
                         role="tab"
                         aria-selected={i === spreadsheetSheetIndex}
-                        className={`document-detail-spreadsheet-tab ${i === spreadsheetSheetIndex ? 'document-detail-spreadsheet-tab--active' : ''}`}
+                        className={`ds-document-spreadsheet-tab ${i === spreadsheetSheetIndex ? 'ds-document-spreadsheet-tab--active' : ''}`}
                         onClick={() => onSpreadsheetSheetIndex(i)}
                       >
                         {sh.name}
@@ -178,15 +178,15 @@ export function DocumentDetailSplitPanel({
                   {activeSpreadsheetSheet ? (
                     <>
                       {(activeSpreadsheetSheet.truncated_rows || activeSpreadsheetSheet.truncated_cols) && (
-                        <p className="document-detail-spreadsheet-note">
+                        <p className="ds-document-spreadsheet-note">
                           {t('detail.spreadsheetPreview', {
                             rows: activeSpreadsheetSheet.truncated_rows ? t('detail.spreadsheetRowsTrunc') : '',
                             cols: activeSpreadsheetSheet.truncated_cols ? t('detail.spreadsheetColsTrunc') : '',
                           })}
                         </p>
                       )}
-                      <div className="document-detail-spreadsheet-scroll">
-                        <table className="document-detail-spreadsheet-table">
+                      <div className="ds-document-spreadsheet-scroll">
+                        <table className="ds-document-spreadsheet-table">
                           <tbody>
                             {activeSpreadsheetSheet.rows.map((row, ri) => (
                               <tr key={ri}>
@@ -202,21 +202,21 @@ export function DocumentDetailSplitPanel({
                   ) : null}
                 </>
               ) : !parsingResult?.error ? (
-                <p className="document-detail-muted">{t('detail.noSheetData')}</p>
+                <p className="ds-document-muted">{t('detail.noSheetData')}</p>
               ) : null}
             </div>
           ) : isMindmapLayout ? (
-            <div className="document-detail-mindmap">
+            <div className="ds-document-mindmap">
               {parsingResult?.error ? (
-                <p className="document-detail-spreadsheet-error">{parsingResult.error}</p>
+                <p className="ds-document-spreadsheet-error">{parsingResult.error}</p>
               ) : null}
               {mindmapSheets && mindmapSheets.length > 0 ? (
-                <ul className="document-detail-mindmap-sheets">
+                <ul className="ds-document-mindmap-sheets">
                   {mindmapSheets.map((sheet, i) => (
                     <li key={`${sheet.name}-${i}`}>
-                      <span className="document-detail-mindmap-sheet-name">{sheet.name}</span>
+                      <span className="ds-document-mindmap-sheet-name">{sheet.name}</span>
                       {typeof sheet.topic_count === 'number' ? (
-                        <span className="document-detail-mindmap-sheet-meta">
+                        <span className="ds-document-mindmap-sheet-meta">
                           {t('detail.mindmapTopicCount', { count: sheet.topic_count })}
                         </span>
                       ) : null}
@@ -224,10 +224,10 @@ export function DocumentDetailSplitPanel({
                   ))}
                 </ul>
               ) : !parsingResult?.error ? (
-                <p className="document-detail-muted">{t('detail.noMindmapData')}</p>
+                <p className="ds-document-muted">{t('detail.noMindmapData')}</p>
               ) : null}
               {mindmapAttachments && mindmapAttachments.length > 0 ? (
-                <div className="document-detail-mindmap-attachments">
+                <div className="ds-document-mindmap-attachments">
                   <h3>{t('detail.mindmapAttachments')}</h3>
                   <ul>
                     {mindmapAttachments.map((att) => (
@@ -243,12 +243,12 @@ export function DocumentDetailSplitPanel({
               ) : null}
             </div>
           ) : deferLargeDocImages && pageImageItems.length > 0 ? (
-            <div className="document-detail-large-doc-notice">
-              <p className="document-detail-large-doc-title">{t('detail.largeDocImagesDeferredTitle')}</p>
-              <p className="document-detail-muted">{t('detail.largeDocImagesDeferredBody', { count: pageImageItems.length })}</p>
+            <div className="ds-document-large-doc-notice">
+              <p className="ds-document-large-doc-title">{t('detail.largeDocImagesDeferredTitle')}</p>
+              <p className="ds-document-muted">{t('detail.largeDocImagesDeferredBody', { count: pageImageItems.length })}</p>
               <button
                 type="button"
-                className="btn btn-secondary btn-sm document-detail-large-doc-btn"
+                className="btn btn-secondary btn-sm ds-document-large-doc-btn"
                 onClick={onLoadDeferredImages}
               >
                 {t('detail.loadPageImages')}
@@ -259,10 +259,10 @@ export function DocumentDetailSplitPanel({
               const dims = pageDimensions[pageIndex];
               const blocks = pageBlocks.filter((b) => b.pageIndex === pageIndex);
               return (
-                <div key={pageIndex} className="document-detail-page-item">
-                  <span className="document-detail-page-no">{t('detail.pageN', { n: pageIndex + 1 })}</span>
+                <div key={pageIndex} className="ds-document-page-item">
+                  <span className="ds-document-page-no">{t('detail.pageN', { n: pageIndex + 1 })}</span>
                   <div
-                    className="document-detail-page-img-wrap"
+                    className="ds-document-page-img-wrap"
                     onMouseMove={(e) => onPageMouseMove(e, pageIndex)}
                     onMouseLeave={() => onHoveredBlockKey(null)}
                   >
@@ -270,7 +270,7 @@ export function DocumentDetailSplitPanel({
                       onLoad={(e) => onPageImageLoad(pageIndex, e.currentTarget)}
                       src={folderId ? `/examples/${item.input_img}` : (item.input_img ? getImageUrl(item.input_img) : '')}
                       alt={t('detail.pageAlt', { n: pageIndex + 1 })}
-                      className="document-detail-layout-img"
+                      className="ds-document-layout-img"
                       loading="lazy"
                       crossOrigin={!folderId ? 'use-credentials' : undefined}
                     />
@@ -287,7 +287,7 @@ export function DocumentDetailSplitPanel({
                       return (
                         <div
                           key={bi}
-                          className={`document-detail-bbox ${isHighlighted ? 'document-detail-bbox--visible' : ''} ${isSelected ? 'document-detail-bbox--selected' : ''}`}
+                          className={`ds-document-bbox ${isHighlighted ? 'ds-document-bbox--visible' : ''} ${isSelected ? 'ds-document-bbox--selected' : ''}`}
                           style={{ left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` }}
                           onMouseEnter={() => onHoveredBlockKey(blockKey)}
                           onMouseLeave={() => onHoveredBlockKey(null)}
@@ -307,17 +307,17 @@ export function DocumentDetailSplitPanel({
               );
             })
           ) : (
-            <p className="document-detail-muted">{t('detail.noLayoutImages')}</p>
+            <p className="ds-document-muted">{t('detail.noLayoutImages')}</p>
           )}
         </div>
       </section>
-      <section className="document-detail-panel document-detail-markdown">
+      <section className="ds-document-panel ds-document-markdown">
         <PanelToolbar
           tabs={
             <>
               <button
                 type="button"
-                className={`document-detail-panel-tab ${rightPanelView === 'markdown' ? 'document-detail-panel-tab--active' : ''}`}
+                className={`ds-document-panel-tab ${rightPanelView === 'markdown' ? 'ds-document-panel-tab--active' : ''}`}
                 onClick={() => onRightPanelView('markdown')}
                 aria-pressed={rightPanelView === 'markdown'}
               >
@@ -327,7 +327,7 @@ export function DocumentDetailSplitPanel({
               {!isStructuredNonVlmLayout ? (
                 <button
                   type="button"
-                  className={`document-detail-panel-tab ${rightPanelView === 'pageIndex' ? 'document-detail-panel-tab--active' : ''}`}
+                  className={`ds-document-panel-tab ${rightPanelView === 'pageIndex' ? 'ds-document-panel-tab--active' : ''}`}
                   onClick={() => onRightPanelView('pageIndex')}
                   aria-pressed={rightPanelView === 'pageIndex'}
                 >
@@ -344,7 +344,7 @@ export function DocumentDetailSplitPanel({
                   <>
                     <button
                       type="button"
-                      className="document-detail-edit-toggle document-detail-save-btn"
+                      className="ds-document-edit-toggle ds-document-save-btn"
                       onClick={onSaveMarkdown}
                       disabled={saving}
                       title={t('detail.titleSaveMarkdown')}
@@ -359,7 +359,7 @@ export function DocumentDetailSplitPanel({
                     </button>
                     <button
                       type="button"
-                      className="document-detail-edit-toggle"
+                      className="ds-document-edit-toggle"
                       onClick={onCancelMarkdownEdit}
                       disabled={saving}
                       title={t('detail.titleCancelEdit')}
@@ -374,7 +374,7 @@ export function DocumentDetailSplitPanel({
                     {showPrintButton && (
                       <button
                         type="button"
-                        className="document-detail-edit-toggle"
+                        className="ds-document-edit-toggle"
                         onClick={() => window.print()}
                         title={t('detail.titlePrintMarkdown')}
                         aria-label={t('detail.titlePrintMarkdown')}
@@ -385,7 +385,7 @@ export function DocumentDetailSplitPanel({
                     )}
                     <button
                       type="button"
-                      className="document-detail-edit-toggle"
+                      className="ds-document-edit-toggle"
                       onClick={onEnterMarkdownEdit}
                       title={t('detail.titleEditMarkdown')}
                       aria-label={t('detail.titleEditMarkdown')}
@@ -400,7 +400,7 @@ export function DocumentDetailSplitPanel({
               {rightPanelView === 'pageIndex' && !docConfig && (
                 <button
                   type="button"
-                  className="document-detail-edit-toggle"
+                  className="ds-document-edit-toggle"
                   onClick={onRebuildPageIndex}
                   disabled={pageIndexRebuilding}
                   title={t('detail.titleRebuildPageIndex')}
@@ -415,7 +415,7 @@ export function DocumentDetailSplitPanel({
               )}
               <button
                 type="button"
-                className="document-detail-extend-btn ds-panel-toolbar__extend"
+                className="ds-document-extend-btn ds-panel-toolbar__extend"
                 onClick={onToggleMarkdownExtend}
                 title={extendedPanel === 'markdown' ? t('detail.restoreSplit') : t('detail.extendView')}
                 aria-label={extendedPanel === 'markdown' ? t('detail.restoreSplit') : t('detail.ariaExtendMarkdown')}
@@ -425,7 +425,7 @@ export function DocumentDetailSplitPanel({
             </>
           }
         />
-        <div className="document-detail-markdown-body">
+        <div className="ds-document-markdown-body">
           {rightPanelView === 'pageIndex' ? (
             <PageIndexTree
               pageIndex={pageIndex}
@@ -436,47 +436,47 @@ export function DocumentDetailSplitPanel({
               markdownComponents={markdownComponents}
             />
           ) : selectedBlock && !markdownEditMode ? (
-            <div key="block-view" className="document-detail-block-view">
+            <div key="block-view" className="ds-document-block-view">
               <button
                 type="button"
-                className="document-detail-block-back"
+                className="ds-document-block-back"
                 onClick={() => onSelectedBlock(null)}
               >
                 {t('detail.blockBack')}
               </button>
-              <div className="document-detail-block-meta">
-                <span className="document-detail-block-label">{selectedBlock.label}</span>
+              <div className="ds-document-block-meta">
+                <span className="ds-document-block-label">{selectedBlock.label}</span>
               </div>
               {selectedBlock.parsingItem.image_path ? (
                 <img
                   src={folderId ? `/examples/${selectedBlock.parsingItem.image_path}` : getImageUrl(selectedBlock.parsingItem.image_path)}
                   alt={selectedBlock.parsingItem.label || t('detail.blockAlt')}
-                  className="document-detail-block-img"
+                  className="ds-document-block-img"
                   loading="lazy"
                   crossOrigin={!folderId ? 'use-credentials' : undefined}
                 />
               ) : selectedBlock.parsingItem.content ? (
-                <div className="document-detail-block-content">
+                <div className="ds-document-block-content">
                   <RichMarkdown components={markdownComponents}>
                     {selectedBlock.parsingItem.content}
                   </RichMarkdown>
                 </div>
               ) : (
-                <p className="document-detail-muted">{t('detail.noBlockContent')}</p>
+                <p className="ds-document-muted">{t('detail.noBlockContent')}</p>
               )}
             </div>
           ) : markdownEditMode && !docConfig ? (
-            <div key="edit-view" className="document-detail-markdown-edit">
+            <div key="edit-view" className="ds-document-markdown-edit">
               <textarea
-                className="document-detail-markdown-textarea"
+                className="ds-document-markdown-textarea"
                 value={markdown ?? ''}
                 onChange={(e) => onMarkdownChange(e.target.value)}
                 placeholder={t('detail.placeholderMarkdown')}
               />
-              <div className="document-detail-markdown-actions">
+              <div className="ds-document-markdown-actions">
                 <button
                   type="button"
-                  className="document-detail-restore-btn"
+                  className="ds-document-restore-btn"
                   onClick={onRestoreMarkdown}
                   disabled={restoring || !fileHash}
                   title={!fileHash ? t('detail.noFileHashRestore') : t('detail.restoreFromStorage')}
@@ -489,9 +489,9 @@ export function DocumentDetailSplitPanel({
           ) : markdown && (folderId || markdownBaseUrl) ? (
             <div key="markdown-view">
               {document && (
-                <div className="document-detail-print-header" aria-hidden>
-                  <h1 className="document-detail-print-title">{document.name}</h1>
-                  <p className="document-detail-print-subtitle">
+                <div className="ds-document-print-header" aria-hidden>
+                  <h1 className="ds-document-print-title">{document.name}</h1>
+                  <p className="ds-document-print-subtitle">
                     {document.file_type}
                     {document.created_at ? ` • ${new Date(document.created_at).toLocaleString()}` : ''}
                   </p>
@@ -502,7 +502,7 @@ export function DocumentDetailSplitPanel({
               </RichMarkdown>
             </div>
           ) : (
-            <p key="empty-view" className="document-detail-muted">{t('detail.noMarkdownContent')}</p>
+            <p key="empty-view" className="ds-document-muted">{t('detail.noMarkdownContent')}</p>
           )}
         </div>
       </section>

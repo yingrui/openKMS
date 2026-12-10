@@ -49,10 +49,10 @@ export function ArticleRelationshipsPanel({
 }: ArticleRelationshipsPanelProps) {
   const { t } = useTranslation('articles');
   return (
-    <div className="document-detail-lineage document-detail-lineage--article">
+    <div className="ds-document-lineage ds-document-lineage--article">
       <button
         type="button"
-        className="document-detail-lineage-header"
+        className="ds-document-lineage-header"
         onClick={onToggle}
         aria-expanded={relSectionOpen}
         aria-controls="article-relationships-panel"
@@ -63,27 +63,27 @@ export function ArticleRelationshipsPanel({
         {relSectionOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
       </button>
       {!relSectionOpen && (
-        <p className="document-detail-lineage-hint document-detail-muted">
+        <p className="ds-document-lineage-hint ds-document-muted">
           {t('detail.relationshipsHint')}
         </p>
       )}
       {relSectionOpen && (
         <div
           id="article-relationships-panel"
-          className="document-detail-lineage-panel"
+          className="ds-document-lineage-panel"
           role="region"
           aria-labelledby="article-relationships-heading"
         >
-          <div className="document-detail-lineage-rel-block">
+          <div className="ds-document-lineage-rel-block">
             {lineageLoading ? (
               <Loading label={t('detail.loading')} inline />
             ) : (
               <>
-                <div className="document-detail-lineage-tables">
+                <div className="ds-document-lineage-tables">
                   <div>
-                    <div className="document-detail-lineage-dir">Outgoing (this → other)</div>
+                    <div className="ds-document-lineage-dir">Outgoing (this → other)</div>
                     {lineageRels && lineageRels.outgoing.length > 0 ? (
-                      <table className="document-detail-lineage-table">
+                      <table className="ds-document-lineage-table">
                         <thead>
                           <tr>
                             <th>{t('detail.colType')}</th>
@@ -103,7 +103,7 @@ export function ArticleRelationshipsPanel({
                               <td>
                                 <button
                                   type="button"
-                                  className="document-detail-lineage-rm"
+                                  className="ds-document-lineage-rm"
                                   title={t('detail.remove')}
                                   onClick={() => onDeleteRelationship(r.id)}
                                 >
@@ -115,13 +115,13 @@ export function ArticleRelationshipsPanel({
                         </tbody>
                       </table>
                     ) : (
-                      <p className="document-detail-muted document-detail-lineage-empty">{t('detail.noOutgoingLinks')}</p>
+                      <p className="ds-document-muted ds-document-lineage-empty">{t('detail.noOutgoingLinks')}</p>
                     )}
                   </div>
                   <div>
-                    <div className="document-detail-lineage-dir">{t('detail.incoming')}</div>
+                    <div className="ds-document-lineage-dir">{t('detail.incoming')}</div>
                     {lineageRels && lineageRels.incoming.length > 0 ? (
-                      <table className="document-detail-lineage-table">
+                      <table className="ds-document-lineage-table">
                         <thead>
                           <tr>
                             <th>{t('detail.colType')}</th>
@@ -142,17 +142,17 @@ export function ArticleRelationshipsPanel({
                         </tbody>
                       </table>
                     ) : (
-                      <p className="document-detail-muted document-detail-lineage-empty">{t('detail.noIncomingLinks')}</p>
+                      <p className="ds-document-muted ds-document-lineage-empty">{t('detail.noIncomingLinks')}</p>
                     )}
                   </div>
                 </div>
-                <div className="document-detail-lineage-add">
-                  <span className="document-detail-lineage-dir">{t('detail.addOutgoingEdge')}</span>
-                  <div className="document-detail-lineage-add-row">
+                <div className="ds-document-lineage-add">
+                  <span className="ds-document-lineage-dir">{t('detail.addOutgoingEdge')}</span>
+                  <div className="ds-document-lineage-add-row">
                     <select
                       value={newRelType}
                       onChange={(e) => onNewRelTypeChange(e.target.value)}
-                      className="ds-control ds-control--compact document-detail-info-input"
+                      className="ds-control ds-control--compact ds-document-info-input"
                       aria-label={t('detail.relationTypeAria')}
                     >
                       {ARTICLE_RELATION_TYPES.map((t) => (
@@ -163,7 +163,7 @@ export function ArticleRelationshipsPanel({
                     </select>
                     <input
                       type="text"
-                      className="ds-control ds-control--compact document-detail-info-input"
+                      className="ds-control ds-control--compact ds-document-info-input"
                       placeholder={t('detail.targetArticlePlaceholder')}
                       value={newRelTarget}
                       onChange={(e) => onNewRelTargetChange(e.target.value)}
@@ -171,7 +171,7 @@ export function ArticleRelationshipsPanel({
                     />
                     <input
                       type="text"
-                      className="ds-control ds-control--compact document-detail-info-input"
+                      className="ds-control ds-control--compact ds-document-info-input"
                       placeholder={t('detail.notePlaceholder')}
                       value={newRelNote}
                       onChange={(e) => onNewRelNoteChange(e.target.value)}
@@ -220,10 +220,10 @@ export function ArticleReviewPanel({
 }: ArticleReviewPanelProps) {
   const { t } = useTranslation('articles');
   return (
-    <div className="document-detail-lineage document-detail-lineage--article">
+    <div className="ds-document-lineage ds-document-lineage--article">
       <button
         type="button"
-        className="document-detail-lineage-header"
+        className="ds-document-lineage-header"
         onClick={onToggle}
         aria-expanded={reviewSectionOpen}
         aria-controls="article-review-panel"
@@ -241,19 +241,19 @@ export function ArticleReviewPanel({
         {reviewSectionOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
       </button>
       {!reviewSectionOpen && (
-        <p className="document-detail-lineage-hint document-detail-muted">
+        <p className="ds-document-lineage-hint ds-document-muted">
           {t('articleDetail.reviewCollapsedHint')}
         </p>
       )}
       {reviewSectionOpen && (
         <div
           id="article-review-panel"
-          className="document-detail-lineage-panel article-review-panel"
+          className="ds-document-lineage-panel article-review-panel"
           role="region"
           aria-labelledby="article-review-heading"
         >
           {!channelReviewConfigured && (
-            <p className="document-detail-muted article-review-config-hint">
+            <p className="ds-document-muted article-review-config-hint">
               {t('articleDetail.reviewNotConfigured')}{' '}
               {channelId && (
                 <Link to={`/articles/channels/${channelId}/settings?tab=review`}>
@@ -288,7 +288,7 @@ export function ArticleReviewPanel({
                     score: Math.round(latestReview.result.overall_score * 100),
                   })}
                 </span>
-                <span className="document-detail-muted article-review-meta">
+                <span className="ds-document-muted article-review-meta">
                   {new Date(latestReview.created_at).toLocaleString()}
                   {latestReview.created_by_name ? ` · ${latestReview.created_by_name}` : ''}
                 </span>
@@ -297,7 +297,7 @@ export function ArticleReviewPanel({
                 <p className="article-review-summary">{latestReview.result.summary}</p>
               )}
               {latestReview.result.criteria.length > 0 && (
-                <table className="document-detail-lineage-table article-review-criteria-table">
+                <table className="ds-document-lineage-table article-review-criteria-table">
                   <thead>
                     <tr>
                       <th>{t('articleDetail.reviewCriterion')}</th>
@@ -318,7 +318,7 @@ export function ArticleReviewPanel({
               )}
               {latestReview.result.suggestions.length > 0 && (
                 <div className="article-review-suggestions">
-                  <div className="document-detail-lineage-dir">{t('articleDetail.reviewSuggestions')}</div>
+                  <div className="ds-document-lineage-dir">{t('articleDetail.reviewSuggestions')}</div>
                   <ul>
                     {latestReview.result.suggestions.map((s, i) => (
                       <li key={i}>{s}</li>
@@ -328,7 +328,7 @@ export function ArticleReviewPanel({
               )}
             </div>
           ) : (
-            <p className="document-detail-muted">{t('articleDetail.reviewEmpty')}</p>
+            <p className="ds-document-muted">{t('articleDetail.reviewEmpty')}</p>
           )}
         </div>
       )}
@@ -358,10 +358,10 @@ export function ArticleAttachmentsPanel({
   const { t } = useTranslation('articles');
   if (attachments.length === 0) return null;
   return (
-    <div className="document-detail-lineage document-detail-lineage--article">
+    <div className="ds-document-lineage ds-document-lineage--article">
       <button
         type="button"
-        className="document-detail-lineage-header"
+        className="ds-document-lineage-header"
         onClick={onToggle}
         aria-expanded={attachmentsSectionOpen}
         aria-controls="article-attachments-panel"
@@ -371,7 +371,7 @@ export function ArticleAttachmentsPanel({
         <span className="article-detail-attachments-label">
           {t('detail.attachments')}
           <span
-            className="document-detail-lineage-count"
+            className="ds-document-lineage-count"
             aria-label={t('detail.attachmentCount', { count: attachments.length })}
           >
             {attachments.length}
@@ -382,7 +382,7 @@ export function ArticleAttachmentsPanel({
       {attachmentsSectionOpen && (
         <div
           id="article-attachments-panel"
-          className="document-detail-lineage-panel"
+          className="ds-document-lineage-panel"
           role="region"
           aria-labelledby="article-attachments-heading"
         >
@@ -392,7 +392,7 @@ export function ArticleAttachmentsPanel({
                 <a href={articleFileUrl(articleId, att.storage_path)} target="_blank" rel="noopener noreferrer">
                   {att.original_filename}
                 </a>
-                <span className="document-detail-muted"> ({att.size_bytes} bytes)</span>
+                <span className="ds-document-muted"> ({att.size_bytes} bytes)</span>
                 {markdownEditMode && (
                   <span className="article-detail-attachment-actions">
                     <button

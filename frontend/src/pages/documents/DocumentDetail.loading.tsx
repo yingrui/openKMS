@@ -3,27 +3,27 @@ import { useTranslation } from 'react-i18next';
 import { Spinner } from "../../styles/design-system";
 
 function Sk({ className }: { className?: string }) {
-  return <div className={['document-detail-sk', className].filter(Boolean).join(' ')} aria-hidden />;
+  return <div className={['ds-document-sk', className].filter(Boolean).join(' ')} aria-hidden />;
 }
 
 export function DocumentDetailLoading() {
   const { t } = useTranslation('documents');
 
   return (
-    <div className="document-detail-loading-skeleton" aria-busy="true" aria-live="polite">
-      <section className="document-detail-info document-detail-loading-info">
-        <div className="document-detail-loading-info-head">
-          <Sk className="document-detail-sk--icon" />
-          <Sk className="document-detail-sk--title" />
+    <div className="ds-document-loading-skeleton" aria-busy="true" aria-live="polite">
+      <section className="ds-document-info ds-document-loading-info">
+        <div className="ds-document-loading-info-head">
+          <Sk className="ds-document-sk--icon" />
+          <Sk className="ds-document-sk--title" />
         </div>
-        <Sk className="document-detail-sk--name" />
-        <div className="document-detail-info-stats-grid">
+        <Sk className="ds-document-sk--name" />
+        <div className="ds-document-info-stats-grid">
           {[0, 1].map((col) => (
-            <div key={col} className="document-detail-info-stats-col">
+            <div key={col} className="ds-document-info-stats-col">
               {[0, 1, 2].map((row) => (
-                <div key={row} className="document-detail-loading-stat">
-                  <Sk className="document-detail-sk--label" />
-                  <Sk className="document-detail-sk--value" />
+                <div key={row} className="ds-document-loading-stat">
+                  <Sk className="ds-document-sk--label" />
+                  <Sk className="ds-document-sk--value" />
                 </div>
               ))}
             </div>
@@ -31,32 +31,32 @@ export function DocumentDetailLoading() {
         </div>
       </section>
 
-      <div className="document-detail-split document-detail-loading-split">
-        <div className="document-detail-panel">
-          <div className="document-detail-panel-header document-detail-loading-panel-head">
-            <Sk className="document-detail-sk--tab" />
+      <div className="ds-document-split ds-document-loading-split">
+        <div className="ds-document-panel">
+          <div className="ds-document-panel-header ds-document-loading-panel-head">
+            <Sk className="ds-document-sk--tab" />
           </div>
-          <div className="document-detail-loading-preview">
-            <Sk className="document-detail-sk--page" />
+          <div className="ds-document-loading-preview">
+            <Sk className="ds-document-sk--page" />
           </div>
         </div>
-        <div className="document-detail-panel">
-          <div className="document-detail-panel-header document-detail-loading-panel-head">
-            <Sk className="document-detail-sk--tab document-detail-sk--tab-short" />
-            <Sk className="document-detail-sk--tab document-detail-sk--tab-short" />
+        <div className="ds-document-panel">
+          <div className="ds-document-panel-header ds-document-loading-panel-head">
+            <Sk className="ds-document-sk--tab ds-document-sk--tab-short" />
+            <Sk className="ds-document-sk--tab ds-document-sk--tab-short" />
           </div>
-          <div className="document-detail-loading-markdown">
+          <div className="ds-document-loading-markdown">
             {Array.from({ length: 8 }, (_, i) => (
               <Sk
                 key={i}
-                className={`document-detail-sk--line${i === 7 ? ' document-detail-sk--line-short' : ''}`}
+                className={`ds-document-sk--line${i === 7 ? ' ds-document-sk--line-short' : ''}`}
               />
             ))}
           </div>
         </div>
       </div>
 
-      <p className="document-detail-loading-status">
+      <p className="ds-document-loading-status">
         <Spinner size={18} />
         <span>{t('detail.loadingDocument')}</span>
       </p>

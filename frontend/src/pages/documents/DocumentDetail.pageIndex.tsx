@@ -59,25 +59,25 @@ function PageIndexTreeNode({
   };
 
   return (
-    <div className="document-detail-pageindex-node" style={{ marginLeft: depth * 12 }}>
-      <div className="document-detail-pageindex-node-header">
+    <div className="ds-document-pageindex-node" style={{ marginLeft: depth * 12 }}>
+      <div className="ds-document-pageindex-node-header">
         {hasChildren ? (
           <button
             type="button"
-            className="document-detail-pageindex-expand"
+            className="ds-document-pageindex-expand"
             onClick={() => setExpanded((e) => !e)}
             aria-expanded={expanded}
           >
             {expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
           </button>
         ) : (
-          <span className="document-detail-pageindex-expand-placeholder" />
+          <span className="ds-document-pageindex-expand-placeholder" />
         )}
-        <span className="document-detail-pageindex-node-title">{node.title}</span>
+        <span className="ds-document-pageindex-node-title">{node.title}</span>
         {lineRange && (
           <button
             type="button"
-            className="document-detail-pageindex-content-btn"
+            className="ds-document-pageindex-content-btn"
             onClick={handleContentClick}
             title={t('detail.showContent')}
             aria-label={t('detail.showContentAria', { title: node.title })}
@@ -87,7 +87,7 @@ function PageIndexTreeNode({
         )}
       </div>
       {hasChildren && expanded && (
-        <div className="document-detail-pageindex-children">
+        <div className="ds-document-pageindex-children">
           {node.nodes!.map((child, i) => (
             <PageIndexTreeNode
               key={child.node_id ?? i}
@@ -131,29 +131,29 @@ export function PageIndexTree({
   }, []);
 
   if (docConfig) {
-    return <p className="document-detail-muted">{t('detail.pageIndexExampleDoc')}</p>;
+    return <p className="ds-document-muted">{t('detail.pageIndexExampleDoc')}</p>;
   }
   if (loading) {
     return (
-      <div className="document-detail-pageindex-loading">
+      <div className="ds-document-pageindex-loading">
         <Spinner size={20} />
         <span>{t('detail.loadingPageIndex')}</span>
       </div>
     );
   }
   if (error) {
-    return <p className="document-detail-muted document-detail-pageindex-error">{error}</p>;
+    return <p className="ds-document-muted ds-document-pageindex-error">{error}</p>;
   }
   if (!pageIndex || !pageIndex.structure?.length) {
     return (
-      <p className="document-detail-muted">
+      <p className="ds-document-muted">
         {t('detail.noPageIndex')}
       </p>
     );
   }
 
   return (
-    <div className="document-detail-pageindex">
+    <div className="ds-document-pageindex">
       <Dialog
         open={contentPopover != null}
         onClose={() => setContentPopover(null)}

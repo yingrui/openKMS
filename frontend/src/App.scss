@@ -343,13 +343,13 @@ body:has(.app-content--function-editor-workspace) .app-main {
   overflow: hidden;
 }
 
-/* Article page uses natural document height; do not force document-detail min-height there */
-.app-content--compact .document-detail:not(.article-detail-page) {
+/* Article page uses natural document height; do not force ds-document min-height there */
+.app-content--compact .ds-document:not(.article-detail-page) {
   min-height: calc(100vh - var(--header-height, 56px) - var(--space-6));
 }
 
 @include max-width(ds.$bp-md-min) {
-  .app-content--compact .document-detail:not(.article-detail-page) {
+  .app-content--compact .ds-document:not(.article-detail-page) {
     min-height: 0;
   }
 }
