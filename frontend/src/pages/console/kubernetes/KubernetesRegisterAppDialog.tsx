@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { createChamberApp } from '../../../data/chamberApi';
 import type { KubernetesServiceItem } from '../../../data/kubernetesClustersApi';
-import { firstPort, suggestApiName } from '../../chamber/registerDefaults';
+import { firstPort, suggestApiName } from '../../shared/chamberRegisterDefaults';
 import { Dialog, FormField } from '../../../styles/design-system/index';
 
 /**

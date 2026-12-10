@@ -11,7 +11,7 @@ import type {
 } from '../../data/kubernetesClustersApi';
 import { useClusterServices } from './useClusterServices';
 import { FormField, Loading, Spinner } from '../../styles/design-system';
-import { API_NAME_RE, firstPort, suggestApiName } from './registerDefaults';
+import { API_NAME_RE, firstPort, suggestApiName } from '../shared/chamberRegisterDefaults';
 import './ChamberPages.scss';
 
 type Step = 0 | 1 | 2;

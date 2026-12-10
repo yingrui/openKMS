@@ -9,15 +9,6 @@
 #   data grid / Playground and the story pages, so it is `components/` material.
 catalog -> data-insights
 #
-# console -> chamber
-#   One dialog reading another surface's registration defaults. Small enough that it was never worth
-#   a shared module; it is a URL-shaped handoff more than a dependency.
-console -> chamber
-#
-# ontology-manager -> function-editor
-#   The Functions list reuses the Function Editor's list hook.
-ontology-manager -> function-editor
-#
 # workforce -> operations
 #   The workforce route table mounts the Operations screens (Issues / Usage) under its own path.
 workforce -> operations

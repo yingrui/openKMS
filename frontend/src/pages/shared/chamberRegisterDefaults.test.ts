@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { API_NAME_RE, firstPort, suggestApiName } from './registerDefaults';
+import { API_NAME_RE, firstPort, suggestApiName } from './chamberRegisterDefaults';
 import type { KubernetesServiceItem } from '../../data/kubernetesClustersApi';
 
 const svc = (over: Partial<KubernetesServiceItem>): KubernetesServiceItem => ({

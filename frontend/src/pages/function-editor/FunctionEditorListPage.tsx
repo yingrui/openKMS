@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ListPage, TableSkeleton } from "../../styles/design-system";
 import { BulkModelDialog } from "./BulkModelDialog";
 import { Pencil } from "lucide-react";
-import { useOntologyFunctionsList } from "./useOntologyFunctionsList";
+import { useOntologyFunctionsList } from "../shared/useOntologyFunctionsList";
 import "../../styles/ontology-admin.scss";
 import "./function-editor.scss";
 

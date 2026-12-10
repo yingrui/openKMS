@@ -8,7 +8,7 @@ import {
   fetchObjectTypes,
   type ObjectTypeResponse,
 } from "../../data/ontologyApi";
-import { useOntologyFunctionsList } from "../function-editor/useOntologyFunctionsList";
+import { useOntologyFunctionsList } from "../shared/useOntologyFunctionsList";
 import "../../styles/ontology-admin.scss";
 
 function statusBadgeClass(status: string): string {
