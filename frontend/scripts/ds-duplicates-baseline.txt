@@ -4,7 +4,6 @@
 pages/evaluations/EvaluationDatasetList.scss 3
 pages/knowledge-bases/detail/dialogs.scss 2
 pages/knowledge-map/KnowledgeMap.scss 2
-components/comments/ContentCommentsRail.scss 1
 pages/agents/ProjectList.scss 1
 pages/catalog/dataset-detail.scss 1
 pages/console/data/ConsoleStorage.scss 1

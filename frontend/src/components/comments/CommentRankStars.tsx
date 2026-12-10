@@ -41,7 +41,7 @@ export function CommentRankStars({ value, onChange, readonly = false, size = 14,
             }}
           >
             <Star size={size} fill={filled ? 'currentColor' : 'none'} aria-hidden />
-            <span className="visually-hidden">{starIndex}</span>
+            <span className="sr-only">{starIndex}</span>
           </button>
         );
       })}

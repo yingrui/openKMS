@@ -253,7 +253,7 @@ export function Pipelines() {
                         </label>
                       </td>
                       <td className="pipelines-table-actions">
-                        <div className="pipelines-table-btns">
+                        <div className="ds-table-btns">
                           <button type="button" title={t('shared.edit')} onClick={() => openEdit(p)}>
                             <Pencil size={16} />
                           </button>

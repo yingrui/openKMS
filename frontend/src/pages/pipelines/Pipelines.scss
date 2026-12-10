@@ -113,25 +113,8 @@
   text-align: right;
 }
 
-.pipelines-table-btns {
-  display: flex;
-  gap: var(--space-1);
-  justify-content: flex-end;
-}
 
-.pipelines-table-btns button {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: var(--space-1);
-  border-radius: var(--space-1);
-  color: var(--color-text-muted);
-}
 
-.pipelines-table-btns button:hover {
-  color: var(--color-text);
-  background: var(--color-bg-muted);
-}
 
 .pipelines-loading {
   display: flex;
