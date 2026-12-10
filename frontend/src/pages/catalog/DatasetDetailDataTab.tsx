@@ -248,6 +248,19 @@ export function DatasetDataTab() {
     [canEdit, dirty, rowId, setCell, t],
   );
 
+  /**
+   * Columns whose values are all numbers. A price is read down a column, so it is right-aligned with fixed-width
+   * digits — left-aligned it lines up on the wrong edge and 84800 sits beside 6614 as if they were the same magnitude.
+   */
+  const numericColumns = useMemo(() => {
+    const out = new Set<string>();
+    for (const col of columns) {
+      const seen = rows.map((row) => row[col]).filter((v) => v !== null && v !== undefined && v !== '');
+      if (seen.length > 0 && seen.every((v) => typeof v === 'number')) out.add(col);
+    }
+    return out;
+  }, [columns, rows]);
+
   const columnDefs = useMemo<ColumnDef<RowData>[]>(
     () =>
       columns.map((col) => ({
@@ -501,7 +514,10 @@ export function DatasetDataTab() {
                       {hg.headers.map((header) => {
                         const sorted = header.column.getIsSorted();
                         return (
-                          <th key={header.id}>
+                          <th
+                            key={header.id}
+                            className={numericColumns.has(header.column.id) ? 'dataset-col--num' : undefined}
+                          >
                             <button
                               type="button"
                               className="dataset-th-sort"
@@ -546,7 +562,12 @@ export function DatasetDataTab() {
                     table.getRowModel().rows.map((row) => (
                       <tr key={row.id}>
                         {row.getVisibleCells().map((cell) => (
-                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                          <td
+                            key={cell.id}
+                            className={numericColumns.has(cell.column.id) ? 'dataset-col--num' : undefined}
+                          >
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </td>
                         ))}
                       </tr>
                     ))

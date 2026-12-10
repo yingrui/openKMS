@@ -232,3 +232,13 @@
 .ds-page__back .entity-view__back {
   margin-bottom: 0;
 }
+
+/* A sortable header puts its label in a `<button>`, and the UA stylesheet gives form controls
+   `text-transform: none` — so every sortable table rendered its header in sentence case while every other table
+   shouted it. The button inherits what the cell was given. */
+.ds-table th button {
+  text-transform: inherit;
+  letter-spacing: inherit;
+  font: inherit;
+  color: inherit;
+}

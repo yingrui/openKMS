@@ -602,3 +602,9 @@
     font-size: var(--font-size-sm);
   }
 }
+
+/* A number column: right-aligned, fixed-width digits. Left-aligned prices line up on the wrong edge. */
+.dataset-data-table .dataset-col--num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
