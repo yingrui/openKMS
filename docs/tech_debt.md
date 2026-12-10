@@ -92,7 +92,7 @@ The duplication that follows is small but real, and it is the thing to revisit i
 | Piece | Project | qa-agent | Size |
 |---|---|---|---|
 | command policy (allow/deny by position, wrappers, `sh -c`) | `deep_agents/command_policy.py` | `qa_agent/sandbox.check_command` | ~80 lines |
-| workspace path guards | `platform/project_fs.py` | `qa_agent/session_fs.py` | ~60 lines (per session instead of per project) |
+| workspace path guards | `projects/project_fs.py` | `qa_agent/session_fs.py` | ~60 lines (per session instead of per project) |
 | Python runner (cwd, env, timeout, output cap) | `deep_agents/sandbox.py` | `qa_agent/sandbox._run` | ~50 lines |
 | skills loading | `deep_agents/skills/loader.py` | `session_fs.kb_skills_dir` | ~20 lines |
 

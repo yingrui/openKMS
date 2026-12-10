@@ -38,11 +38,10 @@ dependencies are already above it.
 
 | Depth | Area | Owns |
 |---|---|---|
-| 0 | `platform` | Cross-cutting mechanisms with no domain knowledge: boundaries, storage, credentials and their encryption, audit, feature toggles, dataset naming, chunked upload, project filesystem, the OpenAI-compatible client, the Neo4j driver, the heartbeat machinery |
 | 0 | `chamber` | **Chamber** (`pages/chamber`): app registry, published versions, cluster bindings |
+| 0 | `platform` | Cross-cutting mechanisms with no domain knowledge: boundaries, storage, credentials and their encryption, audit, feature toggles, dataset naming, chunked upload, the OpenAI-compatible client, the Neo4j driver, the heartbeat machinery |
 | 0 | `workforce` | **Workforce**: the agent fleet as a product — agent config, its credentials, usage, feedback, issues, skill packaging |
 | 1 | `identity` | Who may do what: users, ACL, permissions, browser sessions, local JWT |
-| 2 | `agent` | The agent runtime shared by every conversational surface: sessions, prompts, tool loop, transcripts |
 | 2 | `articles` | **Articles** (`pages/articles`) |
 | 2 | `catalog` | **Catalog** (`pages/catalog`): datasets and their rows, the SQL over them, semantic models and metrics, row policy, quality rules, metric rules |
 | 2 | `channels` | The channel tree the content apps browse by (shared by documents, articles, media) |
@@ -53,18 +52,19 @@ dependencies are already above it.
 | 3 | `connectors` | **Connectors**: connector kinds, connection tests, sync runs |
 | 3 | `data_insights` | **Data Insights** (`pages/data-insights`): running a story's findings against their sources |
 | 3 | `documents` | **Documents** (`pages/documents`): upload, pipeline, metadata extraction |
-| 3 | `knowledge_map` | **Knowledge Map** (`pages/knowledge-map`): designer sessions, rendered HTML, the A2UI surface |
 | 3 | `models` | **Models** (`pages/models`): providers and model registry |
 | 3 | `ontology_manager` | **Ontology Manager** (`pages/ontology-manager`): object and link types, Actions, the graph itself (Cypher, object queries, the Neo4j object store, search), the ID/limit constants the ontology apps share |
-| 3 | `projects` | Agent project workspaces: deploy secrets, project-scoped config |
-| 4 | `deep_agents` | The Deep Agents runtime: factory, checkpoints, sandbox, skills, git |
+| 3 | `projects` | **Agent Projects**: what other areas need from a project — its **workspace on disk** (paths, scaffolding, `AGENTS.md` / `MEMORY.md` / lessons) and its **deploy-secret payloads**. The project *record* (CRUD, `settings`, ownership, delete cascade) is in `api/projects.py` |
+| 4 | `agent` | The agent runtime shared by every conversational surface: sessions, prompts, tool loop, transcripts |
 | 4 | `domain_services` | **Domain Services** (`pages/domain-services`): calling a registered external service, the Action webhook that delivers a change to its owner, and which services a Function's source calls |
 | 4 | `knowledge_bases` | **Knowledge Bases** (`pages/knowledge-bases`): the corpus, its QA agent proxy, retrieval |
 | 4 | `object_explorer` | **Object Explorer** (`pages/object-explorer`): saved explorations, object visibility, natural-language → Cypher |
 | 5 | `comments` | **Comments**: threads on documents, articles, wiki pages and knowledge bases |
+| 5 | `deep_agents` | The Deep Agents runtime: factory, checkpoints, sandbox, skills, git |
 | 5 | `function_editor` | **Function Editor** (`pages/function-editor`): the Function registry, the logic-flow runtime, execution |
-| 5 | `schedules` | **Job runs** (`pages/job-runs`): scheduled triggers and their slots |
+| 5 | `knowledge_map` | **Knowledge Map** (`pages/knowledge-map`): designer sessions, rendered HTML, the A2UI surface |
 | 6 | `evaluations` | **Evaluations** (`pages/evaluations`): datasets, runs, scoring |
+| 6 | `schedules` | **Job runs** (`pages/job-runs`): scheduled triggers and their slots |
 
 `platform`, `chamber` and `workforce` bottom out on purpose: an area that imports nothing can be used by anyone,
 which is what a foundation and a leaf product respectively need.

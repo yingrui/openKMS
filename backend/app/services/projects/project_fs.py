@@ -54,7 +54,9 @@ def make_slug(name: str, existing: set[str] | None = None) -> str:
 def project_root(project_id: str) -> Path:
     root = Path(settings.projects_root).resolve()
     path = (root / project_id).resolve()
-    if not str(path).startswith(str(root)):
+    # `is_relative_to`, not a string prefix: `/data/projects-evil` starts with `/data/projects` as a
+    # string, so the prefix form would accept a sibling directory.
+    if not path.is_relative_to(root):
         raise HTTPException(status_code=400, detail="Invalid project path")
     return path
 
@@ -65,7 +67,7 @@ def resolve_project_path(project_id: str, relative: str = "") -> Path:
     if rel and (".." in Path(rel).parts):
         raise HTTPException(status_code=400, detail="Invalid path")
     target = (base / rel).resolve() if rel else base
-    if not str(target).startswith(str(base)):
+    if not target.is_relative_to(base):
         raise HTTPException(status_code=400, detail="Invalid path")
     return target
 
@@ -201,11 +203,6 @@ def read_memory_md(project_id: str) -> str:
     if path.exists():
         return path.read_text(encoding="utf-8")
     return ""
-
-
-def write_memory_md(project_id: str, content: str) -> None:
-    path = resolve_project_path(project_id, "MEMORY.md")
-    path.write_text(content, encoding="utf-8")
 
 
 def read_lessons_json(project_id: str) -> str:
