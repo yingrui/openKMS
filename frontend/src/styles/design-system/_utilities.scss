@@ -158,7 +158,7 @@
    areas that wrote `className="spin"` never animated. */
 
 /* The ontology list pages (ontology + ontology-manager areas) link to an item's API name. */
-.ontology-manager-list__api-link {
+.ds-api-link {
   color: var(--color-text);
   font-weight: 500;
   font-family: var(--font-mono, ui-monospace, monospace);

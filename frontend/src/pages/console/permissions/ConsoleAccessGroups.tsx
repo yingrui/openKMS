@@ -576,7 +576,7 @@ export function ConsoleAccessGroups() {
                                 <td>
                                   <button
                                     type="button"
-                                    className="btn-link danger"
+                                    className="btn-link btn-link--danger"
                                     disabled={savingMembers}
                                     onClick={() => removeSubject(m.subject)}
                                   >

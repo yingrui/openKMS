@@ -103,7 +103,7 @@ export function GroupsListPage() {
                 {items.map((g) => (
                   <tr key={g.id}>
                     <td>
-                      <Link to={`/ontology-manager/groups/${g.id}`} className="ontology-manager-list__api-link">
+                      <Link to={`/ontology-manager/groups/${g.id}`} className="ds-api-link">
                         {g.display_name}
                       </Link>
                     </td>

@@ -83,7 +83,7 @@ export function FunctionsListPage() {
                     <td>
                       <Link
                         to={`/ontology-manager/functions/${fn.id}`}
-                        className="ontology-manager-list__api-link"
+                        className="ds-api-link"
                       >
                         {fn.api_name}
                       </Link>

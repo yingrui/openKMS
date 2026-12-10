@@ -227,11 +227,11 @@ textarea {
   text-decoration: none;
 }
 
-.btn-link.danger {
+.btn-link--danger {
   color: var(--color-danger);
 }
 
-.btn-link.danger:hover {
+.btn-link--danger:hover {
   /* A shade darker than the token, so hover reads on both themes without a second one. */
   color: var(--color-danger-hover);
 }

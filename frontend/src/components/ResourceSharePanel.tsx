@@ -555,7 +555,7 @@ export function ResourceSharePanel({ resourceType, resourceId, title, consoleAud
                 {canManage && (
                   <button
                     type="button"
-                    className="btn-link danger"
+                    className="btn-link btn-link--danger"
                     onClick={() => setGroupRows((prev) => prev.filter((_, i) => i !== idx))}
                   >
                     {t('resourceShare.remove')}

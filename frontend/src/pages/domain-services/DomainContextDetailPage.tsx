@@ -356,7 +356,7 @@ export function DomainContextServicesTab() {
               {services.map((service) => (
                 <tr key={service.id}>
                   <td>
-                    <span className="ontology-manager-list__api-link">
+                    <span className="ds-api-link">
                       {service.api_name}
                     </span>
                   </td>
@@ -479,7 +479,7 @@ export function DomainContextConsumersTab() {
                       : t("editor.external.consumerFunction")}
                   </td>
                   <td>
-                    <span className="ontology-manager-list__api-link">
+                    <span className="ds-api-link">
                       {row.service_api_name}
                     </span>
                   </td>

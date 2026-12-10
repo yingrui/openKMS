@@ -1,4 +1,1 @@
-# Classes used by more than one area that are not design-system names.
-# A ratchet: entries may disappear as an object moves into the design system, never be added.
-danger	components,pages/console
-ontology-manager-list__api-link	pages/domain-services,pages/ontology,pages/ontology-manager
+# Classes used by more than one area that are not design-system names. Empty: every shared object is named `ds-*`.

@@ -260,7 +260,7 @@ export function ObjectTypesPage() {
                     <td>
                       <Link
                         to={`/ontology-manager/object-types/${row.id}`}
-                        className="ontology-manager-list__api-link"
+                        className="ds-api-link"
                       >
                         <strong>{row.name}</strong>
                       </Link>

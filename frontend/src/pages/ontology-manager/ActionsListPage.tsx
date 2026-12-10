@@ -177,7 +177,7 @@ export function ActionsListPage() {
                     <td>
                       <Link
                         to={`/ontology-manager/action-types/${action.id}`}
-                        className="ontology-manager-list__api-link"
+                        className="ds-api-link"
                       >
                         {action.api_name}
                       </Link>
@@ -201,7 +201,7 @@ export function ActionsListPage() {
                       {action.webhook_service_id && action.webhook_path ? (
                         <Link
                           to={`/ontology-manager/action-types/${action.id}/webhook`}
-                          className="ontology-manager-list__api-link"
+                          className="ds-api-link"
                         >
                           <code>
                             {action.webhook_method || "POST"}{" "}
