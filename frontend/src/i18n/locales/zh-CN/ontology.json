@@ -533,7 +533,6 @@
     "filterTo": "到",
     "filterListPlaceholder": "a, b, c",
     "filterRows_other": "{{count}} 行",
-    "filterCount_other": "{{count}} 个筛选",
     "filterRowsApprox": "≈{{count}} 行",
     "filterRowsUnknown": "行数未统计",
     "filterCapped": "本页已满",

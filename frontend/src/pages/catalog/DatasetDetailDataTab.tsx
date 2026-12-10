@@ -202,22 +202,22 @@ export function DatasetDataTab() {
   const rows = rowsData?.rows ?? [];
   const columns = rowsData?.columns ?? [];
   const total = rowsData?.total ?? 0;
-  // A big table reports an estimate or nothing rather than walking 66M rows to count them.
+  /**
+   * Only what the pager cannot say.
+   *
+   * The footer already reads "Showing 1–3 of 3", so an exact count here was the same fact twice, two lines apart. What
+   * the footer cannot tell you is that the number is an estimate, that it was never counted, or that the result was
+   * capped — those keep a line. The filter count went too: every condition is a row right below.
+   */
   const countLabel = (() => {
     if (!rowsData) return '';
-    const base =
-      rowsData.total == null
-        ? t('datasets.filterRowsUnknown')
-        : rowsData.total_kind === 'estimated'
-          ? t('datasets.filterRowsApprox', { count: rowsData.total })
-          : t('datasets.filterRows', { count: rowsData.total });
-    return [
-      base,
-      appliedFilters.length > 0 ? t('datasets.filterCount', { count: appliedFilters.length }) : null,
-      rowsData.capped ? t('datasets.filterCapped') : null,
-    ]
-      .filter(Boolean)
-      .join(' · ');
+    if (rowsData.total == null) return t('datasets.filterRowsUnknown');
+    const parts =
+      rowsData.total_kind === 'estimated'
+        ? [t('datasets.filterRowsApprox', { count: rowsData.total })]
+        : [];
+    if (rowsData.capped) parts.push(t('datasets.filterCapped'));
+    return parts.join(' · ');
   })();
 
   const rowId = useCallback(
@@ -381,7 +381,7 @@ export function DatasetDataTab() {
           <div className="dataset-data-toolbar">
             <div className="dataset-filter-bar">
               <div className="dataset-filter-bar__head">
-                <span className="dataset-filter-bar__count">{countLabel}</span>
+                {countLabel ? <span className="dataset-filter-bar__count">{countLabel}</span> : null}
                 <div className="dataset-filter-bar__actions">
                   <SaveFindingDialog
                     draft={datasetFindingDraft({
