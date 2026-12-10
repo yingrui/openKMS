@@ -9,8 +9,10 @@ design system's.
 The test is a declaration match, not a name match:
 
 * both blocks are read with nesting resolved (`&:hover` becomes `.card:hover`);
-* a page block is a **copy** when at least four declarations are identical, they cover most of the page block,
+* a page block is a **copy** when at least six declarations are identical, they cover most of the page block,
   and at least two of them are *skin* properties (background, border, radius, shadow, padding, colour, font).
+  Four was too few: `display: flex; flex-direction: column; gap; padding` is how every stacked block is built, and
+  that coincidence produced 34 of the 52 reports.
 
 Reports are the useful part; the ratchet keeps the count per file from growing (files are frozen at their
 current count and may only shrink, `--update-baseline` rewrites it).
@@ -49,7 +51,7 @@ SKIN_PROPERTIES = {
     "letter-spacing",
     "text-transform",
 }
-MIN_DECLARATIONS = 4
+MIN_DECLARATIONS = 6
 MIN_SKIN = 2
 COVERAGE = 0.8
 

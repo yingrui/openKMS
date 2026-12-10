@@ -530,9 +530,11 @@ consistent" is not the test. What differs is measurable, and `scripts/check-ds-a
 
 `scripts/check-ds-duplicates.py` answers the harder version of the same question — *is this a copy of a skin we
 already have?* It compares declaration blocks, not class names, so `.objects-card` ≡ `.ds-resource-list-card`
-(9 identical declarations) is caught even though the names differ. A block counts as a copy when ≥4 declarations
+(9 identical declarations) is caught even though the names differ. A block counts as a copy when ≥6 declarations
 match, they cover most of the block, and ≥2 are skin properties; `--list` prints the pair, and the per-file count
-is frozen so a new copy fails.
+is frozen so a new copy fails. Six rather than four for a measured reason: `display: flex; flex-direction: column;
+gap; padding` is how every stacked block is built, so a four-declaration match reported coincidences — 34 of the 52
+reports were blocks that merely had the same shape as `.ds-metric`.
 
 The visible difference appears when the *system* changes, not when a page is migrated: switching the theme, or
 changing the table skin once, reaches every page that borrows instead of copying. That is the point of the
