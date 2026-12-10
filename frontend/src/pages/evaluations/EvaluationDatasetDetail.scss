@@ -80,12 +80,87 @@
   margin-bottom: var(--space-4);
 }
 
-.eval-item-query,
-.eval-item-expected {
-  max-width: 320px;
+/*
+ * Three columns of very different kinds: a label, a sentence, a verdict. Fixed widths, because with `auto` the browser
+ * hands all the slack to whichever cell has the longest text — which left 400px of void inside the case column and
+ * pushed the verdict to the far edge. Fixed, the case keeps the space it needs and the verdict sits where the eye
+ * expects it.
+ */
+.eval-items-table {
+  table-layout: fixed;
+
+  th:nth-child(1),
+  td:nth-child(1) {
+    width: 12%;
+    white-space: nowrap;
+  }
+
+  th:nth-child(2),
+  td:nth-child(2) {
+    width: 42%;
+  }
+
+  th:nth-child(3),
+  td:nth-child(3) {
+    width: 22%;
+  }
+
+  th:nth-child(4),
+  td:nth-child(4) {
+    width: 16%;
+  }
+
+  th:last-child,
+  td:last-child {
+    width: 8%;
+    text-align: right;
+  }
+}
+
+.eval-item-topic {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.eval-item-query {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eval-item-expected {
+  white-space: nowrap;
+}
+
+/* The verdict column: a word and a number, coloured by the judge's answer. */
+.eval-item-last-run {
+  white-space: nowrap;
+}
+
+.eval-last-run {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.eval-last-run--passed {
+  color: var(--color-success);
+}
+
+.eval-last-run--failed {
+  color: var(--color-error);
+}
+
+.eval-last-run__score {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.eval-last-run__none {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 /* A query item has one or more expected queries; each is a sentence, not a paragraph. */
@@ -552,9 +627,41 @@
 }
 
 .eval-item-json {
+  display: block;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+  line-height: var(--text-xs--line);
   color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A payload read as a sentence: the value that names the case, then how much else it carries. */
+.eval-payload {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.eval-payload__primary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+/* A count, not a word: pill-shaped so it reads as "there is more here" at a glance. */
+.eval-payload__more {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-muted);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .eval-result-pre {
@@ -568,4 +675,17 @@
   word-break: break-word;
   max-height: 16rem;
   overflow-y: auto;
+}
+
+/*
+ * A panel whose whole body is one table has no padding of its own.
+ *
+ * With the card's 24px inset the table became a widget floating inside a box: its header band stopped short of the
+ * card's edges and the row hover ended mid-card, so the eye read two frames instead of one table. Flush, the band
+ * reaches the corners (clipped by the radius) and the rows run edge to edge — the table *is* the card.
+ */
+/* `:only-child` matters: a panel with a heading or a hint above its table keeps the padding that separates them. */
+.entity-view__panel:has(> .ds-table-wrap--flush:only-child) {
+  padding: 0;
+  overflow: hidden;
 }

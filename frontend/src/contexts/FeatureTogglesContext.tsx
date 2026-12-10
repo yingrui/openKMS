@@ -21,6 +21,14 @@ const defaults: FeatureToggles = {
 
 interface FeatureTogglesContextValue {
   toggles: FeatureToggles;
+  /**
+   * Whether `toggles` is the deployment's answer rather than the placeholder set.
+   *
+   * The defaults disable `evaluations` and `media`. A gate that reads them before the fetch answers turns a deep link
+   * or a refresh on those pages into a redirect home, which is why opening `/evaluations/...` directly used to land on
+   * the home page even though the deployment has the feature on.
+   */
+  ready: boolean;
   setToggle: (key: FeatureToggleKey, enabled: boolean) => void;
   isEnabled: (key: FeatureToggleKey) => boolean;
 }
@@ -30,16 +38,25 @@ const FeatureTogglesContext = createContext<FeatureTogglesContextValue | null>(n
 export function FeatureTogglesProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
   const [toggles, setToggles] = useState<FeatureToggles>(defaults);
+  const [fetched, setFetched] = useState(false);
+  /* Signed out — and done asking — there is nothing to wait for. Signed *out* is not the same as *not known yet*: while
+     auth is still resolving `isAuthenticated` is false and the defaults would bounce every gated deep link home. */
+  const ready = fetched || (!isAuthenticated && !isLoading);
 
   useEffect(() => {
     if (isLoading || !isAuthenticated) return;
     let cancelled = false;
     fetchToggles()
       .then((data) => {
-        if (!cancelled) setToggles(data);
+        if (cancelled) return;
+        setToggles(data);
+        setFetched(true);
       })
       .catch((e) => {
-        if (!cancelled) toast.error(e instanceof Error ? e.message : 'Failed to load feature toggles');
+        if (cancelled) return;
+        toast.error(e instanceof Error ? e.message : 'Failed to load feature toggles');
+        /* The defaults stand in for an answer the deployment could not give; the gates must stop waiting either way. */
+        setFetched(true);
       });
     return () => {
       cancelled = true;
@@ -66,7 +83,7 @@ export function FeatureTogglesProvider({ children }: { children: React.ReactNode
   );
 
   return (
-    <FeatureTogglesContext.Provider value={{ toggles, setToggle, isEnabled }}>
+    <FeatureTogglesContext.Provider value={{ toggles, ready, setToggle, isEnabled }}>
       {children}
     </FeatureTogglesContext.Provider>
   );
@@ -77,6 +94,7 @@ export function useFeatureToggles() {
   if (!ctx) {
     return {
       toggles: defaults,
+      ready: false,
       setToggle: () => {},
       isEnabled: () => true,
     };

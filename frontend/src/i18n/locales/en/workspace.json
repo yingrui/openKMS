@@ -453,7 +453,11 @@
     "functionOutput": "Output",
     "functionTrace": "Flow nodes: {{nodes}}",
     "functionJudge": "Judge: {{verdict}}",
-    "loadingRuns": "Loading runs…"
+    "loadingRuns": "Loading runs…",
+    "colLastRun": "Last run",
+    "lastRunPassed": "passed",
+    "lastRunFailed": "failed",
+    "lastRunNever": "not run yet"
   },
   "models": {
     "title": "Models",

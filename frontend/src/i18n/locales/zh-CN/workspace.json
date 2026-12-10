@@ -453,7 +453,11 @@
     "functionOutput": "输出",
     "functionTrace": "流程节点：{{nodes}}",
     "functionJudge": "判官：{{verdict}}",
-    "loadingRuns": "正在加载运行记录…"
+    "loadingRuns": "正在加载运行记录…",
+    "colLastRun": "上次运行",
+    "lastRunPassed": "通过",
+    "lastRunFailed": "未通过",
+    "lastRunNever": "尚未运行"
   },
   "models": {
     "title": "模型",

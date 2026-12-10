@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
+from app.api.evaluations import last_run_verdicts
 from app.services.evaluations import function_execute
 
 
@@ -422,3 +423,18 @@ class TestDraftRunRecord:
 
         assert result.trace is not None and result.trace["draft"] is True
         assert db.added[0].caller_user_id == "u-1"
+
+
+
+class TestLastRunVerdicts:
+    """The test list shows what the last run said about each item — or nothing, if the item came later."""
+
+    def test_a_row_carries_its_run_and_score(self):
+        verdicts = last_run_verdicts("run-1", None, [("item-1", False, 0.25)])
+        assert verdicts["item-1"].run_id == "run-1"
+        assert verdicts["item-1"].passed is False
+        assert verdicts["item-1"].score == 0.25
+
+    def test_an_item_the_run_did_not_cover_has_no_verdict(self):
+        verdicts = last_run_verdicts("run-1", None, [("item-1", True, 1.0)])
+        assert "item-2" not in verdicts

@@ -45,6 +45,15 @@ export interface EvaluationItemResponse {
   input_payload?: Record<string, unknown> | null;
   expected_output?: Record<string, unknown> | null;
   created_at: string;
+  /** What the most recent run said about this item; null when it has never been part of one. */
+  last_run?: EvaluationItemLastRun | null;
+}
+
+export interface EvaluationItemLastRun {
+  run_id: string;
+  passed: boolean;
+  score: number;
+  at: string | null;
 }
 
 export interface EvaluationItemListResponse {

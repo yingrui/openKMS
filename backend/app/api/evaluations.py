@@ -2,6 +2,8 @@
 import csv
 import io
 import uuid
+from collections.abc import Iterable
+from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, Body, Depends, File, HTTPException, Query, Request, UploadFile
@@ -23,6 +25,7 @@ from app.schemas.evaluation import (
     EvaluationCompareRow,
     EvaluationCreate,
     EvaluationItemCreate,
+    EvaluationItemLastRun,
     EvaluationItemListResponse,
     EvaluationItemResponse,
     EvaluationItemUpdate,
@@ -230,6 +233,22 @@ def _validate_item_for_kind(
 # --- CRUD ---
 
 
+def last_run_verdicts(
+    run_id: str,
+    at: datetime | None,
+    rows: Iterable[tuple[str, bool, float]],
+) -> dict[str, "EvaluationItemLastRun"]:
+    """The per-item verdicts of one run, keyed by evaluation item.
+
+    Split from the query so the shape is readable on its own: a run covers some of the items (an item added after the
+    run has no verdict), and the list shows exactly those.
+    """
+    return {
+        item_id: EvaluationItemLastRun(run_id=run_id, passed=passed, score=score, at=at)
+        for item_id, passed, score in rows
+    }
+
+
 @router.get("", response_model=EvaluationListResponse)
 async def list_evaluations(
     request: Request,
@@ -402,8 +421,38 @@ async def list_evaluation_items(
         .limit(limit)
     )
     item_rows = result.scalars().all()
+
+    # The verdict from the most recent run, joined onto the items: a test list is read to see what still fails, and
+    # asking the run history for it per row would be one request per row.
+    last_run = (
+        await db.execute(
+            select(EvaluationRun.id, EvaluationRun.created_at)
+            .where(EvaluationRun.evaluation_id == evaluation_id)
+            .order_by(EvaluationRun.created_at.desc())
+            .limit(1)
+        )
+    ).first()
+    verdicts: dict[str, EvaluationItemLastRun] = {}
+    if last_run is not None and item_rows:
+        rows = await db.execute(
+            select(
+                EvaluationRunItem.evaluation_item_id,
+                EvaluationRunItem.passed,
+                EvaluationRunItem.score,
+            ).where(
+                EvaluationRunItem.evaluation_run_id == last_run.id,
+                EvaluationRunItem.evaluation_item_id.in_([i.id for i in item_rows]),
+            )
+        )
+        verdicts = last_run_verdicts(last_run.id, last_run.created_at, rows.all())
+
     return EvaluationItemListResponse(
-        items=[EvaluationItemResponse.model_validate(i) for i in item_rows],
+        items=[
+            EvaluationItemResponse.model_validate(i).model_copy(
+                update={"last_run": verdicts.get(i.id)}
+            )
+            for i in item_rows
+        ],
         total=total,
     )
 

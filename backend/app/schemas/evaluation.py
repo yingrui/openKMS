@@ -92,6 +92,15 @@ class EvaluationItemUpdate(BaseModel):
     expected_output: dict[str, Any] | None = None
 
 
+class EvaluationItemLastRun(BaseModel):
+    """What the most recent run said about this item — the reason a test list is read, not just written."""
+
+    run_id: str
+    passed: bool
+    score: float
+    at: datetime | None = None
+
+
 class EvaluationItemResponse(BaseModel):
     id: str
     evaluation_id: str
@@ -103,6 +112,8 @@ class EvaluationItemResponse(BaseModel):
     input_payload: dict[str, Any] | None = None
     expected_output: dict[str, Any] | None = None
     created_at: datetime
+    #: Null when this item has never been part of a run.
+    last_run: EvaluationItemLastRun | None = None
 
     model_config = {"from_attributes": True}
 

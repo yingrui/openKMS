@@ -8,6 +8,7 @@ import {
   fetchEvaluationItems,
   importEvaluationItems,
   updateEvaluationItem,
+  type EvaluationItemLastRun,
   type EvaluationItemResponse,
 } from '../../data/evaluationsApi';
 import {
@@ -27,6 +28,57 @@ import { Spinner } from "../../styles/design-system";
 const PAGE_SIZE_DEFAULT = 25;
 
 /** The questions themselves. This tab is a table and its editor — nothing about running it. */
+/**
+ * A JSON payload in a table cell, read as a sentence rather than as syntax.
+ *
+ * A test item is "a case in, a conclusion out": the case has one value that says what it is about (`note`) and the
+ * conclusion has one that says what kind of answer it is (`kind`). Those two carry the row; the rest is detail, so it
+ * becomes a `+n` chip and the whole payload waits in `title` and in the editor that opens on click.
+ *
+ * Raw JSON in a 32% column was 140 characters of punctuation, truncated mid-key.
+ */
+function PayloadSummary({ value, primaryKey }: { value: unknown; primaryKey?: string }) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return <code className="eval-item-json">{JSON.stringify(value)}</code>;
+  }
+  const entries = Object.entries(value as Record<string, unknown>);
+  const primary =
+    (primaryKey ? (value as Record<string, unknown>)[primaryKey] : undefined) ??
+    entries.find(([, v]) => typeof v === 'string' && v.trim() !== '')?.[1];
+  const rest = entries.filter(([key]) => key !== primaryKey).length;
+  const full = JSON.stringify(value);
+
+  return (
+    <span className="eval-payload" title={full}>
+      <span className="eval-payload__primary">
+        {typeof primary === 'string' && primary.trim() !== '' ? primary : rest > 0 ? `${entries.length} fields` : '—'}
+      </span>
+      {rest > 0 ? <span className="eval-payload__more">+{rest}</span> : null}
+    </span>
+  );
+}
+
+/**
+ * What the last run said: pass or fail, and how close it was.
+ *
+ * The column exists because the list is read to answer "what still fails" — without it the page is a list of questions
+ * nobody answered. An item added after the last run has no verdict, and says so rather than showing a stale one.
+ */
+function LastRunVerdict({ verdict }: { verdict?: EvaluationItemLastRun | null }) {
+  const { t } = useTranslation('workspace');
+  if (!verdict) return <span className="eval-last-run__none">{t('evaluationDetail.lastRunNever')}</span>;
+  const percent = Math.round(verdict.score * 100);
+  return (
+    <span
+      className={`eval-last-run eval-last-run--${verdict.passed ? 'passed' : 'failed'}`}
+      title={verdict.at ? new Date(verdict.at).toLocaleString() : undefined}
+    >
+      {verdict.passed ? t('evaluationDetail.lastRunPassed') : t('evaluationDetail.lastRunFailed')}
+      <span className="eval-last-run__score">{percent}%</span>
+    </span>
+  );
+}
+
 export function EvaluationItemsTab() {
   const { t } = useTranslation('workspace');
   const { evaluationId, dataset, itemTotal, reload } = useEvaluationDetail();
@@ -227,25 +279,26 @@ export function EvaluationItemsTab() {
 
       <EntityViewPanel>
         <div className={`ds-table-wrap ds-table-wrap--flush${loading ? ' ds-table-wrap--loading' : ''}`}>
-          <table className="ds-table">
+          <table className="ds-table eval-items-table">
             <thead>
               <tr>
                 <th>{t('evaluationDetail.colTopic')}</th>
                 <th>{t('evaluationDetail.colQuery')}</th>
                 <th>{isQuery ? t('evaluationDetail.colExpectedQuery') : t('evaluationDetail.colExpected')}</th>
+                <th>{t('evaluationDetail.colLastRun')}</th>
                 <TableRowActionCell as="th">{null}</TableRowActionCell>
               </tr>
             </thead>
             <tbody>
               {loading && items.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="ds-table-empty">
+                  <td colSpan={5} className="ds-table-empty">
                     <Spinner size={18} /> {t('evaluationDetail.loadingItems')}
                   </td>
                 </tr>
               ) : total === 0 ? (
                 <tr>
-                  <td colSpan={4} className="ds-table-empty">
+                  <td colSpan={5} className="ds-table-empty">
                     {t('evaluationDetail.emptyItems')}
                   </td>
                 </tr>
@@ -254,9 +307,11 @@ export function EvaluationItemsTab() {
                   <tr key={item.id}>
                     <td className="eval-item-topic">{item.topic ?? t('shared.dash')}</td>
                     <td className="eval-item-query">
-                      {isFunction && item.input_payload
-                        ? JSON.stringify(item.input_payload)
-                        : item.query}
+                      {isFunction && item.input_payload ? (
+                        <PayloadSummary value={item.input_payload} primaryKey="note" />
+                      ) : (
+                        item.query
+                      )}
                     </td>
                     <td className="eval-item-expected">
                       {isQuery ? (
@@ -275,12 +330,17 @@ export function EvaluationItemsTab() {
                           );
                         })()
                       ) : isFunction ? (
-                        <code className="eval-item-json">
-                          {item.expected_output ? JSON.stringify(item.expected_output) : t('shared.dash')}
-                        </code>
+                        item.expected_output ? (
+                          <PayloadSummary value={item.expected_output} primaryKey="kind" />
+                        ) : (
+                          <span className="eval-item-expected-missing">{t('shared.dash')}</span>
+                        )
                       ) : (
                         item.expected_answer
                       )}
+                    </td>
+                    <td className="eval-item-last-run">
+                      <LastRunVerdict verdict={item.last_run} />
                     </td>
                     <TableRowActionCell>
                       <TableRowActions>
