@@ -143,7 +143,7 @@
 }
 
 .chamber-page__card-body h3 {
-  font-size: 1.0625rem;
+  font-size: var(--text-base);
   font-weight: 600;
   margin: 0;
 }
@@ -155,7 +155,7 @@
 }
 
 .chamber-page__badge {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   background: #fef3c7;
   color: #92400e;
   padding: 0.15rem 0.4rem;
@@ -187,7 +187,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   color: var(--color-text-muted);
   text-decoration: none;
 }

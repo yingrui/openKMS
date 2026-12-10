@@ -99,7 +99,7 @@
 }
 
 .agents-chat-msg-time {
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   color: var(--color-text-muted);
   user-select: none;
 }
@@ -139,7 +139,7 @@
   max-width: 42rem;
   margin: 0 auto;
   padding: 8px 0;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
   display: flex;
   flex-wrap: wrap;
@@ -179,7 +179,7 @@
   border: none;
   background: transparent;
   color: var(--color-text);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   cursor: pointer;
   text-align: left;
   transition: background 0.15s ease;
@@ -223,7 +223,7 @@
 
 .agents-plan-panel__progress {
   margin-left: auto;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
 
@@ -242,7 +242,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--color-text-secondary);
 }
@@ -368,7 +368,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
   cursor: pointer;
   user-select: none;
@@ -379,7 +379,7 @@
 }
 
 .agents-composer-hint {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
 

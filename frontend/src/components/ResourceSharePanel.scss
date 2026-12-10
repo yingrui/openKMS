@@ -17,7 +17,7 @@
 
   h2 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--text-lg);
   }
 }
 
@@ -30,7 +30,7 @@
 
 .resource-share-inherit,
 .resource-share-hint {
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   color: var(--color-text-muted);
   margin: 0 0 12px;
   line-height: 1.45;
@@ -52,7 +52,7 @@
 .resource-share-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   background: var(--color-bg-elevated);
 
   th,
@@ -74,7 +74,7 @@
   select {
     min-width: 12rem;
     padding: 6px 10px;
-    font-size: 0.875rem;
+    font-size: var(--text-md);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     background: var(--color-bg-elevated);
@@ -126,7 +126,7 @@
     min-width: 0;
     width: 100%;
     padding: 6px 10px;
-    font-size: 0.875rem;
+    font-size: var(--text-md);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     background: var(--color-bg-elevated);
@@ -161,7 +161,7 @@
   border: none;
   background: transparent;
   text-align: left;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   cursor: pointer;
 
   &:hover {
@@ -170,7 +170,7 @@
 }
 
 .resource-share-owner-menu-sub {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
   font-family: ui-monospace, monospace;
   word-break: break-all;
@@ -178,14 +178,14 @@
 
 .resource-share-grantee-primary {
   display: block;
-  font-size: 0.9375rem;
+  font-size: var(--text-chat);
   font-weight: 600;
   margin-top: 0.15rem;
 }
 
 .resource-share-grantee-note {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   font-weight: normal;
   color: var(--color-text-muted);
   margin-top: 0.15rem;

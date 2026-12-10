@@ -111,6 +111,9 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
+  /* Dense rails and session lists label at 11px; the scale had no step between 0 and 12. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line: 1.4;
   --text-xs: 0.75rem;
   --text-xs--line: 1.45;
   --text-sm: 0.8125rem;

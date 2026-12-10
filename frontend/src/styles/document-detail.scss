@@ -1324,7 +1324,7 @@
 
 .document-detail-print-title {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: var(--text-2xl);
   line-height: 1.25;
   font-weight: 700;
 }
@@ -1335,9 +1335,9 @@
   color: var(--color-text-secondary);
 }
 
-.document-detail-markdown-body h1 { font-size: 1.4rem; margin: 0.85em 0 0.45em; font-weight: 600; }
-.document-detail-markdown-body h2 { font-size: 1.2rem; margin: 0.85em 0 0.45em; font-weight: 600; }
-.document-detail-markdown-body h3 { font-size: 1.1rem; margin: 0.85em 0 0.45em; font-weight: 600; }
+.document-detail-markdown-body h1 { font-size: var(--text-2xl); margin: 0.85em 0 0.45em; font-weight: 600; }
+.document-detail-markdown-body h2 { font-size: var(--text-xl); margin: 0.85em 0 0.45em; font-weight: 600; }
+.document-detail-markdown-body h3 { font-size: var(--text-lg); margin: 0.85em 0 0.45em; font-weight: 600; }
 .document-detail-markdown-body p { margin: 0.5em 0; }
 .document-detail-markdown-body ul, .document-detail-markdown-body ol { margin: 0.5em 0; padding-left: 1.5em; }
 .document-detail-markdown-body img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }

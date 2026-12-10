@@ -99,7 +99,7 @@
 
 .domain-services-map__role {
   fill: var(--color-text);
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   pointer-events: none;
 }
@@ -162,7 +162,7 @@
 .domain-services-map__oval-title {
   display: block;
   color: var(--map-tone);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   line-height: 1.2;
 }
@@ -170,7 +170,7 @@
 .domain-services-map__oval-meta {
   display: block;
   color: var(--color-text-muted);
-  font-size: 0.625rem;
+  font-size: var(--text-2xs);
   line-height: 1.2;
 }
 
@@ -224,7 +224,7 @@
 
 .domain-model-diagram__edge-label {
   fill: var(--color-text-muted);
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   font-weight: 500;
 }
 
@@ -269,7 +269,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   line-height: 1.2;
   color: var(--color-text);
@@ -277,7 +277,7 @@
 
 .domain-model-diagram__box-role {
   display: block;
-  font-size: 0.625rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   line-height: 1.2;
   color: var(--color-text-muted);

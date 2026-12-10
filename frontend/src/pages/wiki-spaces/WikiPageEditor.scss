@@ -206,7 +206,7 @@
 @include max-width(ds.$bp-md-min) {
   .wiki-page-editor-markdown {
     padding: 1.25rem 1.25rem 1.75rem;
-    font-size: 0.95rem;
+    font-size: var(--text-chat);
   }
 }
 
@@ -233,24 +233,24 @@
 }
 
 .wiki-page-editor-markdown h1 {
-  font-size: 1.65rem;
+  font-size: var(--text-2xl);
   letter-spacing: -0.02em;
   padding-bottom: 0.35em;
   border-bottom: 1px solid var(--color-border);
 }
 
 .wiki-page-editor-markdown h2 {
-  font-size: 1.3rem;
+  font-size: var(--text-xl);
   margin-top: 1.5em;
 }
 
 .wiki-page-editor-markdown h3 {
-  font-size: 1.12rem;
+  font-size: var(--text-lg);
   color: var(--color-text-secondary);
 }
 
 .wiki-page-editor-markdown h4 {
-  font-size: 1.02rem;
+  font-size: var(--text-base);
 }
 
 .wiki-page-editor-markdown p {
@@ -342,7 +342,7 @@
   border-collapse: collapse;
   width: 100%;
   margin: 1.15em 0;
-  font-size: 0.94rem;
+  font-size: var(--text-chat);
   box-shadow: none;
   border-radius: 0;
   overflow: visible;

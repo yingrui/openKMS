@@ -59,7 +59,7 @@
 }
 
 .files-rail-head-title {
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-text-secondary);
   min-width: 0;
@@ -125,7 +125,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-bg);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--color-text-secondary);
   cursor: pointer;
 
@@ -171,7 +171,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   line-height: 1.3;
   color: var(--color-text-secondary);
   text-align: left;
@@ -194,7 +194,7 @@
 
 .files-rail-row-meta {
   flex-shrink: 0;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -202,6 +202,6 @@
 .files-rail-empty {
   padding: var(--space-3);
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
