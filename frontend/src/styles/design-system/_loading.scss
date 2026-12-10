@@ -31,6 +31,10 @@
  * A ring, not an icon: a track in the border colour with an accent arc sweeping round it. The stroke is a percentage of
  * the diameter (`mask`), so the same class is legible at 12px in a button and at 32px in the middle of a page.
  */
+.ds-loading--spaced {
+  margin-top: var(--space-2);
+}
+
 .ds-loading__spinner {
   display: inline-block;
   flex: none;
@@ -48,7 +52,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-loading__spinner {
+  .ds-loading--spaced {
+  margin-top: var(--space-2);
+}
+
+.ds-loading__spinner {
     animation-duration: 2.4s;
   }
 }

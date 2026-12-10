@@ -251,9 +251,7 @@ export function DatasetSourcesPage() {
           </div>
 
           {tables === null ? (
-            <div className="ds-loading">
-              <Spinner size={28} />
-            </div>
+            <Loading />
           ) : tables.length === 0 ? (
             <EmptyState
               title={t("dataSources.noTables")}

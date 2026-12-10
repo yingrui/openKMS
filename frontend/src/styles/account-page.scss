@@ -275,15 +275,6 @@
   color: var(--color-text-muted);
 }
 
-.account-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--space-2) + var(--space-1) / 2);
-  padding: calc(var(--space-6) + var(--space-1)) var(--space-4);
-  font-size: var(--text-md);
-  color: var(--color-text-secondary);
-}
 
 .account-list {
   list-style: none;

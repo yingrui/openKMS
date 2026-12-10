@@ -9,7 +9,7 @@ import {
   type UserGitCredential,
 } from '../../data/projectsApi';
 import '../../styles/account-page.scss';
-import { Spinner } from "../../styles/design-system";
+import { Spinner, Loading } from "../../styles/design-system";
 
 export function GitCredentialsSection() {
   const { t } = useTranslation('agents');
@@ -145,9 +145,7 @@ export function GitCredentialsSection() {
           </div>
 
           {loading && (
-            <div className="account-loading" role="status">
-              <Spinner size={22} />
-            </div>
+            <Loading />
           )}
 
           {!loading && rows.length > 0 && (

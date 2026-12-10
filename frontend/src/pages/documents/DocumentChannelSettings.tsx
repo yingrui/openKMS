@@ -19,7 +19,7 @@ import { ResourceSharePanel } from '../../components/ResourceSharePanel';
 import { RESOURCE_TYPES } from '../../data/resourceAclApi';
 import '../../styles/settings-page.scss';
 import './DocumentChannelSettings.scss';
-import { Spinner } from "../../styles/design-system";
+import { Loading } from "../../styles/design-system";
 
 const SCHEMA_PRESETS: Record<string, ExtractionSchemaField[]> = {
   academic: [
@@ -341,10 +341,7 @@ export function DocumentChannelSettings() {
           <div className="settings-page-field">
             <label htmlFor="pipeline">{t('settings.pipelineLabel')}</label>
             {pipelinesLoading ? (
-              <div className="dcs-inline-loading">
-                <Spinner size={16} />
-                <span>{t('settings.loadingPipelines')}</span>
-              </div>
+              <Loading label={t('settings.loadingPipelines')} inline />
             ) : (
               <select
                 id="pipeline"
@@ -389,10 +386,7 @@ export function DocumentChannelSettings() {
           <div className="settings-page-field">
             <label htmlFor="extraction-model">{t('settings.extractionModel')}</label>
             {modelsLoading ? (
-              <div className="dcs-inline-loading">
-                <Spinner size={16} />
-                <span>{t('settings.loadingModels')}</span>
-              </div>
+              <Loading label={t('settings.loadingModels')} inline />
             ) : (
               <select
                 id="extraction-model"
@@ -636,10 +630,7 @@ export function DocumentChannelSettings() {
               ))}
             </div>
             {objectTypesLoading ? (
-              <div className="dcs-inline-loading--mt">
-                <Spinner size={16} />
-                <span>{t('settings.loadingObjectTypes')}</span>
-              </div>
+              <Loading label={t('settings.loadingObjectTypes')} inline className="ds-loading--spaced" />
             ) : masterDataObjectTypes.length === 0 ? (
               <p className="settings-page-hint">
                 {t('settings.noMasterDataTypes')}

@@ -24,7 +24,7 @@ import {
   TableRowActions,
 } from '../../styles/design-system';
 import './ProjectSettings.scss';
-import { Spinner } from "../../styles/design-system";
+import { Spinner, Loading } from "../../styles/design-system";
 
 type KvRow = { key: string; value: string };
 
@@ -235,9 +235,7 @@ export function ProjectDeploySecretsTab({ projectId }: { projectId: string }) {
       </div>
 
       {loading ? (
-        <div className="ds-loading">
-          <Spinner size={24} />
-        </div>
+        <Loading />
       ) : (
         <div className="ds-table-wrap">
           <table className="project-settings-skills-table">
