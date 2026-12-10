@@ -1,6 +1,10 @@
-/* The card's padding is cancelled so the grid bleeds edge to edge. Everything inside therefore
-   shares that context: the filter bar restores the padding for itself, and the grid owns the
-   scrolling — rows move, the bar above and the pager below stay put. */
+/* The Data tab's filters: the query's controls, above the table card. The card below is the table and nothing else, so
+   its header band reaches the corners with no negative-margin trick. */
+.dataset-data-toolbar {
+  margin-bottom: var(--space-3);
+}
+
+/* The Columns tab keeps the older shape: a card whose padding is cancelled so its toolbar and grid share one bleed. */
 .dataset-detail-data {
   margin: calc(-1 * (var(--space-5) + var(--space-1) / 2)) calc(-1 * var(--space-6))
     calc(-1 * var(--space-6));

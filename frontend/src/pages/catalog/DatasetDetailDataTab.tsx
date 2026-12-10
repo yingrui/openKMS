@@ -35,7 +35,7 @@ import { QuickRangeSelect } from '../shared/QuickRangeSelect';
 import { rangeError, rangeToValues } from '../shared/dateRange';
 import { SaveFindingDialog } from '../data-insights/SaveFindingDialog';
 import { datasetFindingDraft } from '../data-insights/findingDraft';
-import { EntityViewHeader, EntityViewPanel } from '../shared/EntityViewShell';
+import { EntityViewHeader } from '../shared/EntityViewShell';
 import { formatCell } from './datasetCellFormat';
 import { Pagination } from '../../styles/design-system/index';
 import { datasetLabel } from '../shared/datasetLabel';
@@ -372,11 +372,13 @@ export function DatasetDataTab() {
           </div>
         </div>
       )}
-      <EntityViewPanel>
-        {rowsLoading ? (
-          <Loading label={t('shared.loading')} />
-        ) : (
-          <div className="dataset-detail-data">
+      {rowsLoading ? (
+        <Loading label={t('shared.loading')} />
+      ) : (
+        <>
+          {/* The filters and their two buttons act on the query, not on this table's chrome: they sit above the card,
+              so the card is the table and the header band reaches its corners. */}
+          <div className="dataset-data-toolbar">
             <div className="dataset-filter-bar">
               <div className="dataset-filter-bar__head">
                 <span className="dataset-filter-bar__count">{countLabel}</span>
@@ -504,10 +506,9 @@ export function DatasetDataTab() {
                 );
               })}
             </div>
-            {/* The app's table card: a border, and the pager as its footer. `--flush`/`--scroll` made this the one
-                Data page with different edges and a scrolling footer. */}
-            <div className="ds-table-wrap ds-table-wrap--flush">
-              <table className="ds-table dataset-data-table">
+          </div>
+          <div className="ds-table-wrap">
+            <table className="ds-table dataset-data-table">
                 <thead>
                   {table.getHeaderGroups().map((hg) => (
                     <tr key={hg.id}>
@@ -588,10 +589,9 @@ export function DatasetDataTab() {
                   }}
                 />
               ) : null}
-            </div>
           </div>
-        )}
-      </EntityViewPanel>
+        </>
+      )}
     </>
   );
 }
