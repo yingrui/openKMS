@@ -17,7 +17,7 @@
 .openkms-mermaid-error {
   margin: 0;
   padding: 0.75rem;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   white-space: pre-wrap;
   word-break: break-word;
   background: var(--color-bg-muted);

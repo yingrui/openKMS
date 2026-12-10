@@ -28,7 +28,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 600;
   margin: 0 0 20px 0;
 }
@@ -47,7 +47,7 @@
 
 .console-settings-section label {
   display: block;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   font-weight: 500;
   color: var(--color-text-secondary);
   margin-bottom: 6px;
@@ -62,7 +62,7 @@
 .console-settings-hint {
   margin: 8px 0 0 0;
   max-width: 520px;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--color-text-muted);
 }

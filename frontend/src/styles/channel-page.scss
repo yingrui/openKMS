@@ -301,7 +301,7 @@
 }
 
 .channel-page-empty-state h2 {
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
   font-weight: 600;
   color: var(--color-text);
   margin: 0 0 var(--space-2) 0;

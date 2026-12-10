@@ -35,7 +35,7 @@
 .km-map-graph-hint {
   margin: 0;
   padding: 0 4px;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
   line-height: 1.4;
   flex-shrink: 0;

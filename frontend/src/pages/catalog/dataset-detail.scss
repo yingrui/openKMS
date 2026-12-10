@@ -33,7 +33,7 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
-      font-size: 0.8125rem;
+      font-size: var(--text-sm);
     }
 
     .dataset-cell__copy {
@@ -257,7 +257,7 @@
 
   &__meta {
     color: var(--color-text-muted);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     margin: 0;
     word-break: break-word;
   }
@@ -283,7 +283,7 @@
   gap: var(--space-3);
   margin-bottom: var(--space-3);
   color: var(--color-text-muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 
 // A key's columns: what is picked (chips), then the type-ahead that adds to them.
@@ -420,7 +420,7 @@
   display: inline-block;
   padding: 1px 8px;
   border-radius: var(--radius-sm);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -545,7 +545,7 @@
     max-height: 24rem;
     overflow: auto;
     font-family: var(--font-mono, ui-monospace, Menlo, monospace);
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     background: var(--color-bg-muted);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);

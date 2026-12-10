@@ -38,7 +38,7 @@
   flex: 1;
   padding: 4px 8px;
   text-align: left;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
   border-radius: var(--radius-sm);
   min-width: 0;

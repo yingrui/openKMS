@@ -595,7 +595,7 @@
 
 .knowledge-map-muted {
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   margin: 0 0 var(--space-3);
 }
 
@@ -614,14 +614,14 @@
   border: 1px solid var(--color-border);
   background: var(--color-bg-muted);
   color: var(--color-text);
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   min-width: 160px;
 }
 
 .knowledge-map-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: var(--text-md);
 }
 
 .knowledge-map-table th,
