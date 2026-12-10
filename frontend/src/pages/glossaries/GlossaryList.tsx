@@ -16,9 +16,8 @@ import {
   useStoredViewMode,
   type CardListViewMode,
 } from '../../hooks/useStoredViewMode';
-import { Dialog, FormField, Pagination, ResourceViewToggle } from '../../styles/design-system';
+import { Dialog, FormField, Pagination, ResourceViewToggle, CardGridSkeleton } from '../../styles/design-system';
 import { EmptyState } from '../../styles/design-system/EmptyState';
-import { Loading } from '../../styles/design-system/Loading';
 import './GlossaryList.scss';
 
 const VIEW_STORAGE_KEY = 'glossaries-list-view';
@@ -167,7 +166,7 @@ export function GlossaryList() {
         </div>
       </div>
 
-      {loading ? <Loading label={t('shared.loading')} page /> : null}
+      {loading ? <CardGridSkeleton cards={6} /> : null}
 
       {!loading && total === 0 ? (
         <EmptyState icon={<BookOpen size={48} strokeWidth={1} />} title={t('glossary.empty')} />

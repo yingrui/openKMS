@@ -204,12 +204,7 @@
 }
 
 .channel-table th {
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  background: var(--color-bg-muted);
-  font-size: var(--text-sm);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  @include table-header;
 }
 
 .channel-table tbody tr:hover {

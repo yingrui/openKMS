@@ -30,3 +30,16 @@
   transition-duration: var(--duration-fast);
   transition-timing-function: var(--ease-standard);
 }
+
+/// A table header cell. Three table systems grew up (`.ds-table`, `.ds-resource-table`, and the channel tables) and
+/// their headers drifted — two uppercased the label, one did not, one dropped the tint. A header is a label, not a
+/// heading: small, spaced, muted, on a tint that separates it from the first row.
+@mixin table-header {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}

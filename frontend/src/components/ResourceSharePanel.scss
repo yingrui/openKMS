@@ -1,3 +1,5 @@
+@use '../styles/design-system/mixins' as *;
+
 .resource-share-panel {
   margin-top: 0;
   padding: 0;
@@ -62,13 +64,7 @@
   }
 
   th {
-    font-size: var(--text-sm);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--text-sm--line);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--color-text-secondary);
-    background: var(--color-bg-muted);
+    @include table-header;
   }
 
   tbody tr:last-child td {

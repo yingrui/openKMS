@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Plus, Pencil, Trash2, Wifi, Eraser } from "lucide-react";
 import { toast } from "sonner";
 import { ErrorBanner } from "../../../components/ErrorBanner";
-import { Dialog, FormField, Spinner } from "../../../styles/design-system/index";
+import { Dialog, FormField, Spinner, TableSkeleton } from "../../../styles/design-system/index";
 import {
   fetchDataSources,
   createDataSource,
@@ -15,7 +15,7 @@ import {
 } from "../../../data/dataSourcesApi";
 import { useConfirm } from "../../../contexts/ConfirmContext";
 import "../../../styles/ontology-admin.scss";
-import { ListPage, Loading } from "../../../styles/design-system";
+import { ListPage } from "../../../styles/design-system";
 
 const KINDS = ["postgresql", "neo4j"] as const;
 const LAYERS = ["", "data", "ontology"] as const;
@@ -221,7 +221,7 @@ export function ConsoleDataSources() {
         )}
         <div className="ds-table-wrap">
           {loading && !hasLoaded ? (
-            <Loading label={t("dataSources.loading")} page />
+            <TableSkeleton rows={8} columns={[3, 2, 2, 1]} />
           ) : (
             <table className="ds-table">
               <thead>

@@ -7,7 +7,7 @@ import { deleteChamberApp, listChamberApps, type ChamberAppResponse } from '../.
 import { PERM_ONTOLOGY_WRITE } from '../../config/permissions';
 import { useAuth } from '../../contexts/AuthContext';
 import { useConfirm } from '../../contexts/ConfirmContext';
-import { EmptyState, Loading } from '../../styles/design-system';
+import { EmptyState, CardGridSkeleton } from '../../styles/design-system';
 import './ChamberPages.scss';
 
 export function ChamberGalleryPage() {
@@ -65,7 +65,7 @@ export function ChamberGalleryPage() {
           </Link>
         ) : null}
       </header>
-      {loading ? <Loading label={t('loading')} page /> : null}
+      {loading ? <CardGridSkeleton cards={6} /> : null}
       {error ? <p className="chamber-page__error" role="alert">{error}</p> : null}
       {!loading && !apps.length && !error ? (
         <EmptyState

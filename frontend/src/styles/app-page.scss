@@ -20,7 +20,10 @@
 .page-header h1 {
   font-size: var(--text-page-title);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  /* Large type needs negative tracking to keep the same optical density as body text. */
+  letter-spacing: -0.035em;
+  /* A title that wraps splits evenly instead of leaving one word on the second line. */
+  text-wrap: balance;
   margin: 0 0 var(--space-2);
   color: var(--color-text);
 }
@@ -45,9 +48,17 @@
 }
 
 .page-subtitle {
-  font-size: var(--text-base);
-  line-height: var(--text-base--line);
+  /* One step under body size: the title carries the page, the subtitle orients it. At 16px it competed. */
+  font-size: var(--text-md);
+  line-height: 1.55;
   color: var(--color-text-secondary);
+  /* A measure in rem, not in `ch`: `ch` is the width of "0", which underestimates running text by a third, so 90ch
+     (about 860px here) broke a 150-character sentence. 68rem holds that sentence on one line at 1440 and still stops
+     short of the window edge on a wide monitor. */
+  max-width: 68rem;
+  /* When it does wrap, break so that the last line is not a stub ("does not." alone under a full line). Chrome honours
+     this; elsewhere it falls back to normal wrapping. */
+  text-wrap: pretty;
   margin: 0;
 }
 

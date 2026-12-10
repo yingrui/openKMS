@@ -3,7 +3,7 @@ import { Plus, Pencil, Trash2, Database, Users, Link2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Dialog, FormField, EmptyState, Loading, Spinner } from "../../styles/design-system";
+import { Dialog, FormField, EmptyState, Spinner, TableSkeleton } from "../../styles/design-system";
 import {
   fetchLinkTypes,
   fetchObjectTypes,
@@ -311,7 +311,7 @@ export function LinkTypesPage() {
         }
       >
         {loading && !hasLoaded ? (
-          <Loading label={t("shared.loading")} page />
+          <TableSkeleton rows={8} columns={[2, 2, 3, 1]} />
         ) : linkTypes.length === 0 ? (
           <EmptyState
             icon={<Link2 size={32} aria-hidden />}

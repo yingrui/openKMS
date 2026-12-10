@@ -73,7 +73,7 @@
   --sql-comment: #6b7280;
   --sql-placeholder: #0f766e;
   /* Translucent on purpose: the SQL editor's selection sits over a highlight layer. */
-  --color-selection: rgb(59 130 246 / 28%);
+  --color-selection: color-mix(in srgb, var(--color-accent) 22%, transparent);
 
   /* Intent surfaces (alerts, inline banners, chips) */
   --color-error-bg: #fef2f2;
@@ -128,7 +128,7 @@
   --text-xl--line: 1.4;
   --text-2xl: 1.5rem;
   --text-2xl--line: 1.35;
-  --text-page-title: 1.75rem;
+  --text-page-title: 1.5rem;
   --text-page-title--line: 1.25;
   /* A number that is the whole content of its card: a single statistic is read from across the room, not skimmed. */
   --text-display: 2rem;
@@ -164,11 +164,17 @@
   --app-page-padding-y: var(--space-6);
   --app-page-padding-x: var(--space-6);
 
-  --shadow-sm: 0 1px 2px rgba(44, 41, 37, 0.06);
-  --shadow-md: 0 4px 12px rgba(44, 41, 37, 0.08);
-  --shadow-lg: 0 12px 40px rgba(44, 41, 37, 0.1);
-  --shadow-auth-card: 0 4px 24px rgba(44, 41, 37, 0.1);
-  --shadow-elevated: 0 8px 32px rgba(44, 41, 37, 0.18);
+  /* Elevation is two lights, not one: a tight contact shadow under the edge and a wide ambient one. A single
+     mid-size blur reads as "grey halo"; the pair reads as an object sitting above a surface. */
+  /* The first shadow is an inner highlight along the top edge: a white surface catches light there, and a card without
+     it reads as a flat rectangle pasted on the page. */
+  --shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 1px rgba(28, 25, 20, 0.04),
+    0 1px 3px rgba(28, 25, 20, 0.05);
+  --shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(28, 25, 20, 0.04),
+    0 8px 20px -8px rgba(28, 25, 20, 0.12);
+  --shadow-lg: 0 2px 4px rgba(28, 25, 20, 0.04), 0 24px 48px -16px rgba(28, 25, 20, 0.18);
+  --shadow-auth-card: 0 1px 2px rgba(28, 25, 20, 0.04), 0 24px 56px -20px rgba(28, 25, 20, 0.22);
+  --shadow-elevated: 0 2px 6px rgba(28, 25, 20, 0.06), 0 32px 64px -24px rgba(28, 25, 20, 0.24);
   --overlay-backdrop: rgba(24, 22, 18, 0.45);
 
   /* Stacking (shell + overlays) */
@@ -184,7 +190,8 @@
   --duration-fast: 150ms;
   --duration-medium: 250ms;
   --ease-standard: ease;
-  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  /* Expo-out: fast departure, long settle. The default ease-out crawls for the first half and lands abruptly. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Focus (a11y) */
   --focus-ring-width: 2px;
@@ -252,11 +259,13 @@
   --status-doc-failed-bg: #450a0a;
   --status-doc-failed-fg: #fca5a5;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
-  --shadow-auth-card: 0 4px 24px rgba(0, 0, 0, 0.45);
-  --shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.42);
+  /* On a dark surface a shadow is nearly invisible, so depth comes from a light edge instead: the first shadow is an
+     inner top highlight, the second the drop shadow that still reads. */
+  --shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px -10px rgba(0, 0, 0, 0.6);
+  --shadow-lg: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 28px 56px -20px rgba(0, 0, 0, 0.7);
+  --shadow-auth-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 28px 64px -24px rgba(0, 0, 0, 0.75);
+  --shadow-elevated: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 36px 72px -28px rgba(0, 0, 0, 0.8);
   --overlay-backdrop: rgba(0, 0, 0, 0.58);
 }
 

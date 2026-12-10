@@ -25,7 +25,7 @@ import {
   type CardListViewMode,
 } from '../../hooks/useStoredViewMode';
 import './workforceList.scss';
-import { Loading } from "../../styles/design-system";
+import { CardGridSkeleton } from "../../styles/design-system";
 
 const VIEW_STORAGE_KEY = 'workforce-list-view';
 
@@ -135,7 +135,7 @@ export function WorkforceList() {
       }
       tabs={<WorkforceAreaNav />}
     >
-      {loading && <Loading label={t('loading')} page />}
+      {loading && <CardGridSkeleton cards={6} />}
 
       {!loading && total === 0 && (
         <EmptyState

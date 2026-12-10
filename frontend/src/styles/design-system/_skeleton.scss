@@ -1,0 +1,84 @@
+// Skeleton placeholders: a shape that becomes the content.
+
+@keyframes ds-skeleton-sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.ds-skeleton {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-muted) 0%,
+    color-mix(in srgb, var(--color-bg-muted) 55%, var(--color-bg-elevated)) 50%,
+    var(--color-bg-muted) 100%
+  );
+  background-size: 200% 100%;
+  animation: ds-skeleton-sweep 1.6s var(--ease-standard) infinite;
+}
+
+/* One shape per table: the header band's own height, then rows at the same rhythm as `.ds-table`. */
+.ds-table-skeleton {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-bg-elevated);
+  /* Hairline as an inset ring plus the card's own elevation: the placeholder stands exactly where the table will, so
+     the page does not shift when the rows arrive. */
+  box-shadow:
+    inset 0 0 0 1px var(--color-border),
+    var(--shadow-sm);
+}
+
+.ds-table-skeleton__head,
+.ds-table-skeleton__row {
+  display: grid;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
+}
+
+.ds-table-skeleton__head {
+  height: 42px;
+  background: var(--color-bg-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ds-table-skeleton__row {
+  height: 52px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ds-table-skeleton__row:last-child {
+  border-bottom: none;
+}
+
+/* Reduced motion keeps the placeholders, drops the sweep: a slow pulsating gradient is still motion. */
+@media (prefers-reduced-motion: reduce) {
+  .ds-skeleton {
+    animation: none;
+  }
+}
+
+/* The grid follows the list it replaces: auto-fit at the same minimum, so a card skeleton and a card land in the
+   same column. */
+.ds-card-grid-skeleton {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-5);
+}
+
+.ds-card-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  box-shadow:
+    inset 0 0 0 1px var(--color-border),
+    var(--shadow-sm);
+}

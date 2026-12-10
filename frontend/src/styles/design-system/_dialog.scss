@@ -9,6 +9,16 @@
   justify-content: center;
   padding: var(--space-4);
   background: var(--overlay-backdrop);
+  /* The page behind stays legible but steps back: blur is cheaper than a darker scrim, and reads as depth. */
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: ds-dialog-overlay-in var(--duration-medium) var(--ease-out);
+}
+
+@keyframes ds-dialog-overlay-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .ds-dialog {
@@ -20,8 +30,24 @@
   max-height: 90dvh;
   background: var(--color-bg-elevated);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-elevated);
   outline: none;
+  /* Rises 6px and settles: short enough to feel instant, present enough to explain where the dialog came from. */
+  animation: ds-dialog-in var(--duration-medium) var(--ease-out);
+}
+
+@keyframes ds-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-dialog,
+  .ds-dialog-overlay {
+    animation: none;
+  }
 }
 
 .ds-dialog__header {
@@ -127,6 +153,16 @@
   justify-content: center;
   padding: var(--space-4);
   background: var(--overlay-backdrop);
+  /* The page behind stays legible but steps back: blur is cheaper than a darker scrim, and reads as depth. */
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: ds-dialog-overlay-in var(--duration-medium) var(--ease-out);
+}
+
+@keyframes ds-dialog-overlay-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .console-modal,

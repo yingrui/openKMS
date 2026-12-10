@@ -176,12 +176,27 @@
 }
 
 .sidebar-link-active {
-  background: var(--color-accent-subtle);
+  position: relative;
+  background: color-mix(in srgb, var(--color-accent) 9%, transparent);
   color: var(--color-accent);
 }
 
+/* The bar is the signal; the tint only supports it. A filled tile competes with the icons; a 2px edge reads as
+   "you are here" at a glance and leaves the row quiet. */
+.sidebar-link-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 18px;
+  width: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  transform: translateY(-50%);
+}
+
 [data-theme="dark"] .sidebar-link-active {
-  background: var(--color-accent-muted);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
 }
 
 .sidebar-menu-label {

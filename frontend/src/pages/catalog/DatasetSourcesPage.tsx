@@ -16,7 +16,7 @@ import {
 } from "../../data/dataSourcesApi";
 import { useAuth } from "../../contexts/AuthContext";
 import { useConfirm } from "../../contexts/ConfirmContext";
-import { EmptyState, Spinner } from "../../styles/design-system/index";
+import { EmptyState, Spinner, TableSkeleton } from "../../styles/design-system/index";
 import "../../styles/ontology-admin.scss";
 import { ListPage, Loading } from "../../styles/design-system";
 
@@ -189,7 +189,7 @@ export function DatasetSourcesPage() {
       }
     >
       {loading && !hasLoaded ? (
-        <Loading label={t("shared.loading")} page />
+        <TableSkeleton rows={8} columns={[3, 2, 2, 1]} />
       ) : sources.length === 0 ? (
         <EmptyState
           icon={<Database size={48} strokeWidth={1} />}

@@ -18,7 +18,7 @@ import {
 import { DatasetAppTabs } from "../../components/ontology/DatasetAppTabs";
 import { ageKey, ageOf } from "../shared/relativeAge";
 import "../../styles/ontology-admin.scss";
-import { Loading } from "../../styles/design-system";
+import { TableSkeleton } from "../../styles/design-system";
 
 /** The three states worth telling apart: broken, unable to judge, never judged. */
 const TONE: Record<string, StatusTone> = {
@@ -157,7 +157,7 @@ export function QualityIssuesPage() {
       }
     >
       {loading && !hasLoaded ? (
-        <Loading label={t("shared.loading")} page />
+        <TableSkeleton rows={8} columns={[3, 2, 2, 2, 1]} />
       ) : issues.length === 0 ? (
         <EmptyState
           icon={<CheckCircle2 size={48} strokeWidth={1} />}

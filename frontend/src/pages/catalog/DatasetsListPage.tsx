@@ -33,7 +33,7 @@ import {
 } from "../../data/joinsApi";
 import { DatasetUploadWizard } from "./DatasetUploadWizard";
 import { DatasetAppTabs } from "../../components/ontology/DatasetAppTabs";
-import { ListPage, Loading } from "../../styles/design-system";
+import { ListPage, TableSkeleton } from "../../styles/design-system";
 import {
   DatasetErGraph,
   type ErGraphLink,
@@ -419,7 +419,7 @@ export function DatasetsListPage() {
         }
       >
         {loading && !hasLoaded ? (
-          <Loading label={t("shared.loading")} page />
+          <TableSkeleton rows={9} columns={[3, 2, 2, 1]} />
         ) : showEmptyState ? (
           <EmptyState
             icon={<Database size={32} aria-hidden />}

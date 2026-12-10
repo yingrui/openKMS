@@ -633,8 +633,7 @@
 }
 
 .knowledge-map-table th {
-  color: var(--color-text-muted);
-  font-weight: 500;
+  @include table-header;
 }
 
 .knowledge-map-resource-label {

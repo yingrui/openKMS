@@ -24,7 +24,7 @@ import {
   updateWikiSpace,
   type WikiSpaceResponse,
 } from "../../data/wikiSpacesApi";
-import { Loading } from "../../styles/design-system";
+import { CardGridSkeleton } from "../../styles/design-system";
 
 const VIEW_STORAGE_KEY = "wiki-spaces-list-view";
 
@@ -189,7 +189,7 @@ export function WikiSpaceList() {
       )}
 
       {loading && (
-        <Loading label={t("shared.loading")} page />
+        <CardGridSkeleton cards={6} />
       )}
 
       {!loading && total === 0 && (

@@ -20,8 +20,7 @@ import {
   TableRowActions,
   StatusLine,
   StatusLineNote,
-  Loading,
-} from "../../../styles/design-system";
+  } from "../../../styles/design-system";
 import { conditionLabel, relationLabel } from "./rulesLabels";
 import {
   evaluateRule,
@@ -41,7 +40,7 @@ import { fetchMetrics, type MetricResponse } from "../../../data/metricsApi";
 import { fetchDatasets, type DatasetResponse } from "../../../data/datasetsApi";
 import { datasetLabel } from "../../shared/datasetLabel";
 import { DatasetAppTabs } from "../../../components/ontology/DatasetAppTabs";
-import { ListPage, Spinner } from "../../../styles/design-system";
+import { ListPage, Spinner, TableSkeleton } from "../../../styles/design-system";
 import "../../../styles/ontology-admin.scss";
 import "../../../styles/rules.scss";
 
@@ -324,7 +323,7 @@ export function RulesPage() {
     >
       <div className="rules-list-stack">
         {loading && !hasLoaded ? (
-          <Loading label={t("shared.loading")} page />
+          <TableSkeleton rows={8} columns={[3, 2, 2, 1]} />
         ) : tab === "rules" ? (
           <>
             {rules.length === 0 ? (

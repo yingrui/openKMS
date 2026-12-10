@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FolderKanban, Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, EmptyState, FormField, ListPage, Loading } from '../../styles/design-system';
+import { Dialog, EmptyState, FormField, ListPage, TableSkeleton } from '../../styles/design-system';
 import { createOntologyGroup, fetchOntologyGroups, type OntologyGroupResponse } from '../../data/ontologyFunctionsApi';
 import '../../styles/ontology-admin.scss';
 
@@ -78,7 +78,7 @@ export function GroupsListPage() {
       }
     >
         {loading && !hasLoaded ? (
-          <Loading label={t('shared.loading')} page />
+          <TableSkeleton rows={8} columns={[3, 3, 2, 1]} />
         ) : items.length === 0 ? (
           <EmptyState
             icon={<FolderKanban size={32} aria-hidden />}

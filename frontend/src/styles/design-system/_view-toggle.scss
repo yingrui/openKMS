@@ -1,3 +1,4 @@
+@use './mixins' as *;
 .ds-view-toggle {
   /* Sits in a page header next to `btn` (41px tall); at its natural 31px it read as a second toolbar. */
   min-height: 41px;
@@ -70,10 +71,7 @@
 }
 
 .ds-resource-table th {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  background: var(--color-bg-muted);
+  @include table-header;
 }
 
 .ds-resource-table tbody tr:last-child td {

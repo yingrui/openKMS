@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
-import { ListPage, Loading } from "../../styles/design-system";
+import { ListPage, TableSkeleton } from "../../styles/design-system";
 import { BulkModelDialog } from "./BulkModelDialog";
 import { Pencil } from "lucide-react";
 import { useOntologyFunctionsList } from "./useOntologyFunctionsList";
@@ -61,7 +61,7 @@ export function FunctionEditorListPage() {
 
       <div className="ds-table-wrap">
         {loading ? (
-          <Loading label={t("shared.loading")} page />
+          <TableSkeleton rows={8} columns={[4, 2, 2, 1]} />
         ) : (
           <table className="ds-table">
             <thead>

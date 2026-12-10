@@ -1,3 +1,4 @@
+@use './mixins' as *;
 // The data table: one class set for every list in the app.
 //
 // It lives in the design system because five Catalog lists (and the console/jobs tables) are the same
@@ -8,6 +9,8 @@
   width: 100%;
   border-collapse: collapse;
   font-size: var(--text-base);
+  /* Numbers line up column to column: dates, sizes and counts stop jittering between rows. */
+  font-variant-numeric: tabular-nums;
 }
 
 .ds-table th,
@@ -18,20 +21,19 @@
 }
 
 .ds-table th {
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  background: var(--color-bg-muted);
-  font-size: var(--text-sm);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  @include table-header;
 }
 
 .ds-table tbody tr:last-child td {
   border-bottom: none;
 }
 
+.ds-table tbody tr {
+  transition: background var(--duration-fast) var(--ease-standard);
+}
+
 .ds-table tbody tr:hover {
-  background: var(--color-bg-muted);
+  background: color-mix(in srgb, var(--color-accent) 4%, var(--color-bg-elevated));
 }
 
 .ds-table-actions {

@@ -819,7 +819,9 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    background: var(--color-bg-elevated);
+    /* The header must stay opaque over the scrolling rows, and it is the same header as every other table: the tint
+       that labels a column, not the card colour it happens to sit on. */
+    background: var(--color-bg-muted);
   }
 
   table {

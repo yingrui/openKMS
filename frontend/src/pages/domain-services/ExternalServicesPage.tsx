@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { Boxes, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { EmptyState, ListPage, ResourceViewToggle, Loading } from "../../styles/design-system";
+import { EmptyState, ListPage, ResourceViewToggle, CardGridSkeleton } from "../../styles/design-system";
 import {
   fetchDomainContextRelations,
   fetchDomainContexts,
@@ -98,7 +98,7 @@ export function ExternalServicesPage() {
         }
       >
         {loading && !hasLoaded ? (
-          <Loading label={t("shared.loading")} page />
+          <CardGridSkeleton cards={6} />
         ) : viewMode === "graph" ? (
           <DomainContextMap contexts={cards} relations={relations} />
         ) : cards.length === 0 ? (

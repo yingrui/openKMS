@@ -8,10 +8,9 @@ import {
   type AuditEvent,
   type AuditFacetsResponse,
 } from '../../../data/auditApi';
-import { EmptyState, Pagination, StatusChip } from '../../../styles/design-system/index';
+import { EmptyState, Pagination, StatusChip, TableSkeleton } from '../../../styles/design-system/index';
 import { resourceLabel } from './auditFormat';
 import './AuditLogPage.scss';
-import { Loading } from "../../../styles/design-system";
 
 const EMPTY_FACETS: AuditFacetsResponse = {
   resource_types: [],
@@ -249,7 +248,7 @@ export function AuditLogPage() {
           </div>
 
           {loading && !hasLoaded ? (
-            <Loading label={t('auditLog.loading')} page />
+            <TableSkeleton rows={8} columns={[2, 3, 2, 2, 1]} />
           ) : events.length === 0 ? (
             <>
               <EmptyState title={t('auditLog.empty')} description={t('auditLog.emptyHint')} />

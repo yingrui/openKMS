@@ -23,7 +23,7 @@ import {
   settingsRowsForKind,
   type KvRow,
 } from './connectorFormUtils';
-import { Dialog, ListPage, Loading } from '../../styles/design-system';
+import { Dialog, ListPage, TableSkeleton } from '../../styles/design-system';
 import '../../styles/ontology-admin.scss';
 import './connectors.scss';
 
@@ -169,7 +169,7 @@ export function ConnectorsPage() {
     >
         <div className="ds-table-wrap">
           {loading && !hasLoaded ? (
-            <Loading label={t('connectors.loading')} page />
+            <TableSkeleton rows={8} columns={[3, 2, 2, 2, 1]} />
           ) : (
             <table className="ds-table">
               <thead>

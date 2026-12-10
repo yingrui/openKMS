@@ -9,6 +9,50 @@
 html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
+  /* Kerning and ligatures on, but no optical sizing: DM Sans ships one axis and the browser's guess changes
+     letter-spacing between sizes, which shows up as a page title that "breathes" while it renders. */
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+/* A selection in the product's own colour rather than the OS blue. */
+::selection {
+  background: var(--color-selection);
+}
+
+/* One focus ring, on every focusable thing, from the tokens. Individual sheets used to draw their own on the two or
+   three controls someone remembered; keyboard users got a ring on those and nothing elsewhere. */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-sm);
+}
+
+/* Thin, low-contrast scrollbars: the panes scroll constantly and a system-width bar is the loudest thing on screen. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: var(--radius-pill);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+  background-clip: content-box;
 }
 
 body {
@@ -42,6 +86,12 @@ button {
   cursor: pointer;
   border: none;
   background: none;
+}
+
+/* Lucide icons ship at stroke 2. At 16–20px that reads as "outlined UI kit"; 1.75 reads as a drawn glyph. One
+   place, so the whole product stays at the same weight. */
+svg.lucide {
+  stroke-width: 1.75;
 }
 
 input,
@@ -79,13 +129,24 @@ textarea {
 }
 
 .btn-primary {
-  background: var(--color-accent);
+  /* A 6% lift at the top edge is the whole trick: it reads as a lit surface rather than a filled rectangle. */
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-accent) 92%, #fff),
+    var(--color-accent)
+  );
   color: var(--color-on-accent);
   border: none;
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--color-accent-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0.5px);
 }
 
 .btn-primary:disabled {
@@ -103,8 +164,7 @@ textarea {
 
 .btn-secondary:hover:not(:disabled) {
   background: var(--color-bg-muted);
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: var(--color-border-strong);
 }
 
 .btn-secondary:disabled {

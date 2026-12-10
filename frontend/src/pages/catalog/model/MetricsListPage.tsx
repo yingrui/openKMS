@@ -11,11 +11,10 @@ import {
   fetchSemanticModels,
   type SemanticModelResponse,
 } from "../../../data/semanticModelsApi";
-import { EmptyState, ListPage } from "../../../styles/design-system/index";
+import { EmptyState, ListPage, TableSkeleton } from "../../../styles/design-system/index";
 import { DatasetAppTabs } from "../../../components/ontology/DatasetAppTabs";
 import "../../../styles/ontology-admin.scss";
 import "../../../styles/metrics.scss";
-import { Loading } from "../../../styles/design-system";
 
 /**
  * Every metric, and the model it belongs to — **read-only on purpose**.
@@ -118,7 +117,7 @@ export function MetricsListPage() {
       </div>
 
       {loading && !hasLoaded ? (
-        <Loading label={t("shared.loading")} page />
+        <TableSkeleton rows={8} columns={[3, 2, 2, 1]} />
       ) : shown.length === 0 ? (
         <EmptyState
           title={t("dataModel.metricsEmpty")}

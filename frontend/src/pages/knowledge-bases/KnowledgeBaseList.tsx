@@ -25,7 +25,7 @@ import {
   EmptyState,
 } from "../../styles/design-system";
 import "./KnowledgeBaseList.scss";
-import { Loading } from "../../styles/design-system";
+import { CardGridSkeleton } from "../../styles/design-system";
 
 const VIEW_STORAGE_KEY = "knowledge-bases-list-view";
 
@@ -189,7 +189,7 @@ export function KnowledgeBaseList() {
       }
     >
       {loading && (
-        <Loading label={ts("shared.loading")} page />
+        <CardGridSkeleton cards={6} />
       )}
 
       {!loading && total === 0 && (
