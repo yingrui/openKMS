@@ -14,7 +14,7 @@ import {
   type DatasetModelFieldResponse,
   type DatasetProfileResponse,
 } from '../../data/datasetsApi';
-import { EntityViewHeader, EntityViewPanel } from '../shared/EntityViewShell';
+import { EntityViewHeader } from '../shared/EntityViewShell';
 import { useDatasetDetail } from './useDatasetDetail';
 import { Loading, Spinner } from "../../styles/design-system";
 
@@ -143,147 +143,145 @@ export function DatasetColumnsTab() {
   return (
     <>
       <EntityViewHeader title={t('datasets.columns')} subtitle={t('datasets.columnsHint')} />
-      <EntityViewPanel>
-        <div className="dataset-detail-data">
-          <div className="dataset-columns__toolbar">
-            <span>
-              {!canProfile
-                ? null
-                : profile?.computed_at
-                  ? [
-                      t('datasets.profileRows', { count: profile.row_count ?? 0 }),
-                      t('datasets.profileComputedAt', { time: profile.computed_at }),
-                    ].join(' · ')
-                  : t('datasets.profileEmpty')}
-            </span>
-            {canProfile ? (
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => void refreshProfile()}
-                disabled={profiling}
-              >
-                {profiling ? <Spinner size={14} /> : null}
-                {t('datasets.refreshProfile')}
-              </button>
-            ) : null}
-          </div>
-          {loading && !hasLoaded ? (
-            <Loading label={t('shared.loading')} page />
-          ) : (
-            <div className="ds-table-wrap ds-table-wrap--flush">
-              <table className="ds-table">
-                <thead>
-                  <tr>
-                    <th>{t('datasets.colColumn')}</th>
-                    <th>{t('datasets.colDataType')}</th>
-                    <th>{t('datasets.colNullable')}</th>
-                    <th>{t('datasets.colPosition')}</th>
-                    <th>{t('datasets.colDescription')}</th>
-                    <th>{t('datasets.colTimeRole')}</th>
-                    <th>{t('datasets.colNulls')}</th>
-                    <th>{t('datasets.colDistinct')}</th>
-                    <th>{t('datasets.colMin')}</th>
-                    <th>{t('datasets.colMax')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {metadata.length === 0 ? (
-                    <tr>
-                      <td colSpan={10} className="ds-table-empty">
-                        {t('datasets.emptyColumns')}
+      {/* The profile line and its button are the column set's controls, not the table's chrome: above the card, so the
+          card is the table and its header band reaches the corners. */}
+      <div className="dataset-columns__toolbar">
+        <span>
+          {!canProfile
+            ? null
+            : profile?.computed_at
+              ? [
+                  t('datasets.profileRows', { count: profile.row_count ?? 0 }),
+                  t('datasets.profileComputedAt', { time: profile.computed_at }),
+                ].join(' · ')
+              : t('datasets.profileEmpty')}
+        </span>
+        {canProfile ? (
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => void refreshProfile()}
+            disabled={profiling}
+          >
+            {profiling ? <Spinner size={14} /> : null}
+            {t('datasets.refreshProfile')}
+          </button>
+        ) : null}
+      </div>
+      {loading && !hasLoaded ? (
+        <Loading label={t('shared.loading')} page />
+      ) : (
+        <div className="ds-table-wrap">
+          <table className="ds-table">
+            <thead>
+              <tr>
+                <th>{t('datasets.colColumn')}</th>
+                <th>{t('datasets.colDataType')}</th>
+                <th>{t('datasets.colNullable')}</th>
+                <th>{t('datasets.colPosition')}</th>
+                <th>{t('datasets.colDescription')}</th>
+                <th>{t('datasets.colTimeRole')}</th>
+                <th>{t('datasets.colNulls')}</th>
+                <th>{t('datasets.colDistinct')}</th>
+                <th>{t('datasets.colMin')}</th>
+                <th>{t('datasets.colMax')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {metadata.length === 0 ? (
+                <tr>
+                  <td colSpan={10} className="ds-table-empty">
+                    {t('datasets.emptyColumns')}
+                  </td>
+                </tr>
+              ) : (
+                metadata.map((col) => {
+                  const s = statsByColumn.get(col.column_name);
+                  return (
+                    <tr key={col.column_name}>
+                      <td>
+                        <strong>{col.column_name}</strong>
                       </td>
+                      <td>{col.data_type}</td>
+                      <td>{col.is_nullable ? t('datasets.yes') : t('datasets.no')}</td>
+                      <td>{col.ordinal_position}</td>
+                      <td>
+                        <input
+                          type="text"
+                          className="ds-control ds-control--compact dataset-column-desc"
+                          placeholder={t('datasets.colDescriptionPlaceholder')}
+                          value={descriptions[col.column_name] ?? ''}
+                          disabled={savingCol === col.column_name}
+                          onChange={(e) =>
+                            setDescriptions((prev) => ({
+                              ...prev,
+                              [col.column_name]: e.target.value,
+                            }))
+                          }
+                          onBlur={() => void saveDescription(col)}
+                        />
+                      </td>
+                      <td>
+                        <div className="dataset-columns__time-role">
+                          <select
+                            className="ds-control"
+                            value={timeFormatOf(col.column_name) ?? ''}
+                            onChange={(e) =>
+                              void saveTimeFormat(col.column_name, e.target.value || null)
+                            }
+                            disabled={savingCol === col.column_name}
+                          >
+                            {TIME_PRESETS.map((preset) =>
+                              preset.value ? (
+                                <option key={preset.value} value={preset.value}>
+                                  {t(preset.labelKey)}
+                                </option>
+                              ) : (
+                                /* An empty format means two different things: a temporal column is a time
+                                   dimension by type, and every other column simply is not one. */
+                                <option key={preset.value} value={preset.value}>
+                                  {timeRoleByColumn.get(col.column_name)?.isTime
+                                    ? t('datasets.timeRoleByType', {
+                                        kind: timeRoleByColumn.get(col.column_name)?.periodKind ?? '',
+                                      })
+                                    : t('datasets.timeRoleNone')}
+                                </option>
+                              ),
+                            )}
+                            {timeFormatOf(col.column_name) &&
+                            !TIME_PRESETS.some(
+                              (p) => p.value === timeFormatOf(col.column_name),
+                            ) ? (
+                              <option value={timeFormatOf(col.column_name) ?? ''}>
+                                {timeFormatOf(col.column_name)}
+                              </option>
+                            ) : null}
+                          </select>
+                          {overriddenIn(col.column_name).length > 0 ? (
+                            <span className="dataset-columns__time-role-note">
+                              {t('datasets.timeRoleOverriddenIn', {
+                                models: overriddenIn(col.column_name).join(' · '),
+                              })}
+                            </span>
+                          ) : null}
+                        </div>
+                      </td>
+                      <td>{s ? fmt(s.null_count) : t('datasets.dash')}</td>
+                      <td title={s?.distinct_estimated ? t('datasets.distinctEstimated') : undefined}>
+                        {s
+                          ? `${s.distinct_estimated ? '≈ ' : ''}${fmt(s.distinct_count)}`
+                          : t('datasets.dash')}
+                      </td>
+                      <td>{s ? fmt(s.min) : t('datasets.dash')}</td>
+                      <td>{s ? fmt(s.max) : t('datasets.dash')}</td>
                     </tr>
-                  ) : (
-                    metadata.map((col) => {
-                      const s = statsByColumn.get(col.column_name);
-                      return (
-                        <tr key={col.column_name}>
-                          <td>
-                            <strong>{col.column_name}</strong>
-                          </td>
-                          <td>{col.data_type}</td>
-                          <td>{col.is_nullable ? t('datasets.yes') : t('datasets.no')}</td>
-                          <td>{col.ordinal_position}</td>
-                          <td>
-                            <input
-                              type="text"
-                              className="ds-control ds-control--compact dataset-column-desc"
-                              placeholder={t('datasets.colDescriptionPlaceholder')}
-                              value={descriptions[col.column_name] ?? ''}
-                              disabled={savingCol === col.column_name}
-                              onChange={(e) =>
-                                setDescriptions((prev) => ({
-                                  ...prev,
-                                  [col.column_name]: e.target.value,
-                                }))
-                              }
-                              onBlur={() => void saveDescription(col)}
-                            />
-                          </td>
-                          <td>
-                            <div className="dataset-columns__time-role">
-                              <select
-                                className="ds-control"
-                                value={timeFormatOf(col.column_name) ?? ''}
-                                onChange={(e) =>
-                                  void saveTimeFormat(col.column_name, e.target.value || null)
-                                }
-                                disabled={savingCol === col.column_name}
-                              >
-                                {TIME_PRESETS.map((preset) =>
-                                  preset.value ? (
-                                    <option key={preset.value} value={preset.value}>
-                                      {t(preset.labelKey)}
-                                    </option>
-                                  ) : (
-                                    /* An empty format means two different things: a temporal column is a time
-                                       dimension by type, and every other column simply is not one. */
-                                    <option key={preset.value} value={preset.value}>
-                                      {timeRoleByColumn.get(col.column_name)?.isTime
-                                        ? t('datasets.timeRoleByType', {
-                                            kind: timeRoleByColumn.get(col.column_name)?.periodKind ?? '',
-                                          })
-                                        : t('datasets.timeRoleNone')}
-                                    </option>
-                                  ),
-                                )}
-                                {timeFormatOf(col.column_name) &&
-                                !TIME_PRESETS.some(
-                                  (p) => p.value === timeFormatOf(col.column_name),
-                                ) ? (
-                                  <option value={timeFormatOf(col.column_name) ?? ''}>
-                                    {timeFormatOf(col.column_name)}
-                                  </option>
-                                ) : null}
-                              </select>
-                              {overriddenIn(col.column_name).length > 0 ? (
-                                <span className="dataset-columns__time-role-note">
-                                  {t('datasets.timeRoleOverriddenIn', {
-                                    models: overriddenIn(col.column_name).join(' · '),
-                                  })}
-                                </span>
-                              ) : null}
-                            </div>
-                          </td>
-                          <td>{s ? fmt(s.null_count) : t('datasets.dash')}</td>
-                          <td title={s?.distinct_estimated ? t('datasets.distinctEstimated') : undefined}>
-                            {s
-                              ? `${s.distinct_estimated ? '≈ ' : ''}${fmt(s.distinct_count)}`
-                              : t('datasets.dash')}
-                          </td>
-                          <td>{s ? fmt(s.min) : t('datasets.dash')}</td>
-                          <td>{s ? fmt(s.max) : t('datasets.dash')}</td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  );
+                })
+              )}
+            </tbody>
+          </table>
         </div>
-      </EntityViewPanel>
+      )}
     </>
   );
 }

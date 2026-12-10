@@ -24,6 +24,9 @@ python3 scripts/check-undefined-tokens.py || status=1
 python3 scripts/check-surface-imports.py || status=1
 # 页头那一行是一个整体：控件自带 `btn-sm` 就会比邻居矮一截，而调用方只写 `<ExplorerMenu />`，从外面改不了。
 python3 scripts/check-header-action-size.py || status=1
+# 表格卡片只装表格：工具条（筛选、计数、保存）在卡片外面。历史上的做法是把工具条塞进卡片，再用负 margin 把
+# 表格"出血"回去 —— 两个 hack 换来一个别处本来就有的形状。见脚本头部。
+python3 scripts/check-table-cards.py || status=1
 # 加载状态说没说谎：空状态必须先有"确实读过"的证据，spinner 只能有设计系统那一种。
 # 这条规则来自一周内三个同型 bug（频道树、列表 hook、自绘 spinner），见脚本头部。
 python3 scripts/check-loading-states.py || status=1

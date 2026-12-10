@@ -108,14 +108,24 @@ own padding and border (`:has(+ .settings-page-tabs)`, `:has(+ .settings-page)` 
 Two adjacent dividers plus two paddings is what reads as "a large unexplained gap".
 
 **Every routed tab of an `EntityViewShell` page opens the same way.** `EntityViewHeader` — the tab's name and one line
-saying what it holds — then `EntityViewPanel` cards beneath it. The header takes at most one primary action on the
-right; anything a reader adjusts between looks at the same data (a type filter, refresh) belongs in a light toolbar
-*inside* the panel, and the table itself is `.ds-table-wrap--flush` + `.ds-table` with its `Pagination` in the
-same wrap. A page-level `PanelToolbar` as the top of a tab is what makes one tab look unlike the next. A tab strip directly under the header
+saying what it holds — then the tab's body. The header takes at most one primary action on the right. A tab strip directly under the header
 is the header's own card head — `entity-view.scss` cancels the header's divider for it (`:has(+ .settings-page-tabs)`).
 Do not fight that rule by wrapping the strip in a div: a strip that no longer touches the card it switches is the one
 shape that reads as broken. If a page's header is a real header (Save on the right) and the sections are not siblings of
 one form, make the section a `navItems` entry in the shell's rail instead — that is what Catalog does with Sharing.
+
+**A table card is a table, and its controls are above it.** The card — `.ds-table-wrap` + `.ds-table` + `Pagination` as
+its footer — holds the grid and nothing else. Filters, a row count, refresh, "save this view": those act on the *query*,
+not on the table's chrome, so they sit above the card as a light toolbar (`PanelToolbar`, or a one-line row). Putting them
+inside the card needs a negative-margin bleed to get the grid back to the card's edges (the `.dataset-detail-data` that the
+dataset Data and Columns tabs used), which in turn forces the toolbar to restore the padding it cancelled — two hacks to
+reach a shape the rest of the app already has. When the tab's whole body is one table there is no `EntityViewPanel` at all:
+the wrap is the card, so the header band reaches its corners. `check-table-cards` fails a sheet that cancels padding while
+styling a table, and a card whose content starts with something other than the table.
+
+**A count the pager already states is not repeated.** "3 rows" above "Showing 1–3 of 3" is one fact twice. A line above
+the table is worth keeping only when it says what the pager cannot: that the number is an estimate, that it was never
+counted, that the result was capped.
 
 **Fill-pane exception (diagram / map under the header).** When the tab *is* a single canvas that must fill the
 pane with **no** `.entity-view__main` scrollbar: wrap `EntityViewHeader` + the canvas in one fill root (e.g.

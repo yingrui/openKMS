@@ -78,37 +78,31 @@ export function FileDatasetData({ datasetId }: { datasetId: string }) {
           rows: version.row_count.toLocaleString(),
         })}
       />
-      <EntityViewPanel>
-        {rows === null || rows.rows.length === 0 ? (
-          <EmptyState title={t('datasets.emptyRows')} description={t('datasets.versionsHint')} />
-        ) : (
-          // The same bleed as the table grid: the card runs edge to edge in the panel, so a data view reads
-          // as one control rather than a card floating inside a card.
-          <div className="dataset-detail-data">
-            <div className="ds-table-wrap ds-table-wrap--flush">
-              <table className="ds-table">
-                <thead>
-                  <tr>
-                    {rows.columns.map((c) => (
-                      <th key={c}>{c}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.rows.map((row, index) => (
-                    // Rows arrive as objects without a stable id; the index is the position in the sample.
-                    <tr key={index}>
-                      {rows.columns.map((c) => (
-                        <td key={c}>{formatCell(row[c], t('datasets.dash'))}</td>
-                      ))}
-                    </tr>
+      {rows === null || rows.rows.length === 0 ? (
+        <EmptyState title={t('datasets.emptyRows')} description={t('datasets.versionsHint')} />
+      ) : (
+        <div className="ds-table-wrap">
+          <table className="ds-table">
+            <thead>
+              <tr>
+                {rows.columns.map((c) => (
+                  <th key={c}>{c}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.rows.map((row, index) => (
+                // Rows arrive as objects without a stable id; the index is the position in the sample.
+                <tr key={index}>
+                  {rows.columns.map((c) => (
+                    <td key={c}>{formatCell(row[c], t('datasets.dash'))}</td>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-      </EntityViewPanel>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+    </div>
+      )}
     </>
   );
 }
@@ -174,32 +168,28 @@ function FileDatasetColumns({ datasetId }: { datasetId: string }) {
           ) : undefined
         }
       />
-      <EntityViewPanel>
-        {!selected || selected.columns.length === 0 ? (
-          <EmptyState title={t('datasets.noVersions')} description={t('datasets.versionsHint')} />
-        ) : (
-          <div className="dataset-detail-data">
-            <div className="ds-table-wrap ds-table-wrap--flush">
-              <table className="ds-table">
-                <thead>
-                  <tr>
-                    <th>{t('datasets.colName')}</th>
-                  <th>{t('datasets.colType')}</th>
+      {!selected || selected.columns.length === 0 ? (
+        <EmptyState title={t('datasets.noVersions')} description={t('datasets.versionsHint')} />
+      ) : (
+        <div className="ds-table-wrap">
+          <table className="ds-table">
+            <thead>
+              <tr>
+                <th>{t('datasets.colName')}</th>
+                <th>{t('datasets.colType')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {selected.columns.map((column) => (
+                <tr key={column.name}>
+                  <td>{column.name}</td>
+                  <td>{column.type}</td>
                 </tr>
-              </thead>
-              <tbody>
-                  {selected.columns.map((column) => (
-                    <tr key={column.name}>
-                      <td>{column.name}</td>
-                      <td>{column.type}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-      </EntityViewPanel>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </>
   );
 }
