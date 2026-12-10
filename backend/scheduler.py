@@ -30,7 +30,7 @@ async def _run_loop(shutdown: asyncio.Event) -> None:
     from app.database import async_session_maker
     from app.services.platform.heartbeat.process_heartbeat_client import report_process_heartbeat
     from app.jobs.schedule_dispatch import dispatch_due_schedules
-    from app.services.workspace.schedules.schedule_slots import floor_to_minute, sleep_until_next_minute
+    from app.services.schedules.schedule_slots import floor_to_minute, sleep_until_next_minute
 
     while not shutdown.is_set():
         slot = floor_to_minute(datetime.now(timezone.utc))

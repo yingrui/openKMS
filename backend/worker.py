@@ -72,16 +72,16 @@ async def main() -> None:
         except Exception:
             logger.info("Procrastinate schema already exists")
         heartbeat_task = asyncio.create_task(_heartbeat_loop(shutdown, instance_id))
-        worker_task = asyncio.create_task(job_app.run_worker_async(name=instance_id))
         logger.info("Listening for jobs...")
-        await asyncio.wait(
-            [heartbeat_task, worker_task],
-            return_when=asyncio.FIRST_COMPLETED,
-        )
-        shutdown.set()
-        worker_task.cancel()
-        heartbeat_task.cancel()
-        await asyncio.gather(worker_task, heartbeat_task, return_exceptions=True)
+        # `asyncio.wait(FIRST_COMPLETED)` treated a worker that *crashed* the same as a shutdown: it cancelled the
+        # heartbeat, gathered with `return_exceptions=True` and returned 0, so the process disappeared with no traceback
+        # and nothing in the log but "Listening for jobs...". Awaiting the worker lets its failure reach the console.
+        try:
+            await job_app.run_worker_async(name=instance_id)
+        finally:
+            shutdown.set()
+            heartbeat_task.cancel()
+            await asyncio.gather(heartbeat_task, return_exceptions=True)
 
 
 if __name__ == "__main__":

@@ -86,6 +86,13 @@ def build_internal_service_request_auth() -> tuple[dict[str, str], httpx.BasicAu
     return {"Authorization": f"Bearer {token}"}, None
 
 
+def forget_oidc_token() -> None:
+    """Drop the cached token: the caller saw it refused, so it is worthless until re-fetched."""
+    global _oidc_token_cache, _oidc_token_expires_at
+    _oidc_token_cache = None
+    _oidc_token_expires_at = 0.0
+
+
 def reset_oidc_token_cache_for_tests() -> None:
     global _oidc_token_cache, _oidc_token_expires_at
     _oidc_token_cache = None
