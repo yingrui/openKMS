@@ -29,7 +29,9 @@ export function AppCatalogGrid({ variant, modules, onSelect }: AppCatalogGridPro
         </span>
         <span className="app-catalog-item-label">{label}</span>
         {variant === 'home' && (
-          <span className="app-catalog-item-tagline">{tagline}</span>
+          <span className="app-catalog-item-tagline" title={tagline}>
+            {tagline}
+          </span>
         )}
       </button>
     );
