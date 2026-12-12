@@ -33,8 +33,8 @@ import {
 import { useDatasetDetail } from './useDatasetDetail';
 import { QuickRangeSelect } from '../shared/QuickRangeSelect';
 import { rangeError, rangeToValues } from '../shared/dateRange';
-import { SaveFindingDialog } from '../data-insights/SaveFindingDialog';
-import { datasetFindingDraft } from '../data-insights/findingDraft';
+import { SaveFindingDialog } from '../../components/findings/SaveFindingDialog';
+import { datasetFindingDraft } from '../../components/findings/findingDraft';
 import { EntityViewHeader } from '../shared/EntityViewShell';
 import { formatCell } from './datasetCellFormat';
 import { Pagination } from '../../styles/design-system/index';

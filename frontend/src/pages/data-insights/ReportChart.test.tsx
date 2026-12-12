@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react';
 import { beforeAll, describe, expect, it } from 'vitest';
 import i18n from '../../i18n/config';
-import { FindingChart } from './FindingChart';
-import { chartSeries, parseView, viewFits } from './findingView';
+import { FindingChart } from '../../components/findings/FindingChart';
+import { chartSeries, parseView, viewFits } from '../../components/findings/findingView';
 
 beforeAll(async () => {
   await i18n.changeLanguage('en');

@@ -3,7 +3,7 @@ import { FormField, Loading, Spinner } from '../../../styles/design-system/index
 import { isTimeDimension } from '../../../data/semanticModelFieldsApi';
 import { EntityViewHeader, EntityViewPanel } from '../../shared/EntityViewShell';
 import { ModelPlaygroundAnswer } from './ModelPlaygroundAnswer';
-import { modelFindingDraft } from '../../data-insights/findingDraft';
+import { modelFindingDraft } from '../../../components/findings/findingDraft';
 import { describePolicy } from './modelRowPolicy';
 import { emptySpec } from './modelPlaygroundSpec';
 import { ChipPicker } from '../../../components/ontology/ChipPicker';

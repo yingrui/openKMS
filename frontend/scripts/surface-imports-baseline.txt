@@ -4,11 +4,6 @@
 # thing to `pages/shared/` (plain values) or `components/` (UI that several routes render), not by
 # adding a re-export.
 #
-# catalog -> data-insights
-#   The "save this result as a story finding" cluster (dialog, draft, renderers). Used by both the
-#   data grid / Playground and the story pages, so it is `components/` material.
-catalog -> data-insights
-#
 # workforce -> operations
 #   The workforce route table mounts the Operations screens (Issues / Usage) under its own path.
 workforce -> operations

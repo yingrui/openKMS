@@ -9,10 +9,10 @@ import { RichMarkdown } from '../../components/markdown/richMarkdown';
 import { EntityViewPanel } from '../shared/EntityViewShell';
 import { findingSource } from './findingSource';
 import { QueryFailureNotice, asQueryFailureKind } from '../../styles/design-system/index';
-import { FindingChart } from './FindingChart';
-import { FindingBarList } from './FindingBarList';
-import { FindingMetric } from './FindingMetric';
-import { FindingTracker } from './FindingTracker';
+import { FindingChart } from '../../components/findings/FindingChart';
+import { FindingBarList } from '../../components/findings/FindingBarList';
+import { FindingMetric } from '../../components/findings/FindingMetric';
+import { FindingTracker } from '../../components/findings/FindingTracker';
 import { absoluteTime, ageKey, ageOf } from '../shared/relativeAge';
 import { csvFileName, downloadCsv, toCsv } from './findingCsv';
 import {
@@ -22,7 +22,7 @@ import {
   chartSeries,
   parseView,
   viewFits,
-} from './findingView';
+} from '../../components/findings/findingView';
 
 /**
  * One **finding** in a story — a tile, not the document.

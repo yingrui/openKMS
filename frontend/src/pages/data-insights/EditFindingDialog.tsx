@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { StoryFinding } from '../../data/storiesApi';
 import { Dialog, FormField } from '../../styles/design-system/index';
-import { FindingViewFields } from './FindingViewFields';
-import { viewDraftFromSpec } from './findingDraft';
+import { FindingViewFields } from '../../components/findings/FindingViewFields';
+import { viewDraftFromSpec } from '../../components/findings/findingDraft';
 import type { FindingFields } from './storyEdits';
 
 /**

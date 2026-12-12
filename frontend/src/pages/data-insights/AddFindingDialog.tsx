@@ -16,9 +16,9 @@ import { fetchSemanticModels, querySemanticModel, type SemanticModelResponse } f
 import { updateStory, type StoryFinding } from '../../data/storiesApi';
 import { Dialog, FormField, Spinner } from '../../styles/design-system/index';
 import { FindingQueryBuilder } from './FindingQueryBuilder';
-import { FindingViewFields } from './FindingViewFields';
+import { FindingViewFields } from '../../components/findings/FindingViewFields';
 import { emptyForm, toQuery, type AddFindingForm } from './addFindingForm';
-import { buildFindingEntry, guessView, type FindingDraftInput, type ViewDraft } from './findingDraft';
+import { buildFindingEntry, guessView, type FindingDraftInput, type ViewDraft } from '../../components/findings/findingDraft';
 
 const EMPTY_VIEW: ViewDraft = { choice: 'none', valueColumn: '', axisColumn: '', y: [] };
 

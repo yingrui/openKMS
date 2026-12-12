@@ -7,7 +7,7 @@
  */
 
 import type { StoryFinding } from '../../data/storiesApi';
-import { viewSpec, type ViewDraft } from './findingDraft';
+import { viewSpec, type ViewDraft } from '../../components/findings/findingDraft';
 
 /** What the finding editor can change: what it *is* (source/query) stays where it was built. */
 export interface FindingFields {
