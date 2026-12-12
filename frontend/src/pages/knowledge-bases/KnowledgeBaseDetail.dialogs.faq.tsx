@@ -1,6 +1,6 @@
 import { Check, Sparkles, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Dialog, Spinner } from '../../styles/design-system';
+import { Dialog, Spinner, TableRowActionButton } from '../../styles/design-system';
 import { PickerCheck, PickerList, PickerRow, PickerState } from '../../components/picker/PickerDialog';
 import type { ApiModelResponse } from '../../data/modelsApi';
 import type {
@@ -372,15 +372,13 @@ export function KbGenerateFaqDialog({
                       <p className="kb-gen-review-q">{faq.question}</p>
                       <p className="kb-gen-review-a">{faq.answer}</p>
                     </div>
-                    <button
-                      type="button"
-                      className="kb-gen-review-remove"
-                      onClick={() => onRemoveGenPreviewFaq(idx)}
-                      aria-label={t('detail.genRemoveFaqAria')}
+                    <TableRowActionButton
                       title={t('detail.remove')}
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                      aria-label={t('detail.genRemoveFaqAria')}
+                      icon={<Trash2 size={16} aria-hidden />}
+                      onClick={() => onRemoveGenPreviewFaq(idx)}
+                      variant="danger"
+                    />
                   </div>
                 ))
               )}

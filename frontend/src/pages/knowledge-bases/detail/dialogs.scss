@@ -367,21 +367,7 @@
   white-space: pre-wrap;
 }
 
-.kb-gen-review-remove {
-  flex-shrink: 0;
-  padding: var(--gap-compact);
-  color: var(--color-text-muted);
-  background: none;
-  border: none;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: color 0.15s, background 0.15s;
-}
 
-.kb-gen-review-remove:hover {
-  color: var(--color-error);
-  background: color-mix(in srgb, var(--color-error) 8%, transparent);
-}
 
 @include max-width(ds.$bp-md-min) {
   .kb-table-question-col,

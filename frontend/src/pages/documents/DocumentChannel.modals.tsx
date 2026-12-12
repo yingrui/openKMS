@@ -2,7 +2,7 @@ import { FileText, FolderInput, Upload, X } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { RefObject } from 'react';
 import { isAcceptedFile, type DocumentListItemResponse } from '../../data/documentsApi';
-import { Dialog, FormField, Spinner } from '../../styles/design-system';
+import { Dialog, FormField, Spinner, TableRowActionButton } from '../../styles/design-system';
 
 interface ChannelOption {
   id: string;
@@ -129,14 +129,14 @@ export function DocumentChannelModals({
               <div key={`${file.name}-${i}`} className="documents-upload-file">
                 <FileText size={18} />
                 <span>{file.name}</span>
-                <button
-                  type="button"
+                <TableRowActionButton
+                  title={`${t('common.close')} ${file.name}`}
+                  aria-label={`${t('common.close')} ${file.name}`}
+                  icon={<X size={16} aria-hidden />}
                   onClick={() => onRemoveFile(i)}
                   disabled={uploading}
-                  aria-label={`${t('common.close')} ${file.name}`}
-                >
-                  <X size={16} />
-                </button>
+                  variant="danger"
+                />
               </div>
             ))}
           </div>
