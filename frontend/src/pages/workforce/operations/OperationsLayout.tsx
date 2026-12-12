@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { EntityViewShell } from '../shared/EntityViewShell';
+import { EntityViewShell } from '../../shared/EntityViewShell';
 
 /**
  * Operations, laid out like an agent: identity and sections on the left, one view on the right.

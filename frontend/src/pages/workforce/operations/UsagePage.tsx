@@ -2,13 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { relativeTime } from '../../components/agents/agentsFilesUtils';
+import { relativeTime } from '../../../components/agents/agentsFilesUtils';
 import {
   fetchWorkforceUsage,
   type WorkforceAgentUsage,
-} from '../../data/workforceApi';
-import { StatusChip, Loading } from '../../styles/design-system';
-import { EntityViewHeader, EntityViewPanel } from '../shared/EntityViewShell';
+} from '../../../data/workforceApi';
+import { StatusChip, Loading } from '../../../styles/design-system';
+import { EntityViewHeader, EntityViewPanel } from '../../shared/EntityViewShell';
 import './operations.scss';
 
 /**

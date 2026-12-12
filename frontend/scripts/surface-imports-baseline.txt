@@ -1,9 +1,1 @@
-# Surface → surface module imports that exist today. This list may only shrink.
-#
-# Each edge names the shared thing that is still living on the wrong side. Fix one by moving that
-# thing to `pages/shared/` (plain values) or `components/` (UI that several routes render), not by
-# adding a re-export.
-#
-# workforce -> operations
-#   The workforce route table mounts the Operations screens (Issues / Usage) under its own path.
-workforce -> operations
+# Surface → surface module imports that exist today. Empty: every surface owns its own modules.

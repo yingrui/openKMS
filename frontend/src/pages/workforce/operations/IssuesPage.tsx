@@ -9,9 +9,9 @@ import {
   updateWorkforceIssue,
   type WorkforceAgentResponse,
   type WorkforceIssue,
-} from '../../data/workforceApi';
-import { Dialog, FilterSelect, FormField, ListToolbar, StatusChip, Loading } from '../../styles/design-system';
-import { EntityViewHeader, EntityViewPanel } from '../shared/EntityViewShell';
+} from '../../../data/workforceApi';
+import { Dialog, FilterSelect, FormField, ListToolbar, StatusChip, Loading } from '../../../styles/design-system';
+import { EntityViewHeader, EntityViewPanel } from '../../shared/EntityViewShell';
 import './operations.scss';
 
 type StatusFilter = 'open' | 'resolved' | 'ignored';

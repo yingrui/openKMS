@@ -33,11 +33,11 @@ const WorkforceSkillEditorPage = lazy(() =>
 
 /** Routes that sit directly in the app shell. */
 const IssuesPage = lazy(() =>
-  import('../operations/IssuesPage').then((m) => ({ default: m.IssuesPage })),
+  import('./operations/IssuesPage').then((m) => ({ default: m.IssuesPage })),
 );
-const UsagePage = lazy(() => import('../operations/UsagePage').then((m) => ({ default: m.UsagePage })));
+const UsagePage = lazy(() => import('./operations/UsagePage').then((m) => ({ default: m.UsagePage })));
 const OperationsLayout = lazy(() =>
-  import('../operations/OperationsLayout').then((m) => ({ default: m.OperationsLayout })),
+  import('./operations/OperationsLayout').then((m) => ({ default: m.OperationsLayout })),
 );
 
 export const WORKFORCE_ROUTES = (
