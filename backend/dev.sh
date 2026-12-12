@@ -49,6 +49,15 @@ if [[ ! -f scripts/ensure_pgvector.py ]]; then
   echo "openKMS: missing scripts/ensure_pgvector.py" >&2
   exit 1
 fi
+# The database may live behind a tunnel instead of a local server: on this setup `localhost:5432` is a
+# `kubectl port-forward`, and a forward dies when its pod is replaced. Say so before the traceback does — the error
+# otherwise reads like a broken database.
+if ! nc -z "${OPENKMS_DATABASE_HOST:-localhost}" "${OPENKMS_DATABASE_PORT:-5432}" 2>/dev/null; then
+  echo "openKMS: ${OPENKMS_DATABASE_HOST:-localhost}:${OPENKMS_DATABASE_PORT:-5432} is not listening." >&2
+  echo "        If the database runs in the cluster: kubectl -n mlops-hub port-forward svc/postgres-service 5432:5432 &" >&2
+  # Stop here: the next step opens a connection, and its traceback would bury the sentence above.
+  exit 1
+fi
 python scripts/ensure_pgvector.py
 
 # Schema: Alembic only (app does not create tables on startup)

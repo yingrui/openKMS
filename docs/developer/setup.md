@@ -2,6 +2,23 @@
 
 Full environment reference: [Configuration](configuration.md).
 
+
+### The database lives behind a tunnel
+
+On a machine whose Postgres is the cluster's (`svc/postgres-service` in `mlops-hub`), `localhost:5432` is a
+`kubectl port-forward`, not a local server. A forward is bound to a pod: when that pod is replaced — node restart, laptop
+sleeping overnight, a probe-triggered container restart — the tunnel dies and the next `./dev.sh` fails inside
+`ensure_pgvector` with `ConnectionRefusedError`, which reads like a broken database rather than a missing tunnel.
+
+Start one when you need it — nothing polls it in the background:
+
+```bash
+kubectl -n mlops-hub port-forward svc/postgres-service 5432:5432 &
+```
+
+`./dev.sh` says so by name when the port is not listening, instead of letting `ensure_pgvector` raise
+`ConnectionRefusedError`. Same command with `svc/minio-service 9000:9000` when document upload is in use.
+
 ## Overview
 
 - **Backend** (`backend/`): FastAPI service with PostgreSQL, uses PaddleOCRVL for document parsing
