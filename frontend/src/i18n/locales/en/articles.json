@@ -246,5 +246,8 @@
     "insertLink": "Insert link",
     "removeAttachment": "Remove attachment",
     "dropToUpload": "Drop to upload — images embed inline, others become attachments"
+  },
+  "common": {
+    "tableActions": "Actions"
   }
 }

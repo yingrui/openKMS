@@ -3,7 +3,7 @@
 // channel area belongs here.
 //
 // Mobile (<= $bp-md-min): see _channel-toolbar-compact.scss + _channel-table-as-cards.scss.
-// Row actions always live in .ds-channel-item-actions (no useIsMobile placement fork).
+// Row actions are the table's last column; the mobile card moves that column beside the title (CSS only).
 
 @use 'design-system/mixins' as *;
 @use 'design-system/tokens' as ds;
@@ -282,9 +282,27 @@
   display: none;
 }
 
-.ds-channel-item-actions {
-  display: flex;
-  flex-shrink: 0;
+/* The name column takes the leftover width and truncates. Without this the cell asks for its full
+   nowrap width and the table overflows its wrap — Articles did: 1300 in a 1096 box, so the last two
+   columns, the actions among them, sat behind a horizontal scrollbar. */
+.ds-channel-table th.ds-channel-table-cell--primary,
+.ds-channel-table td.ds-channel-table-cell--primary {
+  width: 100%;
+  max-width: 0;
+}
+
+/* Only the name wraps; the enum columns are one value each, and a wrapped date reads as two rows. */
+.ds-channel-table tbody td:not(.ds-channel-table-cell--primary) {
+  white-space: nowrap;
+}
+
+/* The action cell is the last column; `width: 1%` from .ds-table-row-action-cell keeps it to its icons. */
+.ds-channel-table .ds-table-row-action-cell {
+  padding-left: var(--space-2);
+}
+
+.ds-channel-table tbody tr .ds-table-row-actions {
+  justify-content: flex-end;
 }
 
 /* --- Empty / loading / error --- */

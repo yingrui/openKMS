@@ -246,5 +246,8 @@
     "insertLink": "插入链接",
     "removeAttachment": "删除附件",
     "dropToUpload": "拖入即可上传：图片会内嵌到正文，其它文件作为附件"
+  },
+  "common": {
+    "tableActions": "操作"
   }
 }

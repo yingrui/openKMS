@@ -1,5 +1,9 @@
 // Channel browse: table rows → cards at ≤ $bp-md-min.
-// Loaded from channel-page.scss. Row actions live in .ds-channel-item-actions (CSS-only).
+// Loaded from channel-page.scss. Row actions keep their own column; the card moves it beside the title.
+//
+// `@use` emits this file's CSS *before* channel-page.scss, so a one-class override here loses the cascade
+// tie against the page's base rule. Every card override is scoped under `.ds-channel-table tbody` for that
+// reason — the meta line was silently `display: none` on mobile until it was.
 
 @use 'design-system/mixins' as *;
 @use 'design-system/tokens' as ds;
@@ -31,7 +35,7 @@
 
   .ds-channel-table tbody tr {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     column-gap: var(--space-2);
     align-items: start;
     padding: var(--space-2) var(--space-3);
@@ -63,32 +67,46 @@
 
   .ds-channel-table tbody td.ds-channel-table-select-col {
     display: block;
+    grid-column: 1;
+    grid-row: 1;
     width: auto;
     padding: 3px 0 0 0;
   }
 
   .ds-channel-table tbody td.ds-channel-table-cell--primary {
     display: block;
+    grid-column: 2;
+    grid-row: 1;
     min-width: 0;
   }
 
+  /* The action column keeps its place in the card: top-right, level with the title. */
+  .ds-channel-table tbody td.ds-table-row-action-cell {
+    display: block;
+    grid-column: 3;
+    grid-row: 1;
+    width: auto;
+    padding: 0;
+    align-self: start;
+  }
+
   /* Meta already shows type; leading icon just eats title width. */
-  .ds-channel-item > svg {
+  .ds-channel-table tbody .ds-channel-item > svg {
     display: none;
   }
 
-  .ds-channel-item {
+  .ds-channel-table tbody .ds-channel-item {
     align-items: flex-start;
     gap: 0;
   }
 
-  .ds-channel-item-text {
+  .ds-channel-table tbody .ds-channel-item-text {
     flex-direction: column;
     align-items: stretch;
     gap: 1px;
   }
 
-  .ds-channel-item-title {
+  .ds-channel-table tbody .ds-channel-item-title {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -99,14 +117,14 @@
     text-overflow: unset;
   }
 
-  .ds-channel-item-meta-row {
+  .ds-channel-table tbody .ds-channel-item-meta-row {
     display: flex;
     align-items: center;
     gap: var(--space-2);
     min-width: 0;
   }
 
-  .ds-channel-item-meta {
+  .ds-channel-table tbody .ds-channel-item-meta {
     display: block;
     flex: 1;
     min-width: 0;
@@ -115,13 +133,11 @@
     line-height: 1.35;
   }
 
-  .ds-channel-item-actions {
-    display: flex;
-    flex-shrink: 0;
+  .ds-channel-table tbody td.ds-table-row-action-cell .ds-table-row-actions {
     margin-right: calc(var(--space-1) * -1);
   }
 
-  .ds-channel-item-actions .ds-table-row-action {
+  .ds-channel-table tbody td.ds-table-row-action-cell .ds-table-row-action {
     padding: var(--space-1);
   }
 }

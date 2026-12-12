@@ -3,6 +3,7 @@ import { FileText, Upload, FolderInput, Download, Trash2, Image, FileCode, Archi
 import { isProcessBlockedByMissingPipeline } from '../../data/channelUtils';
 import {
   TableRowActionButton,
+  TableRowActionCell,
   TableRowActions,
   Pagination,
   EmptyState,
@@ -309,6 +310,9 @@ export function DocumentChannel() {
                   <th>{t('channel.tableSize')}</th>
                   <th>{t('channel.tableStatus')}</th>
                   <th>{t('channel.tableUploaded')}</th>
+                  <TableRowActionCell as="th">
+                    <span className="sr-only">{t('common.tableActions')}</span>
+                  </TableRowActionCell>
                 </tr>
               </thead>
               <tbody>
@@ -316,7 +320,7 @@ export function DocumentChannel() {
                   const Icon = fileTypeIcons[doc.file_type] || FileText;
                   const isSelected = v.selectedDocIds.has(doc.id);
                   const statusLabel = doc.status || 'completed';
-                  /** Always in primary meta-row; desktop/mobile placement is CSS-only. */
+                  /** One node: the last column of the row, and beside the title in the mobile card. */
                   const rowActions = (
                     <TableRowActions>
                       {(doc.status === 'uploaded' || doc.status === 'failed') && (
@@ -377,7 +381,9 @@ export function DocumentChannel() {
                         <div className="ds-channel-item">
                           <Icon size={18} strokeWidth={1.5} />
                           <div className="ds-channel-item-text">
-                            <span className="ds-channel-item-title">{doc.name}</span>
+                            <span className="ds-channel-item-title" title={doc.name}>
+                              {doc.name}
+                            </span>
                             <div className="ds-channel-item-meta-row">
                               <span className="ds-channel-item-meta">
                                 {doc.file_type}
@@ -386,12 +392,6 @@ export function DocumentChannel() {
                                 {' · '}
                                 {statusLabel}
                               </span>
-                              <div
-                                className="ds-channel-item-actions"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                {rowActions}
-                              </div>
                             </div>
                           </div>
                         </div>
@@ -404,6 +404,7 @@ export function DocumentChannel() {
                         </span>
                       </td>
                       <td>{formatDate(doc.created_at)}</td>
+                      <TableRowActionCell>{rowActions}</TableRowActionCell>
                     </tr>
                   );
                 })}

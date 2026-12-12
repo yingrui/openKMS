@@ -238,7 +238,7 @@ The header's **app launcher is gone**: it listed exactly what the rail lists, an
 | Ontology second rail | Overlay drawer; Header toggle; **`OntologyMobileRailContext`** — not for channel rails |
 | Tables / dialogs | **`.ds-table-wrap`** or `<Dialog>` sizing; channel rows → cards via **`_channel-table-as-cards.scss`** |
 | Comments | Push panel → overlay at ≤900 → bottom sheet at ≤768 (`ContentCommentsRail.scss`) |
-| Channel row actions | Single **`<TableRowActions>`** in **`.channel-item-actions`** — CSS places desktop vs mobile |
+| Channel row actions | One **`<TableRowActionCell>`** as the **last column**; the mobile card puts that column beside the title. Not inside the name cell: a `margin-left: auto` cluster floats wherever the name column happens to end, so the buttons sat mid-table with three columns still to their right |
 
 ### Immersive views (header hidden)
 
@@ -315,7 +315,7 @@ Import from page TSX: **`import '../../styles/<name>.scss'`**. Never import anot
 
 ### Channel pages
 
-**`.channel-page*`** (header, toolbar, bulk bar), **`.channel-table*`** (wrap uses **`.ds-table-wrap`** or transparent mobile wrap), **`.channel-item*`** (primary cell + **`.channel-item-actions`**). At ≤768, generic rule hides non-primary `<td>`; card styles live in the channel partials above.
+**`.channel-page*`** (header, toolbar, bulk bar), **`.channel-table*`** (wrap uses **`.ds-table-wrap`** or transparent mobile wrap), **`.channel-item*`** (primary cell). At ≤768, generic rule hides non-primary `<td>`; card styles live in the channel partials above.
 
 ## Conventions
 
@@ -404,7 +404,7 @@ npm run check   # typecheck → check:app-layout → check:app-modules → check
 | 2 | `matchMedia` outside `useIsMobile.ts` | **`useIsMobile()`** |
 | 3 | Raw `px` in `@media` / `@include max-width(Npx)` | **`ds.$bp-*`** tokens |
 | 4 | `MOBILE_BREAKPOINT_PX` ≠ `$bp-md-min` | Keep TS and Sass in sync |
-| 5 | Multiple **`<TableRowActions>`** per channel row | One instance in **`.channel-item-actions`** |
+| 5 | Multiple **`<TableRowActions>`** per channel row | One instance, in the last **`<TableRowActionCell>`** |
 | 6 | New `*-table-wrap` class | **`.ds-table-wrap`** (a bounded grid adds **`--scroll`**: the wrap scrolls, headers stick to it, the chrome around it stays put) |
 | 7 | New `*-modal-overlay` / `*-dialog-overlay` | **`<Dialog>`** |
 | 8 | `window.confirm(` | **`useConfirm()`** |

@@ -33,7 +33,8 @@
     "merge": "合并",
     "show": "显示",
     "hide": "隐藏",
-    "loadingEllipsis": "加载中…"
+    "loadingEllipsis": "加载中…",
+    "tableActions": "操作"
   },
   "index": {
     "title": "文档",

@@ -33,7 +33,8 @@
     "merge": "Merge",
     "show": "Show",
     "hide": "Hide",
-    "loadingEllipsis": "Loading…"
+    "loadingEllipsis": "Loading…",
+    "tableActions": "Actions"
   },
   "index": {
     "title": "Documents",

@@ -5,6 +5,7 @@ import { FileText, Plus, Folder, Settings, X, FolderInput, Trash2, ArrowLeft } f
 import { toast } from 'sonner';
 import {
   TableRowActionButton,
+  TableRowActionCell,
   TableRowActions,
   Pagination,
   SearchField,
@@ -423,11 +424,14 @@ export function ArticleChannel() {
                   <th>{t('channel.colLifecycle')}</th>
                   <th>{t('channel.colApplicable')}</th>
                   <th>{t('channel.colUpdated')}</th>
+                  <TableRowActionCell as="th">
+                    <span className="sr-only">{t('common.tableActions')}</span>
+                  </TableRowActionCell>
                 </tr>
               </thead>
               <tbody>
                 {items.map((article) => {
-                  /** Always in primary meta-row; desktop/mobile placement is CSS-only. */
+                  /** One node: the last column of the row, and beside the title in the mobile card. */
                   const rowActions = (
                     <TableRowActions>
                       <TableRowActionButton
@@ -468,19 +472,15 @@ export function ArticleChannel() {
                         <div className="ds-channel-item">
                           <FileText size={18} strokeWidth={1.5} />
                           <div className="ds-channel-item-text">
-                            <span className="ds-channel-item-title">{article.name}</span>
+                            <span className="ds-channel-item-title" title={article.name}>
+                              {article.name}
+                            </span>
                             <div className="ds-channel-item-meta-row">
                               <span className="ds-channel-item-meta">
                                 {article.lifecycle_status ?? t('channel.dash')}
                                 {' · '}
                                 {formatUpdated(article.updated_at)}
                               </span>
-                              <div
-                                className="ds-channel-item-actions"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                {rowActions}
-                              </div>
                             </div>
                           </div>
                         </div>
@@ -520,6 +520,7 @@ export function ArticleChannel() {
                         {article.is_current_for_rag ? t('channel.yes') : t('channel.no')}
                       </td>
                       <td>{formatUpdated(article.updated_at)}</td>
+                      <TableRowActionCell>{rowActions}</TableRowActionCell>
                     </tr>
                   );
                 })}
