@@ -110,6 +110,7 @@ from app.services.workforce.read import (
     require_agent_write,
     semantic_model_bindings,
 )
+from app.services.identity.actor import display_name, subject
 
 logger = logging.getLogger(__name__)
 
@@ -127,11 +128,10 @@ _EMPTY_COUNTS = {
 def _principal(request: Request) -> tuple[str, str | None]:
     """The signed-in user (subject + display name) an agent would be created for."""
     payload = request.state.openkms_jwt_payload
-    sub = payload.get("sub")
-    if not isinstance(sub, str) or not sub:
+    sub = subject(payload)
+    if not sub:
         raise HTTPException(status_code=403, detail="Authentication required")
-    name = payload.get("preferred_username") or payload.get("name")
-    return sub, (str(name)[:256] if isinstance(name, str) and name.strip() else None)
+    return sub, display_name(payload)
 
 
 async def _bind_kb(

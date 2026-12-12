@@ -25,6 +25,7 @@ from app.schemas.document import (
     MetadataUpdateBody,
 )
 from app.services.documents.pipeline_metadata_state import document_metadata_needs_extraction
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(
     prefix="/internal-api/documents",
@@ -108,8 +109,6 @@ async def internal_create_document_version(
     """Snapshot current markdown and metadata after pipeline (no channel write ACL)."""
     doc = await _get_document_or_404(db, document_id)
     vn = await next_document_version_number(db, document_id)
-    sub = claims.get("sub")
-    uname = claims.get("preferred_username") or claims.get("name")
     dv = DocumentVersion(
         id=str(uuid4()),
         document_id=document_id,
@@ -118,8 +117,8 @@ async def internal_create_document_version(
         note=body.note,
         markdown=doc.markdown,
         version_metadata=dict(doc.doc_metadata) if doc.doc_metadata else None,
-        created_by_sub=sub if isinstance(sub, str) else None,
-        created_by_name=uname if isinstance(uname, str) else None,
+        created_by_sub=subject(claims),
+        created_by_name=display_name(claims),
     )
     db.add(dv)
     await db.commit()

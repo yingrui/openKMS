@@ -21,6 +21,7 @@ from app.schemas.dataset_join import (
 from app.services.catalog.datasets.joins import JoinValidationError, validate_join
 from app.services.identity.permissions.permission_catalog import PERM_DATA_READ, PERM_DATA_WRITE
 from app.services.platform.dataset_label import dataset_label
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(
     prefix="/dataset-joins",
@@ -115,7 +116,6 @@ async def create_dataset_join(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     payload = request.state.openkms_jwt_payload
-    uname = payload.get("preferred_username") or payload.get("name")
     join = DatasetJoin(
         id=str(uuid.uuid4()),
         name=body.name,
@@ -127,8 +127,8 @@ async def create_dataset_join(
         from_unique=body.from_unique,
         ai_context=body.ai_context,
         description=body.description,
-        created_by=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by=subject(payload),
+        created_by_name=display_name(payload),
     )
     db.add(join)
     await db.commit()

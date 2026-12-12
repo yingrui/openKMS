@@ -88,6 +88,7 @@ from app.schemas.ontology import (
     ObjectTypeResponse,
     ObjectTypeUpdate,
 )
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(
     prefix="/object-types",
@@ -373,7 +374,6 @@ async def create_object_type(
     await _reject_file_dataset(db, body.dataset_id)
     p = request.state.openkms_jwt_payload
     sub = p.get("sub")
-    uname = p.get("preferred_username") or p.get("name")
     obj_type = ObjectType(
         id=str(uuid.uuid4()),
         name=body.name,
@@ -387,8 +387,8 @@ async def create_object_type(
         search_properties=body.search_properties or None,
         is_hidden=body.is_hidden,
         properties=props,
-        created_by=sub if isinstance(sub, str) else None,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by=subject(p),
+        created_by_name=display_name(p),
     )
     db.add(obj_type)
     await db.flush()

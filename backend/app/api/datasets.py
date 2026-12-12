@@ -70,6 +70,7 @@ from app.services.catalog.datasets.dataset_tables import (
     is_valid_identifier,
     pg_engine_for_datasource,
 )
+from app.services.identity.actor import display_name, subject
 
 
 router = APIRouter(
@@ -271,7 +272,6 @@ async def create_dataset(
     if body.kind == "file":
         p = request.state.openkms_jwt_payload
         sub = p.get("sub")
-        uname = p.get("preferred_username") or p.get("name")
         if not body.display_name:
             raise HTTPException(status_code=400, detail="A file dataset needs a display name.")
         dataset = await create_file_dataset(
@@ -279,7 +279,7 @@ async def create_dataset(
             display_name=body.display_name,
             description=body.description,
             owner_sub=sub if isinstance(sub, str) else None,
-            owner_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+            owner_name=display_name(p),
             domain=body.domain,
             tags=body.tags,
         )
@@ -302,7 +302,6 @@ async def create_dataset(
         )
     p = request.state.openkms_jwt_payload
     sub = p.get("sub")
-    uname = p.get("preferred_username") or p.get("name")
     dataset = Dataset(
         id=str(uuid.uuid4()),
         data_source_id=body.data_source_id,
@@ -319,8 +318,8 @@ async def create_dataset(
         unique_keys=body.unique_keys or [],
         ai_context=body.ai_context,
         is_editable=body.is_editable,
-        created_by=sub if isinstance(sub, str) else None,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by=subject(p),
+        created_by_name=display_name(p),
     )
     db.add(dataset)
     await db.flush()
@@ -498,7 +497,6 @@ async def update_column_description(
     derived from it, never stored beside it.
     """
     p = request.state.openkms_jwt_payload
-    uname = p.get("preferred_username") or p.get("name")
     provided = body.model_dump(exclude_unset=True)
     try:
         await set_annotation(
@@ -510,7 +508,7 @@ async def update_column_description(
             update_description="description" in provided,
             update_time_format="time_format" in provided,
             sub=p.get("sub") if isinstance(p.get("sub"), str) else None,
-            uname=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+            uname=display_name(p),
         )
     except ColumnError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

@@ -48,6 +48,7 @@ from app.services.kubernetes.cluster_service_proxy import (
 )
 from app.services.kubernetes.cluster_config import validate_resource_name
 from app.services.identity.permissions.permission_catalog import PERM_ONTOLOGY_READ, PERM_ONTOLOGY_WRITE
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(
     prefix="/ontology/domain-services",
@@ -668,7 +669,7 @@ async def create_domain_context(
         display_name=body.display_name.strip(),
         description=(body.description or "").strip() or None,
         created_by=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
-        created_by_name=str(payload.get("preferred_username") or payload.get("name") or "")[:256] or None,
+        created_by_name=display_name(payload),
     )
     db.add(context)
     await db.commit()
@@ -733,7 +734,7 @@ async def create_domain_context_object(
         description=(body.description or "").strip() or None,
         is_root=bool(body.is_root),
         created_by=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
-        created_by_name=str(payload.get("preferred_username") or payload.get("name") or "")[:256]
+        created_by_name=display_name(payload)
         or None,
     )
     db.add(row)
@@ -855,7 +856,7 @@ async def create_domain_object_association(
         name=name,
         description=(body.description or "").strip() or None,
         created_by=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
-        created_by_name=str(payload.get("preferred_username") or payload.get("name") or "")[:256]
+        created_by_name=display_name(payload)
         or None,
     )
     db.add(row)
@@ -950,7 +951,7 @@ async def create_domain_context_relation(
         to_context_id=to_id,
         description=(body.description or "").strip() or None,
         created_by=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
-        created_by_name=str(payload.get("preferred_username") or payload.get("name") or "")[:256]
+        created_by_name=display_name(payload)
         or None,
     )
     db.add(row)
@@ -1073,8 +1074,6 @@ async def create_domain_service(
         raise HTTPException(status_code=400, detail="A secret is required for this auth_kind")
 
     p = request.state.openkms_jwt_payload
-    sub = p.get("sub")
-    uname = p.get("preferred_username") or p.get("name")
     context = await db.get(DomainContext, body.context_id) if body.context_id else (
         await db.execute(
             select(DomainContext).where(DomainContext.api_name == "unassigned")
@@ -1093,8 +1092,8 @@ async def create_domain_service(
         secret_encrypted=encrypt(body.secret.strip()) if (body.secret or "").strip() else None,
         allowed_paths=_validate_paths(body.allowed_paths),
         timeout_seconds=_validate_timeout(body.timeout_seconds),
-        created_by=sub if isinstance(sub, str) else None,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by=subject(p),
+        created_by_name=display_name(p),
         **target,
     )
     db.add(service)

@@ -27,6 +27,7 @@ from app.services.identity.acl.resource_acl_constants import RT_DATASET
 from app.services.catalog.datasets.ingest import IngestError, load_dataframe, preview_columns, read_head
 from app.services.identity.permissions.permission_catalog import PERM_DATA_WRITE
 from app.services.platform.storage import get_object, upload_object
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(
     prefix="/dataset-ingests",
@@ -83,7 +84,6 @@ async def start_ingest(
         raise HTTPException(status_code=502, detail=f"Storage upload failed: {exc}") from exc
 
     payload = request.state.openkms_jwt_payload
-    uname = payload.get("preferred_username") or payload.get("name")
     row = DatasetIngest(
         id=ingest_id,
         data_source_id=data_source_id,
@@ -91,8 +91,8 @@ async def start_ingest(
         filename=filename,
         status="uploaded",
         table_name=filename.rsplit(".", 1)[0][:256] or None,
-        created_by=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by=subject(payload),
+        created_by_name=display_name(payload),
     )
     db.add(row)
     await db.commit()

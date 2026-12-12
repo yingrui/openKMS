@@ -164,7 +164,7 @@ The SPA uses **i18next** + **react-i18next** ([`frontend/src/i18n/`](https://git
 | **`app/api/`** | HTTP routes — one module (or `admin/` package) per domain; mirrors frontend `data/*Api.ts` |
 | **`app/models/`** | SQLAlchemy ORM — one module per table cluster |
 | **`app/schemas/`** | Pydantic request/response types for API bodies |
-| **`app/services/`** | Business logic, LLM calls, S3, permissions, guards — keep routers thin |
+| **`app/services/`** | Business logic, LLM calls, S3, permissions, guards — keep routers thin. **Who did it** is `app/services/identity/actor.py` (`subject` / `display_name`): one rule for `created_by` / `created_by_name`, which routes had copied into twenty-odd variants, three of them spelling the subject differently and five storing a name the `String(256)` column would reject |
 | **`app/jobs/`** | procrastinate app + deferred tasks (`run_pipeline`, `run_kb_index`, …) |
 | **`app/i18n/`** | Localized API error catalog + `Accept-Language` |
 | **`app/middleware/`** | Optional strict permission-pattern enforcement |

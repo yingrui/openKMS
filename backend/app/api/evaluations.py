@@ -64,6 +64,7 @@ from app.services.evaluations.evaluation_read import (
     item_count,
     list_evaluations_page,
 )
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(
     prefix="/evaluations",
@@ -303,7 +304,6 @@ async def create_evaluation(
         if isinstance(sub, str) and not await wiki_space_visible(db, p, sub, ws):
             raise HTTPException(status_code=404, detail="Wiki space not found")
         wiki_name = ws.name
-    uname = p.get("preferred_username") or p.get("name")
     _validate_kind_inputs(body.kind, semantic_model_id=body.semantic_model_id, wiki_space_id=body.wiki_space_id)
     if body.semantic_model_id:
         model = await db.get(SemanticModel, body.semantic_model_id)
@@ -319,8 +319,8 @@ async def create_evaluation(
         semantic_model_id=body.semantic_model_id,
         data_resource_id=body.data_resource_id,
         description=body.description,
-        created_by=sub if isinstance(sub, str) else None,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by=subject(p),
+        created_by_name=display_name(p),
         created_by_roles=sorted(jwt_realm_role_names(p)),
     )
     db.add(ev)

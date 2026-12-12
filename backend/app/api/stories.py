@@ -55,6 +55,7 @@ from app.services.identity.acl.resource_acl_constants import PERM_READ, RT_DATAS
 from app.services.identity.acl.resource_acl_service import readable_resource_ids
 from app.services.evaluations.dataset_scope import load_dataset_scoped
 from app.services.identity.permissions.permission_catalog import PERM_INSIGHTS_READ, PERM_INSIGHTS_WRITE
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(
     prefix="/stories",
@@ -275,7 +276,6 @@ async def create_story(
     db: AsyncSession = Depends(get_db),
 ):
     payload = request.state.openkms_jwt_payload
-    uname = payload.get("preferred_username") or payload.get("name")
     story = Story(
         id=str(uuid.uuid4()),
         name=body.name,
@@ -283,8 +283,8 @@ async def create_story(
         status=body.status,
         narrative=body.narrative,
         findings=body.findings,
-        created_by=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by=subject(payload),
+        created_by_name=display_name(payload),
     )
     await _require_sources(db, request, story)
     db.add(story)

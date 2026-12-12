@@ -59,6 +59,7 @@ from app.schemas.ontology import (
     LinkTypeResponse,
     LinkTypeUpdate,
 )
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(
     prefix="/link-types",
@@ -321,7 +322,6 @@ async def create_link_type(
         raise HTTPException(status_code=400, detail=f"cardinality must be one of {CARDINALITY_CHOICES}")
     p = request.state.openkms_jwt_payload
     sub = p.get("sub")
-    uname = p.get("preferred_username") or p.get("name")
     # `api_name` is the frozen identifier code/Cypher use, and it doubles as the relationship
     # type: both are assigned here, so renaming `name` later changes neither.
     try:
@@ -358,8 +358,8 @@ async def create_link_type(
         target_key_property=body.target_key_property,
         source_dataset_column=body.source_dataset_column,
         target_dataset_column=body.target_dataset_column,
-        created_by=sub if isinstance(sub, str) else None,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by=subject(p),
+        created_by_name=display_name(p),
     )
     db.add(link_type)
     await db.flush()

@@ -24,6 +24,7 @@ from app.database import get_db
 from app.services.knowledge_bases.kb_scope import load_knowledge_base_scoped
 from app.services.identity.acl.resource_acl_constants import PERM_READ
 from app.services.platform.audit import record_audit_event
+from app.services.identity.actor import display_name
 
 router = APIRouter(
     prefix="/internal-api/executions",
@@ -62,7 +63,6 @@ async def record_execution(
     await load_knowledge_base_scoped(db, request, body.knowledge_base_id, PERM_READ)
 
     payload = getattr(request.state, "openkms_jwt_payload", None) or {}
-    uname = payload.get("preferred_username") or payload.get("name")
     sub = payload.get("sub")
     detail = {
         "kind": body.kind,
@@ -80,7 +80,7 @@ async def record_execution(
         path="/internal-api/executions",
         status_code=200,
         actor_sub=sub if isinstance(sub, str) else None,
-        actor_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        actor_name=display_name(payload),
         auth_mode=payload.get("auth_mode") if isinstance(payload.get("auth_mode"), str) else None,
         detail=detail,
         resource_type=RESOURCE_TYPE,

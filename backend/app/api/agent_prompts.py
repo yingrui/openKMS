@@ -21,6 +21,7 @@ from app.services.evaluations.prompt_store import (
     publish,
     to_response,
 )
+from app.services.identity.actor import display_name
 
 router = APIRouter(
     prefix="/knowledge-bases",
@@ -52,7 +53,6 @@ async def create_agent_prompt(
     """A draft version. Nothing the agent reads changes until it is published."""
     payload = request.state.openkms_jwt_payload
     sub = payload.get("sub")
-    uname = payload.get("preferred_username") or payload.get("name")
     try:
         draft = await create_draft(
             db,
@@ -60,7 +60,7 @@ async def create_agent_prompt(
             body=body.body,
             notes=body.notes,
             author=sub if isinstance(sub, str) else None,
-            author_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+            author_name=display_name(payload),
         )
     except PromptStoreError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

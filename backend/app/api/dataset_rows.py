@@ -13,6 +13,7 @@ from app.models.dataset import Dataset
 from app.schemas.dataset import DatasetRowsApplyRequest, DatasetRowsApplyResponse
 from app.services.catalog.datasets.dataset_rows_edit import RowEditError, apply_row_ops
 from app.services.identity.permissions.permission_catalog import PERM_DATA_EDIT
+from app.services.identity.actor import display_name
 
 router = APIRouter(
     prefix="/datasets",
@@ -34,7 +35,6 @@ async def apply_dataset_rows(
 ):
     """Apply a batch of row ops (opt-in dataset, PK required, parameterized, audited)."""
     payload = request.state.openkms_jwt_payload
-    uname = payload.get("preferred_username") or payload.get("name")
     try:
         counts = await apply_row_ops(
             db,
@@ -42,7 +42,7 @@ async def apply_dataset_rows(
             [o.model_dump() for o in body.ops],
             dry_run=body.dry_run,
             actor=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
-            actor_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+            actor_name=display_name(payload),
         )
     except RowEditError as exc:
         await db.rollback()

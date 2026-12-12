@@ -69,6 +69,7 @@ from app.services.identity.acl.data_scope import scope_applies
 from app.services.identity.acl.resource_acl_constants import PERM_READ, PERM_WRITE, RT_ARTICLE_CHANNEL
 from app.services.platform.storage import STORAGE_ERRORS, delete_object, get_redirect_url, object_exists
 from app.config import settings
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(prefix="/articles", tags=["articles"], dependencies=[Depends(require_auth)])
 
@@ -609,8 +610,6 @@ async def create_article_version(
     claims: dict = Depends(get_jwt_payload),
 ):
     vn = await _next_article_version_number(db, article_id)
-    sub = claims.get("sub")
-    uname = claims.get("preferred_username") or claims.get("name")
     av = ArticleVersion(
         id=str(uuid4()),
         article_id=article_id,
@@ -619,8 +618,8 @@ async def create_article_version(
         note=body.note,
         markdown=row.markdown,
         version_metadata=dict(row.article_metadata) if row.article_metadata else None,
-        created_by_sub=sub if isinstance(sub, str) else None,
-        created_by_name=uname if isinstance(uname, str) else None,
+        created_by_sub=subject(claims),
+        created_by_name=display_name(claims),
     )
     db.add(av)
     await db.commit()
@@ -671,8 +670,6 @@ async def restore_article_version(
 
     if body.save_current_as_version:
         vn = await _next_article_version_number(db, article_id)
-        sub = claims.get("sub")
-        uname = claims.get("preferred_username") or claims.get("name")
         pre = ArticleVersion(
             id=str(uuid4()),
             article_id=article_id,
@@ -681,8 +678,8 @@ async def restore_article_version(
             note=body.note,
             markdown=row.markdown,
             version_metadata=dict(row.article_metadata) if row.article_metadata else None,
-            created_by_sub=sub if isinstance(sub, str) else None,
-            created_by_name=uname if isinstance(uname, str) else None,
+            created_by_sub=subject(claims),
+            created_by_name=display_name(claims),
         )
         db.add(pre)
 
@@ -744,15 +741,13 @@ async def review_article(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 
-    sub = claims.get("sub")
-    uname = claims.get("preferred_username") or claims.get("name")
     review = ArticleReview(
         id=str(uuid4()),
         article_id=article_id,
         review_model_id=model_id,
         result=result,
-        created_by=sub if isinstance(sub, str) else None,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by=subject(claims),
+        created_by_name=display_name(claims),
     )
     db.add(review)
     await db.commit()

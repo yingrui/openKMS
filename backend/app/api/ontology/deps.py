@@ -6,14 +6,21 @@ import re
 
 from fastapi import HTTPException, Request
 
+from app.services.identity.actor import display_name as actor_display_name
+from app.services.identity.actor import subject as actor_subject
+
 API_NAME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9_]*$")
 
 
 def jwt_user_from_request(request: Request) -> tuple[str | None, str | None]:
+    """The creator of the row this request writes, as `(subject, name)`.
+
+    Both values come from `app.services.identity.actor`: a subject that is not a string is `None`,
+    and the name is trimmed to the `created_by_name` column. Five routes read this pair straight into
+    a row, so they get the rule without repeating it.
+    """
     payload = getattr(request.state, "openkms_jwt_payload", None) or {}
-    uid = payload.get("sub")
-    name = payload.get("preferred_username") or payload.get("name")
-    return uid, name
+    return actor_subject(payload), actor_display_name(payload)
 
 
 def require_caller_token(request: Request) -> str:

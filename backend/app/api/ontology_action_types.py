@@ -62,6 +62,7 @@ from app.services.ontology_manager.object_neo4j_store import (
     run_with_neo4j_driver,
 )
 from app.services.identity.permissions.permission_catalog import PERM_ONTOLOGY_READ, PERM_ONTOLOGY_WRITE
+from app.services.identity.actor import display_name
 
 router = APIRouter(prefix="/ontology/action-types", tags=["ontology-action-types"], dependencies=[Depends(require_auth)])
 
@@ -147,9 +148,7 @@ def _validate_webhook_body(mode: str | None) -> None:
 
 
 def _caller_name(request: Request) -> str | None:
-    payload = getattr(request.state, "openkms_jwt_payload", None) or {}
-    name = payload.get("preferred_username") or payload.get("name")
-    return str(name) if name else None
+    return display_name(getattr(request.state, "openkms_jwt_payload", None) or {})
 
 
 async def _webhook_service_name(db: AsyncSession, service_id: str | None) -> str | None:

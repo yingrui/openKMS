@@ -42,6 +42,7 @@ from app.services.catalog.semantic.semantic_models import (
     members_map,
 )
 from app.services.identity.permissions.permission_catalog import PERM_DATA_READ, PERM_DATA_WRITE
+from app.services.identity.actor import display_name
 
 # Read/query routes are restricted by the **data resource grant** (`require_model_access`), not by
 # an operation key: `data:read` is "may use the Data Model feature", which is a different
@@ -131,7 +132,6 @@ async def create_semantic_model_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     p = request.state.openkms_jwt_payload
-    uname = p.get("preferred_username") or p.get("name")
     try:
         model = await create_semantic_model(
             db,
@@ -140,7 +140,7 @@ async def create_semantic_model_endpoint(
             dataset_ids=body.dataset_ids,
             ai_context=body.ai_context,
             sub=p.get("sub") if isinstance(p.get("sub"), str) else None,
-            uname=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+            uname=display_name(p),
         )
         if body.access_mode:
             model.access_mode = body.access_mode
@@ -265,7 +265,6 @@ async def query_semantic_model(
         model=model,
         resource_id=body.resource_id,
     )
-    uname = payload.get("preferred_username") or payload.get("name")
     audit = _query_needs_audit(body)
     request_summary = body.model_dump(exclude_none=True)
     try:
@@ -299,7 +298,7 @@ async def query_semantic_model(
                     duration_ms=0,
                     error=str(exc),
                     ran_by=sub,
-                    ran_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+                    ran_by_name=display_name(payload),
                 )
             )
             await db.commit()
@@ -320,7 +319,7 @@ async def query_semantic_model(
                 duration_ms=duration,
                 error=None,
                 ran_by=sub,
-                ran_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+                ran_by_name=display_name(payload),
             )
         )
         await db.commit()
@@ -363,7 +362,6 @@ async def sql_lab_semantic_model(
         model=model,
         resource_id=body.resource_id,
     )
-    uname = payload.get("preferred_username") or payload.get("name")
     request_summary = {"mode": "sql", **body.model_dump(exclude_none=True)}
     try:
         sql, columns, rows, capped, duration = await run_model_sql(
@@ -387,7 +385,7 @@ async def sql_lab_semantic_model(
                 duration_ms=0,
                 error=str(exc),
                 ran_by=sub,
-                ran_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+                ran_by_name=display_name(payload),
             )
         )
         await db.commit()
@@ -406,7 +404,7 @@ async def sql_lab_semantic_model(
             duration_ms=duration,
             error=None,
             ran_by=sub,
-            ran_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+            ran_by_name=display_name(payload),
         )
     )
     await db.commit()

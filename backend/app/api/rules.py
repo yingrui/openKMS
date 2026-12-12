@@ -40,6 +40,7 @@ from app.services.catalog.rules.refs import referenced_metric_ids, sync_rule_ref
 from app.services.catalog.rules.run_params import describe_run_params
 from app.services.catalog.rules.relations import RelationError, validate_relation
 from app.services.catalog.rules.run import evaluate_rule_in_snapshot, evaluate_subject_in_snapshot
+from app.services.identity.actor import display_name
 
 # Reads use the data plane's grants (an analyst reads a metric, so they read its checks); writes also accept
 # the ontology grant, because the objects used to live there and admins still own them.
@@ -430,7 +431,6 @@ async def create_rule(request: Request, body: RuleWrite, db: AsyncSession = Depe
     if await _slug_taken(db, slug):
         raise HTTPException(status_code=409, detail=f"rule_id '{slug}' is taken")
     payload = request.state.openkms_jwt_payload
-    uname = payload.get("preferred_username") or payload.get("name")
     rule = MetricRule(
         id=uuid.uuid4().hex,
         slug=slug,
@@ -442,12 +442,12 @@ async def create_rule(request: Request, body: RuleWrite, db: AsyncSession = Depe
         severity=body.severity,
         conclusion=body.conclusion,
         suggestion=body.suggestion,
-        owner=body.owner or (str(uname) if uname else None),
+        owner=body.owner or display_name(payload),
         status=body.status,
         version=1,
         group_by=body.group_by.model_dump() if body.group_by else None,
         run_params=body.run_params.model_dump() if body.run_params else None,
-        created_by_name=str(uname) if uname else None,
+        created_by_name=display_name(payload),
     )
     db.add(rule)
     await db.flush()

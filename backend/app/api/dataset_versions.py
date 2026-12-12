@@ -34,6 +34,7 @@ from app.services.catalog.datasets import file_datasets
 from app.services.platform.storage import STORAGE_ERRORS, get_object
 from app.services.catalog.datasets.file_datasets import FileDatasetError
 from app.services.identity.permissions.permission_catalog import PERM_DATA_READ, PERM_DATA_WRITE
+from app.services.identity.actor import display_name
 
 router = APIRouter(
     prefix="/dataset-versions",
@@ -91,7 +92,7 @@ async def open_version(
     payload = request.state.openkms_jwt_payload
     user = {
         "sub": payload.get("sub") if isinstance(payload.get("sub"), str) else None,
-        "name": str(payload.get("preferred_username") or payload.get("name") or "")[:256] or None,
+        "name": display_name(payload),
     }
     try:
         version = await file_datasets.open_version(db, dataset, notes=body.notes, user=user)
@@ -146,7 +147,7 @@ async def add_file(
     payload = request.state.openkms_jwt_payload
     user = {
         "sub": payload.get("sub") if isinstance(payload.get("sub"), str) else None,
-        "name": str(payload.get("preferred_username") or payload.get("name") or "")[:256] or None,
+        "name": display_name(payload),
     }
     try:
         saved = await file_datasets.add_file(

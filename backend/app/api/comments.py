@@ -22,6 +22,7 @@ from app.schemas.content_comment import (
 )
 from app.services.comments.comment_scope import ensure_comment_resource_readable, validate_resource_type
 from app.services.comments.content_comment_service import build_comment_tree, comment_to_out
+from app.services.identity.actor import display_name
 
 router = APIRouter(
     prefix="/comments",
@@ -35,8 +36,7 @@ def _creator_from_request(request: Request) -> tuple[str, str | None]:
     sub = p.get("sub")
     if not isinstance(sub, str) or not sub.strip():
         raise HTTPException(status_code=401, detail="Not authenticated")
-    uname = p.get("preferred_username") or p.get("name")
-    created_by_name = str(uname)[:256] if isinstance(uname, str) and uname.strip() else None
+    created_by_name = display_name(p)
     return sub, created_by_name
 
 

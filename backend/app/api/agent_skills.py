@@ -30,6 +30,7 @@ from app.services.agent.agent_skills_registry import (
 )
 from app.services.platform.feature_toggles import require_agents_feature
 from app.services.identity.permissions.permission_catalog import PERM_PROJECTS_READ, PERM_PROJECTS_WRITE
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(
     prefix="/agent-skills",
@@ -40,11 +41,7 @@ router = APIRouter(
 
 def _creator_from_request(request: Request) -> tuple[str | None, str | None]:
     p = request.state.openkms_jwt_payload
-    sub = p.get("sub")
-    uname = p.get("preferred_username") or p.get("name")
-    created_by = sub if isinstance(sub, str) and sub.strip() else None
-    created_by_name = str(uname)[:256] if isinstance(uname, str) and uname.strip() else None
-    return created_by, created_by_name
+    return subject(p), display_name(p)
 
 
 def _skill_to_out(skill: AgentSkill) -> AgentSkillOut:

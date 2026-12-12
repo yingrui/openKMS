@@ -15,6 +15,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from app.services.identity.actor import display_name as actor_display_name
+from app.services.identity.actor import subject as actor_subject
+
 
 @dataclass(frozen=True)
 class Caller:
@@ -37,16 +40,18 @@ class Caller:
         value it returns.
         """
         payload = getattr(request.state, "openkms_jwt_payload", None) or {}
-        sub = payload.get("sub") if isinstance(payload.get("sub"), str) else None
-        return cls(payload=payload, sub=sub)
+        return cls(payload=payload, sub=actor_subject(payload))
 
     @classmethod
     def of(cls, payload: dict | None = None, sub: str | None = None) -> Caller:
         """For callers that are not an HTTP request (a scheduled run, a test)."""
         data = dict(payload or {})
-        if sub is None and isinstance(data.get("sub"), str):
-            sub = data["sub"]
-        return cls(payload=data, sub=sub)
+        return cls(payload=data, sub=sub if sub is not None else actor_subject(data))
+
+    @property
+    def name(self) -> str | None:
+        """The name to record next to this call — `created_by_name` when a row is written."""
+        return actor_display_name(self.payload)
 
     @property
     def actor(self) -> str:

@@ -72,6 +72,7 @@ from app.services.documents.document_storage import (
 )
 from app.services.documents.preview_errors import PREVIEW_ERRORS
 from app.services.platform.chunked_upload import chunk_count, cleanup, reassemble, store_chunk
+from app.services.identity.actor import display_name, subject
 from app.services.platform.storage import (
     STORAGE_ERRORS,
     delete_objects_by_prefix,
@@ -733,8 +734,7 @@ async def create_document_version(
 ):
     """Snapshot current markdown and metadata as a new explicit version."""
     vn = await next_document_version_number(db, document_id)
-    sub = claims.get("sub")
-    uname = claims.get("preferred_username") or claims.get("name")
+
     dv = DocumentVersion(
         id=str(uuid4()),
         document_id=document_id,
@@ -743,8 +743,8 @@ async def create_document_version(
         note=body.note,
         markdown=doc.markdown,
         version_metadata=dict(doc.doc_metadata) if doc.doc_metadata else None,
-        created_by_sub=sub if isinstance(sub, str) else None,
-        created_by_name=uname if isinstance(uname, str) else None,
+        created_by_sub=subject(claims),
+        created_by_name=display_name(claims),
     )
     db.add(dv)
     await db.commit()
@@ -798,8 +798,6 @@ async def restore_document_version(
 
     if body.save_current_as_version:
         vn = await next_document_version_number(db, document_id)
-        sub = claims.get("sub")
-        uname = claims.get("preferred_username") or claims.get("name")
         pre = DocumentVersion(
             id=str(uuid4()),
             document_id=document_id,
@@ -808,8 +806,8 @@ async def restore_document_version(
             note=body.note,
             markdown=doc.markdown,
             version_metadata=dict(doc.doc_metadata) if doc.doc_metadata else None,
-            created_by_sub=sub if isinstance(sub, str) else None,
-            created_by_name=uname if isinstance(uname, str) else None,
+            created_by_sub=subject(claims),
+            created_by_name=display_name(claims),
         )
         db.add(pre)
 

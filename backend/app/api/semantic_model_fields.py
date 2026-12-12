@@ -36,6 +36,7 @@ from app.services.catalog.semantic.semantic_model_fields import (
 )
 from app.services.catalog.semantic.semantic_models import member_ids
 from app.services.identity.permissions.permission_catalog import PERM_DATA_WRITE
+from app.services.identity.actor import display_name, subject
 
 # Reading a model's fields is part of querying it, so it follows the data-plane gate
 # (`require_model_access`) rather than the Catalog operation key.
@@ -159,7 +160,6 @@ async def create_model_field(
         raise HTTPException(status_code=400, detail="A field with this name already exists.")
 
     p = request.state.openkms_jwt_payload
-    uname = p.get("preferred_username") or p.get("name")
     field = SemanticModelField(
         id=str(uuid.uuid4()),
         semantic_model_id=model_id,
@@ -173,8 +173,8 @@ async def create_model_field(
         dimension=body.dimension,
         ai_context=body.ai_context,
         ordinal=body.ordinal or 0,
-        created_by=p.get("sub") if isinstance(p.get("sub"), str) else None,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by=subject(p),
+        created_by_name=display_name(p),
     )
     db.add(field)
     await db.commit()

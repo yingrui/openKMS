@@ -55,6 +55,8 @@ from app.services.catalog.semantic.semantic_model_fields import (
 )
 from app.services.identity.permissions.permission_catalog import PERM_DATA_WRITE
 from app.services.platform.dataset_label import dataset_label
+from app.services.identity.acl.caller import Caller
+from app.services.identity.actor import display_name
 
 router = APIRouter(prefix="/metrics", tags=["metrics"])
 
@@ -232,7 +234,6 @@ async def _record_run(
     error: str | None,
     payload: dict,
 ) -> None:
-    uname = payload.get("preferred_username") or payload.get("name")
     db.add(
         MetricRun(
             id=str(uuid.uuid4()),
@@ -242,7 +243,7 @@ async def _record_run(
             duration_ms=duration_ms,
             error=error,
             ran_by=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
-            ran_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+            ran_by_name=display_name(payload),
         )
     )
     await db.commit()
@@ -334,8 +335,7 @@ async def create_metric(
     except (MetricError, FieldError, MetricRefError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    p = request.state.openkms_jwt_payload
-    uname = p.get("preferred_username") or p.get("name")
+    caller = Caller.from_request(request)
     metric = MetricDefinition(
         id=str(uuid.uuid4()),
         semantic_model_id=body.semantic_model_id,
@@ -349,8 +349,8 @@ async def create_metric(
         filters=cleaned_filters or None,
         joins=body.joins,
         ai_context=body.ai_context,
-        created_by=p.get("sub") if isinstance(p.get("sub"), str) else None,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by=caller.sub,
+        created_by_name=caller.name,
     )
     db.add(metric)
     await db.commit()

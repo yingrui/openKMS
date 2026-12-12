@@ -82,6 +82,7 @@ from app.services.wiki_spaces.wiki_vault_import import (
     upsert_vault_mirror_wiki_file,
     vault_mirror_key_fits,
 )
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(prefix="/wiki-spaces", tags=["wiki-spaces"])
 
@@ -211,13 +212,12 @@ async def create_wiki_space(
 ):
     p = request.state.openkms_jwt_payload
     sub = p.get("sub")
-    uname = p.get("preferred_username") or p.get("name")
     ws = WikiSpace(
         id=str(uuid.uuid4()),
         name=body.name.strip(),
         description=body.description.strip() if body.description else None,
-        created_by=sub if isinstance(sub, str) else None,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by=subject(p),
+        created_by_name=display_name(p),
     )
     db.add(ws)
     await db.flush()

@@ -32,6 +32,7 @@ from app.services.identity.permissions.permission_catalog import (
     PERM_DATA_WRITE,
     PERM_ONTOLOGY_WRITE,
 )
+from app.services.identity.actor import display_name, subject
 
 READ_DEPS = [Depends(require_any_permission(PERM_DATA_READ, PERM_DATA_WRITE, PERM_ONTOLOGY_WRITE))]
 WRITE_DEPS = [Depends(require_any_permission(PERM_DATA_WRITE, PERM_ONTOLOGY_WRITE))]
@@ -93,7 +94,7 @@ class LayoutOut(BaseModel):
 
 def _payload(request: Request) -> tuple[str | None, str | None]:
     p = request.state.openkms_jwt_payload
-    return (p.get("sub"), p.get("preferred_username") or p.get("name"))
+    return subject(p), display_name(p)
 
 
 def _out(row: Exploration, *, names: dict[str, str], me: str | None) -> ExplorationOut:

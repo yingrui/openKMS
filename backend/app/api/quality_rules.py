@@ -25,6 +25,7 @@ from app.schemas.quality import (
 )
 from app.services.catalog.quality.quality import RULE_TYPES, QualityError, run_rule
 from app.services.identity.permissions.permission_catalog import PERM_DATA_READ, PERM_DATA_WRITE
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(prefix="/datasets", tags=["quality"], dependencies=[Depends(require_auth)])
 _VIEW = (PERM_DATA_READ,)
@@ -141,7 +142,6 @@ async def create_quality_rule(
             status_code=400, detail=f"rule_type must be one of: {', '.join(RULE_TYPES)}"
         )
     payload = request.state.openkms_jwt_payload
-    uname = payload.get("preferred_username") or payload.get("name")
     rule = QualityRule(
         id=str(uuid.uuid4()),
         dataset_id=dataset.id,
@@ -151,8 +151,8 @@ async def create_quality_rule(
         config=body.config,
         severity=body.severity,
         enabled=body.enabled,
-        created_by=payload.get("sub") if isinstance(payload.get("sub"), str) else None,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by=subject(payload),
+        created_by_name=display_name(payload),
     )
     db.add(rule)
     await db.commit()

@@ -38,6 +38,7 @@ from app.services.catalog.policy.entity_scope import (
 from app.services.identity.acl.resource_acl_presentation import serialize_resource_acl
 from app.services.catalog.policy.row_policy import RowPolicyError, validate_policy
 from app.services.identity.permissions.permission_catalog import PERM_DATA_WRITE
+from app.services.identity.actor import display_name
 
 router = APIRouter(prefix="/data-resources", tags=["data-resources"], dependencies=[Depends(require_auth)])
 
@@ -171,14 +172,13 @@ async def create_data_resource(
     )
     payload = request.state.openkms_jwt_payload
     sub = payload.get("sub") if isinstance(payload.get("sub"), str) else None
-    uname = payload.get("preferred_username") or payload.get("name")
     resource = DataResource(
         name=body.name.strip(),
         description=body.description,
         semantic_model_id=body.semantic_model_id,
         row_policy=policy,
         created_by=sub,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by_name=display_name(payload),
     )
     db.add(resource)
     await db.flush()

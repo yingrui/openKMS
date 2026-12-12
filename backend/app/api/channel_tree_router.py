@@ -20,6 +20,7 @@ from app.services.identity.acl.context_guard import (
 )
 from app.services.identity.acl.data_scope import bootstrap_owner_acl
 from app.services.channels.channel_tree_list import paginate_channels_for_tree
+from app.services.identity.actor import display_name, subject
 
 
 @dataclass(frozen=True)
@@ -121,15 +122,14 @@ def build_channel_tree_router(spec: ChannelTreeSpec) -> APIRouter:
 
         p = request.state.openkms_jwt_payload
         sub = p.get("sub")
-        uname = p.get("preferred_username") or p.get("name")
         channel = Channel(
             id=f"{spec.id_prefix}_{uuid.uuid4().hex[:8]}",
             name=body.name,
             description=body.description,
             parent_id=body.parent_id,
             sort_order=sort_order,
-            created_by=sub if isinstance(sub, str) else None,
-            created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+            created_by=subject(p),
+            created_by_name=display_name(p),
         )
         db.add(channel)
         await db.flush()

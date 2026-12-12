@@ -68,6 +68,7 @@ from app.services.projects.project_fs import (
     write_file,
 )
 from app.services.projects.project_fs import upload_file as fs_upload
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(
     prefix="/projects",
@@ -149,9 +150,7 @@ async def create_project(request: Request, body: ProjectCreate, db: AsyncSession
     slug = body.slug.strip() if body.slug else make_slug(body.name, existing)
     if slug in existing:
         raise HTTPException(status_code=409, detail="Slug already in use")
-    p_jwt = request.state.openkms_jwt_payload
-    uname = p_jwt.get("preferred_username") or p_jwt.get("name")
-    created_by_name = str(uname)[:256] if isinstance(uname, str) and uname.strip() else None
+    created_by_name = display_name(request.state.openkms_jwt_payload)
     git_url = body.git_url.strip() if body.git_url else ""
     git_branch = body.git_branch.strip() if body.git_branch else ""
     settings: dict = {}
@@ -566,11 +565,9 @@ async def git_branches(project_id: str, request: Request, db: AsyncSession = Dep
 
 
 def _creator_from_request(request: Request) -> tuple[str | None, str | None]:
-    p = request.state.openkms_jwt_payload
-    sub = p.get("sub")
-    uname = p.get("preferred_username") or p.get("name")
-    created_by = sub if isinstance(sub, str) and sub.strip() else None
-    created_by_name = str(uname)[:256] if isinstance(uname, str) and uname.strip() else None
+    payload = request.state.openkms_jwt_payload
+    created_by = subject(payload)
+    created_by_name = display_name(payload)
     return created_by, created_by_name
 
 

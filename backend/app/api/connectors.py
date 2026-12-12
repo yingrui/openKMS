@@ -65,6 +65,7 @@ from app.services.identity.permissions.permission_catalog import (
     PERM_CONNECTORS_WRITE,
     PERM_CONSOLE_DATASETS,
 )
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(
     prefix="/connectors",
@@ -181,8 +182,6 @@ async def provision_connector_dataset(
     try:
         validate_kind(body.kind)
         p = request.state.openkms_jwt_payload
-        sub = p.get("sub")
-        uname = p.get("preferred_username") or p.get("name")
         dataset = await provision_dataset_for_slot(
             db,
             kind=body.kind.strip(),
@@ -191,8 +190,8 @@ async def provision_connector_dataset(
             schema_name=body.schema_name,
             table_name=body.table_name,
             display_name=body.display_name,
-            created_by=sub if isinstance(sub, str) else None,
-            created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+            created_by=subject(p),
+            created_by_name=display_name(p),
         )
         await db.commit()
         await db.refresh(dataset)

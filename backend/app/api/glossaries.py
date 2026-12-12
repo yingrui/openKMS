@@ -36,6 +36,7 @@ from app.services.glossaries.glossary_read import (
     glossary_to_response,
     list_glossaries_page,
 )
+from app.services.identity.actor import display_name, subject
 
 router = APIRouter(
     prefix="/glossaries",
@@ -100,13 +101,12 @@ async def list_glossaries(
 async def create_glossary(body: GlossaryCreate, request: Request, db: AsyncSession = Depends(get_db)):
     p = request.state.openkms_jwt_payload
     sub = p.get("sub")
-    uname = p.get("preferred_username") or p.get("name")
     glossary = Glossary(
         id=str(uuid.uuid4()),
         name=body.name,
         description=body.description,
-        created_by=sub if isinstance(sub, str) else None,
-        created_by_name=str(uname)[:256] if isinstance(uname, str) and uname.strip() else None,
+        created_by=subject(p),
+        created_by_name=display_name(p),
     )
     db.add(glossary)
     await db.flush()
