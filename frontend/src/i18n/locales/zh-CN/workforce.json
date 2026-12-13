@@ -28,7 +28,7 @@
   "modelHint": "由哪个对话模型回答。默认使用系统配置的模型；也可指定其他服务提供的模型。",
   "skills": {
     "registryTitle": "数字员工 – 技能",
-    "registryLead": "一段工作说明加可选脚本。在这里写、在这里发布，装到员工上才会生效。",
+    "registryLead": "一段工作说明加可选脚本。在这里写、在这里发布，装到数字员工上才会生效。",
     "newSkill": "新建技能",
     "registryEmpty": "还没有技能。新建一个，写下它何时使用、怎么做。",
     "registryLoadFailed": "无法加载技能。",
@@ -381,9 +381,9 @@
   "toolsCatalogFailed": "无法读取工具目录，稍后重试。",
   "sandboxPolicy": "内置白名单 {{count}} 个命令，单次执行上限 {{timeout}} 秒；下面追加的只能加，不能减。",
   "toolsCatalogTitle": "数字员工 – 工具",
-  "toolsCatalogLead": "运行时提供什么、每条需要什么、边界在哪。只读：给哪个数字员工开启，在那个员工的「工具」页决定。",
+  "toolsCatalogLead": "运行时提供什么、每条需要什么、边界在哪。只读：给哪个数字员工开启，在那个数字员工的「工具」页决定。",
   "toolsCatalogAllowSummary": "内置允许的命令（{{count}} 个），单次执行上限 {{timeout}} 秒",
-  "toolsCatalogAllowHint": "这些是所有数字员工共有的；某个员工自己追加的只能加，不能减。",
+  "toolsCatalogAllowHint": "这些是所有数字员工共有的；某个数字员工自己追加的只能加，不能减。",
   "toolsCatalogCounts": "{{capabilities}} 项能力 · {{tools}} 个工具",
   "toolsRequires": "需要 {{what}}",
   "toolsRequires_semantic_model": "已绑定语义模型",
@@ -502,10 +502,10 @@
   },
   "operationsLink": "运维",
   "queueRefusals": "把拒答放进运维队列",
-  "queueRefusalsHint": "开启：每次拒答都会成为一条待处理项，便于人去看哪些拒得不对。新员工拒答会比较多，稳定之后可以关掉。",
+  "queueRefusalsHint": "开启：每次拒答都会成为一条待处理项，便于人去看哪些拒得不对。刚上线的数字员工拒答会比较多，稳定之后可以关掉。",
   "lifecycleFor": "暂停或删除 {{name}}",
   "serviceTitle": "服务",
-  "serviceLead": "这个员工现在是否回答，以及如何停用它。",
+  "serviceLead": "这个数字员工当前是否回答，以及如何停用它。",
   "pauseHint": "暂停会保留配置、知识来源和凭证；调用方会收到 503，并读到暂停文案。",
   "deleteAgentTitle": "删除这个数字员工",
   "deleteAgentHint": "凭证立即失效，配置一并消失，无法恢复。",
@@ -520,5 +520,5 @@
   "assembledPromptShow": "查看提示词",
   "assembledPromptBack": "返回编辑",
   "promptSection_bound_data": "绑定的数据",
-  "promptSource_bound_data": "本员工绑定的语义模型与本体分组，来自「知识」页"
+  "promptSource_bound_data": "本数字员工绑定的语义模型与本体分组，来自「知识」页"
 }

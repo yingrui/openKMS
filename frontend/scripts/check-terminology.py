@@ -14,6 +14,7 @@ Usage: check-terminology.py [--list]
 from __future__ import annotations
 
 import sys
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,6 +33,12 @@ RETIRED = {
     "LLM 函数": "逻辑函数",
 }
 
+#: Words that are only right with a prefix. "员工" alone means something else in other domains, and in this product
+#: the noun is always "数字员工". Substring matching cannot express that, so each entry is a negative lookbehind.
+NEEDS_PREFIX = {
+    "员工": ("数字", "数字员工"),
+}
+
 
 def offenders() -> list[str]:
     out: list[str] = []
@@ -43,6 +50,9 @@ def offenders() -> list[str]:
         for word, replacement in RETIRED.items():
             if word in text:
                 out.append(f"{path.relative_to(ROOT)} uses '{word}' — say '{replacement}'")
+        for word, (prefix, replacement) in NEEDS_PREFIX.items():
+            if re.search(rf"(?<!{prefix}){word}", text):
+                out.append(f"{path.relative_to(ROOT)} uses '{word}' without '{prefix}' — say '{replacement}'")
     return out
 
 
