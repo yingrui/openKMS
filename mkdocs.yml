@@ -239,6 +239,7 @@ nav:
       - Palantir Object Explorer vs openKMS: research/palantir_object_explorer_vs_openkms.md
       - Palantir Foundry Rules: research/foundry-rules.md
       - Palantir LLM functions (AIP Logic): research/palantir-llm-functions.md
+      - Ant Group SPG & KAG: research/ant-spg-kag.md
       - 指标勾稽（metric reconciliation）: research/metric-reconciliation.md
       - Agent configuration surfaces (research): research/agent-config/README.md
       - AWS Bedrock Agents (vendored): research/agent-config/bedrock-agents.md
