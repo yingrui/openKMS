@@ -132,9 +132,9 @@ Agent 工作指南（原 `.cursor/rules/` 合并版）。
 - 改 **`permission_default_patterns.py`**：另加一条 **refresh migration** 重刷 `security_permissions`（参考 `c3d4e5f6a7b8_*`、`j1k2l3m4n5o6_*`）。只改 Python 默认值不会更新已有库。  
 - API 启动时不建表。本地用 `backend/dev.sh`（先 pgvector，再 Alembic）；Docker 的 CMD 先跑 Alembic 再起 uvicorn。
 - **openKMS backend 一律由用户执行 `backend/dev.sh` 启动，agent 不要手工起 uvicorn。** 手工启动会跳过 pgvector 与 Alembic 检查，也失去 `--reload`。需要重启时提醒用户，不要自己拉起或杀掉进程。  
-- 新 model 要注册到 `backend/alembic/env.py`；Procrastinate 与 LangGraph checkpoint 的表在 `EXCLUDE_TABLES` 里排除。  
+- **新 model 不需要另做注册：放进 `backend/app/models/` 就算注册了。** `app/models/__init__.py` 遍历导入包内每个模块，`alembic/env.py` 只有一行 `import app.models`。此前是两份手抄清单（`__init__` 21/79、`env.py` 78 行），漏了的那一个对 autogenerate 不可见，于是下一次迁移提议 drop 它的表。**运行时表不适用**：Procrastinate 与 LangGraph checkpoint 的表仍要在 `EXCLUDE_TABLES` / `EXCLUDE_INDEXES` 里声明。  
 
-> **维护：** 细则（refresh migration 模板、env 注册清单等）日后可迁至 `docs/`，本节只留外链和要点。
+> **维护：** 细则（refresh migration 模板、`EXCLUDE_*` 清单示例等）日后可迁至 `docs/`，本节只留外链和要点。
 
 ---
 

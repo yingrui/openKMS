@@ -194,7 +194,7 @@ backend/
 
 ### Conventions
 
-- **New HTTP feature** — add `api/<domain>.py` router, `schemas/<domain>.py`, `models/` if new tables (Alembic migration), logic in `services/`; register router in `main.py`.
+- **New HTTP feature** — add `api/<domain>.py` router, `schemas/<domain>.py`, `models/` if new tables (Alembic migration), logic in `services/`; register router in `main.py`. A new model file needs **no second registration**: `app/models/__init__.py` imports every module in the package, so `import app.models` in `alembic/env.py` is enough for autogenerate to see the table. (It used to be two hand-kept lists, and a module missing from the env.py one was invisible — the next migration proposed dropping its table.) Runtime tables still need `EXCLUDE_TABLES` / `EXCLUDE_INDEXES`.
 - **Permissions** — `require_permission` on routes; resource ACL via `context_guard` / `resource_acl_service` for channels, documents, articles; catalog in `services/permission_*`.
 - **Layering** — `services/`, `jobs/`, `schemas/`, `models/` never import from `app.api`; shared helpers live in `services/` and API modules call them.
 - **Channel trees** — document, article and media channel routes are built by `api/channel_tree_router.py` (`ChannelTreeSpec`); the SPA side shares `ChannelTreeManager`, `ChannelIndexPage`, `createChannelTreeContext` and `createChannelTreeApi`.
