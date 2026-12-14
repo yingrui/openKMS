@@ -421,15 +421,6 @@ export function RuleOverviewTab() {
         </EntityViewPanel>
       )}
 
-      <EntityViewPanel title={t('danger.title')} description={t('danger.body')}>
-        <div className="ds-ontology-danger-zone ds-ontology-danger-zone--embedded">
-          <button type="button" className="btn btn-danger" onClick={() => void onDelete()}>
-            <Trash2 size={16} aria-hidden />
-            {t('danger.delete')}
-          </button>
-        </div>
-      </EntityViewPanel>
-
       <EntityViewPanel title={t('applications.title')}>
         <ul className="rule-applications">
           <li>
@@ -441,6 +432,15 @@ export function RuleOverviewTab() {
           <li>{t('applications.results')}</li>
         </ul>
       </EntityViewPanel>
+
+      <div className="ds-ontology-danger-zone">
+        <h2>{t('danger.title')}</h2>
+        <p className="page-subtitle">{t('danger.body')}</p>
+        <button type="button" className="btn btn-danger" onClick={() => void onDelete()}>
+          <Trash2 size={16} aria-hidden />
+          {t('danger.delete')}
+        </button>
+      </div>
 
     </>
   );

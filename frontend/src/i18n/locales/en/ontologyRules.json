@@ -126,9 +126,9 @@
     "hidden": "No agent is bound to this type yet, so only people see it."
   },
   "danger": {
-    "delete": "Delete rule",
+    "delete": "Delete",
     "deleteBody": "The rule and the values it derived are removed. This cannot be undone.",
-    "title": "Delete this rule",
-    "body": "Removing the rule also clears the values it wrote and drops the property declaration it added."
+    "title": "Danger zone",
+    "body": "Deleting this rule clears the values it wrote and drops the property declaration it added."
   }
 }
