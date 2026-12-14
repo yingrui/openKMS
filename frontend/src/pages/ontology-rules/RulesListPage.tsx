@@ -13,7 +13,6 @@ export function RulesListPage() {
   const [rules, setRules] = useState<OntologyRule[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -35,7 +34,6 @@ export function RulesListPage() {
   const visible = useMemo(() => {
     const text = query.trim().toLowerCase();
     return rules.filter((rule) => {
-      if (status && rule.status !== status) return false;
       if (!text) return true;
       return (
         rule.name.toLowerCase().includes(text) ||
@@ -43,7 +41,7 @@ export function RulesListPage() {
         (rule.scope_type_name ?? '').toLowerCase().includes(text)
       );
     });
-  }, [rules, query, status]);
+  }, [rules, query]);
 
   const newRuleLink = (
     <Link to="/ontology-rules/new" className="btn btn-primary">
@@ -72,16 +70,6 @@ export function RulesListPage() {
               placeholder={t('list.searchPlaceholder')}
               label={t('list.name')}
             />
-            <select
-              className="ds-control rule-list__filter"
-              value={status}
-              onChange={(event) => setStatus(event.target.value)}
-              aria-label={t('list.status')}
-            >
-              <option value="">{t('list.status')}</option>
-              <option value="active">{t('status.active')}</option>
-              <option value="retired">{t('status.retired')}</option>
-            </select>
           </div>
 
           <div className="ds-table-wrap">
@@ -94,7 +82,6 @@ export function RulesListPage() {
                   <th>{t('list.target')}</th>
                   <th>{t('list.hits')}</th>
                   <th>{t('list.owner')}</th>
-                  <th>{t('list.status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -117,11 +104,6 @@ export function RulesListPage() {
                       {rule.hit_count === null ? t('list.neverRun') : rule.hit_count}
                     </td>
                     <td className="ds-table-muted">{rule.owner ?? '—'}</td>
-                    <td>
-                      <span className={`ds-status${rule.status === 'active' ? '' : ' ds-status--muted'}`}>
-                        {t(`status.${rule.status}`)}
-                      </span>
-                    </td>
                   </tr>
                 ))}
               </tbody>

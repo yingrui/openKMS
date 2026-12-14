@@ -10,11 +10,6 @@
   flex-wrap: wrap;
 }
 
-.rule-list__filter {
-  width: auto;
-  min-width: 9rem;
-}
-
 .rule-list__description {
   margin-top: var(--space-1);
   font-size: var(--text-xs);
@@ -40,11 +35,6 @@
 .rule-form__hint {
   color: var(--color-text-muted);
   font-size: var(--text-xs);
-}
-
-.rule-form__footnote {
-  margin: var(--space-4) 0 0;
-  font-size: var(--text-sm);
 }
 
 .rule-condition {
@@ -206,11 +196,44 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  /* A hop is one line — the row may wrap between hops, never inside one, or "→" strands at the start of a line. */
+  flex-wrap: nowrap;
+  max-width: 100%;
+
+  > select,
+  > input {
+    /* No shrink: a squeezed operator reads as a dot, and the row has room to wrap between hops instead. */
+    flex: 0 0 auto;
+  }
+
+  > select {
+    max-width: 11rem;
+  }
+
+  > .rule-condition__op {
+    width: 4rem;
+  }
 }
 
 .rule-condition__arrow {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+/* A hop's optional filter: the field and value are text with a datalist, the operator is a select. */
+.rule-condition__hop-field,
+.rule-condition__hop-value {
+  /* Fixed, not content-sized: a hop row is read left to right and a growing input would push the operator
+     out of sight. */
+  flex: 0 0 auto;
+}
+
+.rule-condition__hop-field {
+  width: 11rem;
+}
+
+.rule-condition__hop-value {
+  width: 6rem;
 }
 
 .rule-condition__drop {

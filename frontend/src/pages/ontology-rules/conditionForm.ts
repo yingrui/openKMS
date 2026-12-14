@@ -10,8 +10,8 @@ export type ClauseDraft = {
   kind: 'field' | 'exists' | 'count' | 'sum' | 'path' | 'traverse';
   field?: string;
   link?: string;
-  /** For `path`: the chain of links, in order (1–4). */
-  linkChain?: string[];
+  /** For `path`: the hops, in order (1–4), each a link and an optional filter on the node it reaches. */
+  linkChain?: { link: string; where?: { field: string; op: string; value: string | number } }[];
   /** For `traverse`: hops of the one composable relation (1–3). */
   maxHops?: number;
   agg?: 'count' | 'sum';
@@ -43,7 +43,7 @@ export function toWireCondition(value: ConditionDraft): RuleCondition {
         const chain = clause.linkChain ?? [];
         return {
           kind: 'path',
-          links: chain,
+          hops: chain.map((hop) => ({ link: hop.link, ...(hop.where ? { where: hop.where } : {}) })),
           agg: clause.agg === 'sum' ? 'sum' : 'count',
           field: clause.agg === 'sum' ? clause.field : undefined,
           op: clause.op,
@@ -81,7 +81,7 @@ export function fromWireCondition(value: RuleCondition | null): ConditionDraft {
       if (clause.kind === 'path') {
         return {
           kind: 'path',
-          linkChain: clause.links ?? [],
+          linkChain: (clause.hops ?? []).map((hop) => ({ link: hop.link ?? '', where: hop.where })),
           agg: clause.agg === 'sum' ? 'sum' : 'count',
           field: clause.field,
           op: clause.op,

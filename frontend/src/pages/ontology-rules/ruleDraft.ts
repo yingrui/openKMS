@@ -27,9 +27,10 @@ export type DraftContextValue = {
   linkOptions: string[];
   /** Link types declared composable — the only ones a variable-length `traverse` may use. */
   transitiveOptions: string[];
+  /** Per link, the properties of the type it reaches — what a hop's filter may name. */
+  linkFields: Record<string, string[]>;
   saving: boolean;
   onSave: () => Promise<void>;
-  onRetire: () => Promise<void>;
   onDelete: () => Promise<void>;
 };
 

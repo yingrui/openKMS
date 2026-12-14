@@ -5,9 +5,8 @@ what a person wrote, not a query. `target_property` is the property a `derive_pr
 one property per rule, unique per type, so two rules can never silently fight over the same value
 (enforced by a unique index, not by good intentions).
 
-`status` has two values on purpose: this is a single-author surface today, and a `draft` state nobody
-uses would be a switch that lies. When a second author or an approval flow appears, the state machine
-grows then.
+A rule has no `status`: it exists, or it is deleted. "Retire" was a second way to stop one that left a row and
+cleared the values — deleting does the same thing and leaves nothing half-present.
 """
 
 from __future__ import annotations
@@ -30,8 +29,6 @@ from app.database import Base
 
 #: What a rule produces. `filter` names a condition for object sets; the others write or report.
 RULE_PRODUCTS = ("derive_property", "filter", "violation", "flag")
-#: A rule is either in effect or it is not. No `draft` until a second author exists.
-RULE_STATUSES = ("active", "retired")
 
 
 class OntologyRule(Base):
@@ -61,7 +58,6 @@ class OntologyRule(Base):
 
     owner: Mapped[str | None] = mapped_column(String(256), nullable=True)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
-    status: Mapped[str] = mapped_column(String(16), nullable=False, default="active")
     #: A future timestamp means "declared, not in effect yet" — evaluation skips it rather than guessing.
     effective_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

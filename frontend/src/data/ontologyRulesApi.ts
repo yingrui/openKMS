@@ -8,7 +8,8 @@
 const API_BASE = '/api';
 
 export type RuleProduct = 'derive_property' | 'filter' | 'violation' | 'flag';
-export type RuleStatus = 'active' | 'retired';
+
+export type HopWhere = { field: string; op: string; value: string | number };
 
 export type ConditionKind = 'field' | 'exists' | 'aggregate' | 'path' | 'traverse';
 
@@ -16,8 +17,11 @@ export type ConditionClause = {
   kind: ConditionKind;
   field?: string;
   link?: string;
-  /** For `path`: the chain, in order (1–4 links). The server refuses a chain that does not connect. */
-  links?: string[];
+  /**
+   * For `path`: one entry per hop (1–4), each with its own optional filter on the node reached there — a
+   * search-around filters at every step. The server refuses a chain that does not connect.
+   */
+  hops?: { link?: string; where?: HopWhere }[];
   /** For `traverse`: how many hops of the one composable relation to walk (1–3). */
   maxHops?: number;
   agg?: 'count' | 'sum';
@@ -44,7 +48,6 @@ export type OntologyRule = {
   outcomes: { when: RuleCondition; value: string }[] | null;
   owner: string | null;
   version: number;
-  status: RuleStatus;
   effective_from: string | null;
   last_run_at: string | null;
   hit_count: number | null;
@@ -173,10 +176,6 @@ export function previewOntologyRule(id: string, condition: RuleCondition): Promi
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ condition }),
   });
-}
-
-export function retireOntologyRule(id: string): Promise<OntologyRule> {
-  return request(`/ontology-rules/${id}/retire`, { method: 'POST' });
 }
 
 export function deleteOntologyRule(id: string): Promise<{ deleted: boolean }> {

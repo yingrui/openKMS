@@ -194,7 +194,7 @@ def test_two_hops_compile_to_one_pattern():
         _cond(
             {
                 "kind": "path",
-                "links": ["ofPortfolio", "holdsStock"],
+                "hops": [{"link": "ofPortfolio"}, {"link": "holdsStock"}],
                 "agg": "count",
                 "op": ">=",
                 "value": 2,
@@ -212,8 +212,10 @@ def test_the_far_end_of_a_chain_takes_the_filter():
         _cond(
             {
                 "kind": "path",
-                "links": ["ofPortfolio", "holdsStock"],
-                "where": {"field": "status", "op": "=", "value": "open"},
+                "hops": [
+                    {"link": "ofPortfolio"},
+                    {"link": "holdsStock", "where": {"field": "status", "op": "=", "value": "open"}},
+                ],
                 "agg": "count",
                 "op": ">=",
                 "value": 1,
@@ -221,13 +223,13 @@ def test_the_far_end_of_a_chain_takes_the_filter():
         ),
         PATH_LINKS,
     )
-    assert "WHERE h1.`status` = $p0" in compiled.where
+    assert "WHERE (h1.`status` = $p0)" in compiled.where
 
 
 def test_a_chain_that_does_not_connect_is_refused():
     with pytest.raises(ConditionError) as excinfo:
         compile_condition(
-            _cond({"kind": "path", "links": ["ofPortfolio", "supplies"], "agg": "count", "op": ">=", "value": 1}),
+            _cond({"kind": "path", "hops": [{"link": "ofPortfolio"}, {"link": "supplies"}], "agg": "count", "op": ">=", "value": 1}),
             PATH_LINKS,
         )
     assert "different type" in str(excinfo.value)
@@ -238,12 +240,12 @@ def test_repeating_a_relation_needs_it_declared_composable():
     # without it is a guess.
     with pytest.raises(ConditionError) as excinfo:
         compile_condition(
-            _cond({"kind": "path", "links": ["manages", "manages"], "agg": "count", "op": ">=", "value": 1}),
+            _cond({"kind": "path", "hops": [{"link": "manages"}, {"link": "manages"}], "agg": "count", "op": ">=", "value": 1}),
             PATH_LINKS,
         )
     assert "composable" in str(excinfo.value)
     compiled = compile_condition(
-        _cond({"kind": "path", "links": ["supplies", "supplies"], "agg": "count", "op": ">=", "value": 1}),
+        _cond({"kind": "path", "hops": [{"link": "supplies"}, {"link": "supplies"}], "agg": "count", "op": ">=", "value": 1}),
         PATH_LINKS,
     )
     assert "-[:`supplies`]->(h0:`Supplier`)-[:`supplies`]->(h1:`Supplier`)" in compiled.where
@@ -253,9 +255,9 @@ def test_a_path_refuses_five_links():
     links = {"a": LinkMeta("a", "T1", "id", None, None, False)}
     with pytest.raises(ConditionError) as excinfo:
         compile_condition(
-            _cond({"kind": "path", "links": ["a"] * 5, "agg": "count", "op": ">=", "value": 1}), links
+            _cond({"kind": "path", "hops": [{"link": "a"}] * 5, "agg": "count", "op": ">=", "value": 1}), links
         )
-    assert "1 to 4 links" in str(excinfo.value)
+    assert "1 to 4 hops" in str(excinfo.value)
 
 
 def test_a_variable_length_walk_needs_the_relation_declared_composable():
@@ -303,12 +305,51 @@ def test_an_explicit_chain_may_be_four_links():
         "d": LinkMeta("d", "T4", "id", "t3", "t4", False),
     }
     compiled = compile_condition(
-        _cond({"kind": "path", "links": ["a", "b", "c", "d"], "agg": "count", "op": ">=", "value": 1}), links
+        _cond({"kind": "path", "hops": [{"link": "a"}, {"link": "b"}, {"link": "c"}, {"link": "d"}], "agg": "count", "op": ">=", "value": 1}), links
     )
     assert "-[:`d`]->(h3:`T4`)" in compiled.where
     with pytest.raises(ConditionError) as excinfo:
         compile_condition(
-            _cond({"kind": "path", "links": ["a", "b", "c", "d", "a"], "agg": "count", "op": ">=", "value": 1}),
+            _cond({"kind": "path", "hops": [{"link": "a"}, {"link": "b"}, {"link": "c"}, {"link": "d"}, {"link": "a"}], "agg": "count", "op": ">=", "value": 1}),
             links,
         )
-    assert "1 to 4 links" in str(excinfo.value)
+    assert "1 to 4 hops" in str(excinfo.value)
+
+
+def test_every_hop_of_a_chain_may_carry_its_own_filter():
+    # A search-around filters at each step, not only at the far end: "whose portfolio is active, holding an
+    # open stock" — one WHERE inside one pattern comprehension, each predicate over its own hop's node.
+    compiled = compile_condition(
+        _cond(
+            {
+                "kind": "path",
+                "hops": [
+                    {"link": "ofPortfolio", "where": {"field": "status", "op": "=", "value": "active"}},
+                    {"link": "holdsStock", "where": {"field": "status", "op": "=", "value": "open"}},
+                ],
+                "agg": "count",
+                "op": ">=",
+                "value": 1,
+            }
+        ),
+        PATH_LINKS,
+    )
+    assert "(h0.`status` = $p0)" in compiled.where
+    assert "(h1.`status` = $p1)" in compiled.where
+    assert compiled.params == {"p0": "active", "p1": "open", "p2": 1}
+
+
+def test_a_hop_without_a_filter_still_compiles():
+    compiled = compile_condition(
+        _cond(
+            {
+                "kind": "path",
+                "hops": [{"link": "ofPortfolio"}, {"link": "holdsStock"}],
+                "agg": "count",
+                "op": ">=",
+                "value": 1,
+            }
+        ),
+        PATH_LINKS,
+    )
+    assert " WHERE " not in compiled.where

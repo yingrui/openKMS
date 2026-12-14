@@ -75,7 +75,6 @@ def _to_response(rule: OntologyRule, type_name: str | None) -> OntologyRuleRespo
         outcomes=rule.outcomes,
         owner=rule.owner,
         version=rule.version,
-        status=rule.status,
         effective_from=rule.effective_from,
         last_run_at=rule.last_run_at,
         hit_count=rule.hit_count,
@@ -110,7 +109,6 @@ async def list_rules(
     db: AsyncSession = Depends(get_db),
     scope_type_id: str | None = Query(default=None),
     owner: str | None = Query(default=None),
-    status: str | None = Query(default=None),
     q: str | None = Query(default=None),
 ) -> OntologyRuleListResponse:
     stmt = select(OntologyRule).order_by(OntologyRule.name)
@@ -118,8 +116,6 @@ async def list_rules(
         stmt = stmt.where(OntologyRule.scope_type_id == scope_type_id)
     if owner:
         stmt = stmt.where(OntologyRule.owner == owner)
-    if status:
-        stmt = stmt.where(OntologyRule.status == status)
     if q:
         pattern = f"%{q}%"
         stmt = stmt.where(OntologyRule.name.ilike(pattern) | OntologyRule.description.ilike(pattern))
@@ -176,7 +172,6 @@ async def create_rule(
         outcomes=outcomes or None,
         owner=body.owner or _actor(request),
         version=1,
-        status="active",
         effective_from=body.effective_from,
     )
     db.add(rule)
@@ -256,8 +251,6 @@ async def rule_matches(rule_id: str, limit: int = Query(default=200, ge=1, le=50
 @router.post("/{rule_id}/evaluate", response_model=EvaluateReport, dependencies=[_write])
 async def evaluate(rule_id: str, db: AsyncSession = Depends(get_db)) -> EvaluateReport:
     rule = await _get_rule(db, rule_id)
-    if rule.status != "active":
-        raise HTTPException(status_code=409, detail="a retired rule is not evaluated")
     try:
         plan, skipped = await evaluate_rule(db, rule)
     except RuleError as exc:
@@ -291,19 +284,6 @@ async def preview(
     except RuleError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return PreviewChange(**result)
-
-
-@router.post("/{rule_id}/retire", response_model=OntologyRuleResponse, dependencies=[_write])
-async def retire(rule_id: str, db: AsyncSession = Depends(get_db)) -> OntologyRuleResponse:
-    rule = await _get_rule(db, rule_id)
-    # Retiring stops the rule *and* its effects: a derived value nobody maintains any more is a lie.
-    await clear_rule_values(db, rule)
-    rule.status = "retired"
-    rule.hit_count = 0
-    await db.commit()
-    await db.refresh(rule)
-    names = await _type_names(db, {rule.scope_type_id})
-    return _to_response(rule, names.get(rule.scope_type_id))
 
 
 @router.delete("/{rule_id}", dependencies=[_write])

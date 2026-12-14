@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, Outlet, useNavigate, useParams } from 'react-router-dom';
+import { Outlet, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, Save, Trash2, X } from 'lucide-react';
+import { Plus, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { fetchLinkTypes, fetchObjectTypes, type ObjectTypeResponse } from '../../data/ontologyApi';
 import {
   createOntologyRule,
   deleteOntologyRule,
   fetchOntologyRule,
-  retireOntologyRule,
   updateOntologyRule,
   type OntologyRule,
 } from '../../data/ontologyRulesApi';
@@ -48,6 +47,7 @@ export function RuleDetailPage() {
   const [fieldOptions, setFieldOptions] = useState<string[]>([]);
   const [linkOptions, setLinkOptions] = useState<string[]>([]);
   const [transitiveOptions, setTransitiveOptions] = useState<string[]>([]);
+  const [linkFields, setLinkFields] = useState<Record<string, string[]>>({});
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
 
@@ -119,6 +119,14 @@ export function RuleDetailPage() {
         setTransitiveOptions(
           response.items.filter((link) => link.is_transitive).map((link) => link.name),
         );
+        // A hop's filter names properties of the type that hop reaches, so resolve them per link.
+        const byId = new Map(types.map((type) => [type.id, type]));
+        const fieldsByLink: Record<string, string[]> = {};
+        for (const link of [...outbound, ...secondHop]) {
+          const target = byId.get(link.target_object_type_id);
+          fieldsByLink[link.name] = (target?.properties ?? []).map((prop) => prop.name).filter(Boolean);
+        }
+        setLinkFields(fieldsByLink);
       })
       .catch(() => {
         if (!cancelled) {
@@ -169,17 +177,6 @@ export function RuleDetailPage() {
     }
   }, [draft, navigate, rule, t]);
 
-  const onRetire = useCallback(async () => {
-    if (!rule) return;
-    const ok = await confirm({ title: t('danger.retire'), message: t('danger.retireBody'), danger: true });
-    if (!ok) return;
-    try {
-      setRule(await retireOntologyRule(rule.id));
-    } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : String(error));
-    }
-  }, [confirm, rule, t]);
-
   const onDelete = useCallback(async () => {
     if (!rule) return;
     const ok = await confirm({ title: t('danger.delete'), message: t('danger.deleteBody'), danger: true });
@@ -201,9 +198,9 @@ export function RuleDetailPage() {
       fieldOptions,
       linkOptions,
       transitiveOptions,
+      linkFields,
       saving,
       onSave,
-      onRetire,
       onDelete,
     }),
     [
@@ -211,8 +208,8 @@ export function RuleDetailPage() {
       fieldOptions,
       linkOptions,
       transitiveOptions,
+      linkFields,
       onDelete,
-      onRetire,
       onSave,
       rule,
       saving,
@@ -231,15 +228,7 @@ export function RuleDetailPage() {
         backTo="/ontology-rules"
         backLabel={t('title')}
         title={draft.name || t('newRule')}
-        meta={rule ? `${t('list.version')} ${rule.version} · ${t(`status.${rule.status}`)}` : undefined}
-        identityAction={
-          rule ? (
-            <button type="button" className="btn btn-secondary is-danger" onClick={() => void onRetire()}>
-              <X size={16} aria-hidden />
-              {t('danger.retire')}
-            </button>
-          ) : undefined
-        }
+        meta={rule ? `${t('list.version')} ${rule.version}` : undefined}
         navItems={
           rule
             ? [
@@ -257,8 +246,19 @@ export function RuleDetailPage() {
 
 export function RuleOverviewTab() {
   const { t } = useTranslation('ontologyRules');
-  const { rule, draft, setDraft, types, fieldOptions, linkOptions, transitiveOptions, saving, onSave, onDelete } =
-    useRuleDraft();
+  const {
+    rule,
+    draft,
+    setDraft,
+    types,
+    fieldOptions,
+    linkOptions,
+    transitiveOptions,
+    linkFields,
+    saving,
+    onSave,
+    onDelete,
+  } = useRuleDraft();
 
   return (
     <>
@@ -268,9 +268,14 @@ export function RuleOverviewTab() {
         actions={
           <>
             {rule ? (
-              <button type="button" className="btn btn-secondary" onClick={() => void onDelete()}>
+              <button
+                type="button"
+                className="ds-icon-button ds-icon-button--danger"
+                onClick={() => void onDelete()}
+                aria-label={t('danger.delete')}
+                title={t('danger.delete')}
+              >
                 <Trash2 size={16} aria-hidden />
-                {t('danger.delete')}
               </button>
             ) : null}
             <button
@@ -391,6 +396,7 @@ export function RuleOverviewTab() {
                   fieldOptions={fieldOptions}
                   linkOptions={linkOptions}
                   transitiveOptions={transitiveOptions}
+                  linkFields={linkFields}
                 />
               </div>
             ))}
@@ -421,6 +427,7 @@ export function RuleOverviewTab() {
             fieldOptions={fieldOptions}
             linkOptions={linkOptions}
             transitiveOptions={transitiveOptions}
+            linkFields={linkFields}
           />
         </EntityViewPanel>
       )}
@@ -437,11 +444,6 @@ export function RuleOverviewTab() {
         </ul>
       </EntityViewPanel>
 
-      {rule ? (
-        <p className="rule-form__footnote">
-          <Link to={`/ontology-rules/${rule.id}/results`}>{t('tabs.results')}</Link>
-        </p>
-      ) : null}
     </>
   );
 }

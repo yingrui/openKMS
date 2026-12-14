@@ -12,7 +12,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.models.ontology_rule import RULE_PRODUCTS, RULE_STATUSES
+from app.models.ontology_rule import RULE_PRODUCTS
 
 
 class RuleOutcome(BaseModel):
@@ -57,20 +57,12 @@ class OntologyRuleUpdate(BaseModel):
     outcomes: list[RuleOutcome] | None = None
     owner: str | None = None
     effective_from: datetime | None = None
-    status: str | None = None
 
     @field_validator("product")
     @classmethod
     def _known_product(cls, value: str | None) -> str | None:
         if value is not None and value not in RULE_PRODUCTS:
             raise ValueError(f"product must be one of {list(RULE_PRODUCTS)}")
-        return value
-
-    @field_validator("status")
-    @classmethod
-    def _known_status(cls, value: str | None) -> str | None:
-        if value is not None and value not in RULE_STATUSES:
-            raise ValueError(f"status must be one of {list(RULE_STATUSES)}")
         return value
 
 
@@ -86,7 +78,6 @@ class OntologyRuleResponse(BaseModel):
     outcomes: list[RuleOutcome] | None
     owner: str | None
     version: int
-    status: str
     effective_from: datetime | None
     last_run_at: datetime | None
     hit_count: int | None

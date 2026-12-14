@@ -15,7 +15,6 @@
     "hits": "命中",
     "owner": "负责人",
     "version": "版本",
-    "status": "状态",
     "neverRun": "尚未运行",
     "searchPlaceholder": "搜索规则"
   },
@@ -24,10 +23,6 @@
     "filter": "命名条件",
     "violation": "违规",
     "flag": "提示"
-  },
-  "status": {
-    "active": "生效中",
-    "retired": "已停用"
   },
   "tabs": {
     "overview": "概览",
@@ -69,14 +64,18 @@
     "addHop": "再加一跳",
     "removeHop": "移除这一跳",
     "hopsUnit": "跳以内",
-    "maxHops": "跳数"
+    "maxHops": "跳数",
+    "hopLink": "关系",
+    "hopFilterField": "只保留这个字段…",
+    "addHopFilter": "给这一跳加条件",
+    "removeHopFilter": "去掉这个条件"
   },
   "clause": {
     "field": "属性比较",
     "exists": "存在关联对象",
     "count": "关联对象数量",
     "sum": "关联对象某属性的合计",
-    "path": "沿两条关系（多跳）",
+    "path": "沿若干关系（链）",
     "traverse": "沿同一关系走多跳"
   },
   "results": {
@@ -117,12 +116,6 @@
     "graphLimited": "图中显示 {{shown}} 个（共 {{total}} 个），下方列表是全部。",
     "noGraph": "这条规则比较的是对象自身的属性，没有关系可画——下方列表给出满足了条件的那些值。"
   },
-  "danger": {
-    "retire": "停用规则",
-    "retireBody": "不再写入该属性，并清除这条规则写入的值。",
-    "delete": "删除规则",
-    "deleteBody": "规则与它写入的值都会被删除，无法恢复。"
-  },
   "applications": {
     "title": "这条规则用在哪",
     "explorer": "Object Explorer：`{{property}}` 和这个类型的其他属性一样可以筛选。",
@@ -130,5 +123,9 @@
     "agent": "绑定这个类型的数字员工：提示里会写明这条规则，它读结果而不是重新算一遍。",
     "results": "本页：结果里列出上次求值命中的对象，以及每个对象命中的依据。",
     "hidden": "还没有数字员工绑定这个类型，所以目前只有人能看到它。"
+  },
+  "danger": {
+    "delete": "删除规则",
+    "deleteBody": "规则与它写入的值都会被删除，无法恢复。"
   }
 }

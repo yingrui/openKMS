@@ -8,6 +8,7 @@ export function ConditionBuilder({
   fieldOptions,
   linkOptions,
   transitiveOptions = [],
+  linkFields = {},
   disabled,
 }: {
   value: ConditionDraft;
@@ -15,6 +16,8 @@ export function ConditionBuilder({
   fieldOptions: string[];
   linkOptions: string[];
   transitiveOptions?: string[];
+  /** For each link, the properties of the type it points at — the fields a hop's filter may name. */
+  linkFields?: Record<string, string[]>;
   disabled?: boolean;
 }) {
   const { t } = useTranslation('ontologyRules');
@@ -50,7 +53,7 @@ export function ConditionBuilder({
     if (kind === 'path') {
       patchClause(index, {
         kind,
-        linkChain: [linkOptions[0] ?? ''],
+        linkChain: [{ link: linkOptions[0] ?? '' }],
         agg: 'count',
         op: '>=',
         value: 1,
@@ -166,51 +169,116 @@ export function ConditionBuilder({
 
           {clause.kind === 'path' ? (
             <>
-              {(clause.linkChain ?? ['']).map((link, hopIndex) => (
-                <span className="rule-condition__hop" key={hopIndex}>
-                  {hopIndex > 0 ? <span className="rule-condition__arrow">→</span> : null}
-                  <select
-                    className="ds-control"
-                    value={link}
-                    disabled={disabled}
-                    onChange={(e) =>
-                      patchClause(index, {
-                        linkChain: (clause.linkChain ?? ['']).map((entry, i) =>
-                          i === hopIndex ? e.target.value : entry,
-                        ),
-                      })
-                    }
-                  >
-                    {linkOptions.map((name) => (
-                      <option key={name} value={name}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                  {hopIndex > 0 ? (
-                    <button
-                      type="button"
-                      className="rule-condition__drop"
-                      onClick={() =>
-                        patchClause(index, {
-                          linkChain: (clause.linkChain ?? ['']).filter((_, i) => i !== hopIndex),
-                        })
-                      }
+              {(clause.linkChain ?? [{ link: '' }]).map((hop, hopIndex) => {
+                const hopFieldOptions = linkFields[hop.link] ?? fieldOptions;
+                const setHop = (patch: Partial<typeof hop>) =>
+                  patchClause(index, {
+                    linkChain: (clause.linkChain ?? [{ link: '' }]).map((entry, i) =>
+                      i === hopIndex ? { ...entry, ...patch } : entry,
+                    ),
+                  });
+                return (
+                  <span className="rule-condition__hop" key={hopIndex}>
+                    {hopIndex > 0 ? <span className="rule-condition__arrow">→</span> : null}
+                    <select
+                      className="ds-control"
+                      value={hop.link}
                       disabled={disabled}
-                      aria-label={t('overview.removeHop')}
+                      onChange={(e) => setHop({ link: e.target.value, where: undefined })}
+                      aria-label={t('overview.hopLink')}
                     >
-                      ×
-                    </button>
-                  ) : null}
-                </span>
-              ))}
-              {(clause.linkChain ?? ['']).length < 4 ? (
+                      {linkOptions.map((name) => (
+                        <option key={name} value={name}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                    {hop.where ? (
+                      <>
+                        <input
+                          className="ds-control rule-condition__hop-field"
+                          value={hop.where.field}
+                          list={`hop-fields-${index}-${hopIndex}`}
+                          disabled={disabled}
+                          placeholder={t('overview.hopFilterField')}
+                          aria-label={t('overview.hopFilterField')}
+                          onChange={(e) =>
+                            setHop({ where: { ...hop.where!, field: e.target.value } })
+                          }
+                        />
+                        <datalist id={`hop-fields-${index}-${hopIndex}`}>
+                          {hopFieldOptions.map((name) => (
+                            <option key={name} value={name} />
+                          ))}
+                        </datalist>
+                        <select
+                          className="ds-control rule-condition__op"
+                          value={hop.where.op}
+                          disabled={disabled}
+                          onChange={(e) => setHop({ where: { ...hop.where!, op: e.target.value } })}
+                          aria-label={t('overview.clauseField')}
+                        >
+                          {['=', '!=', '>', '>=', '<', '<='].map((op) => (
+                            <option key={op} value={op}>
+                              {op}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          className="ds-control rule-condition__hop-value"
+                          value={String(hop.where.value ?? '')}
+                          disabled={disabled}
+                          onChange={(e) =>
+                            setHop({ where: { ...hop.where!, value: e.target.value } })
+                          }
+                        />
+                        <button
+                          type="button"
+                          className="rule-condition__drop"
+                          onClick={() => setHop({ where: undefined })}
+                          disabled={disabled}
+                          aria-label={t('overview.removeHopFilter')}
+                        >
+                          ×
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="rule-condition__drop"
+                        onClick={() => setHop({ where: { field: hopFieldOptions[0] ?? '', op: '=', value: '' } })}
+                        disabled={disabled}
+                        title={t('overview.addHopFilter')}
+                        aria-label={t('overview.addHopFilter')}
+                      >
+                        +
+                      </button>
+                    )}
+                    {hopIndex > 0 ? (
+                      <button
+                        type="button"
+                        className="rule-condition__drop"
+                        onClick={() =>
+                          patchClause(index, {
+                            linkChain: (clause.linkChain ?? []).filter((_, i) => i !== hopIndex),
+                          })
+                        }
+                        disabled={disabled}
+                        aria-label={t('overview.removeHop')}
+                      >
+                        ×
+                      </button>
+                    ) : null}
+                  </span>
+                );
+              })}
+              {(clause.linkChain ?? [{ link: '' }]).length < 4 ? (
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   onClick={() =>
                     patchClause(index, {
-                      linkChain: [...(clause.linkChain ?? ['']), linkOptions[0] ?? ''],
+                      linkChain: [...(clause.linkChain ?? [{ link: '' }]), { link: linkOptions[0] ?? '' }],
                     })
                   }
                   disabled={disabled}

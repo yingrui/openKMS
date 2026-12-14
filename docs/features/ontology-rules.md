@@ -42,7 +42,7 @@ Route `/ontology-rules`. Backend area `backend/app/services/ontology_rules/`, ta
 - **`field`** — compare a property of the object itself
 - **`exists`** — one hop along a link type, optionally filtered
 - **`aggregate`** — `count` or `sum` over one hop, optionally filtered (`where`)
-- **`path`** — the same aggregate over a **chain of 1–2 links** (see below)
+- **`path`** — the same aggregate over a **chain of 1–4 hops**, each with its own optional filter (see below)
 
 ### More than one hop
 
@@ -54,13 +54,29 @@ Two shapes cover it, because the two questions are different:
 | "anywhere up to N layers of this relation" | `traverse` — one composable relation, `*1..N` | **3** |
 
 ```json
-{"kind": "path", "links": ["lineOfScenario", "allocates"], "agg": "count", "op": ">=", "value": 1}
+{"kind": "path",
+ "hops": [
+   {"link": "lineOfScenario", "where": {"field": "is_selected", "op": "=", "value": true}},
+   {"link": "allocates", "where": {"field": "active", "op": "=", "value": true}}
+ ],
+ "agg": "count", "op": ">=", "value": 1}
 {"kind": "traverse", "link": "supplies", "maxHops": 3, "agg": "count", "op": ">=", "value": 1}
 ```
 
 `traverse` compiles to `[(n)-[:supplies*1..3]->(m:Supplier) | m]`, and requires the relation to be declared
 composable. A chain is a fixed pattern (every link and its type known), so it may be longer than a
 variable-length walk, which multiplies by fan-out per hop.
+
+**A filter on each hop.** A search-around filters at every step, not only at the far end — "a line whose
+scenario is selected, allocated to a distributor that is active". Each hop is `{link, where?}`, and the
+predicates land in one `WHERE` inside the same pattern comprehension, each over that hop's own node:
+
+```cypher
+size([(n)-[:lineOfScenario]->(h0:AllocationScenario)-[:allocates]->(h1:Distributor)
+      WHERE (h0.is_selected = $p0) AND (h1.active = $p1) | h1]) >= $p2
+```
+
+A relation may be repeated in a chain only when it is declared composable.
 - **The chain has to connect**: link 2 must start where link 1 ends. The compiler knows each link's source and
   target type and refuses a chain that cannot join, instead of returning a silent zero.
 - **Repeating one relation requires `is_transitive`.** `A supplies B supplies C` is a reading of the model, so
@@ -186,9 +202,9 @@ that writes a property and one that only names a condition.
 | `/ontology-rules/{id}` | Overview (the same form) |
 | `/ontology-rules/{id}/results` | Last evaluation, the matched objects (after running one in this session), and **Preview change** — what the unsaved condition would add or remove |
 
-**Retiring** a rule stops it *and* removes the values it wrote. **Deleting** also removes the property
-declaration. In both cases the page says what disappears, because a derived value that nothing maintains
-any more reads as a fact.
+**Deleting** a rule removes the values it wrote and the property declaration it added; there is no "retire" —
+a rule exists or it does not, and a half-present rule that maintains nothing reads as a fact. The delete is an
+icon in the overview header, next to Save; it asks first.
 
 ---
 

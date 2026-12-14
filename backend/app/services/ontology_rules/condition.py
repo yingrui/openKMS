@@ -159,8 +159,8 @@ class _Compiler:
             raise ConditionError(f"operator must be one of {sorted(_OPS)}, got {op!r}")
         return f"{left} {_OPS[op]} {self._param(value)}"
 
-    def _far_where(self, where: Any, node: str = "m") -> str:
-        """The optional filter on the far end of a hop, as a `WHERE` clause over `m`."""
+    def _hop_predicate(self, where: Any, node: str) -> str:
+        """The optional filter on one hop, as a predicate over that hop's node (empty when absent)."""
         if where is None:
             return ""
         if isinstance(where, list):
@@ -173,7 +173,11 @@ class _Compiler:
         if unknown:
             raise ConditionError(f"a hop filter does not take {sorted(unknown)}")
         field_name = _require_name(where.get("field"), "hop filter field")
-        return f" WHERE {self._compare(f'{node}.{field_name}', where.get('op'), where.get('value'))}"
+        return self._compare(f"{node}.{field_name}", where.get("op"), where.get("value"))
+
+    def _far_where(self, where: Any, node: str = "m") -> str:
+        predicate = self._hop_predicate(where, node)
+        return f" WHERE {predicate}" if predicate else ""
 
     def _hop_list(self, hop: _Hop, far_where: str, value_expr: str = "m") -> str:
         return f"[(n)-[:{hop.rel}]->(m:{hop.label}){far_where} | {value_expr}]"
@@ -222,11 +226,24 @@ class _Compiler:
         self._record_hop(hop, far_where)
         return f"size({self._hop_list(hop, far_where)}) > 0"
 
-    def _chain(self, item: dict) -> tuple[list[_Hop], str]:
-        """Resolve a chain of links and check it connects. Returns the hops and the filter on the far end."""
-        links = item.get("links")
-        if not isinstance(links, list) or not 1 <= len(links) <= MAX_HOPS:
-            raise ConditionError(f"a path takes 1 to {MAX_HOPS} links")
+    def _chain(self, item: dict) -> tuple[list[_Hop], list[str], str]:
+        """Resolve a chain and check it connects. Returns the hops, their per-hop predicates, and the WHERE clause.
+
+        Each hop may carry its own `where`, applied to the node *reached at that hop* — a search-around filters at
+        every step, not only at the end. A clause written before per-hop filters (`links` + one `where`) is migrated
+        by `ort7pathhops`; the compiler knows only `hops`.
+        """
+        steps = item.get("hops")
+        if not isinstance(steps, list) or not 1 <= len(steps) <= MAX_HOPS:
+            raise ConditionError(f"a path takes 1 to {MAX_HOPS} hops")
+        links = []
+        for index, step in enumerate(steps):
+            if not isinstance(step, dict) or "link" not in step:
+                raise ConditionError(f"hop {index + 1} needs a link")
+            unknown = set(step) - {"link", "where"}
+            if unknown:
+                raise ConditionError(f"hop {index + 1} does not take {sorted(unknown)}")
+            links.append(step["link"])
         hops = [self._link(name) for name in links]
         for index in range(1, len(hops)):
             previous, current = hops[index - 1], hops[index]
@@ -244,23 +261,28 @@ class _Compiler:
                 raise ConditionError(
                     f"{meta_name!r} may be followed twice only when it is declared composable"
                 )
-        # The filter belongs to the last node of the chain, not to a fixed variable name.
-        far_where = self._far_where(item.get("where"), f"h{len(hops) - 1}")
-        return hops, far_where
+        predicates = [
+            self._hop_predicate(step.get("where"), f"h{index}")
+            for index, step in enumerate(steps)
+        ]
+        # One WHERE inside one pattern comprehension: every hop's predicate, ANDed, over that hop's own node.
+        active = [predicate for predicate in predicates if predicate]
+        far_where = f" WHERE {' AND '.join(f'({p})' for p in active)}" if active else ""
+        return hops, predicates, far_where
 
     @staticmethod
-    def _chain_pattern(hops: list[_Hop], far_where: str, value_expr: str) -> str:
+    def _chain_pattern(hops: list[_Hop], where: str, value_expr: str) -> str:
         steps = "".join(f"-[:{hop.rel}]->(h{index}:{hop.label})" for index, hop in enumerate(hops))
-        return f"[(n){steps}{far_where} | {value_expr}]"
+        return f"[(n){steps}{where} | {value_expr}]"
 
     def _path(self, item: dict) -> str:
-        unknown = set(item) - {"kind", "links", "where", "agg", "field", "op", "value"}
+        unknown = set(item) - {"kind", "hops", "agg", "field", "op", "value"}
         if unknown:
             raise ConditionError(f"a path condition does not take {sorted(unknown)}")
         agg = item.get("agg", "count")
         if agg not in _AGGREGATES:
             raise ConditionError(f"aggregate must be one of {list(_AGGREGATES)}, got {agg!r}")
-        hops, far_where = self._chain(item)
+        hops, predicates, far_where = self._chain(item)
         last = f"h{len(hops) - 1}"
         self._hops.append(
             {
@@ -431,8 +453,8 @@ def describe(condition: Any) -> Sequence[str]:
                 f"{item.get('link')}*1..{item.get('maxHops', 1)} {item.get('agg', 'count')} {op} {value}"
             )
         elif item.get("kind") == "path":
-            links = item.get("links") or []
-            subject = " → ".join(str(link) for link in links)
+            hops = item.get("hops") or []
+            subject = " → ".join(str(hop.get("link")) for hop in hops if isinstance(hop, dict))
             if item.get("agg") == "sum":
                 subject = f"{subject} · {item.get('field')}"
             out.append(f"{subject} {item.get('agg', 'count')} {op} {value}")

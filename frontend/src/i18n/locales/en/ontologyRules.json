@@ -15,7 +15,6 @@
     "hits": "Matched",
     "owner": "Owner",
     "version": "Version",
-    "status": "Status",
     "neverRun": "Not run yet",
     "searchPlaceholder": "Search rules"
   },
@@ -24,10 +23,6 @@
     "filter": "Named condition",
     "violation": "Violation",
     "flag": "Note"
-  },
-  "status": {
-    "active": "In effect",
-    "retired": "Retired"
   },
   "tabs": {
     "overview": "Overview",
@@ -69,14 +64,18 @@
     "addHop": "Add hop",
     "removeHop": "Remove this hop",
     "hopsUnit": "hops at most",
-    "maxHops": "Hops"
+    "maxHops": "Hops",
+    "hopLink": "Relation",
+    "hopFilterField": "Only where this field…",
+    "addHopFilter": "Filter this hop",
+    "removeHopFilter": "Remove the filter"
   },
   "clause": {
     "field": "Property",
     "exists": "Related object exists",
     "count": "Count of related objects",
     "sum": "Sum of a property on related objects",
-    "path": "Along two links",
+    "path": "Along a chain of links",
     "traverse": "Along one relation, several hops"
   },
   "results": {
@@ -117,12 +116,6 @@
     "graphLimited": "Showing {{shown}} of {{total}} matched objects; the list below has them all.",
     "noGraph": "This rule matches on the objects' own properties, so there is no relation to draw — the list below shows the values that satisfied it."
   },
-  "danger": {
-    "retire": "Retire rule",
-    "retireBody": "The property stops being written and the values this rule derived are removed.",
-    "delete": "Delete rule",
-    "deleteBody": "The rule and the values it derived are removed. This cannot be undone."
-  },
   "applications": {
     "title": "Where this rule is used",
     "explorer": "Object Explorer: `{{property}}` filters like any other property of this type.",
@@ -130,5 +123,9 @@
     "agent": "Agents bound to this type: their brief names the rule, so they read the value instead of recomputing it.",
     "results": "This page: Results lists the objects the last evaluation matched, with what each one matched on.",
     "hidden": "No agent is bound to this type yet, so only people see it."
+  },
+  "danger": {
+    "delete": "Delete rule",
+    "deleteBody": "The rule and the values it derived are removed. This cannot be undone."
   }
 }
