@@ -40,6 +40,7 @@ from app.services.ontology_rules.evaluate import (
     _links_for_scope,
     clear_rule_values,
     evaluate_rule,
+    match_objects,
     preview_rule,
 )
 
@@ -218,6 +219,16 @@ async def update_rule(
     await db.refresh(rule)
     names = await _type_names(db, {rule.scope_type_id})
     return _to_response(rule, names.get(rule.scope_type_id))
+
+
+@router.get("/{rule_id}/matches")
+async def rule_matches(rule_id: str, limit: int = Query(default=200, ge=1, le=500), db: AsyncSession = Depends(get_db)) -> dict:
+    """What the rule selects right now — matched objects and the evidence behind each, for the graph view."""
+    rule = await _get_rule(db, rule_id)
+    try:
+        return await match_objects(db, rule, limit=limit)
+    except RuleError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.post("/{rule_id}/evaluate", response_model=EvaluateReport, dependencies=[_write])

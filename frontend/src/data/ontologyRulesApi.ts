@@ -131,6 +131,30 @@ export function updateOntologyRule(id: string, body: Partial<RuleInput>): Promis
   });
 }
 
+export type RuleMatchEvidence = { id: string; via: string; label: string };
+
+export type RuleMatchObject = {
+  id: string;
+  display: string;
+  label: string;
+  /** The properties the condition compared, with the value that satisfied it. */
+  fields: { name: string; value: string | null }[];
+  /** The objects each match rests on, and the relation that connects them. */
+  from: RuleMatchEvidence[];
+};
+
+export type RuleMatch = {
+  type: { id: string; name: string; label: string };
+  property: string | null;
+  value: string | null;
+  objects: RuleMatchObject[];
+};
+
+/** What the rule selects right now — read-only, for the graph and the list. */
+export function fetchRuleMatches(id: string, limit = 200): Promise<RuleMatch> {
+  return request(`/ontology-rules/${id}/matches?limit=${limit}`);
+}
+
 export function evaluateOntologyRule(id: string): Promise<EvaluateReport> {
   return request(`/ontology-rules/${id}/evaluate`, { method: 'POST' });
 }

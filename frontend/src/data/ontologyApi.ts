@@ -7,6 +7,8 @@ export interface PropertyDef {
   name: string;
   type: string;
   required: boolean;
+  /** Written by an ontology rule rather than recorded — the reader should be told where the value comes from. */
+  derived?: boolean;
 }
 
 export interface ObjectTypeResponse {

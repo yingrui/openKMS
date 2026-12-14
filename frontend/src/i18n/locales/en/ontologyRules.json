@@ -84,7 +84,26 @@
     "previewing": "Comparing…",
     "previewHint": "Matched objects before and after the unsaved condition.",
     "lastEvaluation": "Last evaluation",
-    "hitsAfterRun": "The matched objects are listed after you run an evaluation here; this panel keeps the count from the last run."
+    "hitsAfterRun": "The matched objects are listed after you run an evaluation here; this panel keeps the count from the last run.",
+    "graph": "What the rule selects",
+    "graphHint": "Filled nodes are the objects it marks; the pale ones are the linked objects that made them match.",
+    "showGraph": "Show graph",
+    "hideGraph": "Hide graph",
+    "objects": "Objects",
+    "objectsHint": "Up to 50 shown, with the evidence behind each match.",
+    "object": "Object",
+    "previewLine": "Preview: {{before}} → {{after}} matched ({{entering}} in, {{leaving}} out)",
+    "loadFailed": "Could not load what this rule selects.",
+    "apply": {
+      "title": "Use it",
+      "hint": "Where this rule is applied, and how to get there.",
+      "openInExplorer": "Filter {{property}} = {{value}} in Object Explorer",
+      "agentNote": "Agents bound to this type are told the value is already computed, so they read it instead of recalculating.",
+      "filterHint": "A named condition writes nothing; agents bound to this type see the definition and can reference it.",
+      "byHand": "Or by hand: Object Explorer → {{type}} → Add condition → {{property}} (marked “derived” in the list) → {{value}}."
+    },
+    "graphLimited": "Showing {{shown}} of {{total}} matched objects; the list below has them all.",
+    "noGraph": "This rule matches on the objects' own properties, so there is no relation to draw — the list below shows the values that satisfied it."
   },
   "danger": {
     "retire": "Retire rule",

@@ -406,3 +406,99 @@ async def clear_rule_values(db: AsyncSession, rule: Any) -> int:
             return session.execute_write(_tx)
 
     return await run_with_neo4j_driver(ds, _run)
+
+
+async def match_objects(db: AsyncSession, rule: Any, *, limit: int = 200) -> dict[str, Any]:
+    """What this rule selects right now, shaped for a reader rather than for a writer.
+
+    `evaluate` answers "what would change"; this answers "what does it pick, and on what evidence", which is the
+    question a person asks before trusting a rule. It writes nothing and needs no property: a `filter` rule is
+    applied here exactly the way a `derive_property` rule is evaluated.
+    """
+    scope = await db.get(ObjectType, rule.scope_type_id)
+    if scope is None:
+        raise RuleError("the rule's scope type no longer exists")
+    links = await _links_for_scope(db, scope)
+    try:
+        compiled = compile_condition(rule.condition or {}, links)
+    except ConditionError as exc:
+        raise RuleError(str(exc)) from exc
+
+    ds = await get_first_neo4j_datasource(db)
+    if ds is None:
+        raise RuleError("no Neo4j data source is configured, so instances cannot be read")
+
+    from app.services.ontology_manager.inheritance import expanded_labels
+
+    labels = await expanded_labels(db, scope.id)
+    columns = resolve_write_id_columns(scope)
+    display = (scope.display_property or columns[0]).strip() or columns[0]
+
+    # A rule with no hop matches on the object's own properties, and then the evidence column would be empty —
+    # so read the very properties the condition compared, and show their values instead.
+    reads = list(compiled.reads)
+    selects = [
+        _identity_map(columns) + " AS identity",
+        f"toString(n.`{columns[0]}`) AS id",
+        f"toString(n.`{display}`) AS display",
+        "labels(n)[0] AS label",
+        f"({compiled.where}) AS hit",
+    ]
+    for i, name in enumerate(reads):
+        selects.append(f"toString(n.{_quoted(name)}) AS read_{i}")
+    for i, expr in enumerate(compiled.provenance):
+        selects.append(f"{expr} AS from_{i}")
+    query = (
+        f"MATCH (n:{_label_expression(labels)})\n"
+        f"WITH n WHERE {compiled.where}\n"
+        f"RETURN {', '.join(selects)} LIMIT $limit"
+    )
+
+    def _run(driver) -> list[dict[str, Any]]:
+        with driver.session() as session:
+            return [
+                dict(record)
+                for record in session.run(query, limit=limit, **compiled.params)
+            ]
+
+    records = await run_with_neo4j_driver(ds, _run)
+    # Each hop contributes one evidence list; the graph needs the relation name *and* the far end's label.
+    hops = [(hop["rel_type"].strip("`"), hop["label"].strip("`")) for hop in compiled.hops]
+    objects = []
+    for record in records:
+        from_ids: list[str] = []
+        for i in range(len(compiled.provenance)):
+            for item in record.get(f"from_{i}") or []:
+                if item is not None and str(item) not in from_ids:
+                    from_ids.append(str(item))
+        objects.append(
+            {
+                "id": record.get("id"),
+                "display": record.get("display") or record.get("id"),
+                "label": (record.get("label") or "").strip("`") or labels[0].strip("`"),
+                "fields": [
+                    {"name": name, "value": record.get(f"read_{i}")}
+                    for i, name in enumerate(reads)
+                    if record.get(f"read_{i}") is not None
+                ],
+                # Which relation produced each piece of evidence: the graph draws an edge per hop.
+                "from": [
+                    {
+                        "id": value,
+                        "via": hops[i][0] if i < len(hops) else "",
+                        "label": hops[i][1] if i < len(hops) else "",
+                    }
+                    for i, values in enumerate(
+                        [record.get(f"from_{j}") or [] for j in range(len(compiled.provenance))]
+                    )
+                    for value in values
+                    if value is not None
+                ],
+            }
+        )
+    return {
+        "type": {"id": scope.id, "name": scope.name, "label": labels[0].strip("`")},
+        "property": rule.target_property,
+        "value": rule.target_value,
+        "objects": objects,
+    }

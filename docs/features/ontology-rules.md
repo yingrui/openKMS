@@ -104,6 +104,31 @@ eventually disagree.
 
 ---
 
+## Applying a rule
+
+The Results tab is the rule *applied*, not described — which objects it picks, why each one was picked, and the
+two ways to act on it.
+
+1. **What the rule selects** — a star drawn from the rule's own evidence: the linked objects in the middle
+   (`Portfolio`), the objects it marks on the ring, one edge per hop with the relation's name on hover. A
+   force layout was tried first and threw the shape away: 38 matches sharing one portfolio have no tension
+   between them, so they pile up. A rule condition is one hop; drawing the star is both truthful and legible.
+   A rule with no hop has nothing to draw, and the panel says so instead of "nothing matched".
+2. **Objects** — the matched objects with the evidence behind each match, capped for reading. For a rule with a
+   hop the evidence is the linked object ("`ofPortfolio → b10f…`"); for one that compares the object's own
+   properties it is the value that satisfied the condition ("`realized_pnl = 57959.39`"), which is why the
+   matches call returns both `fields` and `from`.
+3. **Use it** — for a derived property, a link that opens Object Explorer already filtered to
+   `property = value` (`/object-explorer/explorations/{typeId}?f=property:eq:value`), plus the same path in
+   words for a reader who is already there: *Object Explorer → the type → Add condition → the property →
+   the value*. The property is labelled **(derived)** in the picker, because a reader who does not know the
+   value was computed by a rule has no reason to trust it. For a named condition, the note that it writes
+   nothing and is referenced by name. Both name the agent contract: the value is already computed, so an
+   agent reads it instead of recalculating.
+
+`GET /api/ontology-rules/{id}/matches` backs the first two. It writes nothing, so the same call serves a rule
+that writes a property and one that only names a condition.
+
 ## Surfaces
 
 | Route | What it shows |

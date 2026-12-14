@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import type {
   LinkTypeResponse,
   ObjectTypeResponse,
@@ -56,14 +57,20 @@ export function useChartCatalog({
     [hiddenProps, objectType, properties]
   );
 
+  const { t } = useTranslation('explore');
   const options = useMemo(
     () => [
       ...properties
         .filter((p) => !hiddenProps?.has(p.name))
-        .map((p) => ({ value: p.name, label: p.name })),
+        // A derived property is marked where it is offered: otherwise a reader has to already know that the value
+        // was computed by a rule to trust it.
+        .map((p) => ({
+          value: p.name,
+          label: p.derived ? `${p.name} (${t('objectSet.derived')})` : p.name,
+        })),
       ...linkedOptions,
     ],
-    [hiddenProps, linkedOptions, properties]
+    [hiddenProps, linkedOptions, properties, t]
   );
 
   const known = useMemo(() => new Set(options.map((option) => option.value)), [options]);

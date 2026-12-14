@@ -567,7 +567,8 @@
     "actionSetTooLarge": "这个集合有 {{count}} 个对象，一次最多 {{limit}} 个——先筛小一点",
     "actionCreateCategory": "新建",
     "actionCreateOne": "新建一条 · {{name}}",
-    "chartsRefused": "这张图按现在的设置画不出来"
+    "chartsRefused": "这张图按现在的设置画不出来",
+    "derived": "规则派生"
   },
   "explorerSections": {
     "explorations": "探索",

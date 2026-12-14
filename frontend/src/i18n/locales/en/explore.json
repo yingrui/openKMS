@@ -571,7 +571,8 @@
     "actionSetTooLarge": "{{count}} objects in this set; one run covers at most {{limit}} — narrow it first",
     "actionCreateCategory": "New",
     "actionCreateOne": "New {{name}}",
-    "chartsRefused": "This chart cannot be drawn as asked"
+    "chartsRefused": "This chart cannot be drawn as asked",
+    "derived": "derived"
   },
   "explorerSections": {
     "explorations": "Explorations",

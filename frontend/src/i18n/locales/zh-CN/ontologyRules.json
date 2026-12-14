@@ -84,7 +84,26 @@
     "previewing": "对比中…",
     "previewHint": "未保存的条件对命中数量的影响。",
     "lastEvaluation": "上次求值",
-    "hitsAfterRun": "命中的对象在本次求值后列出；这里保留上一次运行的数量。"
+    "hitsAfterRun": "命中的对象在本次求值后列出；这里保留上一次运行的数量。",
+    "graph": "规则选中的对象",
+    "graphHint": "实心节点是它标记的对象；浅色节点是让它们命中的关联对象。",
+    "showGraph": "显示图谱",
+    "hideGraph": "隐藏图谱",
+    "objects": "对象",
+    "objectsHint": "最多列出 50 个，并标明每个命中的依据。",
+    "object": "对象",
+    "previewLine": "预览：命中 {{before}} → {{after}}（进入 {{entering}}，掉出 {{leaving}}）",
+    "loadFailed": "无法加载这条规则选中的对象。",
+    "apply": {
+      "title": "怎么用",
+      "hint": "这条规则用在哪，以及怎么过去。",
+      "openInExplorer": "在 Object Explorer 里筛选 {{property}} = {{value}}",
+      "agentNote": "绑定这个类型的数字员工会被告知这个值已经算好，它读结果而不是重新计算。",
+      "filterHint": "命名条件不写任何数据；绑定这个类型的数字员工能看到定义并引用它。",
+      "byHand": "手动路径：Object Explorer → {{type}} → Add condition → 选 {{property}}（下拉里标着「规则派生」）→ 值为 {{value}}。"
+    },
+    "graphLimited": "图中显示 {{shown}} 个（共 {{total}} 个），下方列表是全部。",
+    "noGraph": "这条规则比较的是对象自身的属性，没有关系可画——下方列表给出满足了条件的那些值。"
   },
   "danger": {
     "retire": "停用规则",

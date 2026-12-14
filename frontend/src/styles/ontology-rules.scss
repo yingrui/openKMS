@@ -124,3 +124,49 @@
     color: var(--color-text);
   }
 }
+
+/* The star: hubs in the middle, the objects a rule marks on the ring. */
+.rule-graph__svg {
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+}
+
+.rule-graph__edge {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.rule-graph__node {
+  fill: var(--color-bg-surface);
+  stroke-width: 1.4;
+}
+
+.rule-graph__node--match {
+  stroke: var(--color-accent);
+  fill: var(--color-accent-subtle);
+}
+
+.rule-graph__node--hub {
+  stroke: var(--color-border);
+  fill: var(--color-bg-subtle);
+}
+
+.rule-graph__label {
+  /* SVG text is scaled by the viewBox, so it uses the token scale like the rest of the sheet. */
+  font-size: var(--text-xs);
+  fill: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.rule-graph__label--hub {
+  font-weight: 600;
+  fill: var(--color-text);
+}
+
+.rule-apply {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
