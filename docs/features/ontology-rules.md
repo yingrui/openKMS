@@ -22,7 +22,7 @@ Route `/ontology-rules`. Backend area `backend/app/services/ontology_rules/`, ta
 |---|---|
 | `scope_type_id` | The object type whose instances are checked — **and its subtypes**: naming a parent means the family, so a rule on `保险产品` also covers `重疾险`. Permissions follow it |
 | `condition` | The judgement, in one of three shapes (below) |
-| `product` | `derive_property` writes a property; `filter` names a condition and writes nothing. `violation` / `flag` are declared but not implemented, and the API says so |
+| `product` | `derive_property` writes a property; `filter` (shown as "saved condition") keeps a condition under a name and writes nothing. `violation` / `flag` are declared but not implemented, and the API says so |
 | `target_property` + `outcomes` | For `derive_property`: the property to write, and the ordered outcomes that decide its value |
 | `condition` | For `filter`: the condition it names. A rule carries one or the other, never both |
 | `owner`, `version`, `status`, `effective_from` | Who is responsible; an edit bumps the version; a future `effective_from` means "declared, not yet in effect" — evaluation skips it instead of guessing |

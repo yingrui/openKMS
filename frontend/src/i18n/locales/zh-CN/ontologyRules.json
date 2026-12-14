@@ -20,7 +20,7 @@
   },
   "product": {
     "derive_property": "派生属性",
-    "filter": "命名条件",
+    "filter": "保存的条件",
     "violation": "违规",
     "flag": "提示"
   },
@@ -54,7 +54,7 @@
     "invalidCondition": "这个条件无法保存，请检查属性名与关系名。",
     "save": "保存",
     "saving": "保存中…",
-    "productHint": "派生属性会写到每个命中的对象上；命名条件不写任何数据，只是给这个条件起个名字供引用。",
+    "productHint": "派生属性会在每个命中的对象上写一个值。保存的条件不写任何数据：它把这条条件按名字存下来，列出满足它的对象，并告诉数字员工这条条件是什么意思。",
     "outcomes": "按条件取值",
     "outcomesHint": "按顺序判断：第一个成立的条件决定取值。取值是一段文字——这个属性是分类，不是数值。",
     "outcomeValue": "条件成立时的取值",
@@ -117,7 +117,7 @@
       "hint": "这条规则用在哪，以及怎么过去。",
       "openInExplorer": "在 Object Explorer 里筛选 {{filter}}",
       "agentNote": "绑定这个类型的数字员工会被告知这个值已经算好，它读结果而不是重新计算。",
-      "filterHint": "命名条件不写任何数据；绑定这个类型的数字员工能看到定义并引用它。",
+      "filterHint": "这条规则不写任何数据——它把条件按名字存下来。绑定这个类型的数字员工会被告知这条条件的含义。",
       "byHand": "手动路径：Object Explorer → {{type}} → Add condition → {{filter}}。"
     },
     "graphLimited": "图中显示 {{shown}} 个（共 {{total}} 个），下方列表是全部。",
