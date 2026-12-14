@@ -48,6 +48,13 @@ and the `labels` a Cypher match has to use. `PUT …/parents` replaces the set. 
 self-parent, a cycle, an unknown type and a hierarchy deeper than **5** levels, and a type cannot be
 deleted while something still inherits from it (the foreign key is `RESTRICT`).
 
+## Composable (transitive) links
+
+A link type may declare that it carries through a chain: `A supplies B supplies C` means `A supplies C`. It is
+a statement about the business, not something inferred from the rows — the platform does not materialise the
+closure. What the declaration buys today is that a reader is told it may walk: the link types an agent's
+bound groups expose are named in its prompt as composable, so a path query can be longer than one hop.
+
 Editing lives on the type's **Overview** tab: a checklist of candidate parents (this type and its
 descendants are not offered, since only a cycle could come of them) and a read-only line naming the
 types that inherit.

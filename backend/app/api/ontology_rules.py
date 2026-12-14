@@ -133,6 +133,10 @@ async def create_rule(
     await _validate_condition(db, body.scope_type_id, body.condition)
     if body.product == "derive_property" and not (body.target_property and body.target_value is not None):
         raise HTTPException(status_code=422, detail="a derive_property rule needs a target property and value")
+    if body.product == "filter" and body.target_property:
+        raise HTTPException(
+            status_code=422, detail="a filter rule names a condition; it does not write a property"
+        )
     scope = await db.get(ObjectType, body.scope_type_id)
     if scope is None:
         raise HTTPException(status_code=422, detail="scope_type_id does not name an object type")
@@ -227,10 +231,12 @@ async def evaluate(rule_id: str, db: AsyncSession = Depends(get_db)) -> Evaluate
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     if not skipped:
         rule.last_run_at = datetime.now(timezone.utc)
-        rule.hit_count = len(plan.sets)
+        # For a derive rule `sets` is the written set; for a filter it is empty and the matched list is the answer.
+        rule.hit_count = len(plan.sets) or len(plan.hits)
         await db.commit()
+    matched = len(plan.hits) if rule.product == "filter" else len(plan.sets)
     return EvaluateReport(
-        matched=len(plan.sets),
+        matched=matched,
         written=len(plan.sets),
         cleared=len(plan.clears),
         hits=[RuleHit(object_id=oid, label=rule.scope_type_id, from_ids=ids) for oid, ids in plan.hits],

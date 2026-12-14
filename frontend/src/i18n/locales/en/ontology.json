@@ -1169,7 +1169,10 @@
     "selectDash": "— Select —",
     "indexing": "Indexing…",
     "labelPlaceholder": "e.g. covers",
-    "optionalPlaceholder": "Optional"
+    "optionalPlaceholder": "Optional",
+    "transitive": "Composable",
+    "transitiveTitle": "This relation carries through a chain",
+    "transitiveHint": "A supplies B and B supplies C means A supplies C. Declared so a reader or an agent may walk more than one hop."
   },
   "actions": {
     "title": "Action types",

@@ -188,16 +188,18 @@ def _read_query(
     labels: list[str],
     where: str,
     columns: Sequence[str],
-    target_property: str,
+    target_property: str | None,
     provenance: Sequence[str],
 ) -> str:
     selects = [
         _identity_map(columns) + " AS identity",
         f"n.`{columns[0]}` AS id",
         f"({where}) AS hit",
-        f"n.{_quoted(target_property)} AS current",
-        f"n.{_quoted(provenance_key(target_property))} AS provenance",
     ]
+    if target_property:
+        # A filter rule writes nothing, so there is no value and no evidence to read back.
+        selects.append(f"n.{_quoted(target_property)} AS current")
+        selects.append(f"n.{_quoted(provenance_key(target_property))} AS provenance")
     for i, expr in enumerate(provenance):
         selects.append(f"{expr} AS from_{i}")
     return f"MATCH (n:{_label_expression(labels)})\nRETURN " + ", ".join(selects)
@@ -232,12 +234,17 @@ async def evaluate_rule(
     condition: CompiledCondition | None = None,
 ) -> tuple[RulePlan, bool]:
     """Run a rule. Returns the plan and whether it was skipped (declared, not yet in effect)."""
-    if rule.product != "derive_property":
+    # `filter` names a condition without writing anything: evaluation counts and lists the matches, which is
+    # what makes the condition reusable — an object set, an agent prompt and this page all ask the same rule.
+    # `violation` / `flag` are not implemented, and say so rather than pretending to be a filter.
+    if rule.product not in ("derive_property", "filter"):
         raise RuleError(
-            f"only derive_property rules are evaluated in this version; {rule.product!r} is not implemented"
+            f"only derive_property and filter rules are evaluated in this version; {rule.product!r} is not implemented"
         )
-    if not rule.target_property or rule.target_value is None:
+    if rule.product == "derive_property" and (not rule.target_property or rule.target_value is None):
         raise RuleError("a derive_property rule needs target_property and target_value")
+    if rule.product == "filter" and rule.target_property:
+        raise RuleError("a filter rule names a condition; it does not write a property")
 
     now = datetime.now(timezone.utc)
     if rule.effective_from is not None and rule.effective_from > now:
@@ -269,6 +276,11 @@ async def evaluate_rule(
     )
     records = await run_with_neo4j_driver(ds, lambda driver: _fetch(driver, query, compiled.params))
     rows = _rows_from_records(records, len(compiled.provenance))
+    if rule.product == "filter":
+        # No write, no declaration: the condition is the product. `sets` stays empty on purpose, so a caller
+        # cannot mistake "matched" for "written".
+        hits = [(row["id"], row["from_ids"][:MAX_FROM_IDS]) for row in rows if row["hit"]]
+        return RulePlan(sets=[], clears=[], hits=hits), False
     plan = plan_writes(
         rows,
         target_property=rule.target_property,

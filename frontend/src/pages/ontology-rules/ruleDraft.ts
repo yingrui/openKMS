@@ -6,6 +6,8 @@ import type { ConditionDraft } from './conditionForm';
 /* The page's shared state, so the shell and its tabs read one draft instead of three copies. */
 
 export type RuleDraft = {
+  /** `derive_property` writes a property; `filter` names a condition and writes nothing. */
+  product: 'derive_property' | 'filter';
   name: string;
   description: string;
   scopeTypeId: string;

@@ -1163,7 +1163,10 @@
     "selectDash": "— 请选择 —",
     "indexing": "索引中…",
     "labelPlaceholder": "例如：覆盖",
-    "optionalPlaceholder": "可选"
+    "optionalPlaceholder": "可选",
+    "transitive": "可传递",
+    "transitiveTitle": "这个关系可以沿着链条传递",
+    "transitiveHint": "A 供应 B、B 供应 C，就意味着 A 供应 C。声明后读者或数字员工可以沿着关系走多跳。"
   },
   "actions": {
     "title": "操作类型",

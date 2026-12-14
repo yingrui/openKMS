@@ -15,7 +15,9 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.ontology_function import OntologyGroup
+from app.models.link_type import LinkType
+from app.models.ontology_function import OntologyGroup, OntologyGroupObjectType
+from app.models.ontology_rule import OntologyRule
 from app.models.semantic_model import SemanticModel
 from app.models.workforce_agent import (
     WorkforceAgent,
@@ -24,8 +26,73 @@ from app.models.workforce_agent import (
 )
 
 
-def empty_scope() -> dict[str, list[dict[str, str]]]:
-    return {"semantic_models": [], "ontology_groups": []}
+def empty_scope() -> dict[str, list[dict[str, Any]]]:
+    return {"semantic_models": [], "ontology_groups": [], "rules": [], "transitive_links": []}
+
+
+async def _rules_and_links(
+    db: AsyncSession, group_ids: list[str]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """The judgements and the composable relations an agent inherits from its bound groups.
+
+    An agent that does not know `tier` is derived by a rule re-derives it — and two places computing one number
+    eventually disagree. It also cannot tell that `供应` may be walked more than one hop, so it stops at the first
+    neighbour. Both facts are cheap to send and expensive to leave out.
+    """
+    if not group_ids:
+        return [], []
+    type_ids = list(
+        (
+            await db.execute(
+                select(OntologyGroupObjectType.object_type_id).where(
+                    OntologyGroupObjectType.group_id.in_(group_ids)
+                )
+            )
+        ).scalars()
+    )
+    if not type_ids:
+        return [], []
+
+    from app.services.ontology_manager.inheritance import descendant_ids
+
+    expanded: set[str] = set(type_ids)
+    for type_id in type_ids:
+        expanded.update(await descendant_ids(db, type_id))
+
+    rules = (
+        await db.execute(
+            select(OntologyRule)
+            .where(
+                OntologyRule.scope_type_id.in_(expanded),
+                OntologyRule.status == "active",
+            )
+            .order_by(OntologyRule.name)
+        )
+    ).scalars()
+    from app.services.ontology_rules.condition import describe
+
+    rule_rows = [
+        {
+            "id": rule.id,
+            "name": rule.name,
+            "description": rule.description,
+            "product": rule.product,
+            "target_property": rule.target_property,
+            "target_value": rule.target_value,
+            "defines": " and ".join(describe(rule.condition)) if rule.condition else "",
+        }
+        for rule in rules
+    ]
+
+    links = (
+        await db.execute(
+            select(LinkType.name)
+            .where(LinkType.is_transitive.is_(True), LinkType.source_object_type_id.in_(expanded))
+            .order_by(LinkType.name)
+        )
+    ).scalars()
+    # One name may be declared on a parent and a child; the prompt only needs it once.
+    return rule_rows, [{"name": name} for name in dict.fromkeys(links)]
 
 
 async def data_scope_for_agent(db: AsyncSession, agent: WorkforceAgent | None) -> dict[str, Any]:
@@ -58,7 +125,11 @@ async def data_scope_for_agent(db: AsyncSession, agent: WorkforceAgent | None) -
         )
     ).all()
 
+    group_ids = [str(row[0]) for row in groups]
+    rules, transitive_links = await _rules_and_links(db, group_ids)
     return {
         "semantic_models": [{"id": str(row[0]), "name": str(row[1] or "")} for row in models],
         "ontology_groups": [{"id": str(row[0]), "name": str(row[1] or "")} for row in groups],
+        "rules": rules,
+        "transitive_links": transitive_links,
     }

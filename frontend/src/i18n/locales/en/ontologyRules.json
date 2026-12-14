@@ -58,7 +58,8 @@
     "saveFailed": "Could not save the rule.",
     "invalidCondition": "This condition cannot be stored. Check the property and link names.",
     "save": "Save",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "productHint": "A derived property lands on every object that matches; a named condition writes nothing and can be referenced by name."
   },
   "clause": {
     "field": "Property",

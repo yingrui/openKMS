@@ -58,7 +58,8 @@
     "saveFailed": "保存失败。",
     "invalidCondition": "这个条件无法保存，请检查属性名与关系名。",
     "save": "保存",
-    "saving": "保存中…"
+    "saving": "保存中…",
+    "productHint": "派生属性会写到每个命中的对象上；命名条件不写任何数据，只是给这个条件起个名字供引用。"
   },
   "clause": {
     "field": "属性比较",

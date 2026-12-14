@@ -260,6 +260,25 @@ def prompt_sections(
             lines.append(
                 "Pass a group id to `get_ontology_schema`; `run_cypher` sees only these groups' labels."
             )
+        # Derived values already exist on the objects. An agent that re-derives them produces a second answer to
+        # the same question, and the two drift apart the first time the rule changes.
+        scope_rules = list((data_scope or {}).get("rules") or [])
+        if scope_rules:
+            lines.append("Rules already computed on these objects — read the property, do not recompute it:")
+            for rule in scope_rules:
+                target = (
+                    f"`{rule.get('target_property')}` = {rule.get('target_value')!r}"
+                    if rule.get("target_property")
+                    else "a named condition"
+                )
+                definition = f" — {rule['defines']}" if rule.get("defines") else ""
+                lines.append(f"- {rule.get('name')}: {target}{definition}")
+        scope_transitive = list((data_scope or {}).get("transitive_links") or [])
+        if scope_transitive:
+            lines.append(
+                "Composable links — these carry through a chain, so a path query may be longer than one hop: "
+                + ", ".join(f"`{link.get('name')}`" for link in scope_transitive)
+            )
         sections.append(("bound_data", "\n".join(lines)))
 
     sections.append(

@@ -555,6 +555,8 @@ export interface LinkTypeResponse {
   source_object_type_name?: string | null;
   target_object_type_name?: string | null;
   cardinality: string;
+  /** The relation composes with itself: `A supplies B supplies C` means `A supplies C`. */
+  is_transitive?: boolean;
   dataset_id?: string | null;
   dataset_name?: string | null;
   source_key_property?: string | null;
@@ -594,6 +596,7 @@ export async function createLinkType(data: {
   source_object_type_id: string;
   target_object_type_id: string;
   cardinality?: string;
+  is_transitive?: boolean;
   dataset_id?: string;
   source_key_property?: string;
   target_key_property?: string;
@@ -616,6 +619,7 @@ export async function updateLinkType(
     source_object_type_id?: string;
     target_object_type_id?: string;
     cardinality?: string;
+    is_transitive?: boolean;
     dataset_id?: string;
     source_key_property?: string;
     target_key_property?: string;

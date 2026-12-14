@@ -22,7 +22,7 @@ Route `/ontology-rules`. Backend area `backend/app/services/ontology_rules/`, ta
 |---|---|
 | `scope_type_id` | The object type whose instances are checked — **and its subtypes**: naming a parent means the family, so a rule on `保险产品` also covers `重疾险`. Permissions follow it |
 | `condition` | The judgement, in one of three shapes (below) |
-| `product` | `derive_property` (the only one evaluated today), `filter`, `violation`, `flag` |
+| `product` | `derive_property` writes a property; `filter` names a condition and writes nothing. `violation` / `flag` are declared but not implemented, and the API says so |
 | `target_property` + `target_value` | For `derive_property`: the property to write, and the value |
 | `owner`, `version`, `status`, `effective_from` | Who is responsible; an edit bumps the version; a future `effective_from` means "declared, not yet in effect" — evaluation skips it instead of guessing |
 
@@ -84,8 +84,23 @@ declared by hand (**409**), since the next evaluation would start overwriting it
 **Object Explorer.** The derived property is a native property of the type, so it appears in the filter
 list and can be used in a saved exploration like any other field.
 
-**Workforce agents.** The rule's definition is part of the agent's bound-data prompt section, so an agent
-*reads* the derived value instead of re-deriving it: a number computed in two places will disagree.
+**Workforce agents.** Active rules on the types an agent is bound to (through its ontology groups, including
+subtypes) are part of its `bound_data` prompt section:
+
+```
+Rules already computed on these objects — read the property, do not recompute it:
+- 高价值组合: `tier` = '高价值' — 投保 count >= 1
+```
+
+and the link types declared composable are named too, so the agent knows a relation may be walked more than
+one hop instead of stopping at the first neighbour:
+
+```
+Composable links — these carry through a chain: `allocates`
+```
+
+An agent that does not know a rule exists re-derives its value, and two places computing one number
+eventually disagree.
 
 ---
 

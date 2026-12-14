@@ -3,6 +3,7 @@ import { Link, Navigate, Outlet, useParams, useSearchParams } from 'react-router
 import { useTranslation } from 'react-i18next';
 import { Save } from 'lucide-react';
 import { toast } from 'sonner';
+import { CheckRow } from '../../styles/design-system';
 import {
   CARDINALITY_OPTIONS,
   fetchLinkType,
@@ -45,6 +46,8 @@ type LinkTypeDetailContext = {
   setTargetId: (v: string) => void;
   cardinality: string;
   setCardinality: (v: string) => void;
+  isTransitive: boolean;
+  setIsTransitive: (v: boolean) => void;
   datasetId: string;
   setDatasetId: (v: string) => void;
   sourceKeyProperty: string;
@@ -82,6 +85,7 @@ export function LinkTypeDetailPage() {
   const [sourceId, setSourceId] = useState('');
   const [targetId, setTargetId] = useState('');
   const [cardinality, setCardinality] = useState('one-to-many');
+  const [isTransitive, setIsTransitive] = useState(false);
   const [datasetId, setDatasetId] = useState('');
   const [sourceKeyProperty, setSourceKeyProperty] = useState('');
   const [targetKeyProperty, setTargetKeyProperty] = useState('');
@@ -96,6 +100,7 @@ export function LinkTypeDetailPage() {
     setSourceId(lt.source_object_type_id);
     setTargetId(lt.target_object_type_id);
     setCardinality(lt.cardinality || 'one-to-many');
+    setIsTransitive(Boolean(lt.is_transitive));
     setDatasetId(lt.dataset_id || '');
     setSourceKeyProperty(lt.source_key_property || '');
     setTargetKeyProperty(lt.target_key_property || '');
@@ -150,6 +155,7 @@ export function LinkTypeDetailPage() {
         source_object_type_id: sourceId,
         target_object_type_id: targetId,
         cardinality,
+        is_transitive: isTransitive,
         dataset_id: datasetId || undefined,
         source_key_property: sourceKeyProperty || undefined,
         target_key_property: targetKeyProperty || undefined,
@@ -201,6 +207,8 @@ export function LinkTypeDetailPage() {
             setTargetId,
             cardinality,
             setCardinality,
+            isTransitive,
+            setIsTransitive,
             datasetId,
             setDatasetId,
             sourceKeyProperty,
@@ -226,6 +234,7 @@ export function LinkTypeDetailPage() {
       sourceId,
       targetId,
       cardinality,
+      isTransitive,
       datasetId,
       sourceKeyProperty,
       targetKeyProperty,
@@ -233,6 +242,7 @@ export function LinkTypeDetailPage() {
       targetDatasetColumn,
       saving,
       onSave,
+      isTransitive,
     ],
   );
 
@@ -288,6 +298,8 @@ export function LinkTypeOverviewTab() {
     setTargetId,
     cardinality,
     setCardinality,
+    isTransitive,
+    setIsTransitive,
     sourceKeyProperty,
     setSourceKeyProperty,
     targetKeyProperty,
@@ -403,6 +415,14 @@ export function LinkTypeOverviewTab() {
                 </option>
               ))}
             </select>
+          </EntityViewField>
+          <EntityViewField label={t('linkTypes.transitive')} hint={t('linkTypes.transitiveHint')}>
+            <CheckRow
+              checked={isTransitive}
+              onChange={(checked) => setIsTransitive(checked)}
+              title={t('linkTypes.transitiveTitle')}
+              hint={t('linkTypes.transitiveHint')}
+            />
           </EntityViewField>
           {(cardinality === 'many-to-one' || cardinality === 'one-to-many') && (
             <>

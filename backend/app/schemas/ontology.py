@@ -199,6 +199,8 @@ class LinkTypeCreate(BaseModel):
     source_object_type_id: str
     target_object_type_id: str
     cardinality: str = "one-to-many"
+    #: The relation composes with itself (see `LinkType.is_transitive`).
+    is_transitive: bool = False
     dataset_id: str | None = None
     source_key_property: str | None = None  # Property in source object type for FK
     target_key_property: str | None = None  # Property in target object type for FK
@@ -208,6 +210,7 @@ class LinkTypeCreate(BaseModel):
 
 class LinkTypeUpdate(BaseModel):
     name: str | None = None
+    is_transitive: bool | None = None
     # Only claimable while unset; renaming is refused.
     api_name: str | None = None
     description: str | None = None
@@ -232,6 +235,8 @@ class LinkTypeResponse(BaseModel):
     source_object_type_name: str | None = None
     target_object_type_name: str | None = None
     cardinality: str = "one-to-many"
+    #: The relation composes with itself; a reader may walk more than one hop.
+    is_transitive: bool = False
     dataset_id: str | None = None
     dataset_name: str | None = None
     source_key_property: str | None = None

@@ -233,6 +233,7 @@ async def _to_response(db: AsyncSession, link_type: LinkType, link_count_overrid
         source_object_type_name=source_type.name if source_type else None,
         target_object_type_name=target_type.name if target_type else None,
         cardinality=link_type.cardinality or "one-to-many",
+        is_transitive=bool(link_type.is_transitive),
         dataset_id=link_type.dataset_id,
         dataset_name=ds_name,
         source_key_property=link_type.source_key_property,
@@ -353,6 +354,7 @@ async def create_link_type(
         source_object_type_id=body.source_object_type_id,
         target_object_type_id=body.target_object_type_id,
         cardinality=cardinality,
+        is_transitive=bool(body.is_transitive),
         dataset_id=body.dataset_id,
         source_key_property=body.source_key_property,
         target_key_property=body.target_key_property,
@@ -449,6 +451,8 @@ async def update_link_type(
         if not tgt:
             raise HTTPException(status_code=400, detail="Target object type not found")
         link_type.target_object_type_id = body.target_object_type_id
+    if body.is_transitive is not None:
+        link_type.is_transitive = body.is_transitive
     if body.cardinality is not None:
         if body.cardinality not in CARDINALITY_CHOICES:
             raise HTTPException(status_code=400, detail=f"cardinality must be one of {CARDINALITY_CHOICES}")

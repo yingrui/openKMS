@@ -1,7 +1,7 @@
 """LinkType model for ontology relationship schema definitions."""
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -34,6 +34,12 @@ class LinkType(Base):
     cardinality: Mapped[str] = mapped_column(
         String(32), nullable=False, default="one-to-many"
     )  # one-to-one | one-to-many | many-to-one | many-to-many
+    # A relation that carries through a chain: `A supplies B supplies C` means `A supplies C`. Declared, not
+    # inferred from the data — it is a statement about the business, and it is what lets a reader (or an agent)
+    # walk more than one hop instead of stopping at the first neighbour.
+    is_transitive: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
     dataset_id: Mapped[str | None] = mapped_column(
         String(64), ForeignKey("datasets.id", ondelete="SET NULL"), nullable=True, index=True
     )  # When many-to-many: links to the junction table dataset

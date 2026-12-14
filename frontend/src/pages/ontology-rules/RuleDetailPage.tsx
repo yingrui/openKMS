@@ -26,6 +26,7 @@ import '../../styles/ontology-admin.scss';
 import '../../styles/ontology-rules.scss';
 
 const EMPTY_DRAFT: RuleDraft = {
+  product: 'derive_property',
   name: '',
   description: '',
   scopeTypeId: '',
@@ -63,6 +64,7 @@ export function RuleDetailPage() {
         if (cancelled) return;
         setRule(loaded);
         setDraftState({
+          product: loaded.product === 'filter' ? 'filter' : 'derive_property',
           name: loaded.name,
           description: loaded.description,
           scopeTypeId: loaded.scope_type_id,
@@ -123,9 +125,9 @@ export function RuleDetailPage() {
         description: draft.description,
         scope_type_id: draft.scopeTypeId,
         condition: toWireCondition(draft.condition),
-        product: 'derive_property' as const,
-        target_property: draft.targetProperty.trim() || null,
-        target_value: draft.targetValue,
+        product: draft.product,
+        target_property: draft.product === 'derive_property' ? draft.targetProperty.trim() || null : null,
+        target_value: draft.product === 'derive_property' ? draft.targetValue : null,
       };
       if (rule) {
         const updated = await updateOntologyRule(rule.id, body);
@@ -284,21 +286,39 @@ export function RuleOverviewTab() {
             <small className="rule-form__hint">{t('overview.scopeHint')}</small>
           </label>
           <label className="rule-form__field">
-            <span>{t('overview.targetProperty')}</span>
-            <input
+            <span>{t('overview.product')}</span>
+            <select
               className="ds-control"
-              value={draft.targetProperty}
-              onChange={(event) => setDraft({ targetProperty: event.target.value })}
-            />
+              value={draft.product}
+              onChange={(event) =>
+                setDraft({ product: event.target.value as RuleDraft['product'] })
+              }
+            >
+              <option value="derive_property">{t('product.derive_property')}</option>
+              <option value="filter">{t('product.filter')}</option>
+            </select>
+            <small className="rule-form__hint">{t('overview.productHint')}</small>
           </label>
-          <label className="rule-form__field">
-            <span>{t('overview.targetValue')}</span>
-            <input
-              className="ds-control"
-              value={draft.targetValue}
-              onChange={(event) => setDraft({ targetValue: event.target.value })}
-            />
-          </label>
+          {draft.product === 'derive_property' ? (
+            <>
+              <label className="rule-form__field">
+                <span>{t('overview.targetProperty')}</span>
+                <input
+                  className="ds-control"
+                  value={draft.targetProperty}
+                  onChange={(event) => setDraft({ targetProperty: event.target.value })}
+                />
+              </label>
+              <label className="rule-form__field">
+                <span>{t('overview.targetValue')}</span>
+                <input
+                  className="ds-control"
+                  value={draft.targetValue}
+                  onChange={(event) => setDraft({ targetValue: event.target.value })}
+                />
+              </label>
+            </>
+          ) : null}
         </div>
       </EntityViewPanel>
 
