@@ -201,7 +201,7 @@ body:has(.app-page-pane > .ds-entity-view) .app-main {
  * chain must include that wrapper. Header→diagram gap matches `.account-stack`
  * (`--space-5`); do not zero it.
  */
-.entity-view__main:has(.domain-model-overview) {
+.ds-entity-view__main:has(.domain-model-overview) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -210,7 +210,7 @@ body:has(.app-page-pane > .ds-entity-view) .app-main {
   padding-bottom: 0;
 }
 
-.entity-view__main:has(.domain-model-overview) > .ds-entity-view__main-inner {
+.ds-entity-view__main:has(.domain-model-overview) > .ds-entity-view__main-inner {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;

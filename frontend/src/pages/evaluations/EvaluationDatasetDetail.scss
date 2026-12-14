@@ -685,7 +685,7 @@
  * reaches the corners (clipped by the radius) and the rows run edge to edge — the table *is* the card.
  */
 /* `:only-child` matters: a panel with a heading or a hint above its table keeps the padding that separates them. */
-.entity-view__panel:has(> .ds-table-wrap--flush:only-child) {
+.ds-entity-view__panel:has(> .ds-table-wrap--flush:only-child) {
   padding: 0;
   overflow: hidden;
 }
