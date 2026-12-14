@@ -11,7 +11,7 @@ of a `--modifier` / `__element` (`.story-finding` is used by `story-finding__met
 prefix of a template literal (`` `eval-report-finding--${area}` ``). Rules with `&` are skipped: their
 selector is only known in context.
 
-Usage: check-dead-classes.py [--list|--update-baseline]
+Usage: check-dead-classes.py [--list|--update-baseline|--self-test]
 """
 
 from __future__ import annotations
@@ -70,6 +70,22 @@ def source_usage() -> Usage:
     )
 
 
+def _split_selector(selector: str) -> tuple[list[str], list[str]]:
+    """The classes a rule styles, and the ones it only names inside `:has()` / `:not()` / `:is()`.
+
+    `.entity-view__main:has(.domain-model-overview)` was counted as used because the *graph's* class
+    is used — so when the main-pane class was renamed and this selector was not, the rule styled
+    nothing and the gate said OK. The canvas lost its height chain and the diagram vanished.
+
+    Context classes must exist too (`:has(.typo)` styles nothing either), but neither set may vouch
+    for the other.
+    """
+    head, *rest = selector.split("(", 1)
+    subject = re.findall(r"\.([A-Za-z0-9_-]+)", head)
+    context = re.findall(r"\.([A-Za-z0-9_-]+)", rest[0]) if rest else []
+    return subject, context
+
+
 def dead_selectors(path: Path, usage: Usage) -> list[str]:
     lines = path.read_text().split("\n")
     found: list[str] = []
@@ -85,16 +101,57 @@ def dead_selectors(path: Path, usage: Usage) -> list[str]:
         # A selector list spans lines: `.a,\n.b {` — the owning block is the first line.
         if previous_text.rstrip().endswith(","):
             continue
-        classes = re.findall(r"\.([A-Za-z0-9_-]+)", stripped)
-        if not classes or "&" in stripped:
+        if "&" in stripped:
             continue
-        if any(usage.is_used(cls) for cls in classes):
+        subject, context = _split_selector(stripped)
+        if not subject and not context:
+            continue
+        # Every group is judged on its own: a used context class may not hide a dead subject class.
+        dead = bool(subject) and not any(usage.is_used(c) for c in subject)
+        dead = dead or (bool(context) and not any(usage.is_used(c) for c in context))
+        if not dead:
             continue
         found.append(stripped[:70])
     return found
 
 
+def self_test() -> int:
+    """The selector rules themselves, on cases that have bitten.
+
+    A checker whose parsing rots is worse than none: it reports OK. `check_module_paths.py` carries
+    the same `--self-test` for the same reason.
+    """
+    cases = [
+        # (selector, classes used in TSX, expected dead?)
+        (".live {", {"live"}, False),
+        (".gone {", {"other"}, True),
+        # The bug this rule was written for: the context class is used, the subject is not.
+        (".gone:has(.live) {", {"live"}, True),
+        (".live:has(.gone) {", {"live"}, True),
+        (".live:has(.live2) {", {"live", "live2"}, False),
+        # Pseudo-classes without a class argument must not hide the subject.
+        (".gone:hover:not(:disabled) {", {"live"}, True),
+        (".live:hover {", {"live"}, False),
+        # A subject list needs *some* live class, not every one.
+        (".live .gone {", {"live"}, False),
+    ]
+    failures = 0
+    for selector, used, expect_dead in cases:
+        subject, context = _split_selector(selector)
+        dead = bool(subject) and not any(c in used for c in subject)
+        dead = dead or (bool(context) and not any(c in used for c in context))
+        if dead != expect_dead:
+            print(f"check-dead-classes --self-test: {selector} → dead={dead}, expected {expect_dead}", file=sys.stderr)
+            failures += 1
+    if failures:
+        return 1
+    print(f"check-dead-classes --self-test: OK ({len(cases)} cases)")
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    if "--self-test" in argv:
+        return self_test()
     usage = source_usage()
     hits: list[tuple[str, str]] = []
     for sheet in sorted(SRC.rglob("*.scss")):

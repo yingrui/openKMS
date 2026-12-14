@@ -259,6 +259,11 @@ if ! python3 scripts/check-shared-classes.py; then
   exit 1
 fi
 
+# The selector rules are pinned by `--self-test`: a gate whose parsing rots reports OK.
+if ! python3 scripts/check-dead-classes.py --self-test; then
+  exit 1
+fi
+
 if ! python3 scripts/check-dead-classes.py; then
   status=1
 fi
