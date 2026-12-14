@@ -269,7 +269,7 @@ def prompt_sections(
                 target = (
                     f"`{rule.get('target_property')}` = {rule.get('target_value')!r}"
                     if rule.get("target_property")
-                    else "a named condition"
+                    else "a saved condition (nothing is written; the definition is)"
                 )
                 definition = f" — {rule['defines']}" if rule.get("defines") else ""
                 lines.append(f"- {rule.get('name')}: {target}{definition}")
