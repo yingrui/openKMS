@@ -65,14 +65,19 @@
     "outcomeValue": "Value when this condition holds",
     "addOutcome": "Add a condition",
     "removeOutcome": "Remove",
-    "outcome": "Value"
+    "outcome": "Value",
+    "addHop": "Add hop",
+    "removeHop": "Remove this hop",
+    "hopsUnit": "hops at most",
+    "maxHops": "Hops"
   },
   "clause": {
     "field": "Property",
     "exists": "Related object exists",
     "count": "Count of related objects",
     "sum": "Sum of a property on related objects",
-    "path": "Along two links"
+    "path": "Along two links",
+    "traverse": "Along one relation, several hops"
   },
   "results": {
     "subtitle": "What the last evaluation decided.",

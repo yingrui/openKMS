@@ -25,6 +25,8 @@ export type DraftContextValue = {
   types: ObjectTypeResponse[];
   fieldOptions: string[];
   linkOptions: string[];
+  /** Link types declared composable — the only ones a variable-length `traverse` may use. */
+  transitiveOptions: string[];
   saving: boolean;
   onSave: () => Promise<void>;
   onRetire: () => Promise<void>;

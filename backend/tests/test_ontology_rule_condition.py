@@ -249,18 +249,66 @@ def test_repeating_a_relation_needs_it_declared_composable():
     assert "-[:`supplies`]->(h0:`Supplier`)-[:`supplies`]->(h1:`Supplier`)" in compiled.where
 
 
-def test_a_path_is_at_most_two_hops():
+def test_a_path_refuses_five_links():
+    links = {"a": LinkMeta("a", "T1", "id", None, None, False)}
     with pytest.raises(ConditionError) as excinfo:
         compile_condition(
-            _cond(
-                {
-                    "kind": "path",
-                    "links": ["ofPortfolio", "holdsStock", "supplies"],
-                    "agg": "count",
-                    "op": ">=",
-                    "value": 1,
-                }
-            ),
-            PATH_LINKS,
+            _cond({"kind": "path", "links": ["a"] * 5, "agg": "count", "op": ">=", "value": 1}), links
         )
-    assert "1 to 2 links" in str(excinfo.value)
+    assert "1 to 4 links" in str(excinfo.value)
+
+
+def test_a_variable_length_walk_needs_the_relation_declared_composable():
+    compiled = compile_condition(
+        _cond({"kind": "traverse", "link": "supplies", "maxHops": 3, "agg": "count", "op": ">=", "value": 1}),
+        PATH_LINKS,
+    )
+    assert "[(n)-[:`supplies`*1..3]->(m:`Supplier`) | m]" in compiled.where
+    assert compiled.where.startswith("(size(")
+    with pytest.raises(ConditionError) as excinfo:
+        compile_condition(
+            _cond({"kind": "traverse", "link": "manages", "maxHops": 2}), PATH_LINKS
+        )
+    assert "declared composable" in str(excinfo.value)
+
+
+def test_a_variable_length_walk_is_capped_and_filters_the_far_end():
+    with pytest.raises(ConditionError) as excinfo:
+        compile_condition(
+            _cond({"kind": "traverse", "link": "supplies", "maxHops": 9}), PATH_LINKS
+        )
+    assert "maxHops must be 1 to 3" in str(excinfo.value)
+    compiled = compile_condition(
+        _cond(
+            {
+                "kind": "traverse",
+                "link": "supplies",
+                "maxHops": 2,
+                "where": {"field": "tier", "op": "=", "value": 1},
+                "agg": "count",
+                "op": ">=",
+                "value": 1,
+            }
+        ),
+        PATH_LINKS,
+    )
+    assert "WHERE m.`tier` = $p0" in compiled.where
+
+
+def test_an_explicit_chain_may_be_four_links():
+    links = {
+        "a": LinkMeta("a", "T1", "id", "t0", "t1", False),
+        "b": LinkMeta("b", "T2", "id", "t1", "t2", False),
+        "c": LinkMeta("c", "T3", "id", "t2", "t3", False),
+        "d": LinkMeta("d", "T4", "id", "t3", "t4", False),
+    }
+    compiled = compile_condition(
+        _cond({"kind": "path", "links": ["a", "b", "c", "d"], "agg": "count", "op": ">=", "value": 1}), links
+    )
+    assert "-[:`d`]->(h3:`T4`)" in compiled.where
+    with pytest.raises(ConditionError) as excinfo:
+        compile_condition(
+            _cond({"kind": "path", "links": ["a", "b", "c", "d", "a"], "agg": "count", "op": ">=", "value": 1}),
+            links,
+        )
+    assert "1 to 4 links" in str(excinfo.value)

@@ -33,11 +33,16 @@ _MAX_NAME_LEN = 128
 _OPS = {"=": "=", "!=": "<>", ">": ">", ">=": ">=", "<": "<", "<=": "<="}
 _AGGREGATES = ("count", "sum")
 _MATCHES = ("all", "any")
-_KINDS = ("field", "exists", "aggregate", "path")
+_KINDS = ("field", "exists", "aggregate", "path", "traverse")
 
-#: How far a `path` clause may walk. Two hops is "the objects behind the objects I already link to", which is where
-#: a business question usually stops; a third makes the cost guesswork and the answer hard to explain.
-MAX_HOPS = 2
+#: An explicit chain is a fixed pattern — every link and its type is known — so it can be longer than a variable
+#: length walk. Four is where a business question stops ("the supplier of the supplier of …"); beyond that the answer
+#: is a hierarchy, not a chain, and belongs in the model.
+MAX_HOPS = 4
+
+#: A variable-length walk over one composable relation. Bounded at 3 because `*1..n` multiplies by fan-out per hop
+#: and a cycle would mean every hop can revisit the whole component.
+MAX_TRAVERSE_HOPS = 3
 
 #: Values that mean "relative to now", resolved when the query is built.
 _RELATIVE_VALUES = ("today", "now")
@@ -194,6 +199,8 @@ class _Compiler:
             return self._exists(item)
         if kind == "path":
             return self._path(item)
+        if kind == "traverse":
+            return self._traverse(item)
         return self._aggregate(item)
 
     def _field(self, item: dict) -> str:
@@ -276,6 +283,44 @@ class _Compiler:
         values = self._chain_pattern(hops, far_where, f"{last}.{field_name}")
         return self._compare(
             f"reduce(total = 0.0, v IN {values} | total + coalesce(toFloat(v), 0.0))",
+            item.get("op"),
+            item.get("value"),
+        )
+
+    def _traverse(self, item: dict) -> str:
+        """`up to N hops of one relation` — the shape a supply chain or a hierarchy actually has."""
+        unknown = set(item) - {"kind", "link", "maxHops", "where", "agg", "field", "op", "value"}
+        if unknown:
+            raise ConditionError(f"a traverse condition does not take {sorted(unknown)}")
+        agg = item.get("agg", "count")
+        if agg not in _AGGREGATES:
+            raise ConditionError(f"aggregate must be one of {list(_AGGREGATES)}, got {agg!r}")
+        hop = self._link(item.get("link"))
+        if not hop.is_transitive:
+            raise ConditionError(
+                f"{item.get('link')!r} may be walked more than one hop only when it is declared composable"
+            )
+        depth = item.get("maxHops", 1)
+        if not isinstance(depth, int) or not 1 <= depth <= MAX_TRAVERSE_HOPS:
+            raise ConditionError(f"maxHops must be 1 to {MAX_TRAVERSE_HOPS}")
+        far_where = self._far_where(item.get("where"))
+        pattern = f"-[:{hop.rel}*1..{depth}]->(m:{hop.label})"
+        self._hops.append(
+            {"rel_type": hop.rel, "label": hop.label, "id_field": hop.id_field, "filter": far_where.strip()}
+        )
+        self._provenance.append(
+            f"[(n){pattern}{far_where} | toString(m.{hop.id_field})]"
+        )
+        if agg == "count":
+            if "field" in item:
+                raise ConditionError("count does not take a field")
+            return self._compare(
+                f"size([(n){pattern}{far_where} | m])", item.get("op"), item.get("value")
+            )
+        field_name = _require_name(item.get("field"), "aggregate field")
+        return self._compare(
+            f"reduce(total = 0.0, v IN [(n){pattern}{far_where} | m.{field_name}] "
+            "| total + coalesce(toFloat(v), 0.0))",
             item.get("op"),
             item.get("value"),
         )
@@ -381,6 +426,10 @@ def describe(condition: Any) -> Sequence[str]:
             out.append(f"{item.get('field')} {op} {value}")
         elif item.get("kind") == "exists":
             out.append(f"{item.get('link')} exists")
+        elif item.get("kind") == "traverse":
+            out.append(
+                f"{item.get('link')}*1..{item.get('maxHops', 1)} {item.get('agg', 'count')} {op} {value}"
+            )
         elif item.get("kind") == "path":
             links = item.get("links") or []
             subject = " → ".join(str(link) for link in links)

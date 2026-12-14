@@ -7,11 +7,13 @@ import type { ConditionClause, RuleCondition } from '../../data/ontologyRulesApi
  */
 
 export type ClauseDraft = {
-  kind: 'field' | 'exists' | 'count' | 'sum' | 'path';
+  kind: 'field' | 'exists' | 'count' | 'sum' | 'path' | 'traverse';
   field?: string;
   link?: string;
-  /** For `path`: the chain of links, in order (1–2). */
+  /** For `path`: the chain of links, in order (1–4). */
   linkChain?: string[];
+  /** For `traverse`: hops of the one composable relation (1–3). */
+  maxHops?: number;
   agg?: 'count' | 'sum';
   op?: string;
   value?: string | number;
@@ -25,6 +27,18 @@ export function toWireCondition(value: ConditionDraft): RuleCondition {
   return {
     match: value.match,
     conditions: value.conditions.map((clause): ConditionClause => {
+      if (clause.kind === 'traverse') {
+        return {
+          kind: 'traverse',
+          link: clause.link,
+          maxHops: Number(clause.maxHops ?? 1),
+          agg: clause.agg === 'sum' ? 'sum' : 'count',
+          field: clause.agg === 'sum' ? clause.field : undefined,
+          op: clause.op,
+          value: numeric(clause.value),
+          where: clause.where,
+        };
+      }
       if (clause.kind === 'path') {
         const chain = clause.linkChain ?? [];
         return {

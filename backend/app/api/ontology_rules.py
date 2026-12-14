@@ -270,8 +270,9 @@ async def evaluate(rule_id: str, db: AsyncSession = Depends(get_db)) -> Evaluate
     matched = len(plan.hits) if rule.product == "filter" else len(plan.sets)
     return EvaluateReport(
         matched=matched,
-        written=len(plan.sets),
-        cleared=len(plan.clears),
+        # The write reports what it touched; the plan only says what it meant to.
+        written=plan.written if plan.written is not None else 0,
+        cleared=plan.cleared if plan.cleared is not None else 0,
         hits=[RuleHit(object_id=oid, label=rule.scope_type_id, from_ids=ids) for oid, ids in plan.hits],
         skipped=skipped,
     )

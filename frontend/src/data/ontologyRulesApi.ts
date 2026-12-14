@@ -10,14 +10,16 @@ const API_BASE = '/api';
 export type RuleProduct = 'derive_property' | 'filter' | 'violation' | 'flag';
 export type RuleStatus = 'active' | 'retired';
 
-export type ConditionKind = 'field' | 'exists' | 'aggregate' | 'path';
+export type ConditionKind = 'field' | 'exists' | 'aggregate' | 'path' | 'traverse';
 
 export type ConditionClause = {
   kind: ConditionKind;
   field?: string;
   link?: string;
-  /** For `path`: the chain, in order (1–2 links). The server refuses a chain that does not connect. */
+  /** For `path`: the chain, in order (1–4 links). The server refuses a chain that does not connect. */
   links?: string[];
+  /** For `traverse`: how many hops of the one composable relation to walk (1–3). */
+  maxHops?: number;
   agg?: 'count' | 'sum';
   op?: string;
   value?: string | number;

@@ -65,14 +65,19 @@
     "outcomeValue": "条件成立时的取值",
     "addOutcome": "添加条件",
     "removeOutcome": "移除",
-    "outcome": "取值"
+    "outcome": "取值",
+    "addHop": "再加一跳",
+    "removeHop": "移除这一跳",
+    "hopsUnit": "跳以内",
+    "maxHops": "跳数"
   },
   "clause": {
     "field": "属性比较",
     "exists": "存在关联对象",
     "count": "关联对象数量",
     "sum": "关联对象某属性的合计",
-    "path": "沿两条关系（多跳）"
+    "path": "沿两条关系（多跳）",
+    "traverse": "沿同一关系走多跳"
   },
   "results": {
     "subtitle": "最近一次求值的结果。",

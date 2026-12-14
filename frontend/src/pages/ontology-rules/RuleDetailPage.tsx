@@ -47,6 +47,7 @@ export function RuleDetailPage() {
   const [types, setTypes] = useState<ObjectTypeResponse[]>([]);
   const [fieldOptions, setFieldOptions] = useState<string[]>([]);
   const [linkOptions, setLinkOptions] = useState<string[]>([]);
+  const [transitiveOptions, setTransitiveOptions] = useState<string[]>([]);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
 
@@ -105,14 +106,25 @@ export function RuleDetailPage() {
     void fetchLinkTypes()
       .then((response) => {
         if (cancelled) return;
-        setLinkOptions(
-          response.items
-            .filter((link) => link.source_object_type_id === scope)
-            .map((link) => link.name),
+        const outbound = response.items.filter((link) => link.source_object_type_id === scope);
+        const targetIds = new Set(outbound.map((link) => link.target_object_type_id));
+        // A chain's second link starts at the first link's target, so those are offered too — the server checks
+        // that the pair actually connects.
+        const secondHop = response.items.filter(
+          (link) =>
+            link.source_object_type_id !== scope && targetIds.has(link.source_object_type_id),
+        );
+        const names = [...outbound, ...secondHop].map((link) => link.name);
+        setLinkOptions([...new Set(names)]);
+        setTransitiveOptions(
+          response.items.filter((link) => link.is_transitive).map((link) => link.name),
         );
       })
       .catch(() => {
-        if (!cancelled) setLinkOptions([]);
+        if (!cancelled) {
+          setLinkOptions([]);
+          setTransitiveOptions([]);
+        }
       });
     return () => {
       cancelled = true;
@@ -188,12 +200,25 @@ export function RuleDetailPage() {
       types,
       fieldOptions,
       linkOptions,
+      transitiveOptions,
       saving,
       onSave,
       onRetire,
       onDelete,
     }),
-    [draft, fieldOptions, linkOptions, onDelete, onRetire, onSave, rule, saving, setDraft, types],
+    [
+      draft,
+      fieldOptions,
+      linkOptions,
+      transitiveOptions,
+      onDelete,
+      onRetire,
+      onSave,
+      rule,
+      saving,
+      setDraft,
+      types,
+    ],
   );
 
   if (loading) {
@@ -232,7 +257,7 @@ export function RuleDetailPage() {
 
 export function RuleOverviewTab() {
   const { t } = useTranslation('ontologyRules');
-  const { rule, draft, setDraft, types, fieldOptions, linkOptions, saving, onSave, onDelete } =
+  const { rule, draft, setDraft, types, fieldOptions, linkOptions, transitiveOptions, saving, onSave, onDelete } =
     useRuleDraft();
 
   return (
@@ -365,6 +390,7 @@ export function RuleOverviewTab() {
                   }
                   fieldOptions={fieldOptions}
                   linkOptions={linkOptions}
+                  transitiveOptions={transitiveOptions}
                 />
               </div>
             ))}
@@ -394,6 +420,7 @@ export function RuleOverviewTab() {
             onChange={(condition) => setDraft({ condition })}
             fieldOptions={fieldOptions}
             linkOptions={linkOptions}
+            transitiveOptions={transitiveOptions}
           />
         </EntityViewPanel>
       )}

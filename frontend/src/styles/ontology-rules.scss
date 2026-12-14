@@ -200,3 +200,34 @@
 .rule-outcomes__value {
   max-width: 16rem;
 }
+
+/* A chain: each hop, with an arrow between, and a way to add or drop one. */
+.rule-condition__hop {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.rule-condition__arrow {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.rule-condition__drop {
+  border: 0;
+  background: none;
+  padding: 0 var(--space-1);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text);
+  }
+}
+
+.rule-condition__unit {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}

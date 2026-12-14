@@ -7,12 +7,14 @@ export function ConditionBuilder({
   onChange,
   fieldOptions,
   linkOptions,
+  transitiveOptions = [],
   disabled,
 }: {
   value: ConditionDraft;
   onChange: (next: ConditionDraft) => void;
   fieldOptions: string[];
   linkOptions: string[];
+  transitiveOptions?: string[];
   disabled?: boolean;
 }) {
   const { t } = useTranslation('ontologyRules');
@@ -48,12 +50,25 @@ export function ConditionBuilder({
     if (kind === 'path') {
       patchClause(index, {
         kind,
-        linkChain: [linkOptions[0] ?? '', linkOptions[0] ?? ''],
+        linkChain: [linkOptions[0] ?? ''],
         agg: 'count',
         op: '>=',
         value: 1,
         field: undefined,
         link: undefined,
+      });
+      return;
+    }
+    if (kind === 'traverse') {
+      patchClause(index, {
+        kind,
+        link: transitiveOptions[0] ?? linkOptions[0] ?? '',
+        maxHops: 2,
+        agg: 'count',
+        op: '>=',
+        value: 1,
+        field: undefined,
+        linkChain: undefined,
       });
       return;
     }
@@ -96,6 +111,7 @@ export function ConditionBuilder({
             <option value="count">{t('clause.count')}</option>
             <option value="sum">{t('clause.sum')}</option>
             <option value="path">{t('clause.path')}</option>
+            <option value="traverse">{t('clause.traverse')}</option>
           </select>
 
           {clause.kind === 'field' ? (
@@ -150,27 +166,104 @@ export function ConditionBuilder({
 
           {clause.kind === 'path' ? (
             <>
-              {(clause.linkChain ?? ['', '']).map((link, hopIndex) => (
-                <select
-                  key={hopIndex}
-                  className="ds-control"
-                  value={link}
-                  disabled={disabled}
-                  onChange={(e) =>
+              {(clause.linkChain ?? ['']).map((link, hopIndex) => (
+                <span className="rule-condition__hop" key={hopIndex}>
+                  {hopIndex > 0 ? <span className="rule-condition__arrow">→</span> : null}
+                  <select
+                    className="ds-control"
+                    value={link}
+                    disabled={disabled}
+                    onChange={(e) =>
+                      patchClause(index, {
+                        linkChain: (clause.linkChain ?? ['']).map((entry, i) =>
+                          i === hopIndex ? e.target.value : entry,
+                        ),
+                      })
+                    }
+                  >
+                    {linkOptions.map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                  {hopIndex > 0 ? (
+                    <button
+                      type="button"
+                      className="rule-condition__drop"
+                      onClick={() =>
+                        patchClause(index, {
+                          linkChain: (clause.linkChain ?? ['']).filter((_, i) => i !== hopIndex),
+                        })
+                      }
+                      disabled={disabled}
+                      aria-label={t('overview.removeHop')}
+                    >
+                      ×
+                    </button>
+                  ) : null}
+                </span>
+              ))}
+              {(clause.linkChain ?? ['']).length < 4 ? (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() =>
                     patchClause(index, {
-                      linkChain: (clause.linkChain ?? ['', '']).map((entry, i) =>
-                        i === hopIndex ? e.target.value : entry,
-                      ),
+                      linkChain: [...(clause.linkChain ?? ['']), linkOptions[0] ?? ''],
                     })
                   }
+                  disabled={disabled}
                 >
-                  {linkOptions.map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              ))}
+                  + {t('overview.addHop')}
+                </button>
+              ) : null}
+              <select
+                className="ds-control rule-condition__op"
+                value={clause.op ?? '>='}
+                disabled={disabled}
+                onChange={(e) => patchClause(index, { op: e.target.value })}
+              >
+                {['>=', '>', '<=', '<', '='].map((op) => (
+                  <option key={op} value={op}>
+                    {op}
+                  </option>
+                ))}
+              </select>
+              <input
+                className="ds-control"
+                value={String(clause.value ?? '')}
+                disabled={disabled}
+                onChange={(e) => patchClause(index, { value: e.target.value })}
+              />
+            </>
+          ) : null}
+
+          {clause.kind === 'traverse' ? (
+            <>
+              <select
+                className="ds-control"
+                value={clause.link ?? ''}
+                disabled={disabled}
+                onChange={(e) => patchClause(index, { link: e.target.value })}
+              >
+                {(transitiveOptions.length > 0 ? transitiveOptions : linkOptions).map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              <input
+                className="ds-control rule-condition__op"
+                type="number"
+                min={1}
+                max={3}
+                value={clause.maxHops ?? 1}
+                disabled={disabled}
+                onChange={(e) => patchClause(index, { maxHops: Number(e.target.value) })}
+                aria-label={t('overview.maxHops')}
+              />
+              <span className="rule-condition__unit">{t('overview.hopsUnit')}</span>
               <select
                 className="ds-control rule-condition__op"
                 value={clause.op ?? '>='}

@@ -44,14 +44,23 @@ Route `/ontology-rules`. Backend area `backend/app/services/ontology_rules/`, ta
 - **`aggregate`** — `count` or `sum` over one hop, optionally filtered (`where`)
 - **`path`** — the same aggregate over a **chain of 1–2 links** (see below)
 
-### Two hops: a chain, bounded
+### More than one hop
+
+Two shapes cover it, because the two questions are different:
+
+| Question | Shape | Cap |
+|---|---|---|
+| "through this specific path" | `path` — an explicit chain of links | **4** |
+| "anywhere up to N layers of this relation" | `traverse` — one composable relation, `*1..N` | **3** |
 
 ```json
 {"kind": "path", "links": ["lineOfScenario", "allocates"], "agg": "count", "op": ">=", "value": 1}
+{"kind": "traverse", "link": "supplies", "maxHops": 3, "agg": "count", "op": ">=", "value": 1}
 ```
 
-- **At most two links.** Two hops is "the objects behind the objects I already link to", which is where a
-  business question usually stops; a third turns the cost into guesswork.
+`traverse` compiles to `[(n)-[:supplies*1..3]->(m:Supplier) | m]`, and requires the relation to be declared
+composable. A chain is a fixed pattern (every link and its type known), so it may be longer than a
+variable-length walk, which multiplies by fan-out per hop.
 - **The chain has to connect**: link 2 must start where link 1 ends. The compiler knows each link's source and
   target type and refuses a chain that cannot join, instead of returning a silent zero.
 - **Repeating one relation requires `is_transitive`.** `A supplies B supplies C` is a reading of the model, so

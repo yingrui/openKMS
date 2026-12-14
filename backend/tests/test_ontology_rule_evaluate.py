@@ -99,3 +99,12 @@ def test_the_evidence_list_is_capped():
 
 def test_the_evidence_property_is_named_after_the_value():
     assert provenance_key("tier") == "tier__derived"
+
+
+def test_the_write_matches_on_the_identity_object():
+    # A row's key lives under `identity`; reading it at the top of the row silently matched nothing for every
+    # type whose key is not named `id` — the write reported "40 written" while zero nodes changed.
+    from app.services.ontology_rules.evaluate import _match_map
+
+    assert _match_map({"cycle": "x"}) == "`cycle`: row.identity.`cycle`"
+    assert _match_map({"a": 1, "b": 2}) == "`a`: row.identity.`a`, `b`: row.identity.`b`"

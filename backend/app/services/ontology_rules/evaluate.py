@@ -23,7 +23,7 @@ One JSON string keeps the evidence next to the value, uses no plugin, and is par
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any, Iterable, Sequence
 
@@ -65,6 +65,10 @@ class RulePlan:
 
     #: ``(identity, row)`` pairs to SET.
     sets: list[dict[str, Any]] = field(default_factory=list)
+    #: How many nodes the write actually touched. `None` until it ran — the plan is not the outcome.
+    written: int | None = None
+    #: How many had their value removed.
+    cleared: int | None = None
     #: Identity maps whose derived key must be removed, with the resulting `derived` map.
     clears: list[dict[str, Any]] = field(default_factory=list)
     #: The instances that matched, for the reader.
@@ -145,7 +149,13 @@ def _quoted(name: str) -> str:
 
 
 def _match_map(identity: dict[str, Any]) -> str:
-    return ", ".join(f"{_quoted(k)}: row.{_quoted(k)}" for k in identity)
+    """The MATCH pattern for one write row.
+
+    The identity lives under `row.identity`, not at the top of the row — reading it as `row.<key>` worked only when
+    the type's key happened to be named `id` (a Transaction), and silently matched nothing for any other key
+    (a Cycle, keyed by `cycle`). Nothing failed; the counter just stayed at zero.
+    """
+    return ", ".join(f"{_quoted(k)}: row.identity.{_quoted(k)}" for k in identity)
 
 
 def _identity_map(columns: Sequence[str], node: str = "n") -> str:
@@ -352,11 +362,11 @@ async def evaluate_rule(
     )
     if dry_run:
         return plan, False
-    await run_with_neo4j_driver(
+    written, cleared = await run_with_neo4j_driver(
         ds,
         lambda driver: _apply(driver, labels=labels, plan=plan, target_property=rule.target_property),
     )
-    return plan, False
+    return replace(plan, written=written, cleared=cleared), False
 
 
 def _fetch(driver, query: str, params: dict[str, Any]) -> list[dict[str, Any]]:
@@ -364,29 +374,38 @@ def _fetch(driver, query: str, params: dict[str, Any]) -> list[dict[str, Any]]:
         return [dict(record) for record in session.run(query, **params)]
 
 
-def _apply(driver, *, labels: list[str], plan: RulePlan, target_property: str) -> None:
-    """Write the plan in one transaction: a half-applied rule is not a state a reader should see."""
+def _apply(driver, *, labels: list[str], plan: RulePlan, target_property: str) -> tuple[int, int]:
+    """Write the plan in one transaction, and report how many nodes it actually touched.
+
+    The counts come back from the write itself: reporting `len(plan.sets)` said "written 40" while the MATCH
+    matched nothing, which is how the identity bug below stayed invisible.
+    """
     quoted_label = _label_expression(labels)
     prop = _quoted(target_property)
-
     evidence = _quoted(provenance_key(target_property))
 
-    def _run(tx) -> None:
+    def _run(tx) -> tuple[int, int]:
+        written = cleared = 0
         if plan.sets:
-            tx.run(
+            record = tx.run(
                 f"UNWIND $rows AS row MATCH (n:{quoted_label} {{{_match_map(plan.sets[0]['identity'])}}}) "
-                f"SET n.{prop} = row.value, n.{evidence} = row.provenance",
+                f"SET n.{prop} = row.value, n.{evidence} = row.provenance "
+                "RETURN count(n) AS c",
                 rows=plan.sets,
-            ).consume()
+            ).single()
+            written = int(record["c"] or 0) if record else 0
         if plan.clears:
-            tx.run(
+            record = tx.run(
                 f"UNWIND $rows AS row MATCH (n:{quoted_label} {{{_match_map(plan.clears[0]['identity'])}}}) "
-                f"REMOVE n.{prop}, n.{evidence}",
+                f"REMOVE n.{prop}, n.{evidence} "
+                "RETURN count(n) AS c",
                 rows=plan.clears,
-            ).consume()
+            ).single()
+            cleared = int(record["c"] or 0) if record else 0
+        return written, cleared
 
     with driver.session() as session:
-        session.execute_write(_run)
+        return session.execute_write(_run)
 
 
 def _outcomes_union(outcomes: Any, condition: Any, links: dict[str, LinkMeta], *, prefix: str):
