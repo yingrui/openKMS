@@ -1110,7 +1110,16 @@
     "searchPropertiesPlaceholder": "city, region",
     "undeclared": "图里有 {{count}} 个属性没有声明：",
     "undeclaredFix": "补齐声明",
-    "undeclaredDone": "已把图里的属性补进声明"
+    "undeclaredDone": "已把图里的属性补进声明",
+    "hierarchy": "所属类型",
+    "hierarchyHint": "对象集、规则或数字员工选中这个类型时，指的是它以及它下面的全部类型。",
+    "parentTypes": "父类型",
+    "childTypes": "继承自它的类型",
+    "noChildTypes": "暂无。",
+    "hierarchySearch": "搜索类型",
+    "hierarchyCovers": "查询这个类型会匹配 {{count}} 个标签：{{labels}}",
+    "hierarchySaved": "层级已保存。",
+    "hierarchySaveFailed": "层级保存失败。"
   },
   "linkTypes": {
     "title": "链接类型",

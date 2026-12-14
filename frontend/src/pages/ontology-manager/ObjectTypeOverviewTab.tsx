@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Database, ExternalLink, Save } from 'lucide-react';
 import { toast } from 'sonner';
+import { useAuth } from '../../contexts/AuthContext';
 import { useConfirm } from '../../contexts/ConfirmContext';
+import { ObjectTypeHierarchyPanel } from './ObjectTypeHierarchyPanel';
 import {
   declarePropertiesFromGraph,
   fetchUndeclaredProperties,
@@ -23,6 +25,7 @@ import { useObjectTypeDetail } from './useObjectTypeDetail';
 export function ObjectTypeOverviewTab() {
   const { t } = useTranslation('ontology');
   const confirm = useConfirm();
+  const { isAdmin } = useAuth();
   /* What the graph holds that this type does not declare: a chart can only use a declared property. */
   const [undeclared, setUndeclared] = useState<UndeclaredProperties | null>(null);
   const {
@@ -258,6 +261,11 @@ export function ObjectTypeOverviewTab() {
           </EntityViewField>
         </div>
       </EntityViewPanel>
+      <ObjectTypeHierarchyPanel
+        objectTypeId={objectType.id}
+        canEdit={isAdmin}
+        onChanged={() => void reload()}
+      />
       {(objectType.dataset_id || objectType.instance_count > 0) && neo4jDataSources.length > 0 ? (
         <EntityViewPanel
           title={t('objectTypes.indexHeading')}

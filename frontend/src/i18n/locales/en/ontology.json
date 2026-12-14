@@ -1116,7 +1116,16 @@
     "searchPropertiesPlaceholder": "city, region",
     "undeclared": "The graph holds {{count}} propert(ies) this type does not declare:",
     "undeclaredFix": "Declare them",
-    "undeclaredDone": "Declared the properties the graph holds"
+    "undeclaredDone": "Declared the properties the graph holds",
+    "hierarchy": "Kind of",
+    "hierarchyHint": "When a list, a rule or an agent names this type, it means this type and everything under it.",
+    "parentTypes": "Parent types",
+    "childTypes": "Types that inherit from this one",
+    "noChildTypes": "None yet.",
+    "hierarchySearch": "Search types",
+    "hierarchyCovers": "Queries over this type match {{count}} labels: {{labels}}",
+    "hierarchySaved": "Hierarchy saved.",
+    "hierarchySaveFailed": "Could not save the hierarchy."
   },
   "linkTypes": {
     "title": "Link Types",

@@ -31,6 +31,27 @@ The **Objects & links** sidebar group is shown when route patterns allow; a **Ne
 | Search | ✅ | Optional substring filter on object instances, applied in the graph |
 | Schema admin counts | ✅ | Ontology Object types / Link types pages: instance_count and link_count from datasets (PostgreSQL) |
 
+## Type hierarchy (a kind of)
+
+A type may declare one or more parent types — `重疾险` is a kind of `保险产品`. It is a row in
+`object_type_parents`, not a naming convention, because five readers need the same answer:
+
+| Reader | What the hierarchy changes |
+|---|---|
+| Object lists and object sets | Choosing `保险产品` means `保险产品` and everything under it |
+| A rule's scope | A rule on the parent evaluates the children's instances, and may follow links declared on a child |
+| Permissions | Follows the type it was granted on, as before |
+| The type page | Shows parents, the types that inherit, and the Neo4j labels a query will match |
+
+`GET /api/object-types/{id}/family` is the one place that expands it: the type, its `descendant_ids`,
+and the `labels` a Cypher match has to use. `PUT …/parents` replaces the set. The server refuses a
+self-parent, a cycle, an unknown type and a hierarchy deeper than **5** levels, and a type cannot be
+deleted while something still inherits from it (the foreign key is `RESTRICT`).
+
+Editing lives on the type's **Overview** tab: a checklist of candidate parents (this type and its
+descendants are not offered, since only a cycle could come of them) and a read-only line naming the
+types that inherit.
+
 ## The graph is the ontology layer
 
 Object and link access go through **one** place: the ontology graph (Neo4j). Datasets and the `object_instances` / `link_instances` rows are what gets *indexed into* it — a source and a write queue — never a second read path.

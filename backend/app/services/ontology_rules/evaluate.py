@@ -34,7 +34,6 @@ from app.models.link_type import LinkType
 from app.models.object_type import ObjectType
 from app.services.ontology_manager.object_neo4j_store import (
     get_first_neo4j_datasource,
-    object_label,
     resolve_write_id_columns,
 )
 from app.services.ontology_rules.condition import (
@@ -149,9 +148,17 @@ def _identity_map(columns: Sequence[str], node: str = "n") -> str:
 
 
 async def _links_for_scope(db: AsyncSession, scope: ObjectType) -> dict[str, LinkMeta]:
-    """Every outbound link from the scope type, by name and by id — a rule may name either."""
+    """Every outbound link from the scope type *or its subtypes*, by name and by id.
+
+    A rule on ``保险产品`` has to be able to follow a link somebody declared on ``重疾险`` — otherwise the
+    rule works on the parent's instances and silently cannot see the children's relations. The scope's
+    own declaration wins when both exist under one name: the rule was written against the parent.
+    """
+    from app.services.ontology_manager.inheritance import expanded_type_ids
+
+    scope_ids = await expanded_type_ids(db, scope.id)
     rows = (
-        await db.execute(select(LinkType).where(LinkType.source_object_type_id == scope.id))
+        await db.execute(select(LinkType).where(LinkType.source_object_type_id.in_(scope_ids)))
     ).scalars()
     targets: dict[str, ObjectType] = {}
     out: dict[str, LinkMeta] = {}
@@ -163,14 +170,22 @@ async def _links_for_scope(db: AsyncSession, scope: ObjectType) -> dict[str, Lin
             continue
         targets[target.id] = target
         meta = link_meta_for(link, target)
-        out[link.name] = meta
+        # The scope's own link type is inserted first and never overwritten by a subtype's namesake.
+        out.setdefault(link.name, meta)
         out[link.id] = meta
     return out
 
 
+def _label_expression(labels: list[str]) -> str:
+    """A Neo4j 5 label expression: ``(n:`保险产品`|`重疾险`)`` — one match over the whole family."""
+    if not labels:
+        raise RuleError("the rule's scope type resolves to no labels")
+    return "|".join(_quoted(label) for label in labels)
+
+
 def _read_query(
     *,
-    label: str,
+    labels: list[str],
     where: str,
     columns: Sequence[str],
     target_property: str,
@@ -185,7 +200,7 @@ def _read_query(
     ]
     for i, expr in enumerate(provenance):
         selects.append(f"{expr} AS from_{i}")
-    return f"MATCH (n:{_quoted(label)})\nRETURN " + ", ".join(selects)
+    return f"MATCH (n:{_label_expression(labels)})\nRETURN " + ", ".join(selects)
 
 
 def _rows_from_records(records: list[dict[str, Any]], provenance_count: int) -> list[dict[str, Any]]:
@@ -239,9 +254,14 @@ async def evaluate_rule(
     if ds is None:
         raise RuleError("no Neo4j data source is configured, so instances cannot be read")
 
+    from app.services.ontology_manager.inheritance import expanded_labels
+
+    labels = await expanded_labels(db, scope.id)
+    # A child type is expected to share its parent's identity columns: a hierarchy whose members are
+    # keyed differently would be two hierarchies. The write matches on the scope's columns.
     columns = resolve_write_id_columns(scope)
     query = _read_query(
-        label=object_label(scope),
+        labels=labels,
         where=compiled.where,
         columns=columns,
         target_property=rule.target_property,
@@ -261,7 +281,7 @@ async def evaluate_rule(
         return plan, False
     await run_with_neo4j_driver(
         ds,
-        lambda driver: _apply(driver, label=object_label(scope), plan=plan, target_property=rule.target_property),
+        lambda driver: _apply(driver, labels=labels, plan=plan, target_property=rule.target_property),
     )
     return plan, False
 
@@ -271,9 +291,9 @@ def _fetch(driver, query: str, params: dict[str, Any]) -> list[dict[str, Any]]:
         return [dict(record) for record in session.run(query, **params)]
 
 
-def _apply(driver, *, label: str, plan: RulePlan, target_property: str) -> None:
+def _apply(driver, *, labels: list[str], plan: RulePlan, target_property: str) -> None:
     """Write the plan in one transaction: a half-applied rule is not a state a reader should see."""
-    quoted_label = _quoted(label)
+    quoted_label = _label_expression(labels)
     prop = _quoted(target_property)
 
     evidence = _quoted(provenance_key(target_property))
@@ -305,6 +325,9 @@ async def preview_rule(db: AsyncSession, rule: Any, new_condition: Any) -> dict[
     ds = await get_first_neo4j_datasource(db)
     if ds is None:
         raise RuleError("no Neo4j data source is configured, so instances cannot be read")
+    from app.services.ontology_manager.inheritance import expanded_labels
+
+    labels = await expanded_labels(db, scope.id)
     columns = resolve_write_id_columns(scope)
     try:
         before = compile_condition(rule.condition or {}, links, prefix="b")
@@ -313,7 +336,7 @@ async def preview_rule(db: AsyncSession, rule: Any, new_condition: Any) -> dict[
         raise RuleError(str(exc)) from exc
 
     query = (
-        f"MATCH (n:{_quoted(object_label(scope))}) "
+        f"MATCH (n:{_label_expression(labels)}) "
         f"RETURN toString(n.`{columns[0]}`) AS id, "
         f"({before.where}) AS before, ({after.where}) AS after"
     )
@@ -348,12 +371,14 @@ async def clear_rule_values(db: AsyncSession, rule: Any) -> int:
     ds = await get_first_neo4j_datasource(db)
     if ds is None:
         return 0
+    from app.services.ontology_manager.inheritance import expanded_labels
+
     prop = _quoted(rule.target_property)
     evidence = _quoted(provenance_key(rule.target_property))
     # `CONTAINS` on the marker, not `STARTS WITH`: the evidence is a JSON string, so the rule id is not at
     # its head — and matching the head would couple this to json.dumps' key order.
     query = (
-        f"MATCH (n:{_quoted(object_label(scope))}) "
+        f"MATCH (n:{_label_expression(await expanded_labels(db, scope.id))}) "
         f"WHERE n.{evidence} CONTAINS $marker "
         f"WITH n, count(*) AS _ "
         f"REMOVE n.{prop}, n.{evidence} "

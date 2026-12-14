@@ -9,7 +9,11 @@ from sqlalchemy import exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth import require_any_permission, require_auth
-from app.services.identity.permissions.permission_catalog import PERM_CONSOLE_OBJECT_TYPES, PERM_ONTOLOGY_WRITE
+from app.services.identity.permissions.permission_catalog import (
+    PERM_CONSOLE_OBJECT_TYPES,
+    PERM_ONTOLOGY_READ,
+    PERM_ONTOLOGY_WRITE,
+)
 from app.services.catalog.datasets.dataset_tables import (
     dataset_display_name,
     fetch_dataset_rows,
@@ -89,6 +93,14 @@ from app.schemas.ontology import (
     ObjectTypeUpdate,
 )
 from app.services.identity.actor import display_name, subject
+from app.services.ontology_manager.inheritance import (
+    InheritanceError,
+    children_of,
+    descendant_ids,
+    expanded_labels,
+    parents_of,
+    set_parents,
+)
 
 router = APIRouter(
     prefix="/object-types",
@@ -399,6 +411,59 @@ async def create_object_type(
     count = await _resolve_instance_count(db, obj_type)
     ds_name = await dataset_display_name(db, obj_type.dataset_id)
     return _to_response(obj_type, count, ds_name)
+
+
+@router.get("/{object_type_id}/family")
+async def get_object_type_family(
+    object_type_id: str,
+    _: str = Depends(require_any_permission(PERM_CONSOLE_OBJECT_TYPES, PERM_ONTOLOGY_WRITE, PERM_ONTOLOGY_READ)),
+    db: AsyncSession = Depends(get_db),
+):
+    """The type's parents, children and the labels a query has to match.
+
+    One call rather than three: the type page renders all of it, and `labels` is what "this type" means
+    to every reader that walks the hierarchy (an object list, a rule's scope).
+    """
+    obj_type = await db.get(ObjectType, object_type_id)
+    if not obj_type:
+        raise HTTPException(status_code=404, detail="Object type not found")
+    parents = await parents_of(db, object_type_id)
+    children = await children_of(db, object_type_id)
+    descendants = await descendant_ids(db, object_type_id)
+    labels = await expanded_labels(db, object_type_id)
+    return {
+        "id": obj_type.id,
+        "parents": [{"id": t.id, "name": t.name} for t in parents],
+        "children": [{"id": t.id, "name": t.name} for t in children],
+        "descendant_ids": descendants,
+        "labels": labels,
+    }
+
+
+@router.put("/{object_type_id}/parents")
+async def replace_object_type_parents(
+    object_type_id: str,
+    body: dict,
+    _: str = Depends(require_any_permission(PERM_CONSOLE_OBJECT_TYPES, PERM_ONTOLOGY_WRITE)),
+    db: AsyncSession = Depends(get_db),
+):
+    """Set this type's parents: `{parents: [type_id, …]}`. Cycles and depth are refused with 400."""
+    obj_type = await db.get(ObjectType, object_type_id)
+    if not obj_type:
+        raise HTTPException(status_code=404, detail="Object type not found")
+    parent_ids = body.get("parents")
+    if not isinstance(parent_ids, list) or not all(isinstance(p, str) for p in parent_ids):
+        raise HTTPException(status_code=422, detail="parents must be a list of object type ids")
+    try:
+        parents = await set_parents(db, object_type_id, parent_ids)
+    except InheritanceError as exc:
+        await db.rollback()
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    await db.commit()
+    return {
+        "parents": [{"id": t.id, "name": t.name} for t in parents],
+        "labels": await expanded_labels(db, object_type_id),
+    }
 
 
 @router.get("/{object_type_id}", response_model=ObjectTypeResponse)

@@ -758,3 +758,20 @@
    sat flush against the code and the block ran to the panel's edges. */
 
 /* The connector form's output-datasets group: a hint over the schedule and dataset fields. */
+
+/* The type hierarchy panel: two labelled lines, in the same rhythm as `EntityViewField`. */
+.ontology-hierarchy__label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.ontology-hierarchy__value {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.ontology-hierarchy__value--muted {
+  color: var(--color-text-muted);
+}

@@ -58,6 +58,32 @@ export async function fetchObjectTypes(params?: {
   });
 }
 
+export interface ObjectTypeFamily {
+  id: string;
+  parents: { id: string; name: string }[];
+  children: { id: string; name: string }[];
+  /** Every type under this one — what "this type" means to a list, a rule, or a prompt. */
+  descendant_ids: string[];
+  /** Neo4j labels a query must match to cover the family, this type's own first. */
+  labels: string[];
+}
+
+export async function fetchObjectTypeFamily(objectTypeId: string): Promise<ObjectTypeFamily> {
+  return request<ObjectTypeFamily>(`/api/object-types/${objectTypeId}/family`);
+}
+
+/** Replace this type's parents. The server refuses cycles, self-parents and hierarchies deeper than 5. */
+export async function setObjectTypeParents(
+  objectTypeId: string,
+  parents: string[],
+): Promise<{ parents: { id: string; name: string }[]; labels: string[] }> {
+  return request(`/api/object-types/${objectTypeId}/parents`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ parents }),
+  });
+}
+
 export async function fetchObjectType(
   objectTypeId: string,
   params?: { countFromNeo4j?: boolean }

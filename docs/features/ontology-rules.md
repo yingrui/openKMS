@@ -20,7 +20,7 @@ Route `/ontology-rules`. Backend area `backend/app/services/ontology_rules/`, ta
 
 | Field | Meaning |
 |---|---|
-| `scope_type_id` | The object type whose instances are checked. Permissions follow it |
+| `scope_type_id` | The object type whose instances are checked — **and its subtypes**: naming a parent means the family, so a rule on `保险产品` also covers `重疾险`. Permissions follow it |
 | `condition` | The judgement, in one of three shapes (below) |
 | `product` | `derive_property` (the only one evaluated today), `filter`, `violation`, `flag` |
 | `target_property` + `target_value` | For `derive_property`: the property to write, and the value |
