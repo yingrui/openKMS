@@ -22,6 +22,7 @@ Per-feature reference, split by topic under `docs/features/`. The table below is
 | [Ontology Functions](features/ontology-functions.md) | Three Suite Apps (Manager, Object Explorer, Function Editor), PG-backed functions, ofs runtime |
 | [Chamber (decision systems)](features/app-builder.md) | Register and run decision-system UIs as Chamber apps; API-server proxy + identity headers; gallery / run / registry settings |
 | [Ontology Function Client](features/ontology-sdk.md) | `openkms_functions` Client / `@function` / edits; string api names |
+| [Ontology Rules](features/ontology-rules.md) | Business judgements stored as rules: a condition over one type and its links, writing one derived property on the objects that match |
 | [Object Explorer](features/object-explorer.md) | Cypher exploration, list view, instance graph layout and rendering |
 | [Pipelines, jobs & models](features/pipelines-and-jobs.md) | Pipeline templates, procrastinate jobs, provider/model registry (multimodal image/video models planned) |
 | [Console & authentication](features/console-and-auth.md) | Permission catalog, Console UX, OIDC/local auth, system settings, user Settings (API keys), feature toggles |

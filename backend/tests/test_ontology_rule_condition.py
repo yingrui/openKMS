@@ -1,0 +1,152 @@
+"""Compiling a rule condition to Cypher: what is allowed, and what is refused.
+
+The point of these tests is the *refusal* half. A rule author writes JSON in a form, so the compiler
+is the only thing standing between that JSON and a query string: every name that becomes Cypher text
+must pass a pattern, and every value must travel as a parameter.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from app.services.ontology_rules.condition import (
+    ConditionError,
+    LinkMeta,
+    compile_condition,
+    describe,
+)
+
+LINKS = {
+    "投保": LinkMeta(rel_type="投保", target_label="Policy", target_id_field="policy_no"),
+    "insures": LinkMeta(rel_type="insures", target_label="Policy", target_id_field="policy_no"),
+}
+
+
+def _cond(*conditions: dict, match: str = "all") -> dict:
+    return {"match": match, "conditions": list(conditions)}
+
+
+def test_field_comparison_becomes_a_parameter_not_text():
+    compiled = compile_condition(
+        _cond({"kind": "field", "field": "客户等级", "op": "=", "value": "VIP"}), LINKS
+    )
+    assert compiled.where == "(n.`客户等级` = $p0)"
+    assert compiled.params == {"p0": "VIP"}
+    assert compiled.reads == ("客户等级",)
+    assert compiled.hops == ()
+
+
+def test_aggregate_counts_one_hop_with_a_filter_on_the_far_end():
+    compiled = compile_condition(
+        _cond(
+            {
+                "kind": "aggregate",
+                "link": "投保",
+                "where": {"field": "状态", "op": "=", "value": "在售"},
+                "agg": "count",
+                "op": ">=",
+                "value": 3,
+            }
+        ),
+        LINKS,
+    )
+    # The filter lives inside the pattern comprehension, so "valid policies" is a where clause rather
+    # than a property someone had to derive first.
+    assert "[(n)-[:`投保`]->(m:`Policy`) WHERE m.`状态` = $p0 | m]" in compiled.where
+    assert "size(" in compiled.where
+    assert ">= $p1" in compiled.where
+    assert compiled.params == {"p0": "在售", "p1": 3}
+    assert compiled.hops[0]["label"] == "`Policy`"
+    assert compiled.hops[0]["filter"] == "WHERE m.`状态` = $p0"
+
+
+def test_sum_treats_a_missing_value_as_zero_rather_than_unknown():
+    compiled = compile_condition(
+        _cond(
+            {
+                "kind": "aggregate",
+                "link": "投保",
+                "agg": "sum",
+                "field": "年保费",
+                "op": ">=",
+                "value": 50000,
+            }
+        ),
+        LINKS,
+    )
+    assert "reduce(total = 0.0" in compiled.where
+    assert "coalesce(toFloat(v), 0.0)" in compiled.where
+    assert compiled.where.endswith(">= $p0)")
+
+
+def test_two_aggregates_in_one_rule_are_both_compiled():
+    # The case that broke the first draft of the design: `all: [...]` held property comparisons only,
+    # so "valid policies >= 3 AND premium sum >= 50000" could not be written down.
+    compiled = compile_condition(
+        _cond(
+            {"kind": "aggregate", "link": "投保", "agg": "count", "op": ">=", "value": 3},
+            {"kind": "aggregate", "link": "投保", "agg": "sum", "field": "年保费", "op": ">=", "value": 50000},
+        ),
+        LINKS,
+    )
+    assert compiled.where.count("size(") == 1
+    assert "reduce(" in compiled.where
+    assert " AND " in compiled.where
+    assert set(compiled.params.values()) == {3, 50000}
+
+
+def test_exists_reports_the_hop_it_walked():
+    compiled = compile_condition(_cond({"kind": "exists", "link": "insures"}), LINKS)
+    assert compiled.where == "(size([(n)-[:`insures`]->(m:`Policy`) | m]) > 0)"
+    assert compiled.provenance == ("[(n)-[:`insures`]->(m:`Policy`) | toString(m.`policy_no`)]",)
+
+
+def test_match_any_joins_with_or():
+    compiled = compile_condition(
+        _cond(
+            {"kind": "field", "field": "a", "op": "=", "value": 1},
+            {"kind": "field", "field": "b", "op": "=", "value": 2},
+            match="any",
+        ),
+        LINKS,
+    )
+    assert " OR " in compiled.where
+
+
+def test_relative_dates_are_resolved_to_a_concrete_day():
+    compiled = compile_condition(
+        _cond({"kind": "field", "field": "到期日", "op": ">", "value": "today"}), LINKS
+    )
+    assert compiled.params["p0"] != "today"
+    assert len(compiled.params["p0"]) == 10  # ISO date
+
+
+@pytest.mark.parametrize(
+    "condition, message",
+    [
+        ({"match": "all", "conditions": []}, "at least one"),
+        ({"conditions": [{"kind": "field", "field": "a", "op": "=", "value": 1}], "extra": 1}, "does not take"),
+        (_cond({"kind": "weird"}), "kind must be one of"),
+        (_cond({"kind": "field", "field": "a", "op": "~", "value": 1}), "operator must be"),
+        # A name that would break out of the backticks is the injection this compiler exists to stop.
+        (_cond({"kind": "field", "field": "a`] MATCH (x) //", "op": "=", "value": 1}), "property name"),
+        (_cond({"kind": "aggregate", "link": "nope", "agg": "count", "op": ">=", "value": 1}), "unknown link"),
+        (_cond({"kind": "aggregate", "link": "投保", "agg": "avg", "field": "x", "op": ">", "value": 1}), "aggregate must be"),
+        (_cond({"kind": "aggregate", "link": "投保", "agg": "count", "field": "x", "op": ">", "value": 1}), "count does not take"),
+        (_cond({"kind": "exists", "link": "投保", "direction": "in"}), "outbound"),
+        (_cond({"kind": "aggregate", "link": "投保", "agg": "count", "op": ">", "value": 1, "where": [{"field": "a", "op": "=", "value": 1}, {"field": "b", "op": "=", "value": 2}]}), "one comparison"),
+    ],
+)
+def test_shapes_outside_the_contract_are_refused(condition, message):
+    with pytest.raises(ConditionError) as excinfo:
+        compile_condition(condition, LINKS)
+    assert message in str(excinfo.value)
+
+
+def test_describe_says_the_comparisons_out_loud():
+    assert describe(
+        _cond(
+            {"kind": "aggregate", "link": "投保", "agg": "count", "op": ">=", "value": 3},
+            {"kind": "field", "field": "客户等级", "op": "=", "value": "VIP"},
+        )
+    ) == ("投保 count >= 3", "客户等级 = VIP")

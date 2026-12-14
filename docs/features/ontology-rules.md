@@ -1,0 +1,129 @@
+# Ontology Rules
+
+A rule is a business judgement stored as data: *a transaction belongs to a portfolio with at least one
+holding*, *a policy with no underwriting record needs review*. Evaluating a rule writes one property on
+the objects that match — the value the rule decides, plus the evidence for it.
+
+It is the third surface of the ontology layer:
+
+| Surface | Question it answers |
+|---|---|
+| **Ontology Manager** | What is this type, and what may its objects look like? |
+| **Object Explorer** | What objects are there? |
+| **Ontology Rules** | Which objects does this judgement apply to? |
+
+Route `/ontology-rules`. Backend area `backend/app/services/ontology_rules/`, table `ontology_rules`.
+
+---
+
+## What a rule is
+
+| Field | Meaning |
+|---|---|
+| `scope_type_id` | The object type whose instances are checked. Permissions follow it |
+| `condition` | The judgement, in one of three shapes (below) |
+| `product` | `derive_property` (the only one evaluated today), `filter`, `violation`, `flag` |
+| `target_property` + `target_value` | For `derive_property`: the property to write, and the value |
+| `owner`, `version`, `status`, `effective_from` | Who is responsible; an edit bumps the version; a future `effective_from` means "declared, not yet in effect" — evaluation skips it instead of guessing |
+
+### The condition, in three shapes
+
+```json
+{"match": "all", "conditions": [
+  {"kind": "field", "field": "客户等级", "op": "=", "value": "VIP"},
+  {"kind": "exists", "link": "覆盖"},
+  {"kind": "aggregate", "link": "投保",
+   "where": {"field": "状态", "op": "=", "value": "在售"},
+   "agg": "count", "op": ">=", "value": 3}
+]}
+```
+
+- **`field`** — compare a property of the object itself
+- **`exists`** — one hop along a link type, optionally filtered
+- **`aggregate`** — `count` or `sum` over one hop, optionally filtered (`where`)
+
+No nesting, no multi-hop, no user-written query text. That is what makes a rule's cost knowable before it
+runs: the compiler (`services/ontology_rules/condition.py`) rejects an unknown link, property, operator
+or aggregate when the rule is **saved**, so a rule that cannot run is never stored as if it could.
+Values travel as Cypher parameters; names are backtick-quoted and validated, because the compiler is the
+only thing between a form and a query string.
+
+---
+
+## What evaluating does
+
+```
+evaluate(rule):
+  scope instances  →  compile condition  →  per instance: match?
+  match    → SET n.<property> = <value>
+              SET n.<property>__derived = '{"by":"rule:<id>@v<n>","from":[…],"at":…}'
+  no match → REMOVE both, but only when this rule wrote them
+```
+
+Two properties, not one: **the value must be a native property** so charts, filters and `run_cypher` can
+use it, and **the evidence is a JSON string** because a Neo4j property cannot hold a map (the first live
+run failed with exactly that error). Both are written and removed together, in one transaction.
+
+- **Recompute, do not increment.** A value that stops matching has to disappear; otherwise a lapsed
+  customer keeps a "high value" label forever.
+- **A rule only clears what it wrote.** A hand-entered value, or another rule's, is left alone.
+- **A rule never deletes an instance** and never touches another property.
+
+### The property is declared on the type
+
+A rule that writes `tier` declares `tier` on the scope type, marked `derived: true`. Without that
+declaration the value is invisible where it matters most: the Explorer's filter list is built from the
+declared properties, so nobody could filter by what the rule produced. The declaration belongs to the
+rule — removed when the rule is deleted — and a rule **refuses** to take over a property somebody
+declared by hand (**409**), since the next evaluation would start overwriting it.
+
+---
+
+## Using the rules
+
+**Object Explorer.** The derived property is a native property of the type, so it appears in the filter
+list and can be used in a saved exploration like any other field.
+
+**Workforce agents.** The rule's definition is part of the agent's bound-data prompt section, so an agent
+*reads* the derived value instead of re-deriving it: a number computed in two places will disagree.
+
+---
+
+## Surfaces
+
+| Route | What it shows |
+|---|---|
+| `/ontology-rules` | Rule list: name, type, product, property, matched count, owner, status |
+| `/ontology-rules/new` | The form: name, description, scope type, property, value, condition |
+| `/ontology-rules/{id}` | Overview (the same form) |
+| `/ontology-rules/{id}/results` | Last evaluation, the matched objects (after running one in this session), and **Preview change** — what the unsaved condition would add or remove |
+
+**Retiring** a rule stops it *and* removes the values it wrote. **Deleting** also removes the property
+declaration. In both cases the page says what disappears, because a derived value that nothing maintains
+any more reads as a fact.
+
+---
+
+## What it deliberately does not do
+
+| Not done | Reason |
+|---|---|
+| Arbitrary expressions or code | A bounded form stays analysable, explainable and permission-checkable; the rest is a Function |
+| Multi-hop or nested aggregates | The cost of a rule has to be knowable before it runs |
+| Cascading rules (a rule reading another rule's output) | Chains are what makes rule engines unexplainable; if two rules need each other, they are one rule |
+| Evaluation history | A single author does not need it; adding it without a second author would be a table nobody reads |
+| A queue of violations | That is Kinetic-layer automation; the outcome of a rule stays on this page |
+
+---
+
+## Where it lives
+
+| Part | Path |
+|---|---|
+| Model + migration | `backend/app/models/ontology_rule.py`, `alembic/versions/ort1rules_*` |
+| Condition compiler | `backend/app/services/ontology_rules/condition.py` |
+| Evaluation | `backend/app/services/ontology_rules/evaluate.py` |
+| Derived-property declaration | `backend/app/services/ontology_rules/declaration.py` |
+| API | `backend/app/api/ontology_rules.py` (`/api/ontology-rules`) |
+| Frontend | `frontend/src/pages/ontology-rules/`, `frontend/src/data/ontologyRulesApi.ts` |
+| Permission patterns | `permission_default_patterns.py` (`ontology:read` / `ontology:write`) + `ort2patterns` refresh migration |

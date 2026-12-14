@@ -1,0 +1,371 @@
+"""Evaluate a rule against the instances of its type, and write what it decided.
+
+Two halves, kept apart on purpose:
+
+* ``plan_writes`` is pure — given the query rows, say what to set and what to clear. Every interesting
+  decision (a value that stops matching disappears; a rule that only writes its own key of `derived`)
+  is testable without a graph.
+* ``evaluate_rule`` reads and writes through Neo4j. It carries no judgement of its own.
+
+The rule is an observer with a pen for exactly one property. It never touches another rule's derived
+property and never deletes an instance.
+
+A derived value on a node is two properties, not one:
+
+    tier              = "高价值"                              the value, so filters and charts can use it
+    tier__derived     = '{"by":…,"from":[…],"at":…}'          the evidence, as a JSON *string*
+
+Neo4j properties cannot hold a map (a first live run failed with exactly that), and flattening the
+evidence into `tier__by` / `tier__from` / `tier__at` would triple the property count on every type.
+One JSON string keeps the evidence next to the value, uses no plugin, and is parseable by the API.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Iterable, Sequence
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.link_type import LinkType
+from app.models.object_type import ObjectType
+from app.services.ontology_manager.object_neo4j_store import (
+    get_first_neo4j_datasource,
+    object_label,
+    resolve_write_id_columns,
+)
+from app.services.ontology_rules.condition import (
+    CompiledCondition,
+    ConditionError,
+    LinkMeta,
+    compile_condition,
+    link_meta_for,
+)
+from app.services.platform.neo4j_async import run_with_neo4j_driver
+
+#: How many triggering ids one hit keeps. The list exists so a reader can check a match; a hundred is
+#: already more than anyone reads, and the property has to stay small on the node.
+MAX_FROM_IDS = 100
+
+
+class RuleError(ValueError):
+    """The rule cannot be evaluated as written; the message says which part."""
+
+
+@dataclass(frozen=True)
+class RulePlan:
+    """What an evaluation would write, computed from query rows alone."""
+
+    #: ``(identity, row)`` pairs to SET.
+    sets: list[dict[str, Any]] = field(default_factory=list)
+    #: Identity maps whose derived key must be removed, with the resulting `derived` map.
+    clears: list[dict[str, Any]] = field(default_factory=list)
+    #: The instances that matched, for the reader.
+    hits: list[tuple[str, list[str]]] = field(default_factory=list)
+
+    @property
+    def entering(self) -> list[str]:
+        return [row["id"] for row in self.sets]
+
+    @property
+    def leaving(self) -> list[str]:
+        return [row["id"] for row in self.clears]
+
+
+def provenance_key(target_property: str) -> str:
+    """Where the evidence for one derived value lives. Kept beside it, so deleting one deletes both."""
+    return f"{target_property}__derived"
+
+
+def plan_writes(
+    rows: Iterable[dict[str, Any]],
+    *,
+    target_property: str,
+    target_value: str,
+    rule_id: str,
+    version: int,
+    now: datetime | None = None,
+) -> RulePlan:
+    """Decide what to write for each row: the pure core of an evaluation.
+
+    A row is ``{"id": <api id>, "identity": {...}, "hit": bool, "current": <value|None>,
+    "provenance": <json string|None>, "from_ids": [...]}``. ``current`` is the property as it stands,
+    which is what makes "this instance lost its match" visible — without it a rule could only ever add.
+    """
+    stamp = (now or datetime.now(timezone.utc)).isoformat()
+    plan = RulePlan()
+    for row in rows:
+        if not row.get("hit"):
+            # Clear only what this rule wrote. A value that came from anywhere else — a hand edit, an older
+            # version of the same rule, an import — is not ours to remove.
+            if row.get("current") is None:
+                continue
+            existing = _read_provenance(row.get("provenance"))
+            if existing is None or not str(existing.get("by", "")).startswith(f"rule:{rule_id}@"):
+                continue
+            plan.clears.append({"identity": row["identity"], "id": row["id"]})
+            continue
+        from_ids = list(row.get("from_ids") or [])[:MAX_FROM_IDS]
+        plan.sets.append(
+            {
+                "identity": row["identity"],
+                "id": row["id"],
+                "value": target_value,
+                "provenance": json.dumps(
+                    {"by": f"rule:{rule_id}@v{version}", "from": from_ids, "at": stamp},
+                    ensure_ascii=False,
+                ),
+            }
+        )
+        plan.hits.append((row["id"], from_ids))
+    return plan
+
+
+def _read_provenance(raw: Any) -> dict[str, Any] | None:
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError:
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+def _quoted(name: str) -> str:
+    if "`" in name or "\n" in name or "\r" in name:
+        raise RuleError(f"{name!r} cannot be a property name")
+    return f"`{name}`"
+
+
+def _match_map(identity: dict[str, Any]) -> str:
+    return ", ".join(f"{_quoted(k)}: row.{_quoted(k)}" for k in identity)
+
+
+def _identity_map(columns: Sequence[str], node: str = "n") -> str:
+    return "{" + ", ".join(f"`{c}`: {node}.`{c}`" for c in columns) + "}"
+
+
+async def _links_for_scope(db: AsyncSession, scope: ObjectType) -> dict[str, LinkMeta]:
+    """Every outbound link from the scope type, by name and by id — a rule may name either."""
+    rows = (
+        await db.execute(select(LinkType).where(LinkType.source_object_type_id == scope.id))
+    ).scalars()
+    targets: dict[str, ObjectType] = {}
+    out: dict[str, LinkMeta] = {}
+    for link in rows:
+        target = (
+            await db.execute(select(ObjectType).where(ObjectType.id == link.target_object_type_id))
+        ).scalar_one_or_none()
+        if target is None:
+            continue
+        targets[target.id] = target
+        meta = link_meta_for(link, target)
+        out[link.name] = meta
+        out[link.id] = meta
+    return out
+
+
+def _read_query(
+    *,
+    label: str,
+    where: str,
+    columns: Sequence[str],
+    target_property: str,
+    provenance: Sequence[str],
+) -> str:
+    selects = [
+        _identity_map(columns) + " AS identity",
+        f"n.`{columns[0]}` AS id",
+        f"({where}) AS hit",
+        f"n.{_quoted(target_property)} AS current",
+        f"n.{_quoted(provenance_key(target_property))} AS provenance",
+    ]
+    for i, expr in enumerate(provenance):
+        selects.append(f"{expr} AS from_{i}")
+    return f"MATCH (n:{_quoted(label)})\nRETURN " + ", ".join(selects)
+
+
+def _rows_from_records(records: list[dict[str, Any]], provenance_count: int) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for rec in records:
+        from_ids: list[str] = []
+        for i in range(provenance_count):
+            for item in rec.get(f"from_{i}") or []:
+                if item is not None and item not in from_ids:
+                    from_ids.append(str(item))
+        out.append(
+            {
+                "id": str(rec.get("id")),
+                "identity": dict(rec.get("identity") or {}),
+                "hit": bool(rec.get("hit")),
+                "current": rec.get("current"),
+                "provenance": rec.get("provenance"),
+                "from_ids": from_ids,
+            }
+        )
+    return out
+
+
+async def evaluate_rule(
+    db: AsyncSession,
+    rule: Any,
+    *,
+    dry_run: bool = False,
+    condition: CompiledCondition | None = None,
+) -> tuple[RulePlan, bool]:
+    """Run a rule. Returns the plan and whether it was skipped (declared, not yet in effect)."""
+    if rule.product != "derive_property":
+        raise RuleError(
+            f"only derive_property rules are evaluated in this version; {rule.product!r} is not implemented"
+        )
+    if not rule.target_property or rule.target_value is None:
+        raise RuleError("a derive_property rule needs target_property and target_value")
+
+    now = datetime.now(timezone.utc)
+    if rule.effective_from is not None and rule.effective_from > now:
+        return RulePlan(), True
+
+    scope = await db.get(ObjectType, rule.scope_type_id)
+    if scope is None:
+        raise RuleError("the rule's scope type no longer exists")
+
+    links = await _links_for_scope(db, scope) if condition is None else {}
+    compiled = condition or compile_condition(rule.condition or {}, links)
+
+    ds = await get_first_neo4j_datasource(db)
+    if ds is None:
+        raise RuleError("no Neo4j data source is configured, so instances cannot be read")
+
+    columns = resolve_write_id_columns(scope)
+    query = _read_query(
+        label=object_label(scope),
+        where=compiled.where,
+        columns=columns,
+        target_property=rule.target_property,
+        provenance=compiled.provenance_for("n"),
+    )
+    records = await run_with_neo4j_driver(ds, lambda driver: _fetch(driver, query, compiled.params))
+    rows = _rows_from_records(records, len(compiled.provenance))
+    plan = plan_writes(
+        rows,
+        target_property=rule.target_property,
+        target_value=rule.target_value,
+        rule_id=rule.id,
+        version=rule.version,
+        now=now,
+    )
+    if dry_run:
+        return plan, False
+    await run_with_neo4j_driver(
+        ds,
+        lambda driver: _apply(driver, label=object_label(scope), plan=plan, target_property=rule.target_property),
+    )
+    return plan, False
+
+
+def _fetch(driver, query: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+    with driver.session() as session:
+        return [dict(record) for record in session.run(query, **params)]
+
+
+def _apply(driver, *, label: str, plan: RulePlan, target_property: str) -> None:
+    """Write the plan in one transaction: a half-applied rule is not a state a reader should see."""
+    quoted_label = _quoted(label)
+    prop = _quoted(target_property)
+
+    evidence = _quoted(provenance_key(target_property))
+
+    def _run(tx) -> None:
+        if plan.sets:
+            tx.run(
+                f"UNWIND $rows AS row MATCH (n:{quoted_label} {{{_match_map(plan.sets[0]['identity'])}}}) "
+                f"SET n.{prop} = row.value, n.{evidence} = row.provenance",
+                rows=plan.sets,
+            ).consume()
+        if plan.clears:
+            tx.run(
+                f"UNWIND $rows AS row MATCH (n:{quoted_label} {{{_match_map(plan.clears[0]['identity'])}}}) "
+                f"REMOVE n.{prop}, n.{evidence}",
+                rows=plan.clears,
+            ).consume()
+
+    with driver.session() as session:
+        session.execute_write(_run)
+
+
+async def preview_rule(db: AsyncSession, rule: Any, new_condition: Any) -> dict[str, list[str] | int]:
+    """Which instances would enter or leave a rule's target property, without writing anything."""
+    scope = await db.get(ObjectType, rule.scope_type_id)
+    if scope is None:
+        raise RuleError("the rule's scope type no longer exists")
+    links = await _links_for_scope(db, scope)
+    ds = await get_first_neo4j_datasource(db)
+    if ds is None:
+        raise RuleError("no Neo4j data source is configured, so instances cannot be read")
+    columns = resolve_write_id_columns(scope)
+    try:
+        before = compile_condition(rule.condition or {}, links, prefix="b")
+        after = compile_condition(new_condition, links, prefix="a")
+    except ConditionError as exc:
+        raise RuleError(str(exc)) from exc
+
+    query = (
+        f"MATCH (n:{_quoted(object_label(scope))}) "
+        f"RETURN toString(n.`{columns[0]}`) AS id, "
+        f"({before.where}) AS before, ({after.where}) AS after"
+    )
+    params = {**before.params, **after.params}
+
+    def _run(driver) -> list[dict[str, Any]]:
+        with driver.session() as session:
+            return [dict(record) for record in session.run(query, **params)]
+
+    records = await run_with_neo4j_driver(ds, _run)
+    entering = [r["id"] for r in records if r.get("after") and not r.get("before")]
+    leaving = [r["id"] for r in records if r.get("before") and not r.get("after")]
+    return {
+        "entering": entering,
+        "leaving": leaving,
+        "matched_now": sum(1 for r in records if r.get("before")),
+        "matched_after": sum(1 for r in records if r.get("after")),
+    }
+
+
+async def clear_rule_values(db: AsyncSession, rule: Any) -> int:
+    """Remove every value this rule wrote, wherever it is still standing.
+
+    Retiring or deleting a rule must not leave the values it derived behind: they would read as facts
+    that nothing maintains any more, and the next `tier` query would answer from them.
+    """
+    if not rule.target_property:
+        return 0
+    scope = await db.get(ObjectType, rule.scope_type_id)
+    if scope is None:
+        return 0
+    ds = await get_first_neo4j_datasource(db)
+    if ds is None:
+        return 0
+    prop = _quoted(rule.target_property)
+    evidence = _quoted(provenance_key(rule.target_property))
+    # `CONTAINS` on the marker, not `STARTS WITH`: the evidence is a JSON string, so the rule id is not at
+    # its head — and matching the head would couple this to json.dumps' key order.
+    query = (
+        f"MATCH (n:{_quoted(object_label(scope))}) "
+        f"WHERE n.{evidence} CONTAINS $marker "
+        f"WITH n, count(*) AS _ "
+        f"REMOVE n.{prop}, n.{evidence} "
+        "RETURN count(n) AS removed"
+    )
+
+    def _run(driver) -> int:
+        def _tx(tx) -> int:
+            record = tx.run(query, marker=f"rule:{rule.id}@").single()
+            return int(record["removed"] or 0) if record else 0
+
+        with driver.session() as session:
+            return session.execute_write(_tx)
+
+    return await run_with_neo4j_driver(ds, _run)

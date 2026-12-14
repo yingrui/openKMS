@@ -247,6 +247,10 @@ const ChamberSettingsPage = lazy(() =>
   import('./pages/chamber/ChamberSettingsPage').then((m) => ({ default: m.ChamberSettingsPage })),
 );
 const ObjectExplorer = lazy(() => import('./pages/object-explorer/ObjectExplorer').then((m) => ({ default: m.ObjectExplorer })));
+const OntologyRulesPage = lazy(() => import('./pages/ontology-rules/RulesListPage').then((m) => ({ default: m.RulesListPage })));
+const OntologyRuleDetailPage = lazy(() => import('./pages/ontology-rules/RuleDetailPage').then((m) => ({ default: m.RuleDetailPage })));
+const OntologyRuleOverviewTab = lazy(() => import('./pages/ontology-rules/RuleDetailPage').then((m) => ({ default: m.RuleOverviewTab })));
+const OntologyRuleResultsTab = lazy(() => import('./pages/ontology-rules/RuleResultsTab').then((m) => ({ default: m.RuleResultsTab })));
 const ObjectExplorationPage = lazy(() =>
   import('./pages/object-explorer/ObjectExplorationPage').then((m) => ({ default: m.ObjectExplorationPage })),
 );
@@ -591,6 +595,13 @@ function App() {
             </Route>
             <Route path="actions" element={<Navigate to="/ontology-manager/action-types" replace />} />
             <Route path="actions/:actionId/*" element={<LegacyOntologyActionsRedirect />} />
+          </Route>
+          <Route path="ontology-rules" element={<Outlet />}>
+            <Route index element={<OntologyRulesPage />} />
+            <Route path=":ruleId" element={<OntologyRuleDetailPage />}>
+              <Route index element={<OntologyRuleOverviewTab />} />
+              <Route path="results" element={<OntologyRuleResultsTab />} />
+            </Route>
           </Route>
           <Route path="object-explorer" element={<Outlet />}>
             {/* The explorer's home is the list of explorations; browsing a type's rows lives in the manager. */}

@@ -46,6 +46,7 @@ APP_AREAS: dict[str, list[str]] = {
     'glossaries': ['glossaries'],
     'ontology-manager': ['ontology_manager'],
     'object-explorer': ['object_explorer'],
+    'ontology-rules': ['ontology_rules'],
     'function-editor': ['function_editor'],
     'domain-services': ['domain_services'],
     'chamber': ['chamber'],

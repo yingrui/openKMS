@@ -117,5 +117,6 @@
   "ontologyRules": "规则",
   "exploreHome": "探索",
   "logicFunctions": "逻辑函数",
-  "loading": "加载中…"
+  "loading": "加载中…",
+  "appTaglineOntologyRules": "把判断写一次，让对象自动带上标记"
 }

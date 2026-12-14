@@ -1,5 +1,6 @@
 export type OntologySubApp =
   | 'ontology-manager'
+  | 'ontology-rules'
   | 'object-explorer'
   | 'function-editor'
   | null;
@@ -20,6 +21,9 @@ export function getOntologySubApp(pathname: string): OntologySubApp {
     pathname.startsWith('/links')
   ) {
     return 'object-explorer';
+  }
+  if (pathname === '/ontology-rules' || pathname.startsWith('/ontology-rules/')) {
+    return 'ontology-rules';
   }
   if (pathname === '/function-editor' || pathname.startsWith('/function-editor/')) {
     return 'function-editor';

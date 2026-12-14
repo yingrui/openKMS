@@ -1,0 +1,113 @@
+@use './design-system/mixins' as *;
+
+/* Layout only: the controls are `.ds-control`, the surfaces are `EntityViewPanel` / `.ds-table-wrap`. */
+
+.rule-list__toolbar {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.rule-list__filter {
+  width: auto;
+  min-width: 9rem;
+}
+
+.rule-list__description {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+}
+
+.rule-form {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 42rem;
+}
+
+.rule-form__field {
+  display: grid;
+  gap: var(--space-2);
+
+  > span {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+}
+
+.rule-form__hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.rule-form__footnote {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+}
+
+.rule-condition {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.rule-condition__match {
+  max-width: 16rem;
+}
+
+.rule-condition__clause {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+
+  /* `.ds-control` is width:100% because it is built for stacked fields. In a clause the controls sit
+     on one line, so they size to their content and only the two text inputs grow. */
+  > .ds-control:not(input) {
+    width: auto;
+    flex: 0 0 auto;
+    /* A select whose options have not loaded yet would otherwise collapse to its arrow. */
+    min-width: 8rem;
+  }
+
+  > input.ds-control {
+    flex: 1 1 8rem;
+    width: auto;
+    min-width: 6rem;
+  }
+}
+
+.rule-condition__kind {
+  /* Fixed, not content-sized: the longest option text ("Sum of a property…") would otherwise set the width. */
+  width: 13rem;
+  max-width: 40%;
+}
+
+.rule-condition__op {
+  width: 4.5rem;
+}
+
+.rule-condition__remove {
+  margin-left: auto;
+}
+
+.rule-metrics {
+  display: flex;
+  gap: var(--space-6);
+
+  > div {
+    display: grid;
+    gap: var(--space-1);
+  }
+}
+
+.rule-metrics__label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.rule-metrics__value {
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}

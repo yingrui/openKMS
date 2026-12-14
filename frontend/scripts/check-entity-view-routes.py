@@ -83,7 +83,7 @@ def route_block_range(app: str, marker: str) -> tuple[int, int]:
 
 # Routes that already get a `.app-page-pane` from `MainLayout` (the ontology suite's rail
 # layout owns one) — `check-app-page-gutters.sh` asserts that wrapper exists.
-PANE_PROVIDED_ROOT_ROUTES = ("ontology-manager", "object-explorer", "function-editor")
+PANE_PROVIDED_ROOT_ROUTES = ("ontology-manager", "ontology-rules", "object-explorer", "function-editor")
 
 
 PAGE_PANE_MARKER = "<Route element={<PagePaneLayout />}>"

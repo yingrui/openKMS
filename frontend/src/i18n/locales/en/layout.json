@@ -117,5 +117,6 @@
   "ontologyRules": "Rules",
   "exploreHome": "Explorations",
   "logicFunctions": "Logic functions",
-  "loading": "Loading…"
+  "loading": "Loading…",
+  "appTaglineOntologyRules": "Write a judgement once, mark the objects it applies to"
 }

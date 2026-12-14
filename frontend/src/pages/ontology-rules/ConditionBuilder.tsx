@@ -1,0 +1,207 @@
+import { useTranslation } from 'react-i18next';
+import { Plus, Trash2 } from 'lucide-react';
+import type { ConditionDraft, ClauseDraft } from './conditionForm';
+
+export function ConditionBuilder({
+  value,
+  onChange,
+  fieldOptions,
+  linkOptions,
+  disabled,
+}: {
+  value: ConditionDraft;
+  onChange: (next: ConditionDraft) => void;
+  fieldOptions: string[];
+  linkOptions: string[];
+  disabled?: boolean;
+}) {
+  const { t } = useTranslation('ontologyRules');
+
+  const patchClause = (index: number, patch: Partial<ClauseDraft>) => {
+    const conditions = value.conditions.map((clause, i) => (i === index ? { ...clause, ...patch } : clause));
+    onChange({ ...value, conditions });
+  };
+
+  const addClause = () => {
+    onChange({
+      ...value,
+      conditions: [
+        ...value.conditions,
+        { kind: 'field', field: fieldOptions[0] ?? '', op: '=', value: '' },
+      ],
+    });
+  };
+
+  const removeClause = (index: number) => {
+    onChange({ ...value, conditions: value.conditions.filter((_, i) => i !== index) });
+  };
+
+  const changeKind = (index: number, kind: ClauseDraft['kind']) => {
+    if (kind === 'field') {
+      patchClause(index, { kind, field: fieldOptions[0] ?? '', op: '=', value: '' });
+      return;
+    }
+    if (kind === 'exists') {
+      patchClause(index, { kind, link: linkOptions[0] ?? '', field: undefined, op: undefined, value: undefined });
+      return;
+    }
+    patchClause(index, {
+      kind,
+      link: linkOptions[0] ?? '',
+      agg: 'count',
+      op: '>=',
+      value: 0,
+      field: undefined,
+    });
+  };
+
+  return (
+    <div className="rule-condition">
+      <div className="rule-condition__match">
+        <select
+          className="ds-control"
+          value={value.match}
+          disabled={disabled}
+          onChange={(e) => onChange({ ...value, match: e.target.value as 'all' | 'any' })}
+          aria-label={t('overview.condition')}
+        >
+          <option value="all">{t('overview.matchAll')}</option>
+          <option value="any">{t('overview.matchAny')}</option>
+        </select>
+      </div>
+
+      {value.conditions.map((clause, index) => (
+        <div className="rule-condition__clause" key={index}>
+          <select
+            className="ds-control rule-condition__kind"
+            value={clause.kind}
+            disabled={disabled}
+            onChange={(e) => changeKind(index, e.target.value as ClauseDraft['kind'])}
+            aria-label={t('overview.clauseField')}
+          >
+            <option value="field">{t('clause.field')}</option>
+            <option value="exists">{t('clause.exists')}</option>
+            <option value="count">{t('clause.count')}</option>
+            <option value="sum">{t('clause.sum')}</option>
+          </select>
+
+          {clause.kind === 'field' ? (
+            <>
+              <select
+                className="ds-control"
+                value={clause.field ?? ''}
+                disabled={disabled}
+                onChange={(e) => patchClause(index, { field: e.target.value })}
+              >
+                {fieldOptions.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              <select
+                className="ds-control rule-condition__op"
+                value={clause.op ?? '='}
+                disabled={disabled}
+                onChange={(e) => patchClause(index, { op: e.target.value })}
+              >
+                {['=', '!=', '>', '>=', '<', '<='].map((op) => (
+                  <option key={op} value={op}>
+                    {op}
+                  </option>
+                ))}
+              </select>
+              <input
+                className="ds-control"
+                value={String(clause.value ?? '')}
+                disabled={disabled}
+                onChange={(e) => patchClause(index, { value: e.target.value })}
+              />
+            </>
+          ) : null}
+
+          {clause.kind === 'exists' ? (
+            <select
+              className="ds-control"
+              value={clause.link ?? ''}
+              disabled={disabled}
+              onChange={(e) => patchClause(index, { link: e.target.value })}
+            >
+              {linkOptions.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          ) : null}
+
+          {clause.kind === 'count' || clause.kind === 'sum' ? (
+            <>
+              <select
+                className="ds-control"
+                value={clause.link ?? ''}
+                disabled={disabled}
+                onChange={(e) => patchClause(index, { link: e.target.value })}
+              >
+                {linkOptions.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              {clause.kind === 'sum' ? (
+                <select
+                  className="ds-control"
+                  value={clause.field ?? ''}
+                  disabled={disabled}
+                  onChange={(e) => patchClause(index, { field: e.target.value })}
+                >
+                  {fieldOptions.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
+              <select
+                className="ds-control rule-condition__op"
+                value={clause.op ?? '>='}
+                disabled={disabled}
+                onChange={(e) => patchClause(index, { op: e.target.value })}
+              >
+                {['>=', '>', '<=', '<', '='].map((op) => (
+                  <option key={op} value={op}>
+                    {op}
+                  </option>
+                ))}
+              </select>
+              <input
+                className="ds-control"
+                value={String(clause.value ?? '')}
+                disabled={disabled}
+                onChange={(e) => patchClause(index, { value: e.target.value })}
+              />
+            </>
+          ) : null}
+
+          <button
+            type="button"
+            className="btn btn-secondary rule-condition__remove"
+            onClick={() => removeClause(index)}
+            disabled={disabled || value.conditions.length <= 1}
+            aria-label={t('overview.removeClause')}
+          >
+            <Trash2 size={16} aria-hidden />
+          </button>
+        </div>
+      ))}
+
+      <div>
+        <button type="button" className="btn btn-secondary" onClick={addClause} disabled={disabled}>
+          <Plus size={16} aria-hidden />
+          {t('overview.addClause')}
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -47,9 +47,11 @@ import zhMedia from './locales/zh-CN/media.json';
 import enOntology from './locales/en/ontology.json';
 import zhOntology from './locales/zh-CN/ontology.json';
 import enChamber from './locales/en/chamber.json';
+import enOntologyRules from './locales/en/ontologyRules.json';
 import enWorkforce from './locales/en/workforce.json';
 import enOperations from './locales/en/operations.json';
 import zhChamber from './locales/zh-CN/chamber.json';
+import zhOntologyRules from './locales/zh-CN/ontologyRules.json';
 import zhWorkforce from './locales/zh-CN/workforce.json';
 import zhOperations from './locales/zh-CN/operations.json';
 
@@ -148,6 +150,7 @@ void i18n
         media: enMedia,
         ontology: enOntology,
         chamber: enChamber,
+        ontologyRules: enOntologyRules,
         workforce: enWorkforce,
     operations: enOperations,
       },
@@ -175,6 +178,7 @@ void i18n
         media: zhMedia,
         ontology: zhOntology,
         chamber: zhChamber,
+        ontologyRules: zhOntologyRules,
         workforce: zhWorkforce,
     operations: zhOperations,
       },

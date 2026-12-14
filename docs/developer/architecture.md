@@ -93,7 +93,8 @@ flowchart TB
 ```
 
 **Object Explorer** (browsing objects and saved explorations) lives under `frontend/src/pages/object-explorer/`; the **Ontology
-Manager** (object types, link types, groups, actions, functions) is `frontend/src/pages/ontology-manager/`. **Chamber**
+Manager** (object types, link types, groups, actions, functions) is `frontend/src/pages/ontology-manager/`; **Ontology Rules**
+(judgements that derive a property on matched instances) is `frontend/src/pages/ontology-rules/`. **Chamber**
 lives under `frontend/src/pages/chamber/`. Console admin screens live under `frontend/src/pages/console/`. Which area owns
 what, and which way an import may point between them, is [packages-layout.md](packages-layout.md).
 
@@ -102,7 +103,7 @@ what, and which way an import may point between them, is [packages-layout.md](pa
 | Area | Purpose |
 |------|---------|
 | **`App.tsx`** | Route table, provider nesting (see diagram), `ErrorBoundary`, lazy-loaded pages |
-| **`pages/`** | One screen per route, one directory per product surface (`documents/`, `catalog/`, `insights/`, `ontology-manager/`, …). A surface does not import another surface — see [packages-layout.md](packages-layout.md); do not mirror every directory here |
+| **`pages/`** | One screen per route, one directory per product surface (`documents/`, `catalog/`, `insights/`, `ontology-manager/`, `ontology-rules/`, …). A surface does not import another surface — see [packages-layout.md](packages-layout.md); do not mirror every directory here |
 | **`components/`** | UI shared across routes (layout shell, markdown, graphs, errors). Keep page-only UI next to its page |
 | **`data/`** | HTTP clients per API area — use **`request()`** / **`requestRaw()`** in `apiClient.ts` (wraps **`authAwareFetch`**) |
 | **`hooks/`** | Shared React logic (`useIsMobile`, `useListFetch`, `useDebouncedValue`, …) |
@@ -182,7 +183,7 @@ backend/
 │   ├── models/                 # document, wiki, knowledge_base, evaluation, …
 │   ├── schemas/                # paired with api domains
 │   ├── services/
-│   │   ├── acl/, documents/, knowledge_bases/, workforce/, wiki/, ontology/, deep_agents/, connectors/, …  # one package per domain
+│   │   ├── acl/, documents/, knowledge_bases/, workforce/, wiki/, ontology/, ontology_manager/, ontology_rules/, deep_agents/, connectors/, …  # one package per domain
 │   │   └── *.py                # cross-cutting: storage, feature_toggles, chunked_upload, openkms_cli_subprocess
 │   ├── jobs/tasks.py
 │   ├── i18n/

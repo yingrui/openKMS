@@ -1,0 +1,94 @@
+{
+  "title": "Ontology rules",
+  "tagline": "Decide which objects carry a label, by writing the rule once",
+  "subtitle": "A rule reads the objects of one type and its links, and writes one derived property on the objects that match.",
+  "newRule": "New rule",
+  "empty": {
+    "title": "No rules yet",
+    "body": "A rule names a judgement — a high-value customer, a policy that needs review — and marks the objects it applies to."
+  },
+  "list": {
+    "name": "Rule",
+    "scope": "Object type",
+    "product": "Writes",
+    "target": "Property",
+    "hits": "Matched",
+    "owner": "Owner",
+    "version": "Version",
+    "status": "Status",
+    "neverRun": "Not run yet",
+    "searchPlaceholder": "Search rules"
+  },
+  "product": {
+    "derive_property": "Derived property",
+    "filter": "Named condition",
+    "violation": "Violation",
+    "flag": "Note"
+  },
+  "status": {
+    "active": "In effect",
+    "retired": "Retired"
+  },
+  "tabs": {
+    "overview": "Overview",
+    "results": "Results"
+  },
+  "overview": {
+    "subtitle": "What this rule decides, and what it writes.",
+    "name": "Name",
+    "description": "What it decides",
+    "scope": "Applies to",
+    "scopeHint": "The type whose objects are checked.",
+    "product": "Writes",
+    "targetProperty": "Property name",
+    "targetValue": "Value",
+    "owner": "Owner",
+    "condition": "Condition",
+    "conditionHint": "Every clause must hold, unless the rule is set to match any.",
+    "matchAll": "All of",
+    "matchAny": "Any of",
+    "addClause": "Add condition",
+    "removeClause": "Remove",
+    "clauseField": "Property",
+    "clauseLink": "Link",
+    "clauseAggregate": "Count",
+    "clauseWhere": "where",
+    "clauseValue": "Value",
+    "saved": "Rule saved.",
+    "saveFailed": "Could not save the rule.",
+    "invalidCondition": "This condition cannot be stored. Check the property and link names.",
+    "save": "Save",
+    "saving": "Saving…"
+  },
+  "clause": {
+    "field": "Property",
+    "exists": "Related object exists",
+    "count": "Count of related objects",
+    "sum": "Sum of a property on related objects"
+  },
+  "results": {
+    "subtitle": "What the last evaluation decided.",
+    "run": "Evaluate now",
+    "running": "Evaluating…",
+    "neverRun": "This rule has not been evaluated yet.",
+    "matched": "Matched",
+    "cleared": "Cleared",
+    "lastRun": "Last evaluated",
+    "skipped": "This rule starts later; nothing was evaluated.",
+    "runFailed": "Evaluation failed.",
+    "hits": "Matched objects",
+    "evidence": "Matched on",
+    "noHits": "Nothing matched.",
+    "preview": "Preview change",
+    "previewing": "Comparing…",
+    "previewHint": "Matched objects before and after the unsaved condition.",
+    "lastEvaluation": "Last evaluation",
+    "hitsAfterRun": "The matched objects are listed after you run an evaluation here; this panel keeps the count from the last run."
+  },
+  "danger": {
+    "retire": "Retire rule",
+    "retireBody": "The property stops being written and the values this rule derived are removed.",
+    "delete": "Delete rule",
+    "deleteBody": "The rule and the values it derived are removed. This cannot be undone."
+  }
+}
