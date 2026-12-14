@@ -331,6 +331,18 @@ export function RuleOverviewTab() {
         />
       </EntityViewPanel>
 
+      <EntityViewPanel title={t('applications.title')}>
+        <ul className="rule-applications">
+          <li>
+            {draft.product === 'derive_property'
+              ? t('applications.explorer', { property: draft.targetProperty || t('overview.targetProperty') })
+              : t('applications.explorerFilter')}
+          </li>
+          <li>{t('applications.agent')}</li>
+          <li>{t('applications.results')}</li>
+        </ul>
+      </EntityViewPanel>
+
       {rule ? (
         <p className="rule-form__footnote">
           <Link to={`/ontology-rules/${rule.id}/results`}>{t('tabs.results')}</Link>

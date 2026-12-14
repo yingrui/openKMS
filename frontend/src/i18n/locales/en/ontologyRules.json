@@ -1,11 +1,11 @@
 {
-  "title": "Ontology rules",
+  "title": "Ontology Rules",
   "tagline": "Decide which objects carry a label, by writing the rule once",
-  "subtitle": "A rule reads the objects of one type and its links, and writes one derived property on the objects that match.",
+  "subtitle": "A rule names a judgement over one type. Evaluating it writes one property on every object that matches — that property filters like any other in Object Explorer, and an agent is told it is already computed.",
   "newRule": "New rule",
   "empty": {
     "title": "No rules yet",
-    "body": "A rule names a judgement — a high-value customer, a policy that needs review — and marks the objects it applies to."
+    "body": "A rule turns one judgement — a transaction with at least one holding, a policy that needs review — into a property on the objects it applies to. Write the condition once; the value then filters and is readable by agents."
   },
   "list": {
     "name": "Rule",
@@ -91,5 +91,13 @@
     "retireBody": "The property stops being written and the values this rule derived are removed.",
     "delete": "Delete rule",
     "deleteBody": "The rule and the values it derived are removed. This cannot be undone."
+  },
+  "applications": {
+    "title": "Where this rule is used",
+    "explorer": "Object Explorer: `{{property}}` filters like any other property of this type.",
+    "explorerFilter": "Object Explorer: the condition can be referenced by name, so a saved set and an agent use the same definition.",
+    "agent": "Agents bound to this type: their brief names the rule, so they read the value instead of recomputing it.",
+    "results": "This page: Results lists the objects the last evaluation matched, with what each one matched on.",
+    "hidden": "No agent is bound to this type yet, so only people see it."
   }
 }

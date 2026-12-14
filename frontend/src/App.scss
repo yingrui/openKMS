@@ -363,6 +363,14 @@ body:has(.app-content--function-editor-workspace) .app-main {
   padding: 0;
 }
 
+/* The rail shell wraps its pages one level deeper: `.app-content > .ontology-section-layout > .app-page-pane`.
+   The `:has(> .ds-page)` rule above cannot see through that, so every ontology list page sat one gutter further
+   in than the same list anywhere else (24px from the container + 24px from `.ds-page`). The pane owns the
+   gutter inside this shell; the container owns none. */
+.app-content:has(> .ontology-section-layout) {
+  padding: 0;
+}
+
 .app-content--compact .kb-detail {
   height: calc(100vh - var(--header-height, 56px) - var(--space-6));
 }
