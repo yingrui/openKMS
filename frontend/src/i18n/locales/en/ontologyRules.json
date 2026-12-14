@@ -72,7 +72,10 @@
     "objectsReached": "Objects reached",
     "matchPrefix": "Match",
     "hopFilterPrefix": "where",
-    "sumField": "Sum of"
+    "sumField": "Sum of",
+    "valueLabel": "Value",
+    "endsWith": "Ends with",
+    "objectsUnit": "objects"
   },
   "clause": {
     "field": "Property",

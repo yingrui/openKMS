@@ -347,13 +347,40 @@ export function RuleOverviewTab() {
       </EntityViewPanel>
 
       {draft.product === 'derive_property' ? (
-        <EntityViewPanel title={t('overview.outcomes')} description={t('overview.outcomesHint')}>
+        <EntityViewPanel
+          title={t('overview.outcomes')}
+          description={t('overview.outcomesHint')}
+          actions={
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() =>
+                setDraft({
+                  outcomes: [
+                    ...draft.outcomes,
+                    {
+                      value: '',
+                      condition: { match: 'all', conditions: [{ kind: 'field', field: '', op: '=', value: '' }] },
+                    },
+                  ],
+                })
+              }
+            >
+              <Plus size={16} aria-hidden />
+              {t('overview.addOutcome')}
+            </button>
+          }
+        >
           <div className="rule-outcomes">
             {draft.outcomes.map((outcome, index) => (
               <div className="rule-outcomes__outcome" key={index}>
                 <div className="rule-outcomes__head">
                   <span className="rule-outcomes__index">{index + 1}</span>
+                  <label className="rule-outcomes__label" htmlFor={`rule-outcome-value-${index}`}>
+                    {t('overview.valueLabel')}
+                  </label>
                   <input
+                    id={`rule-outcome-value-${index}`}
                     className="ds-control rule-outcomes__value"
                     value={outcome.value}
                     placeholder={t('overview.outcomeValue')}
@@ -389,23 +416,6 @@ export function RuleOverviewTab() {
                 />
               </div>
             ))}
-            <div>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() =>
-                  setDraft({
-                    outcomes: [
-                      ...draft.outcomes,
-                      { value: '', condition: { match: 'all', conditions: [{ kind: 'field', field: '', op: '=', value: '' }] } },
-                    ],
-                  })
-                }
-              >
-                <Plus size={16} aria-hidden />
-                {t('overview.addOutcome')}
-              </button>
-            </div>
           </div>
         </EntityViewPanel>
       ) : (

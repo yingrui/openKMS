@@ -72,7 +72,10 @@
     "objectsReached": "到达的对象数",
     "matchPrefix": "满足",
     "hopFilterPrefix": "其中",
-    "sumField": "合计字段"
+    "sumField": "合计字段",
+    "valueLabel": "取值",
+    "endsWith": "末端有",
+    "objectsUnit": "个对象"
   },
   "clause": {
     "field": "属性比较",

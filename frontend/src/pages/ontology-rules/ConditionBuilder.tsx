@@ -257,20 +257,6 @@ export function ConditionBuilder({
 
   return (
     <div className="rule-condition">
-      <div className="rule-condition__match-row">
-        <span className="rule-condition__hint">{t('overview.matchPrefix')}</span>
-        <select
-          className="ds-control rule-condition__match"
-          value={value.match}
-          disabled={disabled}
-          onChange={(e) => onChange({ ...value, match: e.target.value as 'all' | 'any' })}
-          aria-label={t('overview.condition')}
-        >
-          <option value="all">{t('overview.matchAll')}</option>
-          <option value="any">{t('overview.matchAny')}</option>
-        </select>
-      </div>
-
       {value.conditions.map((clause, index) => (
         <div className="rule-condition__clause" key={index}>
           <div className="rule-condition__clause-head">
@@ -384,9 +370,10 @@ export function ConditionBuilder({
                   disabled={disabled}
                 />
                 <div className="rule-condition__where">
-                  <span className="rule-condition__where-label">{t('overview.objectsReached')}</span>
+                  <span className="rule-condition__where-label">{t('overview.endsWith')}</span>
                   {countOps(clause.op ?? '>=', (op) => patchClause(index, { op }))}
                   {numberInput(clause.value, (v) => patchClause(index, { value: v }), 'rule-condition__where-value')}
+                  <span className="rule-condition__where-label">{t('overview.objectsUnit')}</span>
                 </div>
               </>
             ) : null}
@@ -394,7 +381,20 @@ export function ConditionBuilder({
         </div>
       ))}
 
-      <div>
+      <div className="rule-condition__footer">
+        <span className="rule-condition__match-row">
+          <span className="rule-condition__hint">{t('overview.matchPrefix')}</span>
+          <select
+            className="ds-control rule-condition__match"
+            value={value.match}
+            disabled={disabled}
+            onChange={(e) => onChange({ ...value, match: e.target.value as 'all' | 'any' })}
+            aria-label={t('overview.condition')}
+          >
+            <option value="all">{t('overview.matchAll')}</option>
+            <option value="any">{t('overview.matchAny')}</option>
+          </select>
+        </span>
         <button type="button" className="btn btn-secondary" onClick={addClause} disabled={disabled}>
           <Plus size={16} aria-hidden />
           {t('overview.addClause')}

@@ -42,6 +42,15 @@
   gap: var(--space-3);
 }
 
+/* Match and "Add condition" share one row: the match select is a modifier of the list, not a section of its own. */
+.rule-condition__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
 .rule-condition__match-row {
   display: flex;
   gap: var(--space-2);
@@ -226,6 +235,11 @@
 .rule-outcomes__index {
   min-width: 1.25rem;
   font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.rule-outcomes__label {
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
