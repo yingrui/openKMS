@@ -37,9 +37,11 @@ from app.services.ontology_manager.object_neo4j_store import (
     resolve_write_id_columns,
 )
 from app.services.ontology_rules.condition import (
+    CompiledBand,
     CompiledCondition,
     ConditionError,
     LinkMeta,
+    compile_bands,
     compile_condition,
     link_meta_for,
 )
@@ -83,21 +85,21 @@ def plan_writes(
     rows: Iterable[dict[str, Any]],
     *,
     target_property: str,
-    target_value: str,
     rule_id: str,
     version: int,
     now: datetime | None = None,
 ) -> RulePlan:
     """Decide what to write for each row: the pure core of an evaluation.
 
-    A row is ``{"id": <api id>, "identity": {...}, "hit": bool, "current": <value|None>,
-    "provenance": <json string|None>, "from_ids": [...]}``. ``current`` is the property as it stands,
-    which is what makes "this instance lost its match" visible — without it a rule could only ever add.
+    A row is ``{"id": <api id>, "identity": {...}, "value": <str|None>, "current": <value|None>,
+    "provenance": <json string|None>, "from_ids": [...]}``. ``value`` is the band that won, or `None` when no
+    band holds — which is what makes "this instance lost its match" visible; without it a rule could only add.
     """
     stamp = (now or datetime.now(timezone.utc)).isoformat()
     plan = RulePlan()
     for row in rows:
-        if not row.get("hit"):
+        value = row.get("value")
+        if value is None:
             # Clear only what this rule wrote. A value that came from anywhere else — a hand edit, an older
             # version of the same rule, an import — is not ours to remove.
             if row.get("current") is None:
@@ -112,7 +114,7 @@ def plan_writes(
             {
                 "identity": row["identity"],
                 "id": row["id"],
-                "value": target_value,
+                "value": value,
                 "provenance": json.dumps(
                     {"by": f"rule:{rule_id}@v{version}", "from": from_ids, "at": stamp},
                     ensure_ascii=False,
@@ -186,43 +188,79 @@ def _label_expression(labels: list[str]) -> str:
 def _read_query(
     *,
     labels: list[str],
-    where: str,
     columns: Sequence[str],
+    bands: Sequence[Any],
     target_property: str | None,
-    provenance: Sequence[str],
+    display_property: str | None = None,
 ) -> str:
+    """One pass over the scope: which band wins for each object, with that band's own evidence.
+
+    The band is computed in Cypher (``CASE``), so "first match wins" is one query rather than N passes, and the
+    evidence columns are selected per band so a match never borrows another band's hops.
+    """
     selects = [
         _identity_map(columns) + " AS identity",
-        f"n.`{columns[0]}` AS id",
-        f"({where}) AS hit",
+        f"toString(n.`{columns[0]}`) AS id",
     ]
+    if display_property:
+        selects.append(f"toString(n.`{display_property}`) AS display")
+        selects.append("labels(n)[0] AS label")
+    case = " ".join(
+        f"WHEN ({band.compiled.where}) THEN {index}" for index, band in enumerate(bands)
+    )
+    selects.append(f"CASE {case} ELSE -1 END AS band")
     if target_property:
-        # A filter rule writes nothing, so there is no value and no evidence to read back.
         selects.append(f"n.{_quoted(target_property)} AS current")
         selects.append(f"n.{_quoted(provenance_key(target_property))} AS provenance")
-    for i, expr in enumerate(provenance):
-        selects.append(f"{expr} AS from_{i}")
+    for index, band in enumerate(bands):
+        for j, expr in enumerate(band.compiled.provenance):
+            selects.append(f"{expr} AS p_{index}_{j}")
+        for j, name in enumerate(band.compiled.reads):
+            selects.append(f"toString(n.{_quoted(name)}) AS f_{index}_{j}")
     return f"MATCH (n:{_label_expression(labels)})\nRETURN " + ", ".join(selects)
 
 
-def _rows_from_records(records: list[dict[str, Any]], provenance_count: int) -> list[dict[str, Any]]:
+def _band_params(bands: Sequence[Any]) -> dict[str, Any]:
+    params: dict[str, Any] = {}
+    for band in bands:
+        params.update(band.compiled.params)
+    return params
+
+
+def _rows_from_records(records: list[dict[str, Any]], bands: Sequence[Any]) -> list[dict[str, Any]]:
+    """Resolve each record's winning band into the value, evidence and compared fields of that band alone."""
     out: list[dict[str, Any]] = []
-    for rec in records:
-        from_ids: list[str] = []
-        for i in range(provenance_count):
-            for item in rec.get(f"from_{i}") or []:
-                if item is not None and item not in from_ids:
-                    from_ids.append(str(item))
-        out.append(
-            {
-                "id": str(rec.get("id")),
-                "identity": dict(rec.get("identity") or {}),
-                "hit": bool(rec.get("hit")),
-                "current": rec.get("current"),
-                "provenance": rec.get("provenance"),
-                "from_ids": from_ids,
-            }
-        )
+    for record in records:
+        index = int(record.get("band") if record.get("band") is not None else -1)
+        row: dict[str, Any] = {
+            "id": str(record.get("id")),
+            "identity": dict(record.get("identity") or {}),
+            "value": bands[index].value if 0 <= index < len(bands) else None,
+            "current": record.get("current"),
+            "provenance": record.get("provenance"),
+            "from_ids": [],
+            "fields": [],
+        }
+        if "display" in record:
+            row["display"] = record.get("display")
+            row["label"] = (record.get("label") or "").strip("`")
+        if 0 <= index < len(bands):
+            band = bands[index]
+            hop_labels = [
+                (hop["rel_type"].strip("`"), hop["label"].strip("`")) for hop in band.compiled.hops
+            ]
+            for j in range(len(band.compiled.provenance)):
+                via, far_label = hop_labels[j] if j < len(hop_labels) else ("", "")
+                for item in record.get(f"p_{index}_{j}") or []:
+                    if item is not None and str(item) not in [entry["id"] for entry in row["from_ids"]]:
+                        row["from_ids"].append(
+                            {"id": str(item), "via": via, "label": far_label}
+                        )
+            for j, name in enumerate(band.compiled.reads):
+                value = record.get(f"f_{index}_{j}")
+                if value is not None:
+                    row["fields"].append({"name": name, "value": value})
+        out.append(row)
     return out
 
 
@@ -241,8 +279,8 @@ async def evaluate_rule(
         raise RuleError(
             f"only derive_property and filter rules are evaluated in this version; {rule.product!r} is not implemented"
         )
-    if rule.product == "derive_property" and (not rule.target_property or rule.target_value is None):
-        raise RuleError("a derive_property rule needs target_property and target_value")
+    if rule.product == "derive_property" and (not rule.target_property or not rule.bands):
+        raise RuleError("a derive_property rule needs target_property and at least one band")
     if rule.product == "filter" and rule.target_property:
         raise RuleError("a filter rule names a condition; it does not write a property")
 
@@ -254,8 +292,11 @@ async def evaluate_rule(
     if scope is None:
         raise RuleError("the rule's scope type no longer exists")
 
-    links = await _links_for_scope(db, scope) if condition is None else {}
-    compiled = condition or compile_condition(rule.condition or {}, links)
+    links = await _links_for_scope(db, scope)
+    if rule.product == "filter":
+        bands = [CompiledBand(compiled=condition or compile_condition(rule.condition or {}, links), value="")]
+    else:
+        bands = compile_bands(rule.bands or [], links)
 
     ds = await get_first_neo4j_datasource(db)
     if ds is None:
@@ -269,22 +310,24 @@ async def evaluate_rule(
     columns = resolve_write_id_columns(scope)
     query = _read_query(
         labels=labels,
-        where=compiled.where,
         columns=columns,
+        bands=bands,
         target_property=rule.target_property,
-        provenance=compiled.provenance_for("n"),
     )
-    records = await run_with_neo4j_driver(ds, lambda driver: _fetch(driver, query, compiled.params))
-    rows = _rows_from_records(records, len(compiled.provenance))
+    records = await run_with_neo4j_driver(ds, lambda driver: _fetch(driver, query, _band_params(bands)))
+    rows = _rows_from_records(records, bands)
     if rule.product == "filter":
         # No write, no declaration: the condition is the product. `sets` stays empty on purpose, so a caller
         # cannot mistake "matched" for "written".
-        hits = [(row["id"], row["from_ids"][:MAX_FROM_IDS]) for row in rows if row["hit"]]
+        hits = [
+            (row["id"], [entry["id"] for entry in row["from_ids"]][:MAX_FROM_IDS])
+            for row in rows
+            if row["value"] is not None
+        ]
         return RulePlan(sets=[], clears=[], hits=hits), False
     plan = plan_writes(
         rows,
         target_property=rule.target_property,
-        target_value=rule.target_value,
         rule_id=rule.id,
         version=rule.version,
         now=now,
@@ -328,6 +371,24 @@ def _apply(driver, *, labels: list[str], plan: RulePlan, target_property: str) -
         session.execute_write(_run)
 
 
+def _bands_union(bands: Any, condition: Any, links: dict[str, LinkMeta], *, prefix: str):
+    """One condition meaning "any band holds" — what a preview and a match count are about."""
+    if not bands:
+        return compile_condition(condition or {}, links, prefix=prefix)
+    compiled = compile_bands(bands, links)
+    merged = " OR ".join(f"({band.compiled.where})" for band in compiled)
+    params: dict[str, Any] = {}
+    for band in compiled:
+        params.update(band.compiled.params)
+    return CompiledCondition(
+        where=merged,
+        params=params,
+        reads=tuple(dict.fromkeys(name for band in compiled for name in band.compiled.reads)),
+        hops=(),
+        provenance=(),
+    )
+
+
 async def preview_rule(db: AsyncSession, rule: Any, new_condition: Any) -> dict[str, list[str] | int]:
     """Which instances would enter or leave a rule's target property, without writing anything."""
     scope = await db.get(ObjectType, rule.scope_type_id)
@@ -342,8 +403,10 @@ async def preview_rule(db: AsyncSession, rule: Any, new_condition: Any) -> dict[
     labels = await expanded_labels(db, scope.id)
     columns = resolve_write_id_columns(scope)
     try:
-        before = compile_condition(rule.condition or {}, links, prefix="b")
-        after = compile_condition(new_condition, links, prefix="a")
+        # A preview compares the stored bands with the proposed ones: "how many match now" means "at least one
+        # band holds", so a classification previews as a whole rather than one band at a time.
+        before = _bands_union(rule.bands or [], rule.condition, links, prefix="b")
+        after = _bands_union(None, new_condition, links, prefix="a")
     except ConditionError as exc:
         raise RuleError(str(exc)) from exc
 
@@ -412,15 +475,17 @@ async def match_objects(db: AsyncSession, rule: Any, *, limit: int = 200) -> dic
     """What this rule selects right now, shaped for a reader rather than for a writer.
 
     `evaluate` answers "what would change"; this answers "what does it pick, and on what evidence", which is the
-    question a person asks before trusting a rule. It writes nothing and needs no property: a `filter` rule is
-    applied here exactly the way a `derive_property` rule is evaluated.
+    question a person asks before trusting a rule. It writes nothing.
     """
     scope = await db.get(ObjectType, rule.scope_type_id)
     if scope is None:
         raise RuleError("the rule's scope type no longer exists")
     links = await _links_for_scope(db, scope)
     try:
-        compiled = compile_condition(rule.condition or {}, links)
+        if rule.product == "filter":
+            bands = [CompiledBand(compiled=compile_condition(rule.condition or {}, links), value="")]
+        else:
+            bands = compile_bands(rule.bands or [], links)
     except ConditionError as exc:
         raise RuleError(str(exc)) from exc
 
@@ -433,72 +498,40 @@ async def match_objects(db: AsyncSession, rule: Any, *, limit: int = 200) -> dic
     labels = await expanded_labels(db, scope.id)
     columns = resolve_write_id_columns(scope)
     display = (scope.display_property or columns[0]).strip() or columns[0]
-
-    # A rule with no hop matches on the object's own properties, and then the evidence column would be empty —
-    # so read the very properties the condition compared, and show their values instead.
-    reads = list(compiled.reads)
-    selects = [
-        _identity_map(columns) + " AS identity",
-        f"toString(n.`{columns[0]}`) AS id",
-        f"toString(n.`{display}`) AS display",
-        "labels(n)[0] AS label",
-        f"({compiled.where}) AS hit",
-    ]
-    for i, name in enumerate(reads):
-        selects.append(f"toString(n.{_quoted(name)}) AS read_{i}")
-    for i, expr in enumerate(compiled.provenance):
-        selects.append(f"{expr} AS from_{i}")
-    query = (
-        f"MATCH (n:{_label_expression(labels)})\n"
-        f"WITH n WHERE {compiled.where}\n"
-        f"RETURN {', '.join(selects)} LIMIT $limit"
+    query = _read_query(
+        labels=labels,
+        columns=columns,
+        bands=bands,
+        target_property=rule.target_property,
+        display_property=display,
     )
+    limited = f"{query}\nLIMIT $limit"
 
     def _run(driver) -> list[dict[str, Any]]:
         with driver.session() as session:
             return [
                 dict(record)
-                for record in session.run(query, limit=limit, **compiled.params)
+                for record in session.run(limited, limit=limit, **_band_params(bands))
             ]
 
     records = await run_with_neo4j_driver(ds, _run)
-    # Each hop contributes one evidence list; the graph needs the relation name *and* the far end's label.
-    hops = [(hop["rel_type"].strip("`"), hop["label"].strip("`")) for hop in compiled.hops]
     objects = []
-    for record in records:
-        from_ids: list[str] = []
-        for i in range(len(compiled.provenance)):
-            for item in record.get(f"from_{i}") or []:
-                if item is not None and str(item) not in from_ids:
-                    from_ids.append(str(item))
+    for row in _rows_from_records(records, bands):
+        if row["value"] is None:
+            continue  # no band holds: the object is not selected at all
         objects.append(
             {
-                "id": record.get("id"),
-                "display": record.get("display") or record.get("id"),
-                "label": (record.get("label") or "").strip("`") or labels[0].strip("`"),
-                "fields": [
-                    {"name": name, "value": record.get(f"read_{i}")}
-                    for i, name in enumerate(reads)
-                    if record.get(f"read_{i}") is not None
-                ],
-                # Which relation produced each piece of evidence: the graph draws an edge per hop.
-                "from": [
-                    {
-                        "id": value,
-                        "via": hops[i][0] if i < len(hops) else "",
-                        "label": hops[i][1] if i < len(hops) else "",
-                    }
-                    for i, values in enumerate(
-                        [record.get(f"from_{j}") or [] for j in range(len(compiled.provenance))]
-                    )
-                    for value in values
-                    if value is not None
-                ],
+                "id": row["id"],
+                "display": row.get("display") or row["id"],
+                "label": row.get("label") or labels[0].strip("`"),
+                "value": row["value"],
+                "fields": row["fields"],
+                "from": row["from_ids"],
             }
         )
     return {
         "type": {"id": scope.id, "name": scope.name, "label": labels[0].strip("`")},
         "property": rule.target_property,
-        "value": rule.target_value,
+        "bands": [{"value": band.value} for band in bands],
         "objects": objects,
     }

@@ -300,3 +300,34 @@ def describe(condition: Any) -> Sequence[str]:
             subject = item.get("link") if item.get("agg") == "count" else item.get("field")
             out.append(f"{subject} {item.get('agg')} {op} {value}")
     return tuple(out)
+
+
+@dataclass(frozen=True)
+class CompiledBand:
+    """One band of a derive rule: when this holds, the property gets this value."""
+
+    compiled: CompiledCondition
+    value: str
+
+
+def compile_bands(bands: Any, links: Mapping[str, LinkMeta]) -> list[CompiledBand]:
+    """Compile a derive rule's bands in order. The first one that holds wins, so order is the meaning."""
+    if not isinstance(bands, list) or not bands:
+        raise ConditionError("a derive rule needs at least one band")
+    out: list[CompiledBand] = []
+    for index, band in enumerate(bands):
+        if not isinstance(band, dict) or "when" not in band or "value" not in band:
+            raise ConditionError(f"band {index} needs `when` and `value`")
+        unknown = set(band) - {"when", "value"}
+        if unknown:
+            raise ConditionError(f"band {index} does not take {sorted(unknown)}")
+        value = band["value"]
+        if not isinstance(value, str) or not value.strip():
+            raise ConditionError(f"band {index} needs a non-empty value")
+        out.append(
+            CompiledBand(
+                compiled=compile_condition(band["when"], links, prefix=f"b{index}_"),
+                value=value,
+            )
+        )
+    return out

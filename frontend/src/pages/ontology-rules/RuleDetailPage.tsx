@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Save, Trash2, X } from 'lucide-react';
+import { Plus, Save, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { fetchLinkTypes, fetchObjectTypes, type ObjectTypeResponse } from '../../data/ontologyApi';
 import {
@@ -31,7 +31,7 @@ const EMPTY_DRAFT: RuleDraft = {
   description: '',
   scopeTypeId: '',
   targetProperty: '',
-  targetValue: '',
+  bands: [{ value: '', condition: { match: 'all', conditions: [{ kind: 'field', field: '', op: '=', value: '' }] } }],
   condition: { match: 'all', conditions: [{ kind: 'field', field: '', op: '=', value: '' }] },
 };
 
@@ -69,7 +69,13 @@ export function RuleDetailPage() {
           description: loaded.description,
           scopeTypeId: loaded.scope_type_id,
           targetProperty: loaded.target_property ?? '',
-          targetValue: loaded.target_value ?? '',
+          bands:
+            loaded.bands && loaded.bands.length > 0
+              ? loaded.bands.map((band) => ({
+                  value: band.value,
+                  condition: fromWireCondition(band.when),
+                }))
+              : [{ value: '', condition: fromWireCondition(null) }],
           condition: fromWireCondition(loaded.condition),
         });
       })
@@ -124,10 +130,16 @@ export function RuleDetailPage() {
         name: draft.name.trim(),
         description: draft.description,
         scope_type_id: draft.scopeTypeId,
-        condition: toWireCondition(draft.condition),
+        condition: draft.product === 'derive_property' ? null : toWireCondition(draft.condition),
         product: draft.product,
         target_property: draft.product === 'derive_property' ? draft.targetProperty.trim() || null : null,
-        target_value: draft.product === 'derive_property' ? draft.targetValue : null,
+        bands:
+          draft.product === 'derive_property'
+            ? draft.bands.map((band) => ({
+                value: band.value,
+                when: toWireCondition(band.condition),
+              }))
+            : null,
       };
       if (rule) {
         const updated = await updateOntologyRule(rule.id, body);
@@ -309,27 +321,82 @@ export function RuleOverviewTab() {
                   onChange={(event) => setDraft({ targetProperty: event.target.value })}
                 />
               </label>
-              <label className="rule-form__field">
-                <span>{t('overview.targetValue')}</span>
-                <input
-                  className="ds-control"
-                  value={draft.targetValue}
-                  onChange={(event) => setDraft({ targetValue: event.target.value })}
-                />
-              </label>
+
             </>
           ) : null}
         </div>
       </EntityViewPanel>
 
-      <EntityViewPanel title={t('overview.condition')} description={t('overview.conditionHint')}>
-        <ConditionBuilder
-          value={draft.condition}
-          onChange={(condition) => setDraft({ condition })}
-          fieldOptions={fieldOptions}
-          linkOptions={linkOptions}
-        />
-      </EntityViewPanel>
+      {draft.product === 'derive_property' ? (
+        <EntityViewPanel title={t('overview.bands')} description={t('overview.bandsHint')}>
+          <div className="rule-bands">
+            {draft.bands.map((band, index) => (
+              <div className="rule-bands__band" key={index}>
+                <div className="rule-bands__head">
+                  <span className="rule-bands__index">{index + 1}</span>
+                  <input
+                    className="ds-control rule-bands__value"
+                    value={band.value}
+                    placeholder={t('overview.bandValue')}
+                    onChange={(event) =>
+                      setDraft({
+                        bands: draft.bands.map((entry, i) =>
+                          i === index ? { ...entry, value: event.target.value } : entry,
+                        ),
+                      })
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setDraft({ bands: draft.bands.filter((_, i) => i !== index) })}
+                    disabled={draft.bands.length <= 1}
+                    aria-label={t('overview.removeBand')}
+                  >
+                    <Trash2 size={16} aria-hidden />
+                  </button>
+                </div>
+                <ConditionBuilder
+                  value={band.condition}
+                  onChange={(condition) =>
+                    setDraft({
+                      bands: draft.bands.map((entry, i) => (i === index ? { ...entry, condition } : entry)),
+                    })
+                  }
+                  fieldOptions={fieldOptions}
+                  linkOptions={linkOptions}
+                />
+              </div>
+            ))}
+            <div>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() =>
+                  setDraft({
+                    bands: [
+                      ...draft.bands,
+                      { value: '', condition: { match: 'all', conditions: [{ kind: 'field', field: '', op: '=', value: '' }] } },
+                    ],
+                  })
+                }
+              >
+                <Plus size={16} aria-hidden />
+                {t('overview.addBand')}
+              </button>
+            </div>
+          </div>
+        </EntityViewPanel>
+      ) : (
+        <EntityViewPanel title={t('overview.condition')} description={t('overview.conditionHint')}>
+          <ConditionBuilder
+            value={draft.condition}
+            onChange={(condition) => setDraft({ condition })}
+            fieldOptions={fieldOptions}
+            linkOptions={linkOptions}
+          />
+        </EntityViewPanel>
+      )}
 
       <EntityViewPanel title={t('applications.title')}>
         <ul className="rule-applications">

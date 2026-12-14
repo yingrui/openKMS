@@ -59,7 +59,13 @@
     "invalidCondition": "This condition cannot be stored. Check the property and link names.",
     "save": "Save",
     "saving": "Saving…",
-    "productHint": "A derived property lands on every object that matches; a named condition writes nothing and can be referenced by name."
+    "productHint": "A derived property lands on every object that matches; a named condition writes nothing and can be referenced by name.",
+    "bands": "Values by condition",
+    "bandsHint": "Tried in order: the first condition that holds decides the value. A value is one string — this property is a classification.",
+    "bandValue": "Value when this condition holds",
+    "addBand": "Add a condition",
+    "removeBand": "Remove",
+    "band": "Value"
   },
   "clause": {
     "field": "Property",
@@ -97,10 +103,10 @@
     "apply": {
       "title": "Use it",
       "hint": "Where this rule is applied, and how to get there.",
-      "openInExplorer": "Filter {{property}} = {{value}} in Object Explorer",
+      "openInExplorer": "Filter {{filter}} in Object Explorer",
       "agentNote": "Agents bound to this type are told the value is already computed, so they read it instead of recalculating.",
       "filterHint": "A named condition writes nothing; agents bound to this type see the definition and can reference it.",
-      "byHand": "Or by hand: Object Explorer → {{type}} → Add condition → {{property}} (marked “derived” in the list) → {{value}}."
+      "byHand": "Or by hand: Object Explorer → {{type}} → Add condition → {{filter}}."
     },
     "graphLimited": "Showing {{shown}} of {{total}} matched objects; the list below has them all.",
     "noGraph": "This rule matches on the objects' own properties, so there is no relation to draw — the list below shows the values that satisfied it."

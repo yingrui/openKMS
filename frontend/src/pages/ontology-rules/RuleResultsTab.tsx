@@ -97,14 +97,19 @@ export function RuleResultsTab() {
   }
 
   const matched = report?.matched ?? rule.hit_count ?? matches?.objects.length ?? 0;
-  // For a derived property the value is a filter anyone can use; carrying it to the Explorer is the bridge between
-  // "I wrote a rule" and "I use it". A filter rule has no property, so it offers no such link.
-  const explorerHref =
-    rule.product === 'derive_property' && rule.target_property && rule.target_value
-      ? `/object-explorer/explorations/${rule.scope_type_id}?f=${encodeURIComponent(
-          `${rule.target_property}:eq:${rule.target_value}`,
-        )}`
+  // One band is a flag, so the Explorer can filter on that very value. Several bands are a classification: the
+  // useful question there is "which objects carry this property at all", which is `is_not_null`.
+  const multiBand = Boolean(rule.bands && rule.bands.length > 1);
+  const singleValue = rule.bands && rule.bands.length === 1 ? rule.bands[0].value : null;
+  const explorerFilter =
+    rule.product === 'derive_property' && rule.target_property
+      ? singleValue
+        ? `${rule.target_property}:eq:${singleValue}`
+        : `${rule.target_property}:is_not_null`
       : null;
+  const explorerHref = explorerFilter
+    ? `/object-explorer/explorations/${rule.scope_type_id}?f=${encodeURIComponent(explorerFilter)}`
+    : null;
 
   return (
     <>
@@ -191,6 +196,7 @@ export function RuleResultsTab() {
               <thead>
                 <tr>
                   <th>{t('results.object')}</th>
+                  {multiBand ? <th>{t('overview.band')}</th> : null}
                   <th>{t('results.evidence')}</th>
                 </tr>
               </thead>
@@ -198,6 +204,7 @@ export function RuleResultsTab() {
                 {matches.objects.slice(0, 50).map((object) => (
                   <tr key={object.id}>
                     <td className="ds-table-primary">{object.display || object.id}</td>
+                    {multiBand ? <td className="ds-table-muted">{object.value}</td> : null}
                     <td className="ds-table-muted">
                       {[
                         ...object.fields.map((field) => `${field.name} = ${field.value ?? '—'}`),
@@ -218,15 +225,13 @@ export function RuleResultsTab() {
             <Link to={explorerHref} className="btn btn-secondary">
               <ExternalLink size={16} aria-hidden />
               {t('results.apply.openInExplorer', {
-                property: rule.target_property,
-                value: rule.target_value,
+                filter: explorerFilter ?? '',
               })}
             </Link>
             <p className="rule-form__hint">
               {t('results.apply.byHand', {
                 type: matches?.type.name ?? rule.scope_type_name ?? rule.scope_type_id,
-                property: rule.target_property,
-                value: rule.target_value,
+                filter: explorerFilter ?? '',
               })}
             </p>
             <p className="rule-form__hint">{t('results.apply.agentNote')}</p>

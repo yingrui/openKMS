@@ -72,7 +72,7 @@ def _to_response(rule: OntologyRule, type_name: str | None) -> OntologyRuleRespo
         condition=rule.condition,
         product=rule.product,
         target_property=rule.target_property,
-        target_value=rule.target_value,
+        bands=rule.bands,
         owner=rule.owner,
         version=rule.version,
         status=rule.status,
@@ -91,7 +91,9 @@ async def _type_names(db: AsyncSession, ids: set[str]) -> dict[str, str]:
     return {t.id: t.name for t in rows}
 
 
-async def _validate_condition(db: AsyncSession, scope_type_id: str, condition: dict[str, Any]) -> None:
+async def _validate_condition(
+    db: AsyncSession, scope_type_id: str, condition: dict[str, Any], what: str = "condition"
+) -> None:
     """Compile before storing: a rule that cannot run should not be saved as if it can."""
     scope = await db.get(ObjectType, scope_type_id)
     if scope is None:
@@ -100,7 +102,7 @@ async def _validate_condition(db: AsyncSession, scope_type_id: str, condition: d
     try:
         compile_condition(condition, links)
     except ConditionError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+        raise HTTPException(status_code=422, detail=f"{what}: {exc}") from exc
 
 
 @router.get("", response_model=OntologyRuleListResponse)
@@ -131,13 +133,28 @@ async def list_rules(
 async def create_rule(
     body: OntologyRuleCreate, request: Request, db: AsyncSession = Depends(get_db)
 ) -> OntologyRuleResponse:
-    await _validate_condition(db, body.scope_type_id, body.condition)
-    if body.product == "derive_property" and not (body.target_property and body.target_value is not None):
-        raise HTTPException(status_code=422, detail="a derive_property rule needs a target property and value")
-    if body.product == "filter" and body.target_property:
-        raise HTTPException(
-            status_code=422, detail="a filter rule names a condition; it does not write a property"
-        )
+    bands = [band.model_dump() for band in (body.bands or [])]
+    if body.product == "derive_property":
+        if not body.target_property or not bands:
+            raise HTTPException(
+                status_code=422, detail="a derive_property rule needs a target property and at least one band"
+            )
+        if body.condition is not None:
+            raise HTTPException(
+                status_code=422, detail="a derive_property rule carries bands; `condition` belongs to a filter rule"
+            )
+        for index, band in enumerate(bands):
+            await _validate_condition(db, body.scope_type_id, band["when"], what=f"band {index + 1}")
+    else:
+        if bands:
+            raise HTTPException(status_code=422, detail="only a derive_property rule carries bands")
+        if body.target_property:
+            raise HTTPException(
+                status_code=422, detail="a filter rule names a condition; it does not write a property"
+            )
+        if body.condition is None:
+            raise HTTPException(status_code=422, detail="a filter rule needs a condition")
+        await _validate_condition(db, body.scope_type_id, body.condition)
     scope = await db.get(ObjectType, body.scope_type_id)
     if scope is None:
         raise HTTPException(status_code=422, detail="scope_type_id does not name an object type")
@@ -156,7 +173,7 @@ async def create_rule(
         condition=body.condition,
         product=body.product,
         target_property=body.target_property,
-        target_value=body.target_value,
+        bands=bands or None,
         owner=body.owner or _actor(request),
         version=1,
         status="active",
@@ -190,8 +207,13 @@ async def update_rule(
     rule = await _get_rule(db, rule_id)
     if body.condition is not None:
         await _validate_condition(db, rule.scope_type_id, body.condition)
+    if body.bands is not None:
+        for index, band in enumerate(body.bands):
+            await _validate_condition(db, rule.scope_type_id, band.when, what=f"band {index + 1}")
     previous_property = rule.target_property
     payload = body.model_dump(exclude_unset=True)
+    if "bands" in payload and payload["bands"] is not None:
+        payload["bands"] = [band.model_dump() if hasattr(band, "model_dump") else band for band in body.bands or []]
     for key, value in payload.items():
         setattr(rule, key, value)
     if rule.product == "derive_property" and rule.target_property:

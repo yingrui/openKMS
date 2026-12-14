@@ -9,18 +9,22 @@ rules are declarative rather than a plugin point.
 """
 
 from app.services.ontology_rules.condition import (
+    CompiledBand,
     CompiledCondition,
     ConditionError,
     LinkMeta,
+    compile_bands,
     compile_condition,
     describe,
     link_meta_for,
 )
 
 __all__ = [
+    "CompiledBand",
     "CompiledCondition",
     "ConditionError",
     "LinkMeta",
+    "compile_bands",
     "compile_condition",
     "describe",
     "link_meta_for",

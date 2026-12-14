@@ -170,3 +170,33 @@
   align-items: flex-start;
   gap: var(--space-3);
 }
+
+/* Bands: a value and its own condition, one card per band, in the order they are tried. */
+.rule-bands {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.rule-bands__band {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.rule-bands__head {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.rule-bands__index {
+  min-width: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.rule-bands__value {
+  max-width: 16rem;
+}

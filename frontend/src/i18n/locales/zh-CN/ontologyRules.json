@@ -59,7 +59,13 @@
     "invalidCondition": "这个条件无法保存，请检查属性名与关系名。",
     "save": "保存",
     "saving": "保存中…",
-    "productHint": "派生属性会写到每个命中的对象上；命名条件不写任何数据，只是给这个条件起个名字供引用。"
+    "productHint": "派生属性会写到每个命中的对象上；命名条件不写任何数据，只是给这个条件起个名字供引用。",
+    "bands": "按条件取值",
+    "bandsHint": "按顺序判断：第一个成立的条件决定取值。取值是一段文字——这个属性是分类，不是数值。",
+    "bandValue": "条件成立时的取值",
+    "addBand": "添加条件",
+    "removeBand": "移除",
+    "band": "取值"
   },
   "clause": {
     "field": "属性比较",
@@ -97,10 +103,10 @@
     "apply": {
       "title": "怎么用",
       "hint": "这条规则用在哪，以及怎么过去。",
-      "openInExplorer": "在 Object Explorer 里筛选 {{property}} = {{value}}",
+      "openInExplorer": "在 Object Explorer 里筛选 {{filter}}",
       "agentNote": "绑定这个类型的数字员工会被告知这个值已经算好，它读结果而不是重新计算。",
       "filterHint": "命名条件不写任何数据；绑定这个类型的数字员工能看到定义并引用它。",
-      "byHand": "手动路径：Object Explorer → {{type}} → Add condition → 选 {{property}}（下拉里标着「规则派生」）→ 值为 {{value}}。"
+      "byHand": "手动路径：Object Explorer → {{type}} → Add condition → {{filter}}。"
     },
     "graphLimited": "图中显示 {{shown}} 个（共 {{total}} 个），下方列表是全部。",
     "noGraph": "这条规则比较的是对象自身的属性，没有关系可画——下方列表给出满足了条件的那些值。"

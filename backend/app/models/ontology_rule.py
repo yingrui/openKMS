@@ -49,12 +49,15 @@ class OntologyRule(Base):
     scope_type_id: Mapped[str] = mapped_column(
         String(64), ForeignKey("object_types.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    #: The structured condition; see `services/ontology_rules/condition.py` for the allowed shapes.
+    #: A `filter` rule's condition; see `services/ontology_rules/condition.py` for the allowed shapes.
     condition: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     product: Mapped[str] = mapped_column(String(32), nullable=False, default="derive_property")
-    #: For `derive_property`: the instance property the value lands on, and the value to write.
+    #: A `derive_property` rule's bands: `[{when: <condition>, value: str}]`, first match wins. One band is the
+    #: degenerate case (a flag); several are a classification. `condition` and `bands` are never both set — each
+    #: product has one carrier, so there is nothing to keep in step.
+    bands: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    #: For `derive_property`: the instance property the value lands on.
     target_property: Mapped[str | None] = mapped_column(String(128), nullable=True)
-    target_value: Mapped[str | None] = mapped_column(String(256), nullable=True)
 
     owner: Mapped[str | None] = mapped_column(String(256), nullable=True)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)

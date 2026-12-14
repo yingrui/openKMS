@@ -22,11 +22,12 @@ from app.services.ontology_rules.evaluate import (
 NOW = datetime(2026, 11, 24, 2, 0, tzinfo=timezone.utc)
 
 
-def _row(*, hit: bool, current=None, provenance=None, from_ids=("P-001", "P-002", "P-003"), oid="C-001"):
+def _row(*, hit: bool, current=None, provenance=None, from_ids=("P-001", "P-002", "P-003"), oid="C-001", value="高价值"):
+    """`hit` is now the band that won: a value, or None when no band holds."""
     return {
         "id": oid,
         "identity": {"customer_no": oid},
-        "hit": hit,
+        "value": value if hit else None,
         "current": current,
         "provenance": provenance,
         "from_ids": list(from_ids),
@@ -37,7 +38,6 @@ def _plan(rows):
     return plan_writes(
         rows,
         target_property="tier",
-        target_value="高价值",
         rule_id="d7",
         version=2,
         now=NOW,
