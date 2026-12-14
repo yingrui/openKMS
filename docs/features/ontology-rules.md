@@ -186,8 +186,9 @@ two ways to act on it.
    `property = value` (`/object-explorer/explorations/{typeId}?f=property:eq:value`), plus the same path in
    words for a reader who is already there: *Object Explorer → the type → Add condition → the property →
    the value*. The property is labelled **(derived)** in the picker, because a reader who does not know the
-   value was computed by a rule has no reason to trust it. For a named condition, the note that it writes
-   nothing and is referenced by name. Both name the agent contract: the value is already computed, so an
+   value was computed by a rule has no reason to trust it. For a saved condition nothing is written, so there
+   is no property to filter on: the panel says that, and that Results lists the objects the condition matches.
+   Both name the agent contract — the value is already computed (or the condition is already defined), so an
    agent reads it instead of recalculating.
 
 `GET /api/ontology-rules/{id}/matches` backs the first two. It writes nothing, so the same call serves a rule

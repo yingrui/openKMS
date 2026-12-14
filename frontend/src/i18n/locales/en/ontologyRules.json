@@ -126,10 +126,11 @@
   "applications": {
     "title": "Where this rule is used",
     "explorer": "Object Explorer: `{{property}}` filters like any other property of this type.",
-    "explorerFilter": "Object Explorer: the condition can be referenced by name, so a saved set and an agent use the same definition.",
+    "explorerFilter": "Nothing is written, so there is no property to filter on; Results lists the objects this condition matches.",
     "agent": "Agents bound to this type: their brief names the rule, so they read the value instead of recomputing it.",
     "results": "This page: Results lists the objects the last evaluation matched, with what each one matched on.",
-    "hidden": "No agent is bound to this type yet, so only people see it."
+    "hidden": "No agent is bound to this type yet, so only people see it.",
+    "agentFilter": "Agents bound to this type: their brief names the condition and spells out what it means."
   },
   "danger": {
     "delete": "Delete",

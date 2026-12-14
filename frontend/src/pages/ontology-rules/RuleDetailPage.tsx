@@ -438,7 +438,11 @@ export function RuleOverviewTab() {
               ? t('applications.explorer', { property: draft.targetProperty || t('overview.targetProperty') })
               : t('applications.explorerFilter')}
           </li>
-          <li>{t('applications.agent')}</li>
+          <li>
+            {draft.product === 'derive_property'
+              ? t('applications.agent')
+              : t('applications.agentFilter')}
+          </li>
           <li>{t('applications.results')}</li>
         </ul>
       </EntityViewPanel>

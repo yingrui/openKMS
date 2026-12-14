@@ -49,6 +49,9 @@
   flex-shrink: 0;
   align-items: center;
   gap: var(--space-1);
+  /* Push to the far right of the head: the comment above says "on the right", and without this the action sat
+     beside the description instead — 93px short of the edge on a wide panel. */
+  margin-left: auto;
 }
 
 .account-card-head {
