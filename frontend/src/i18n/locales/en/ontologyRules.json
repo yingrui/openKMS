@@ -68,7 +68,8 @@
     "hopLink": "Relation",
     "hopFilterField": "Only where this field…",
     "addHopFilter": "Filter this hop",
-    "removeHopFilter": "Remove the filter"
+    "removeHopFilter": "Remove the filter",
+    "objectsReached": "Objects reached"
   },
   "clause": {
     "field": "Property",
@@ -126,6 +127,8 @@
   },
   "danger": {
     "delete": "Delete rule",
-    "deleteBody": "The rule and the values it derived are removed. This cannot be undone."
+    "deleteBody": "The rule and the values it derived are removed. This cannot be undone.",
+    "title": "Delete this rule",
+    "body": "Removing the rule also clears the values it wrote and drops the property declaration it added."
   }
 }

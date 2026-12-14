@@ -168,7 +168,8 @@ export function ConditionBuilder({
           ) : null}
 
           {clause.kind === 'path' ? (
-            <>
+            <span className="rule-condition__chain">
+              <span className="rule-condition__hops">
               {(clause.linkChain ?? [{ link: '' }]).map((hop, hopIndex) => {
                 const hopFieldOptions = linkFields[hop.link] ?? fieldOptions;
                 const setHop = (patch: Partial<typeof hop>) =>
@@ -286,25 +287,32 @@ export function ConditionBuilder({
                   + {t('overview.addHop')}
                 </button>
               ) : null}
-              <select
-                className="ds-control rule-condition__op"
-                value={clause.op ?? '>='}
-                disabled={disabled}
-                onChange={(e) => patchClause(index, { op: e.target.value })}
-              >
-                {['>=', '>', '<=', '<', '='].map((op) => (
-                  <option key={op} value={op}>
-                    {op}
-                  </option>
-                ))}
-              </select>
-              <input
-                className="ds-control"
-                value={String(clause.value ?? '')}
-                disabled={disabled}
-                onChange={(e) => patchClause(index, { value: e.target.value })}
-              />
-            </>
+              </span>
+              {/* The count comparison belongs to the chain, not to the last hop: on its own line, labelled, so
+                  ">= 1" does not read as another hop's filter. */}
+              <span className="rule-condition__agg">
+                <span className="rule-condition__agg-label">{t('overview.objectsReached')}</span>
+                <select
+                  className="ds-control rule-condition__op"
+                  value={clause.op ?? '>='}
+                  disabled={disabled}
+                  onChange={(e) => patchClause(index, { op: e.target.value })}
+                  aria-label={t('overview.objectsReached')}
+                >
+                  {['>=', '>', '<=', '<', '='].map((op) => (
+                    <option key={op} value={op}>
+                      {op}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  className="ds-control rule-condition__hops-count"
+                  value={String(clause.value ?? '')}
+                  disabled={disabled}
+                  onChange={(e) => patchClause(index, { value: e.target.value })}
+                />
+              </span>
+            </span>
           ) : null}
 
           {clause.kind === 'traverse' ? (

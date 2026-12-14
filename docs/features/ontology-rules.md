@@ -203,8 +203,8 @@ that writes a property and one that only names a condition.
 | `/ontology-rules/{id}/results` | Last evaluation, the matched objects (after running one in this session), and **Preview change** — what the unsaved condition would add or remove |
 
 **Deleting** a rule removes the values it wrote and the property declaration it added; there is no "retire" —
-a rule exists or it does not, and a half-present rule that maintains nothing reads as a fact. The delete is an
-icon in the overview header, next to Save; it asks first.
+a rule exists or it does not, and a half-present rule that maintains nothing reads as a fact. Deleting is a
+"Delete rule" button at the bottom of the Overview, in the danger panel, and it asks first.
 
 ---
 

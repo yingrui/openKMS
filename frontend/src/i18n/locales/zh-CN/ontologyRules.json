@@ -68,7 +68,8 @@
     "hopLink": "关系",
     "hopFilterField": "只保留这个字段…",
     "addHopFilter": "给这一跳加条件",
-    "removeHopFilter": "去掉这个条件"
+    "removeHopFilter": "去掉这个条件",
+    "objectsReached": "到达的对象数"
   },
   "clause": {
     "field": "属性比较",
@@ -126,6 +127,8 @@
   },
   "danger": {
     "delete": "删除规则",
-    "deleteBody": "规则与它写入的值都会被删除，无法恢复。"
+    "deleteBody": "规则与它写入的值都会被删除，无法恢复。",
+    "title": "删除这条规则",
+    "body": "删除规则会一并清除它写入的值，并移除它在类型上添加的属性声明。"
   }
 }

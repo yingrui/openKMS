@@ -267,17 +267,6 @@ export function RuleOverviewTab() {
         subtitle={t('overview.subtitle')}
         actions={
           <>
-            {rule ? (
-              <button
-                type="button"
-                className="ds-icon-button ds-icon-button--danger"
-                onClick={() => void onDelete()}
-                aria-label={t('danger.delete')}
-                title={t('danger.delete')}
-              >
-                <Trash2 size={16} aria-hidden />
-              </button>
-            ) : null}
             <button
               type="button"
               className="btn btn-primary"
@@ -431,6 +420,15 @@ export function RuleOverviewTab() {
           />
         </EntityViewPanel>
       )}
+
+      <EntityViewPanel title={t('danger.title')} description={t('danger.body')}>
+        <div className="ds-ontology-danger-zone ds-ontology-danger-zone--embedded">
+          <button type="button" className="btn btn-danger" onClick={() => void onDelete()}>
+            <Trash2 size={16} aria-hidden />
+            {t('danger.delete')}
+          </button>
+        </div>
+      </EntityViewPanel>
 
       <EntityViewPanel title={t('applications.title')}>
         <ul className="rule-applications">

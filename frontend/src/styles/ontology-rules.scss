@@ -192,6 +192,40 @@
 }
 
 /* A chain: each hop, with an arrow between, and a way to add or drop one. */
+/* The chain's controls stack: hops on one line, the comparison under them. The clause's own remove button stays
+   at the top-right of that stack instead of being pushed onto the comparison's line. */
+.rule-condition__chain {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* One hop per line: inlined they squeeze their selects until the relation name is unreadable. */
+.rule-condition__hops {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.rule-condition__agg {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rule-condition__agg-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.rule-condition__hops-count {
+  width: 6rem;
+  flex: 0 0 auto;
+}
+
 .rule-condition__hop {
   display: inline-flex;
   align-items: center;
