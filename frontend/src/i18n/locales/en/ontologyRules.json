@@ -58,7 +58,7 @@
     "outcomes": "Values by condition",
     "outcomesHint": "Tried in order: the first condition that holds decides the value. A value is one string — this property is a classification.",
     "outcomeValue": "Value when this condition holds",
-    "addOutcome": "Add a condition",
+    "addOutcome": "Add another value",
     "removeOutcome": "Remove",
     "outcome": "Value",
     "addHop": "Add hop",
@@ -68,8 +68,11 @@
     "hopLink": "Relation",
     "hopFilterField": "Only where this field…",
     "addHopFilter": "Filter this hop",
-    "removeHopFilter": "Remove the filter",
-    "objectsReached": "Objects reached"
+    "removeHopFilter": "Clear filter",
+    "objectsReached": "Objects reached",
+    "matchPrefix": "Match",
+    "hopFilterPrefix": "where",
+    "sumField": "Sum of"
   },
   "clause": {
     "field": "Property",

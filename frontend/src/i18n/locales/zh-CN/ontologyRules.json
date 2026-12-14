@@ -58,7 +58,7 @@
     "outcomes": "按条件取值",
     "outcomesHint": "按顺序判断：第一个成立的条件决定取值。取值是一段文字——这个属性是分类，不是数值。",
     "outcomeValue": "条件成立时的取值",
-    "addOutcome": "添加条件",
+    "addOutcome": "再加一种取值",
     "removeOutcome": "移除",
     "outcome": "取值",
     "addHop": "再加一跳",
@@ -68,8 +68,11 @@
     "hopLink": "关系",
     "hopFilterField": "只保留这个字段…",
     "addHopFilter": "给这一跳加条件",
-    "removeHopFilter": "去掉这个条件",
-    "objectsReached": "到达的对象数"
+    "removeHopFilter": "清除条件",
+    "objectsReached": "到达的对象数",
+    "matchPrefix": "满足",
+    "hopFilterPrefix": "其中",
+    "sumField": "合计字段"
   },
   "clause": {
     "field": "属性比较",

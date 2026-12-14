@@ -265,8 +265,10 @@
 
 
 
+/* No extra top margin: every page that shows this block is a `.account-stack`, which already separates its
+   children by `--space-5`. The 32px it used to add made the danger zone sit twice as far from the section above
+   as any other pair of sections. */
 .ds-ontology-danger-zone {
-  margin-top: var(--space-8);
   padding: var(--space-5);
   border: 1px solid color-mix(in srgb, var(--color-danger) 35%, var(--color-border));
   border-radius: var(--radius-md);

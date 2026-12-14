@@ -42,44 +42,86 @@
   gap: var(--space-3);
 }
 
-.rule-condition__match {
-  max-width: 16rem;
-}
-
-.rule-condition__clause {
+.rule-condition__match-row {
   display: flex;
   gap: var(--space-2);
   align-items: center;
-  flex-wrap: wrap;
+}
 
-  /* `.ds-control` is width:100% because it is built for stacked fields. In a clause the controls sit
-     on one line, so they size to their content and only the two text inputs grow. */
-  > .ds-control:not(input) {
-    width: auto;
-    flex: 0 0 auto;
-    /* A select whose options have not loaded yet would otherwise collapse to its arrow. */
-    min-width: 8rem;
-  }
+.rule-condition__hint,
+.rule-condition__where-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
 
-  > input.ds-control {
-    flex: 1 1 8rem;
-    width: auto;
-    min-width: 6rem;
-  }
+.rule-condition__match {
+  width: 12rem;
+  flex: 0 0 auto;
+}
+
+/* A clause is a block: its kind on the head line, its controls under it, and the way to drop it beside the kind
+   instead of stranded at the end of a wrapped row. */
+.rule-condition__clause {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-muted);
+}
+
+.rule-condition__clause-head {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
 }
 
 .rule-condition__kind {
-  /* Fixed, not content-sized: the longest option text ("Sum of a property…") would otherwise set the width. */
   width: 13rem;
-  max-width: 40%;
+  flex: 0 0 auto;
+}
+
+.rule-condition__clause-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.rule-condition__link {
+  width: auto;
+  max-width: 15rem;
+  flex: 0 0 auto;
 }
 
 .rule-condition__op {
   width: 4.5rem;
+  flex: 0 0 auto;
 }
 
-.rule-condition__remove {
-  margin-left: auto;
+.rule-condition__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
 }
 
 .rule-metrics {
@@ -191,100 +233,59 @@
   max-width: 16rem;
 }
 
-/* A chain: each hop, with an arrow between, and a way to add or drop one. */
-/* The chain's controls stack: hops on one line, the comparison under them. The clause's own remove button stays
-   at the top-right of that stack instead of being pushed onto the comparison's line. */
-.rule-condition__chain {
-  display: flex;
-  flex: 1 1 100%;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-/* One hop per line: inlined they squeeze their selects until the relation name is unreadable. */
+/* Hops: one per line, numbered, each with its own optional filter. */
 .rule-condition__hops {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
-}
-
-.rule-condition__agg {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.rule-condition__agg-label {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-
-.rule-condition__hops-count {
-  width: 6rem;
-  flex: 0 0 auto;
+  flex: 1 1 100%;
+  min-width: 0;
 }
 
 .rule-condition__hop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  max-width: 100%;
+}
+
+.rule-condition__step {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  /* A hop is one line — the row may wrap between hops, never inside one, or "→" strands at the start of a line. */
-  flex-wrap: nowrap;
-  max-width: 100%;
-
-  > select,
-  > input {
-    /* No shrink: a squeezed operator reads as a dot, and the row has room to wrap between hops instead. */
-    flex: 0 0 auto;
-  }
-
-  > select {
-    max-width: 11rem;
-  }
-
-  > .rule-condition__op {
-    width: 4rem;
-  }
-}
-
-.rule-condition__arrow {
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
-/* A hop's optional filter: the field and value are text with a datalist, the operator is a select. */
-.rule-condition__hop-field,
-.rule-condition__hop-value {
-  /* Fixed, not content-sized: a hop row is read left to right and a growing input would push the operator
-     out of sight. */
+.rule-condition__hop-link {
+  width: auto;
+  max-width: 12rem;
   flex: 0 0 auto;
 }
 
-.rule-condition__hop-field {
-  width: 11rem;
+/* A hop's optional filter — the "search around" part. */
+.rule-condition__where {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
 }
 
-.rule-condition__hop-value {
+.rule-condition__where-field {
+  width: 10rem;
+  flex: 0 0 auto;
+}
+
+.rule-condition__where-value {
   width: 6rem;
-}
-
-.rule-condition__drop {
-  border: 0;
-  background: none;
-  padding: 0 var(--space-1);
-  font-size: var(--text-md);
-  color: var(--color-text-muted);
-  cursor: pointer;
-
-  &:hover {
-    color: var(--color-text);
-  }
-}
-
-.rule-condition__unit {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  white-space: nowrap;
+  flex: 0 0 auto;
 }
