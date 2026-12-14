@@ -78,6 +78,18 @@ export function fromWireCondition(value: RuleCondition | null): ConditionDraft {
   return {
     match: value.match === 'any' ? 'any' : 'all',
     conditions: value.conditions.map((clause): ClauseDraft => {
+      if (clause.kind === 'traverse') {
+        return {
+          kind: 'traverse',
+          link: clause.link,
+          maxHops: clause.maxHops ?? 1,
+          agg: clause.agg === 'sum' ? 'sum' : 'count',
+          field: clause.field,
+          op: clause.op,
+          value: clause.value,
+          where: clause.where,
+        };
+      }
       if (clause.kind === 'path') {
         return {
           kind: 'path',

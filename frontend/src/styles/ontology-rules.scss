@@ -87,7 +87,9 @@
 }
 
 .rule-condition__kind {
-  width: 13rem;
+  /* Wide enough for the longest kind name ("Along one relation, several hops") — at 13rem it was cut to "… sev". */
+  width: 17rem;
+  max-width: 100%;
   flex: 0 0 auto;
 }
 
@@ -107,6 +109,14 @@
 .rule-condition__op {
   width: 4.5rem;
   flex: 0 0 auto;
+}
+
+/* `.ds-control` is width:100% (built for stacked fields). Directly inside a clause body an input is one piece of
+   the row, so it takes the slack instead of forcing a wrap under the operator. */
+.rule-condition__clause-body > input.ds-control {
+  flex: 1 1 8rem;
+  width: auto;
+  min-width: 6rem;
 }
 
 .rule-condition__icon-btn {
