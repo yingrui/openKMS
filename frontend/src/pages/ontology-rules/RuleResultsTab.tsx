@@ -97,10 +97,10 @@ export function RuleResultsTab() {
   }
 
   const matched = report?.matched ?? rule.hit_count ?? matches?.objects.length ?? 0;
-  // One band is a flag, so the Explorer can filter on that very value. Several bands are a classification: the
+  // One outcome is a flag, so the Explorer can filter on that very value. Several outcomes are a classification: the
   // useful question there is "which objects carry this property at all", which is `is_not_null`.
-  const multiBand = Boolean(rule.bands && rule.bands.length > 1);
-  const singleValue = rule.bands && rule.bands.length === 1 ? rule.bands[0].value : null;
+  const multiBand = Boolean(rule.outcomes && rule.outcomes.length > 1);
+  const singleValue = rule.outcomes && rule.outcomes.length === 1 ? rule.outcomes[0].value : null;
   const explorerFilter =
     rule.product === 'derive_property' && rule.target_property
       ? singleValue
@@ -196,7 +196,7 @@ export function RuleResultsTab() {
               <thead>
                 <tr>
                   <th>{t('results.object')}</th>
-                  {multiBand ? <th>{t('overview.band')}</th> : null}
+                  {multiBand ? <th>{t('overview.outcome')}</th> : null}
                   <th>{t('results.evidence')}</th>
                 </tr>
               </thead>

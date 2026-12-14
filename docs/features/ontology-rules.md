@@ -23,7 +23,7 @@ Route `/ontology-rules`. Backend area `backend/app/services/ontology_rules/`, ta
 | `scope_type_id` | The object type whose instances are checked — **and its subtypes**: naming a parent means the family, so a rule on `保险产品` also covers `重疾险`. Permissions follow it |
 | `condition` | The judgement, in one of three shapes (below) |
 | `product` | `derive_property` writes a property; `filter` names a condition and writes nothing. `violation` / `flag` are declared but not implemented, and the API says so |
-| `target_property` + `bands` | For `derive_property`: the property to write, and the ordered bands that decide its value |
+| `target_property` + `outcomes` | For `derive_property`: the property to write, and the ordered outcomes that decide its value |
 | `condition` | For `filter`: the condition it names. A rule carries one or the other, never both |
 | `owner`, `version`, `status`, `effective_from` | Who is responsible; an edit bumps the version; a future `effective_from` means "declared, not yet in effect" — evaluation skips it instead of guessing |
 
@@ -65,8 +65,8 @@ Route `/ontology-rules`. Backend area `backend/app/services/ontology_rules/`, ta
 A single condition writes one value, which is a flag. A classification needs several:
 
 ```json
-{"target_property": "pnl_band",
- "bands": [
+{"target_property": "pnl_outcome",
+ "outcomes": [
    {"when": {"conditions": [{"kind": "field", "field": "realized_pnl", "op": ">=", "value": 40000}]}, "value": "large"},
    {"when": {"conditions": [{"kind": "field", "field": "realized_pnl", "op": ">=", "value": 30000}]}, "value": "medium"},
    {"when": {"conditions": [{"kind": "field", "field": "realized_pnl", "op": ">=", "value": 20000}]}, "value": "small"}
@@ -74,10 +74,10 @@ A single condition writes one value, which is a flag. A classification needs sev
 ```
 
 - **First match wins**, so the order is the rule: `>= 40000` must be tried before `>= 20000`.
-- **No band holds** → the property is removed, the same way a flag's value is removed when its condition stops
+- **No outcome holds** → the property is removed, the same way a flag's value is removed when its condition stops
   holding.
-- The bands are compiled into one `CASE` expression, so a classification is still **one pass**, not one query per
-  band, and the evidence shown is the winning band's own.
+- The outcomes are compiled into one `CASE` expression, so a classification is still **one pass**, not one query per
+  outcome, and the evidence shown is the winning outcome's own.
 - A property is still owned by one rule (unique `(scope_type_id, target_property)`), so two rules cannot write
   conflicting values into the same classification.
 

@@ -23,7 +23,7 @@ NOW = datetime(2026, 11, 24, 2, 0, tzinfo=timezone.utc)
 
 
 def _row(*, hit: bool, current=None, provenance=None, from_ids=("P-001", "P-002", "P-003"), oid="C-001", value="高价值"):
-    """`hit` is now the band that won: a value, or None when no band holds."""
+    """`hit` is now the outcome that won: a value, or None when no outcome holds."""
     return {
         "id": oid,
         "identity": {"customer_no": oid},

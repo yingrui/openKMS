@@ -37,11 +37,11 @@ from app.services.ontology_manager.object_neo4j_store import (
     resolve_write_id_columns,
 )
 from app.services.ontology_rules.condition import (
-    CompiledBand,
+    CompiledOutcome,
     CompiledCondition,
     ConditionError,
     LinkMeta,
-    compile_bands,
+    compile_outcomes,
     compile_condition,
     link_meta_for,
 )
@@ -95,8 +95,8 @@ def plan_writes(
     """Decide what to write for each row: the pure core of an evaluation.
 
     A row is ``{"id": <api id>, "identity": {...}, "value": <str|None>, "current": <value|None>,
-    "provenance": <json string|None>, "from_ids": [...]}``. ``value`` is the band that won, or `None` when no
-    band holds — which is what makes "this instance lost its match" visible; without it a rule could only add.
+    "provenance": <json string|None>, "from_ids": [...]}``. ``value`` is the outcome that won, or `None` when no
+    outcome holds — which is what makes "this instance lost its match" visible; without it a rule could only add.
     """
     stamp = (now or datetime.now(timezone.utc)).isoformat()
     plan = RulePlan()
@@ -205,14 +205,14 @@ def _read_query(
     *,
     labels: list[str],
     columns: Sequence[str],
-    bands: Sequence[Any],
+    outcomes: Sequence[Any],
     target_property: str | None,
     display_property: str | None = None,
 ) -> str:
-    """One pass over the scope: which band wins for each object, with that band's own evidence.
+    """One pass over the scope: which outcome wins for each object, with that outcome's own evidence.
 
-    The band is computed in Cypher (``CASE``), so "first match wins" is one query rather than N passes, and the
-    evidence columns are selected per band so a match never borrows another band's hops.
+    The outcome is computed in Cypher (``CASE``), so "first match wins" is one query rather than N passes, and the
+    evidence columns are selected per outcome so a match never borrows another outcome's hops.
     """
     selects = [
         _identity_map(columns) + " AS identity",
@@ -222,36 +222,36 @@ def _read_query(
         selects.append(f"toString(n.`{display_property}`) AS display")
         selects.append("labels(n)[0] AS label")
     case = " ".join(
-        f"WHEN ({band.compiled.where}) THEN {index}" for index, band in enumerate(bands)
+        f"WHEN ({outcome.compiled.where}) THEN {index}" for index, outcome in enumerate(outcomes)
     )
-    selects.append(f"CASE {case} ELSE -1 END AS band")
+    selects.append(f"CASE {case} ELSE -1 END AS outcome")
     if target_property:
         selects.append(f"n.{_quoted(target_property)} AS current")
         selects.append(f"n.{_quoted(provenance_key(target_property))} AS provenance")
-    for index, band in enumerate(bands):
-        for j, expr in enumerate(band.compiled.provenance):
+    for index, outcome in enumerate(outcomes):
+        for j, expr in enumerate(outcome.compiled.provenance):
             selects.append(f"{expr} AS p_{index}_{j}")
-        for j, name in enumerate(band.compiled.reads):
+        for j, name in enumerate(outcome.compiled.reads):
             selects.append(f"toString(n.{_quoted(name)}) AS f_{index}_{j}")
     return f"MATCH (n:{_label_expression(labels)})\nRETURN " + ", ".join(selects)
 
 
-def _band_params(bands: Sequence[Any]) -> dict[str, Any]:
+def _outcome_params(outcomes: Sequence[Any]) -> dict[str, Any]:
     params: dict[str, Any] = {}
-    for band in bands:
-        params.update(band.compiled.params)
+    for outcome in outcomes:
+        params.update(outcome.compiled.params)
     return params
 
 
-def _rows_from_records(records: list[dict[str, Any]], bands: Sequence[Any]) -> list[dict[str, Any]]:
-    """Resolve each record's winning band into the value, evidence and compared fields of that band alone."""
+def _rows_from_records(records: list[dict[str, Any]], outcomes: Sequence[Any]) -> list[dict[str, Any]]:
+    """Resolve each record's winning outcome into the value, evidence and compared fields of that outcome alone."""
     out: list[dict[str, Any]] = []
     for record in records:
-        index = int(record.get("band") if record.get("band") is not None else -1)
+        index = int(record.get("outcome") if record.get("outcome") is not None else -1)
         row: dict[str, Any] = {
             "id": str(record.get("id")),
             "identity": dict(record.get("identity") or {}),
-            "value": bands[index].value if 0 <= index < len(bands) else None,
+            "value": outcomes[index].value if 0 <= index < len(outcomes) else None,
             "current": record.get("current"),
             "provenance": record.get("provenance"),
             "from_ids": [],
@@ -263,12 +263,12 @@ def _rows_from_records(records: list[dict[str, Any]], bands: Sequence[Any]) -> l
         if "display" in record:
             row["display"] = record.get("display")
             row["label"] = (record.get("label") or "").strip("`")
-        if 0 <= index < len(bands):
-            band = bands[index]
+        if 0 <= index < len(outcomes):
+            outcome = outcomes[index]
             hop_labels = [
-                (hop["rel_type"].strip("`"), hop["label"].strip("`")) for hop in band.compiled.hops
+                (hop["rel_type"].strip("`"), hop["label"].strip("`")) for hop in outcome.compiled.hops
             ]
-            for j in range(len(band.compiled.provenance)):
+            for j in range(len(outcome.compiled.provenance)):
                 via, far_label = hop_labels[j] if j < len(hop_labels) else ("", "")
                 for item in record.get(f"p_{index}_{j}") or []:
                     if item is not None and str(item) not in row["from_ids"]:
@@ -276,7 +276,7 @@ def _rows_from_records(records: list[dict[str, Any]], bands: Sequence[Any]) -> l
                         row["from_objects"].append(
                             {"id": str(item), "via": via, "label": far_label}
                         )
-            for j, name in enumerate(band.compiled.reads):
+            for j, name in enumerate(outcome.compiled.reads):
                 value = record.get(f"f_{index}_{j}")
                 if value is not None:
                     row["fields"].append({"name": name, "value": value})
@@ -299,8 +299,8 @@ async def evaluate_rule(
         raise RuleError(
             f"only derive_property and filter rules are evaluated in this version; {rule.product!r} is not implemented"
         )
-    if rule.product == "derive_property" and (not rule.target_property or not rule.bands):
-        raise RuleError("a derive_property rule needs target_property and at least one band")
+    if rule.product == "derive_property" and (not rule.target_property or not rule.outcomes):
+        raise RuleError("a derive_property rule needs target_property and at least one outcome")
     if rule.product == "filter" and rule.target_property:
         raise RuleError("a filter rule names a condition; it does not write a property")
 
@@ -314,9 +314,9 @@ async def evaluate_rule(
 
     links = await _links_for_scope(db, scope)
     if rule.product == "filter":
-        bands = [CompiledBand(compiled=condition or compile_condition(rule.condition or {}, links), value="")]
+        outcomes = [CompiledOutcome(compiled=condition or compile_condition(rule.condition or {}, links), value="")]
     else:
-        bands = compile_bands(rule.bands or [], links)
+        outcomes = compile_outcomes(rule.outcomes or [], links)
 
     ds = await get_first_neo4j_datasource(db)
     if ds is None:
@@ -331,11 +331,11 @@ async def evaluate_rule(
     query = _read_query(
         labels=labels,
         columns=columns,
-        bands=bands,
+        outcomes=outcomes,
         target_property=rule.target_property,
     )
-    records = await run_with_neo4j_driver(ds, lambda driver: _fetch(driver, query, _band_params(bands)))
-    rows = _rows_from_records(records, bands)
+    records = await run_with_neo4j_driver(ds, lambda driver: _fetch(driver, query, _outcome_params(outcomes)))
+    rows = _rows_from_records(records, outcomes)
     if rule.product == "filter":
         # No write, no declaration: the condition is the product. `sets` stays empty on purpose, so a caller
         # cannot mistake "matched" for "written".
@@ -389,19 +389,19 @@ def _apply(driver, *, labels: list[str], plan: RulePlan, target_property: str) -
         session.execute_write(_run)
 
 
-def _bands_union(bands: Any, condition: Any, links: dict[str, LinkMeta], *, prefix: str):
-    """One condition meaning "any band holds" — what a preview and a match count are about."""
-    if not bands:
+def _outcomes_union(outcomes: Any, condition: Any, links: dict[str, LinkMeta], *, prefix: str):
+    """One condition meaning "any outcome holds" — what a preview and a match count are about."""
+    if not outcomes:
         return compile_condition(condition or {}, links, prefix=prefix)
-    compiled = compile_bands(bands, links)
-    merged = " OR ".join(f"({band.compiled.where})" for band in compiled)
+    compiled = compile_outcomes(outcomes, links)
+    merged = " OR ".join(f"({outcome.compiled.where})" for outcome in compiled)
     params: dict[str, Any] = {}
-    for band in compiled:
-        params.update(band.compiled.params)
+    for outcome in compiled:
+        params.update(outcome.compiled.params)
     return CompiledCondition(
         where=merged,
         params=params,
-        reads=tuple(dict.fromkeys(name for band in compiled for name in band.compiled.reads)),
+        reads=tuple(dict.fromkeys(name for outcome in compiled for name in outcome.compiled.reads)),
         hops=(),
         provenance=(),
     )
@@ -421,10 +421,10 @@ async def preview_rule(db: AsyncSession, rule: Any, new_condition: Any) -> dict[
     labels = await expanded_labels(db, scope.id)
     columns = resolve_write_id_columns(scope)
     try:
-        # A preview compares the stored bands with the proposed ones: "how many match now" means "at least one
-        # band holds", so a classification previews as a whole rather than one band at a time.
-        before = _bands_union(rule.bands or [], rule.condition, links, prefix="b")
-        after = _bands_union(None, new_condition, links, prefix="a")
+        # A preview compares the stored outcomes with the proposed ones: "how many match now" means "at least one
+        # outcome holds", so a classification previews as a whole rather than one outcome at a time.
+        before = _outcomes_union(rule.outcomes or [], rule.condition, links, prefix="b")
+        after = _outcomes_union(None, new_condition, links, prefix="a")
     except ConditionError as exc:
         raise RuleError(str(exc)) from exc
 
@@ -501,9 +501,9 @@ async def match_objects(db: AsyncSession, rule: Any, *, limit: int = 200) -> dic
     links = await _links_for_scope(db, scope)
     try:
         if rule.product == "filter":
-            bands = [CompiledBand(compiled=compile_condition(rule.condition or {}, links), value="")]
+            outcomes = [CompiledOutcome(compiled=compile_condition(rule.condition or {}, links), value="")]
         else:
-            bands = compile_bands(rule.bands or [], links)
+            outcomes = compile_outcomes(rule.outcomes or [], links)
     except ConditionError as exc:
         raise RuleError(str(exc)) from exc
 
@@ -519,7 +519,7 @@ async def match_objects(db: AsyncSession, rule: Any, *, limit: int = 200) -> dic
     query = _read_query(
         labels=labels,
         columns=columns,
-        bands=bands,
+        outcomes=outcomes,
         target_property=rule.target_property,
         display_property=display,
     )
@@ -529,14 +529,14 @@ async def match_objects(db: AsyncSession, rule: Any, *, limit: int = 200) -> dic
         with driver.session() as session:
             return [
                 dict(record)
-                for record in session.run(limited, limit=limit, **_band_params(bands))
+                for record in session.run(limited, limit=limit, **_outcome_params(outcomes))
             ]
 
     records = await run_with_neo4j_driver(ds, _run)
     objects = []
-    for row in _rows_from_records(records, bands):
+    for row in _rows_from_records(records, outcomes):
         if row["value"] is None:
-            continue  # no band holds: the object is not selected at all
+            continue  # no outcome holds: the object is not selected at all
         objects.append(
             {
                 "id": row["id"],
@@ -551,6 +551,6 @@ async def match_objects(db: AsyncSession, rule: Any, *, limit: int = 200) -> dic
     return {
         "type": {"id": scope.id, "name": scope.name, "label": labels[0].strip("`")},
         "property": rule.target_property,
-        "bands": [{"value": band.value} for band in bands],
+        "outcomes": [{"value": outcome.value} for outcome in outcomes],
         "objects": objects,
     }

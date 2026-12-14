@@ -60,12 +60,12 @@
     "save": "Save",
     "saving": "Saving…",
     "productHint": "A derived property lands on every object that matches; a named condition writes nothing and can be referenced by name.",
-    "bands": "Values by condition",
-    "bandsHint": "Tried in order: the first condition that holds decides the value. A value is one string — this property is a classification.",
-    "bandValue": "Value when this condition holds",
-    "addBand": "Add a condition",
-    "removeBand": "Remove",
-    "band": "Value"
+    "outcomes": "Values by condition",
+    "outcomesHint": "Tried in order: the first condition that holds decides the value. A value is one string — this property is a classification.",
+    "outcomeValue": "Value when this condition holds",
+    "addOutcome": "Add a condition",
+    "removeOutcome": "Remove",
+    "outcome": "Value"
   },
   "clause": {
     "field": "Property",

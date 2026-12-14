@@ -15,8 +15,8 @@ from pydantic import BaseModel, Field, field_validator
 from app.models.ontology_rule import RULE_PRODUCTS, RULE_STATUSES
 
 
-class RuleBand(BaseModel):
-    """One band: when `when` holds, the property gets `value`. Bands are ordered; the first match wins."""
+class RuleOutcome(BaseModel):
+    """One outcome: when `when` holds, the property gets `value`. Outcomes are ordered; the first match wins."""
 
     when: dict[str, Any]
     value: str = Field(min_length=1, max_length=256)
@@ -26,11 +26,11 @@ class OntologyRuleCreate(BaseModel):
     name: str = Field(min_length=1, max_length=256)
     description: str = ""
     scope_type_id: str
-    #: A `filter` rule's condition. A `derive_property` rule carries `bands` instead.
+    #: A `filter` rule's condition. A `derive_property` rule carries `outcomes` instead.
     condition: dict[str, Any] | None = None
     product: str = "derive_property"
     target_property: str | None = None
-    bands: list[RuleBand] | None = None
+    outcomes: list[RuleOutcome] | None = None
     owner: str | None = None
     effective_from: datetime | None = None
 
@@ -54,7 +54,7 @@ class OntologyRuleUpdate(BaseModel):
     condition: dict[str, Any] | None = None
     product: str | None = None
     target_property: str | None = None
-    bands: list[RuleBand] | None = None
+    outcomes: list[RuleOutcome] | None = None
     owner: str | None = None
     effective_from: datetime | None = None
     status: str | None = None
@@ -83,7 +83,7 @@ class OntologyRuleResponse(BaseModel):
     condition: dict[str, Any] | None
     product: str
     target_property: str | None
-    bands: list[RuleBand] | None
+    outcomes: list[RuleOutcome] | None
     owner: str | None
     version: int
     status: str

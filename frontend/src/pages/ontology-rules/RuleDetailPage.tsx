@@ -31,7 +31,7 @@ const EMPTY_DRAFT: RuleDraft = {
   description: '',
   scopeTypeId: '',
   targetProperty: '',
-  bands: [{ value: '', condition: { match: 'all', conditions: [{ kind: 'field', field: '', op: '=', value: '' }] } }],
+  outcomes: [{ value: '', condition: { match: 'all', conditions: [{ kind: 'field', field: '', op: '=', value: '' }] } }],
   condition: { match: 'all', conditions: [{ kind: 'field', field: '', op: '=', value: '' }] },
 };
 
@@ -69,11 +69,11 @@ export function RuleDetailPage() {
           description: loaded.description,
           scopeTypeId: loaded.scope_type_id,
           targetProperty: loaded.target_property ?? '',
-          bands:
-            loaded.bands && loaded.bands.length > 0
-              ? loaded.bands.map((band) => ({
-                  value: band.value,
-                  condition: fromWireCondition(band.when),
+          outcomes:
+            loaded.outcomes && loaded.outcomes.length > 0
+              ? loaded.outcomes.map((outcome) => ({
+                  value: outcome.value,
+                  condition: fromWireCondition(outcome.when),
                 }))
               : [{ value: '', condition: fromWireCondition(null) }],
           condition: fromWireCondition(loaded.condition),
@@ -133,11 +133,11 @@ export function RuleDetailPage() {
         condition: draft.product === 'derive_property' ? null : toWireCondition(draft.condition),
         product: draft.product,
         target_property: draft.product === 'derive_property' ? draft.targetProperty.trim() || null : null,
-        bands:
+        outcomes:
           draft.product === 'derive_property'
-            ? draft.bands.map((band) => ({
-                value: band.value,
-                when: toWireCondition(band.condition),
+            ? draft.outcomes.map((outcome) => ({
+                value: outcome.value,
+                when: toWireCondition(outcome.condition),
               }))
             : null,
       };
@@ -328,19 +328,19 @@ export function RuleOverviewTab() {
       </EntityViewPanel>
 
       {draft.product === 'derive_property' ? (
-        <EntityViewPanel title={t('overview.bands')} description={t('overview.bandsHint')}>
-          <div className="rule-bands">
-            {draft.bands.map((band, index) => (
-              <div className="rule-bands__band" key={index}>
-                <div className="rule-bands__head">
-                  <span className="rule-bands__index">{index + 1}</span>
+        <EntityViewPanel title={t('overview.outcomes')} description={t('overview.outcomesHint')}>
+          <div className="rule-outcomes">
+            {draft.outcomes.map((outcome, index) => (
+              <div className="rule-outcomes__outcome" key={index}>
+                <div className="rule-outcomes__head">
+                  <span className="rule-outcomes__index">{index + 1}</span>
                   <input
-                    className="ds-control rule-bands__value"
-                    value={band.value}
-                    placeholder={t('overview.bandValue')}
+                    className="ds-control rule-outcomes__value"
+                    value={outcome.value}
+                    placeholder={t('overview.outcomeValue')}
                     onChange={(event) =>
                       setDraft({
-                        bands: draft.bands.map((entry, i) =>
+                        outcomes: draft.outcomes.map((entry, i) =>
                           i === index ? { ...entry, value: event.target.value } : entry,
                         ),
                       })
@@ -349,18 +349,18 @@ export function RuleOverviewTab() {
                   <button
                     type="button"
                     className="btn btn-secondary"
-                    onClick={() => setDraft({ bands: draft.bands.filter((_, i) => i !== index) })}
-                    disabled={draft.bands.length <= 1}
-                    aria-label={t('overview.removeBand')}
+                    onClick={() => setDraft({ outcomes: draft.outcomes.filter((_, i) => i !== index) })}
+                    disabled={draft.outcomes.length <= 1}
+                    aria-label={t('overview.removeOutcome')}
                   >
                     <Trash2 size={16} aria-hidden />
                   </button>
                 </div>
                 <ConditionBuilder
-                  value={band.condition}
+                  value={outcome.condition}
                   onChange={(condition) =>
                     setDraft({
-                      bands: draft.bands.map((entry, i) => (i === index ? { ...entry, condition } : entry)),
+                      outcomes: draft.outcomes.map((entry, i) => (i === index ? { ...entry, condition } : entry)),
                     })
                   }
                   fieldOptions={fieldOptions}
@@ -374,15 +374,15 @@ export function RuleOverviewTab() {
                 className="btn btn-secondary"
                 onClick={() =>
                   setDraft({
-                    bands: [
-                      ...draft.bands,
+                    outcomes: [
+                      ...draft.outcomes,
                       { value: '', condition: { match: 'all', conditions: [{ kind: 'field', field: '', op: '=', value: '' }] } },
                     ],
                   })
                 }
               >
                 <Plus size={16} aria-hidden />
-                {t('overview.addBand')}
+                {t('overview.addOutcome')}
               </button>
             </div>
           </div>

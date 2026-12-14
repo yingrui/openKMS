@@ -72,7 +72,7 @@ def _to_response(rule: OntologyRule, type_name: str | None) -> OntologyRuleRespo
         condition=rule.condition,
         product=rule.product,
         target_property=rule.target_property,
-        bands=rule.bands,
+        outcomes=rule.outcomes,
         owner=rule.owner,
         version=rule.version,
         status=rule.status,
@@ -133,21 +133,21 @@ async def list_rules(
 async def create_rule(
     body: OntologyRuleCreate, request: Request, db: AsyncSession = Depends(get_db)
 ) -> OntologyRuleResponse:
-    bands = [band.model_dump() for band in (body.bands or [])]
+    outcomes = [outcome.model_dump() for outcome in (body.outcomes or [])]
     if body.product == "derive_property":
-        if not body.target_property or not bands:
+        if not body.target_property or not outcomes:
             raise HTTPException(
-                status_code=422, detail="a derive_property rule needs a target property and at least one band"
+                status_code=422, detail="a derive_property rule needs a target property and at least one outcome"
             )
         if body.condition is not None:
             raise HTTPException(
-                status_code=422, detail="a derive_property rule carries bands; `condition` belongs to a filter rule"
+                status_code=422, detail="a derive_property rule carries outcomes; `condition` belongs to a filter rule"
             )
-        for index, band in enumerate(bands):
-            await _validate_condition(db, body.scope_type_id, band["when"], what=f"band {index + 1}")
+        for index, outcome in enumerate(outcomes):
+            await _validate_condition(db, body.scope_type_id, outcome["when"], what=f"outcome {index + 1}")
     else:
-        if bands:
-            raise HTTPException(status_code=422, detail="only a derive_property rule carries bands")
+        if outcomes:
+            raise HTTPException(status_code=422, detail="only a derive_property rule carries outcomes")
         if body.target_property:
             raise HTTPException(
                 status_code=422, detail="a filter rule names a condition; it does not write a property"
@@ -173,7 +173,7 @@ async def create_rule(
         condition=body.condition,
         product=body.product,
         target_property=body.target_property,
-        bands=bands or None,
+        outcomes=outcomes or None,
         owner=body.owner or _actor(request),
         version=1,
         status="active",
@@ -207,13 +207,13 @@ async def update_rule(
     rule = await _get_rule(db, rule_id)
     if body.condition is not None:
         await _validate_condition(db, rule.scope_type_id, body.condition)
-    if body.bands is not None:
-        for index, band in enumerate(body.bands):
-            await _validate_condition(db, rule.scope_type_id, band.when, what=f"band {index + 1}")
+    if body.outcomes is not None:
+        for index, outcome in enumerate(body.outcomes):
+            await _validate_condition(db, rule.scope_type_id, outcome.when, what=f"outcome {index + 1}")
     previous_property = rule.target_property
     payload = body.model_dump(exclude_unset=True)
-    if "bands" in payload and payload["bands"] is not None:
-        payload["bands"] = [band.model_dump() if hasattr(band, "model_dump") else band for band in body.bands or []]
+    if "outcomes" in payload and payload["outcomes"] is not None:
+        payload["outcomes"] = [outcome.model_dump() if hasattr(outcome, "model_dump") else outcome for outcome in body.outcomes or []]
     for key, value in payload.items():
         setattr(rule, key, value)
     if rule.product == "derive_property" and rule.target_property:

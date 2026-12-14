@@ -12,9 +12,9 @@ export type RuleDraft = {
   description: string;
   scopeTypeId: string;
   targetProperty: string;
-  /** A derive rule: ordered bands, first match wins. One band is a flag; several are a classification. */
-  bands: { value: string; condition: ConditionDraft }[];
-  /** A filter rule's condition. Unused by a derive rule, which carries `bands` instead. */
+  /** A derive rule: ordered outcomes, first match wins. One outcome is a flag; several are a classification. */
+  outcomes: { value: string; condition: ConditionDraft }[];
+  /** A filter rule's condition. Unused by a derive rule, which carries `outcomes` instead. */
   condition: ConditionDraft;
 };
 

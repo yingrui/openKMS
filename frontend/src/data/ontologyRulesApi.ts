@@ -38,8 +38,8 @@ export type OntologyRule = {
   condition: RuleCondition | null;
   product: RuleProduct;
   target_property: string | null;
-  /** A derive rule's bands, in priority order (first match wins). A filter rule has none. */
-  bands: { when: RuleCondition; value: string }[] | null;
+  /** A derive rule's outcomes, in priority order (first match wins). A filter rule has none. */
+  outcomes: { when: RuleCondition; value: string }[] | null;
   owner: string | null;
   version: number;
   status: RuleStatus;
@@ -114,7 +114,7 @@ export type RuleInput = {
   condition?: RuleCondition | null;
   product: RuleProduct;
   target_property?: string | null;
-  bands?: { when: RuleCondition; value: string }[] | null;
+  outcomes?: { when: RuleCondition; value: string }[] | null;
   owner?: string | null;
   effective_from?: string | null;
 };
@@ -141,7 +141,7 @@ export type RuleMatchObject = {
   id: string;
   display: string;
   label: string;
-  /** The band that selected this object. */
+  /** The outcome that selected this object. */
   value: string;
   /** The properties the condition compared, with the value that satisfied it. */
   fields: { name: string; value: string | null }[];
@@ -152,7 +152,7 @@ export type RuleMatchObject = {
 export type RuleMatch = {
   type: { id: string; name: string; label: string };
   property: string | null;
-  bands: { value: string }[];
+  outcomes: { value: string }[];
   objects: RuleMatchObject[];
 };
 

@@ -60,12 +60,12 @@
     "save": "保存",
     "saving": "保存中…",
     "productHint": "派生属性会写到每个命中的对象上；命名条件不写任何数据，只是给这个条件起个名字供引用。",
-    "bands": "按条件取值",
-    "bandsHint": "按顺序判断：第一个成立的条件决定取值。取值是一段文字——这个属性是分类，不是数值。",
-    "bandValue": "条件成立时的取值",
-    "addBand": "添加条件",
-    "removeBand": "移除",
-    "band": "取值"
+    "outcomes": "按条件取值",
+    "outcomesHint": "按顺序判断：第一个成立的条件决定取值。取值是一段文字——这个属性是分类，不是数值。",
+    "outcomeValue": "条件成立时的取值",
+    "addOutcome": "添加条件",
+    "removeOutcome": "移除",
+    "outcome": "取值"
   },
   "clause": {
     "field": "属性比较",

@@ -152,10 +152,10 @@ def test_describe_says_the_comparisons_out_loud():
     ) == ("投保 count >= 3", "客户等级 = VIP")
 
 
-def test_bands_keep_their_order_and_get_their_own_parameter_prefix():
-    from app.services.ontology_rules.condition import compile_bands
+def test_outcomes_keep_their_order_and_get_their_own_parameter_prefix():
+    from app.services.ontology_rules.condition import compile_outcomes
 
-    compiled = compile_bands(
+    compiled = compile_outcomes(
         [
             {"when": _cond({"kind": "field", "field": "a", "op": ">=", "value": 3}), "value": "large"},
             {"when": _cond({"kind": "field", "field": "a", "op": ">=", "value": 1}), "value": "small"},
@@ -163,20 +163,20 @@ def test_bands_keep_their_order_and_get_their_own_parameter_prefix():
         LINKS,
     )
     # Order is the meaning ("first match wins"), so the list keeps it and the parameters cannot collide.
-    assert [band.value for band in compiled] == ["large", "small"]
-    assert compiled[0].compiled.params == {"b0_0": 3}
-    assert compiled[1].compiled.params == {"b1_0": 1}
+    assert [outcome.value for outcome in compiled] == ["large", "small"]
+    assert compiled[0].compiled.params == {"o0_0": 3}
+    assert compiled[1].compiled.params == {"o1_0": 1}
 
 
-def test_a_band_without_a_value_is_refused():
-    from app.services.ontology_rules.condition import compile_bands
+def test_a_outcome_without_a_value_is_refused():
+    from app.services.ontology_rules.condition import compile_outcomes
 
     with pytest.raises(ConditionError) as excinfo:
-        compile_bands([{"when": _cond({"kind": "exists", "link": "投保"}), "value": "  "}], LINKS)
+        compile_outcomes([{"when": _cond({"kind": "exists", "link": "投保"}), "value": "  "}], LINKS)
     assert "non-empty value" in str(excinfo.value)
     with pytest.raises(ConditionError) as excinfo:
-        compile_bands([], LINKS)
-    assert "at least one band" in str(excinfo.value)
+        compile_outcomes([], LINKS)
+    assert "at least one outcome" in str(excinfo.value)
 
 
 # --- multi-hop (`path`) -------------------------------------------------------------------------------
