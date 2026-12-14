@@ -33,7 +33,11 @@ _MAX_NAME_LEN = 128
 _OPS = {"=": "=", "!=": "<>", ">": ">", ">=": ">=", "<": "<", "<=": "<="}
 _AGGREGATES = ("count", "sum")
 _MATCHES = ("all", "any")
-_KINDS = ("field", "exists", "aggregate")
+_KINDS = ("field", "exists", "aggregate", "path")
+
+#: How far a `path` clause may walk. Two hops is "the objects behind the objects I already link to", which is where
+#: a business question usually stops; a third makes the cost guesswork and the answer hard to explain.
+MAX_HOPS = 2
 
 #: Values that mean "relative to now", resolved when the query is built.
 _RELATIVE_VALUES = ("today", "now")
@@ -51,15 +55,23 @@ class LinkMeta:
     target_label: str
     #: The far end's identity property, used to report *which* objects triggered a match.
     target_id_field: str
+    #: The two type ids, so a chain can be checked for "does this even connect".
+    source_type_id: str | None = None
+    target_type_id: str | None = None
+    #: Declared composable. A chain may repeat a link only when it is; that is the one reader of the flag.
+    is_transitive: bool = False
 
 
 @dataclass(frozen=True)
 class _Hop:
-    """A link, resolved to the three quoted names Cypher needs."""
+    """A link, resolved to the three quoted names Cypher needs — plus the type ids a chain is checked against."""
 
     rel: str
     label: str
     id_field: str
+    source_type_id: str | None = None
+    target_type_id: str | None = None
+    is_transitive: bool = False
 
 
 @dataclass(frozen=True)
@@ -132,6 +144,9 @@ class _Compiler:
             rel=_require_label(meta.rel_type, "link relationship type"),
             label=_require_label(meta.target_label, "link target label"),
             id_field=_quote(meta.target_id_field, "link target identity"),
+            source_type_id=meta.source_type_id,
+            target_type_id=meta.target_type_id,
+            is_transitive=meta.is_transitive,
         )
 
     def _compare(self, left: str, op: Any, value: Any) -> str:
@@ -139,7 +154,7 @@ class _Compiler:
             raise ConditionError(f"operator must be one of {sorted(_OPS)}, got {op!r}")
         return f"{left} {_OPS[op]} {self._param(value)}"
 
-    def _far_where(self, where: Any) -> str:
+    def _far_where(self, where: Any, node: str = "m") -> str:
         """The optional filter on the far end of a hop, as a `WHERE` clause over `m`."""
         if where is None:
             return ""
@@ -153,7 +168,7 @@ class _Compiler:
         if unknown:
             raise ConditionError(f"a hop filter does not take {sorted(unknown)}")
         field_name = _require_name(where.get("field"), "hop filter field")
-        return f" WHERE {self._compare(f'm.{field_name}', where.get('op'), where.get('value'))}"
+        return f" WHERE {self._compare(f'{node}.{field_name}', where.get('op'), where.get('value'))}"
 
     def _hop_list(self, hop: _Hop, far_where: str, value_expr: str = "m") -> str:
         return f"[(n)-[:{hop.rel}]->(m:{hop.label}){far_where} | {value_expr}]"
@@ -177,6 +192,8 @@ class _Compiler:
             return self._field(item)
         if kind == "exists":
             return self._exists(item)
+        if kind == "path":
+            return self._path(item)
         return self._aggregate(item)
 
     def _field(self, item: dict) -> str:
@@ -197,6 +214,71 @@ class _Compiler:
         far_where = self._far_where(item.get("where"))
         self._record_hop(hop, far_where)
         return f"size({self._hop_list(hop, far_where)}) > 0"
+
+    def _chain(self, item: dict) -> tuple[list[_Hop], str]:
+        """Resolve a chain of links and check it connects. Returns the hops and the filter on the far end."""
+        links = item.get("links")
+        if not isinstance(links, list) or not 1 <= len(links) <= MAX_HOPS:
+            raise ConditionError(f"a path takes 1 to {MAX_HOPS} links")
+        hops = [self._link(name) for name in links]
+        for index in range(1, len(hops)):
+            previous, current = hops[index - 1], hops[index]
+            if previous.target_type_id and current.source_type_id and (
+                previous.target_type_id != current.source_type_id
+            ):
+                raise ConditionError(
+                    f"link {index + 1} starts at a different type than link {index} ends at"
+                )
+        if len(hops) > 1 and len({hop.rel for hop in hops}) == 1:
+            # Repeating one relation is "A supplies B supplies C" — only true when the relation is declared
+            # composable. Without that, a two-hop `supplies` is a guess, not a reading of the model.
+            meta_name = links[0]
+            if not hops[0].is_transitive:
+                raise ConditionError(
+                    f"{meta_name!r} may be followed twice only when it is declared composable"
+                )
+        # The filter belongs to the last node of the chain, not to a fixed variable name.
+        far_where = self._far_where(item.get("where"), f"h{len(hops) - 1}")
+        return hops, far_where
+
+    @staticmethod
+    def _chain_pattern(hops: list[_Hop], far_where: str, value_expr: str) -> str:
+        steps = "".join(f"-[:{hop.rel}]->(h{index}:{hop.label})" for index, hop in enumerate(hops))
+        return f"[(n){steps}{far_where} | {value_expr}]"
+
+    def _path(self, item: dict) -> str:
+        unknown = set(item) - {"kind", "links", "where", "agg", "field", "op", "value"}
+        if unknown:
+            raise ConditionError(f"a path condition does not take {sorted(unknown)}")
+        agg = item.get("agg", "count")
+        if agg not in _AGGREGATES:
+            raise ConditionError(f"aggregate must be one of {list(_AGGREGATES)}, got {agg!r}")
+        hops, far_where = self._chain(item)
+        last = f"h{len(hops) - 1}"
+        self._hops.append(
+            {
+                "rel_type": hops[-1].rel,
+                "label": hops[-1].label,
+                "id_field": hops[-1].id_field,
+                "filter": far_where.strip(),
+            }
+        )
+        self._provenance.append(
+            self._chain_pattern(hops, far_where, f"toString({last}.{hops[-1].id_field})")
+        )
+        if agg == "count":
+            if "field" in item:
+                raise ConditionError("count does not take a field")
+            return self._compare(
+                f"size({self._chain_pattern(hops, far_where, last)})", item.get("op"), item.get("value")
+            )
+        field_name = _require_name(item.get("field"), "aggregate field")
+        values = self._chain_pattern(hops, far_where, f"{last}.{field_name}")
+        return self._compare(
+            f"reduce(total = 0.0, v IN {values} | total + coalesce(toFloat(v), 0.0))",
+            item.get("op"),
+            item.get("value"),
+        )
 
     def _aggregate(self, item: dict) -> str:
         unknown = set(item) - {"kind", "link", "direction", "where", "agg", "field", "op", "value"}
@@ -276,6 +358,9 @@ def link_meta_for(link_type: Any, target_type: Any) -> LinkMeta:
         rel_type=link_rel_type(link_type),
         target_label=object_label(target_type),
         target_id_field=columns[0],
+        source_type_id=getattr(link_type, "source_object_type_id", None),
+        target_type_id=getattr(link_type, "target_object_type_id", None),
+        is_transitive=bool(getattr(link_type, "is_transitive", False)),
     )
 
 
@@ -296,6 +381,12 @@ def describe(condition: Any) -> Sequence[str]:
             out.append(f"{item.get('field')} {op} {value}")
         elif item.get("kind") == "exists":
             out.append(f"{item.get('link')} exists")
+        elif item.get("kind") == "path":
+            links = item.get("links") or []
+            subject = " → ".join(str(link) for link in links)
+            if item.get("agg") == "sum":
+                subject = f"{subject} · {item.get('field')}"
+            out.append(f"{subject} {item.get('agg', 'count')} {op} {value}")
         elif item.get("kind") == "aggregate":
             subject = item.get("link") if item.get("agg") == "count" else item.get("field")
             out.append(f"{subject} {item.get('agg')} {op} {value}")

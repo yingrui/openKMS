@@ -51,6 +51,9 @@ from app.services.platform.neo4j_async import run_with_neo4j_driver
 #: already more than anyone reads, and the property has to stay small on the node.
 MAX_FROM_IDS = 100
 
+#: How many evidence objects the matches endpoint returns per row. The graph draws a handful; the rest is payload.
+MATCH_FROM_LIMIT = 24
+
 
 class RuleError(ValueError):
     """The rule cannot be evaluated as written; the message says which part."""
@@ -159,9 +162,22 @@ async def _links_for_scope(db: AsyncSession, scope: ObjectType) -> dict[str, Lin
     from app.services.ontology_manager.inheritance import expanded_type_ids
 
     scope_ids = await expanded_type_ids(db, scope.id)
-    rows = (
-        await db.execute(select(LinkType).where(LinkType.source_object_type_id.in_(scope_ids)))
-    ).scalars()
+    rows = list(
+        (
+            await db.execute(select(LinkType).where(LinkType.source_object_type_id.in_(scope_ids)))
+        ).scalars()
+    )
+    # A two-hop clause needs the second relation too, and its source is the *target* of the first. One more
+    # level is enough because a chain is at most two hops; `setdefault` keeps the scope's own link winning.
+    reached = {link.target_object_type_id for link in rows}
+    if reached:
+        rows.extend(
+            (
+                await db.execute(
+                    select(LinkType).where(LinkType.source_object_type_id.in_(reached))
+                )
+            ).scalars()
+        )
     targets: dict[str, ObjectType] = {}
     out: dict[str, LinkMeta] = {}
     for link in rows:
@@ -239,6 +255,9 @@ def _rows_from_records(records: list[dict[str, Any]], bands: Sequence[Any]) -> l
             "current": record.get("current"),
             "provenance": record.get("provenance"),
             "from_ids": [],
+            # The same hops with the relation and the far label, for the graph view. `from_ids` stays a list of
+            # ids because the stored evidence and the API's hit list both expect strings.
+            "from_objects": [],
             "fields": [],
         }
         if "display" in record:
@@ -252,8 +271,9 @@ def _rows_from_records(records: list[dict[str, Any]], bands: Sequence[Any]) -> l
             for j in range(len(band.compiled.provenance)):
                 via, far_label = hop_labels[j] if j < len(hop_labels) else ("", "")
                 for item in record.get(f"p_{index}_{j}") or []:
-                    if item is not None and str(item) not in [entry["id"] for entry in row["from_ids"]]:
-                        row["from_ids"].append(
+                    if item is not None and str(item) not in row["from_ids"]:
+                        row["from_ids"].append(str(item))
+                        row["from_objects"].append(
                             {"id": str(item), "via": via, "label": far_label}
                         )
             for j, name in enumerate(band.compiled.reads):
@@ -320,9 +340,7 @@ async def evaluate_rule(
         # No write, no declaration: the condition is the product. `sets` stays empty on purpose, so a caller
         # cannot mistake "matched" for "written".
         hits = [
-            (row["id"], [entry["id"] for entry in row["from_ids"]][:MAX_FROM_IDS])
-            for row in rows
-            if row["value"] is not None
+            (row["id"], row["from_ids"][:MAX_FROM_IDS]) for row in rows if row["value"] is not None
         ]
         return RulePlan(sets=[], clears=[], hits=hits), False
     plan = plan_writes(
@@ -526,7 +544,8 @@ async def match_objects(db: AsyncSession, rule: Any, *, limit: int = 200) -> dic
                 "label": row.get("label") or labels[0].strip("`"),
                 "value": row["value"],
                 "fields": row["fields"],
-                "from": row["from_ids"],
+                # A two-hop clause can reach hundreds of objects per row; the list is evidence, not a dump.
+                "from": row["from_objects"][:MATCH_FROM_LIMIT],
             }
         )
     return {

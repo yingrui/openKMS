@@ -71,7 +71,8 @@
     "field": "Property",
     "exists": "Related object exists",
     "count": "Count of related objects",
-    "sum": "Sum of a property on related objects"
+    "sum": "Sum of a property on related objects",
+    "path": "Along two links"
   },
   "results": {
     "subtitle": "What the last evaluation decided.",

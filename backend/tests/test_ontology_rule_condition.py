@@ -177,3 +177,90 @@ def test_a_band_without_a_value_is_refused():
     with pytest.raises(ConditionError) as excinfo:
         compile_bands([], LINKS)
     assert "at least one band" in str(excinfo.value)
+
+
+# --- multi-hop (`path`) -------------------------------------------------------------------------------
+
+PATH_LINKS = {
+    "ofPortfolio": LinkMeta("ofPortfolio", "Portfolio", "id", "t1", "t2", False),
+    "holdsStock": LinkMeta("holdsStock", "Stock", "id", "t2", "t3", False),
+    "supplies": LinkMeta("supplies", "Supplier", "id", "t9", "t9", True),
+    "manages": LinkMeta("manages", "Employee", "id", "t9", "t9", False),
+}
+
+
+def test_two_hops_compile_to_one_pattern():
+    compiled = compile_condition(
+        _cond(
+            {
+                "kind": "path",
+                "links": ["ofPortfolio", "holdsStock"],
+                "agg": "count",
+                "op": ">=",
+                "value": 2,
+            }
+        ),
+        PATH_LINKS,
+    )
+    assert "[(n)-[:`ofPortfolio`]->(h0:`Portfolio`)-[:`holdsStock`]->(h1:`Stock`) | h1]" in compiled.where
+    assert compiled.where.startswith("(size(")  # counting the chain end, not comparing a list
+    assert compiled.provenance[0].endswith("| toString(h1.`id`)]")
+
+
+def test_the_far_end_of_a_chain_takes_the_filter():
+    compiled = compile_condition(
+        _cond(
+            {
+                "kind": "path",
+                "links": ["ofPortfolio", "holdsStock"],
+                "where": {"field": "status", "op": "=", "value": "open"},
+                "agg": "count",
+                "op": ">=",
+                "value": 1,
+            }
+        ),
+        PATH_LINKS,
+    )
+    assert "WHERE h1.`status` = $p0" in compiled.where
+
+
+def test_a_chain_that_does_not_connect_is_refused():
+    with pytest.raises(ConditionError) as excinfo:
+        compile_condition(
+            _cond({"kind": "path", "links": ["ofPortfolio", "supplies"], "agg": "count", "op": ">=", "value": 1}),
+            PATH_LINKS,
+        )
+    assert "different type" in str(excinfo.value)
+
+
+def test_repeating_a_relation_needs_it_declared_composable():
+    # "A supplies B supplies C" is a reading of the model, so it requires the declaration. `manages manages`
+    # without it is a guess.
+    with pytest.raises(ConditionError) as excinfo:
+        compile_condition(
+            _cond({"kind": "path", "links": ["manages", "manages"], "agg": "count", "op": ">=", "value": 1}),
+            PATH_LINKS,
+        )
+    assert "composable" in str(excinfo.value)
+    compiled = compile_condition(
+        _cond({"kind": "path", "links": ["supplies", "supplies"], "agg": "count", "op": ">=", "value": 1}),
+        PATH_LINKS,
+    )
+    assert "-[:`supplies`]->(h0:`Supplier`)-[:`supplies`]->(h1:`Supplier`)" in compiled.where
+
+
+def test_a_path_is_at_most_two_hops():
+    with pytest.raises(ConditionError) as excinfo:
+        compile_condition(
+            _cond(
+                {
+                    "kind": "path",
+                    "links": ["ofPortfolio", "holdsStock", "supplies"],
+                    "agg": "count",
+                    "op": ">=",
+                    "value": 1,
+                }
+            ),
+            PATH_LINKS,
+        )
+    assert "1 to 2 links" in str(excinfo.value)

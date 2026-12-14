@@ -45,6 +45,18 @@ export function ConditionBuilder({
       patchClause(index, { kind, link: linkOptions[0] ?? '', field: undefined, op: undefined, value: undefined });
       return;
     }
+    if (kind === 'path') {
+      patchClause(index, {
+        kind,
+        linkChain: [linkOptions[0] ?? '', linkOptions[0] ?? ''],
+        agg: 'count',
+        op: '>=',
+        value: 1,
+        field: undefined,
+        link: undefined,
+      });
+      return;
+    }
     patchClause(index, {
       kind,
       link: linkOptions[0] ?? '',
@@ -83,6 +95,7 @@ export function ConditionBuilder({
             <option value="exists">{t('clause.exists')}</option>
             <option value="count">{t('clause.count')}</option>
             <option value="sum">{t('clause.sum')}</option>
+            <option value="path">{t('clause.path')}</option>
           </select>
 
           {clause.kind === 'field' ? (
@@ -133,6 +146,50 @@ export function ConditionBuilder({
                 </option>
               ))}
             </select>
+          ) : null}
+
+          {clause.kind === 'path' ? (
+            <>
+              {(clause.linkChain ?? ['', '']).map((link, hopIndex) => (
+                <select
+                  key={hopIndex}
+                  className="ds-control"
+                  value={link}
+                  disabled={disabled}
+                  onChange={(e) =>
+                    patchClause(index, {
+                      linkChain: (clause.linkChain ?? ['', '']).map((entry, i) =>
+                        i === hopIndex ? e.target.value : entry,
+                      ),
+                    })
+                  }
+                >
+                  {linkOptions.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              ))}
+              <select
+                className="ds-control rule-condition__op"
+                value={clause.op ?? '>='}
+                disabled={disabled}
+                onChange={(e) => patchClause(index, { op: e.target.value })}
+              >
+                {['>=', '>', '<=', '<', '='].map((op) => (
+                  <option key={op} value={op}>
+                    {op}
+                  </option>
+                ))}
+              </select>
+              <input
+                className="ds-control"
+                value={String(clause.value ?? '')}
+                disabled={disabled}
+                onChange={(e) => patchClause(index, { value: e.target.value })}
+              />
+            </>
           ) : null}
 
           {clause.kind === 'count' || clause.kind === 'sum' ? (

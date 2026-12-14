@@ -27,7 +27,7 @@ Route `/ontology-rules`. Backend area `backend/app/services/ontology_rules/`, ta
 | `condition` | For `filter`: the condition it names. A rule carries one or the other, never both |
 | `owner`, `version`, `status`, `effective_from` | Who is responsible; an edit bumps the version; a future `effective_from` means "declared, not yet in effect" — evaluation skips it instead of guessing |
 
-### The condition, in three shapes
+### The condition, in four shapes
 
 ```json
 {"match": "all", "conditions": [
@@ -42,6 +42,23 @@ Route `/ontology-rules`. Backend area `backend/app/services/ontology_rules/`, ta
 - **`field`** — compare a property of the object itself
 - **`exists`** — one hop along a link type, optionally filtered
 - **`aggregate`** — `count` or `sum` over one hop, optionally filtered (`where`)
+- **`path`** — the same aggregate over a **chain of 1–2 links** (see below)
+
+### Two hops: a chain, bounded
+
+```json
+{"kind": "path", "links": ["lineOfScenario", "allocates"], "agg": "count", "op": ">=", "value": 1}
+```
+
+- **At most two links.** Two hops is "the objects behind the objects I already link to", which is where a
+  business question usually stops; a third turns the cost into guesswork.
+- **The chain has to connect**: link 2 must start where link 1 ends. The compiler knows each link's source and
+  target type and refuses a chain that cannot join, instead of returning a silent zero.
+- **Repeating one relation requires `is_transitive`.** `A supplies B supplies C` is a reading of the model, so
+  the declaration is what permits it; `manages manages` without it is refused. This is the flag's real
+  consumer — before this, it was only a hint in an agent's brief.
+- `where` filters the **far end** of the chain; `count` counts that end, `sum` totals one of its properties.
+- Compiled to one pattern comprehension: `size([(n)-[:a]->(h0:L1)-[:b]->(h1:L2) WHERE … | h1]) >= 3`.
 
 ### Values by condition: one property, several values
 
