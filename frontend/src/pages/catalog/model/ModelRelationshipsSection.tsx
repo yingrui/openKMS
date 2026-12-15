@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
@@ -7,6 +7,7 @@ import { useAsyncData } from '../../../hooks/useAsyncData';
 import { fetchDatasetJoins, type DatasetJoinResponse } from '../../../data/joinsApi';
 import { EntityViewHeader, EntityViewPanel } from '../../shared/EntityViewShell';
 import {
+  ResourceViewToggle,
   TableRowActionCell,
   TableRowActions,
 } from '../../../styles/design-system/index';
@@ -28,6 +29,8 @@ export function ModelRelationshipsSection() {
   const { t } = useTranslation('ontology');
   const navigate = useNavigate();
   const { model, allDatasets } = useSemanticModelDetail();
+  /** The picture is the answer to "how are these tables wired"; the list is the detail behind it. */
+  const [view, setView] = useState<'graph' | 'list'>('graph');
   const memberIds = useMemo(() => new Set(model.dataset_ids), [model.dataset_ids]);
 
   const { data: joins, loading, error } = useAsyncData(
@@ -96,93 +99,100 @@ export function ModelRelationshipsSection() {
         title={t('datasets.relationships')}
         subtitle={t('dataModel.relationshipCount', { count: joins?.length ?? 0 })}
         actions={
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() =>
-              navigate(
-                (joins?.length ?? 0) > 0 && joins
-                  ? `/datasets/${joins[0].from_dataset_id}/relationships`
-                  : '/datasets',
-              )
-            }
-          >
-            <ExternalLink size={16} aria-hidden />
-            {t('dataModel.manageInCatalog')}
-          </button>
+          <>
+            <ResourceViewToggle
+              modes={['graph', 'list']}
+              value={view}
+              onChange={setView}
+              labels={{ graph: t('dataModel.viewErDiagram') }}
+            />
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() =>
+                navigate(
+                  (joins?.length ?? 0) > 0 && joins
+                    ? `/datasets/${joins[0].from_dataset_id}/relationships`
+                    : '/datasets',
+                )
+              }
+            >
+              <ExternalLink size={16} aria-hidden />
+              {t('dataModel.manageInCatalog')}
+            </button>
+          </>
         }
       />
 
-      <EntityViewPanel>
-        {loading ? (
+      {loading ? (
+        <EntityViewPanel>
           <Loading label={t('shared.loading')} inline />
-        ) : (
-          <DatasetErGraph
-            nodes={graphNodes}
-            links={graphLinks}
-            onOpen={(id) => navigate(`/datasets/${id}/relationships`)}
-            emptyLabel={t('dataModel.noRelationships')}
-          />
-        )}
-      </EntityViewPanel>
-
-      <EntityViewPanel>
-        {loading ? (
-          <Loading label={t('shared.loading')} inline />
-        ) : (joins?.length ?? 0) === 0 ? (
-          <p className="ds-entity-view__readonly">{t('dataModel.noRelationships')}</p>
-        ) : (
-          <div className="ds-table-wrap ds-table-wrap--flush">
-            <table className="ds-table">
-              <thead>
-                <tr>
-                  <th>{t('datasets.fieldName')}</th>
-                  <th>{t('dataModel.relationshipEnds')}</th>
-                  <th>{t('datasets.joinColumns')}</th>
-                  <th>{t('dataModel.relationshipKind')}</th>
-                  <th>{t('datasets.aiContext')}</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {(joins ?? []).map((j) => (
-                  <tr key={j.id}>
-                    <td>
-                      <strong>{j.name ?? `${nameOf(j)} → ${j.to_dataset_name}`}</strong>
-                    </td>
-                    <td>
-                      <code>
-                        {j.from_dataset_name} → {j.to_dataset_name}
-                      </code>
-                    </td>
-                    <td>
-                      <code>
-                        {j.from_columns.join(', ')} = {j.to_columns.join(', ')}
-                      </code>
-                    </td>
-                    <td>
-                      {j.required ? t('datasets.joinRequired') : t('dataModel.joinOptional')}
-                    </td>
-                    <td>{aiText(j.ai_context)}</td>
-                    <TableRowActionCell>
-                      <TableRowActions>
-                        <Link
-                          to={`/datasets/${j.from_dataset_id}/relationships`}
-                          className="ds-table-row-action"
-                          title={t('dataModel.openInCatalog')}
-                          aria-label={t('dataModel.openInCatalog')}
-                        >
-                          <ExternalLink size={16} aria-hidden />
-                        </Link>
-                      </TableRowActions>
-                    </TableRowActionCell>
+        </EntityViewPanel>
+      ) : view === 'graph' ? (
+        <DatasetErGraph
+          nodes={graphNodes}
+          links={graphLinks}
+          onOpen={(id) => navigate(`/datasets/${id}/relationships`)}
+          emptyLabel={t('dataModel.noRelationships')}
+          fill
+        />
+      ) : (
+        <EntityViewPanel>
+            {(joins?.length ?? 0) === 0 ? (
+            <p className="ds-entity-view__readonly">{t('dataModel.noRelationships')}</p>
+          ) : (
+            <div className="ds-table-wrap ds-table-wrap--flush">
+              <table className="ds-table">
+                <thead>
+                  <tr>
+                    <th>{t('datasets.fieldName')}</th>
+                    <th>{t('dataModel.relationshipEnds')}</th>
+                    <th>{t('datasets.joinColumns')}</th>
+                    <th>{t('dataModel.relationshipKind')}</th>
+                    <th>{t('datasets.aiContext')}</th>
+                    <th />
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {(joins ?? []).map((j) => (
+                    <tr key={j.id}>
+                      <td>
+                        <strong>{j.name ?? `${nameOf(j)} → ${j.to_dataset_name}`}</strong>
+                      </td>
+                      <td>
+                        <code>
+                          {j.from_dataset_name} → {j.to_dataset_name}
+                        </code>
+                      </td>
+                      <td>
+                        <code>
+                          {j.from_columns.join(', ')} = {j.to_columns.join(', ')}
+                        </code>
+                      </td>
+                      <td>
+                        {j.required ? t('datasets.joinRequired') : t('dataModel.joinOptional')}
+                      </td>
+                      <td>{aiText(j.ai_context)}</td>
+                      <TableRowActionCell>
+                        <TableRowActions>
+                          <Link
+                            to={`/datasets/${j.from_dataset_id}/relationships`}
+                            className="ds-table-row-action"
+                            title={t('dataModel.openInCatalog')}
+                            aria-label={t('dataModel.openInCatalog')}
+                          >
+                            <ExternalLink size={16} aria-hidden />
+                          </Link>
+                        </TableRowActions>
+                      </TableRowActionCell>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
           </div>
-        )}
-      </EntityViewPanel>
+          )}
+        </EntityViewPanel>
+      )}
     </>
   );
 }
