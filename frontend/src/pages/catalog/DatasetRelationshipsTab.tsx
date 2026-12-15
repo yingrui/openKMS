@@ -321,6 +321,7 @@ export function DatasetRelationshipsTab() {
           links={graphLinks}
           onOpen={openRelated}
           emptyLabel={t('datasets.relationshipsEmpty')}
+          storageKey={`openkms_er_graph_v1_dataset_${datasetId}`}
         />
       </EntityViewPanel>
       <EntityViewPanel>

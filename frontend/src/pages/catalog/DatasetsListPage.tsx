@@ -450,6 +450,7 @@ export function DatasetsListPage() {
             onOpen={(id) => navigate(`/datasets/${id}`)}
             emptyLabel={t("datasets.emptyList")}
             fill
+            storageKey="openkms_er_graph_v1_catalog"
           />
         ) : (
           <div className="ds-table-wrap">

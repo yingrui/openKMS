@@ -52,6 +52,26 @@ const boxHeight = (columns: number) =>
 const boxHeightFor = (node: { columns?: string[] }, collapsed: boolean) =>
   collapsed ? COLLAPSED_HEIGHT : boxHeight(node.columns?.length ?? 0);
 
+/** What the reader arranged: where each box sits, and which ones are folded shut. */
+type SavedGraph = { positions: Record<string, Position>; collapsed: string[] };
+
+function readSaved(key: string | undefined): SavedGraph {
+  const empty: SavedGraph = { positions: {}, collapsed: [] };
+  if (!key) return empty;
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw) as Partial<SavedGraph>;
+    return {
+      positions: parsed.positions ?? {},
+      collapsed: parsed.collapsed ?? [],
+    };
+  } catch {
+    /* A corrupt or unavailable store is an unarranged diagram, not a crash. */
+    return empty;
+  }
+}
+
 /** The element whose `overflow-y` clips this one — `window` when none does. */
 function scrollAncestor(el: HTMLElement): HTMLElement | null {
   for (let node = el.parentElement; node; node = node.parentElement) {
@@ -106,6 +126,7 @@ export function DatasetErGraph({
   onOpen,
   emptyLabel,
   fill = false,
+  storageKey,
 }: {
   nodes: ErGraphNode[];
   links: ErGraphLink[];
@@ -113,9 +134,23 @@ export function DatasetErGraph({
   emptyLabel: string;
   /** Let the diagram claim the page's remaining height instead of a fixed box. */
   fill?: boolean;
+  /**
+   * Remember the reader's arrangement — dragged boxes and folded ones — across visits.
+   *
+   * One key per scope — the catalog, one dataset, one model — because the model's picture is the same
+   * datasets but not the same picture, and an arrangement dragged in one place should not silently
+   * rearrange another. The browser keeps it, like the rail widths; it is a reader's preference, not
+   * something other people on the model should inherit.
+   */
+  storageKey?: string;
 }) {
   const { t } = useTranslation('ontology');
-  const [positions, setPositions] = useState<Record<string, Position>>({});
+  /* Read once, before the first render paints: the saved arrangement is initial state, not a ref read
+     during render (`react-hooks/refs` is right — a render that reads a ref can paint a stale frame). */
+  const [initial] = useState(() => readSaved(storageKey));
+  /* Only the boxes the reader moved. A box nobody touched follows the layout, so a narrower window
+     re-flows it instead of pinning it to coordinates from a wider one. */
+  const [arranged, setArranged] = useState<Record<string, Position>>(initial.positions);
   const dragRef = useRef<{
     id: string;
     dx: number;
@@ -129,7 +164,7 @@ export function DatasetErGraph({
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [rowOffsets, setRowOffsets] = useState<Record<string, Record<string, number>>>({});
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set(initial.collapsed));
   const [hovered, setHovered] = useState<string | null>(null);
   const nodeRefs = useRef(new Map<string, HTMLElement>());
 
@@ -178,24 +213,52 @@ export function DatasetErGraph({
   );
   const grid = layout.positions;
 
+  /** Where each box draws: the reader's arrangement over the layout the joins imply. */
+  const positions = useMemo(
+    () => ({ ...grid, ...arranged }),
+    [arranged, grid],
+  );
+
+  /* Debounced so a drag writes once, not on every pointer move. */
   useEffect(() => {
-    setPositions(grid);
-  }, [grid]);
+    if (!storageKey) return;
+    const timer = window.setTimeout(() => {
+      try {
+        const live = new Set(nodes.map((node) => node.id));
+        const moved = Object.fromEntries(
+          Object.entries(arranged).filter(([id]) => live.has(id)),
+        );
+        localStorage.setItem(
+          storageKey,
+          JSON.stringify({ positions: moved, collapsed: [...collapsed] } satisfies SavedGraph),
+        );
+      } catch {
+        /* A full or blocked store costs the arrangement, not the page. */
+      }
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [arranged, collapsed, nodes, storageKey]);
 
   /* Row centres relative to each box's top, so an edge meets its field rather than the space next to it. */
   useEffect(() => {
-    const next: Record<string, Record<string, number>> = {};
-    for (const [id, element] of nodeRefs.current) {
-      const rows: Record<string, number> = {};
-      element.querySelectorAll<HTMLElement>('[data-column]').forEach((row) => {
-        const name = row.dataset.column;
-        if (name) rows[name] = row.offsetTop + row.offsetHeight / 2;
-      });
-      next[id] = rows;
-    }
-    setRowOffsets((current) =>
-      JSON.stringify(current) === JSON.stringify(next) ? current : next,
-    );
+    /* After the paint, not during the commit: the boxes have to be laid out before their rows can be
+       measured, and a synchronous setState in an effect body is a cascading render the compiler lint
+       rejects outright. */
+    const frame = requestAnimationFrame(() => {
+      const next: Record<string, Record<string, number>> = {};
+      for (const [id, element] of nodeRefs.current) {
+        const rows: Record<string, number> = {};
+        element.querySelectorAll<HTMLElement>('[data-column]').forEach((row) => {
+          const name = row.dataset.column;
+          if (name) rows[name] = row.offsetTop + row.offsetHeight / 2;
+        });
+        next[id] = rows;
+      }
+      setRowOffsets((current) =>
+        JSON.stringify(current) === JSON.stringify(next) ? current : next,
+      );
+    });
+    return () => cancelAnimationFrame(frame);
   });
 
   useEffect(() => {
@@ -208,7 +271,7 @@ export function DatasetErGraph({
         movedRef.current = true;
       }
       if (!movedRef.current) return;
-      setPositions((current) => ({
+      setArranged((current) => ({
         ...current,
         [drag.id]: {
           x: Math.min(
@@ -332,7 +395,7 @@ export function DatasetErGraph({
         <button
           type="button"
           className="dataset-er-graph__tool"
-          onClick={() => setPositions(grid)}
+          onClick={() => setArranged({})}
         >
           <RotateCcw size={14} aria-hidden />
           <span>{t('dataModel.erResetLayout')}</span>
