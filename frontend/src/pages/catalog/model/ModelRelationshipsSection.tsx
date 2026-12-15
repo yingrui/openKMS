@@ -135,7 +135,7 @@ export function ModelRelationshipsSection() {
           onOpen={(id) => navigate(`/datasets/${id}/relationships`)}
           emptyLabel={t('dataModel.noRelationships')}
           fill
-          storageKey={`openkms_er_graph_v1_model_${model.id}`}
+          layoutScope={`model:${model.id}`}
         />
       ) : (
         <EntityViewPanel>

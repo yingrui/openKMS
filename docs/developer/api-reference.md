@@ -472,6 +472,8 @@ Encrypted values; **never returned**. Write/sync/delete reject personal API key 
 | GET | `/api/dataset-joins/{id}` | Get a relationship (`data:read`) |
 | PUT | `/api/dataset-joins/{id}` | Update a relationship (`data:write`) |
 | DELETE | `/api/dataset-joins/{id}` | Delete a relationship (`data:write`) |
+| GET | `/api/er-graph-layouts?scope=<scope>` | Saved ER diagram arrangement for one scope — `catalog`, `dataset:<id>` or `model:<id>` — `{scope, positions, collapsed}` (`data:read`). **Shared**: one row per scope, everyone sees the same arrangement. A scope nobody has arranged answers with an empty arrangement, not a 404 |
+| PUT | `/api/er-graph-layouts` | Replace that scope's arrangement `{scope, positions, collapsed}` (`data:write`); `positions` holds only the boxes somebody moved, so an untouched box keeps following the layout |
 | PUT | `/api/datasets/{id}/columns/{column}` | Set a physical column's `description` (`data:write`) |
 | POST | `/api/dataset-ingests` | Start a file ingest (multipart `file` + `data_source_id`; `data:write`) |
 | POST | `/api/dataset-ingests/{id}/preview` | Parse head + infer schema (`data:write`) |

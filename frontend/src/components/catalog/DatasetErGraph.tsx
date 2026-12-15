@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { layoutEr } from './erLayout';
+import { fetchErGraphLayout, saveErGraphLayout } from '../../data/erGraphLayoutApi';
 import './dataset-er-graph.scss';
 
 export type ErGraphNode = {
@@ -51,26 +52,6 @@ const boxHeight = (columns: number) =>
 
 const boxHeightFor = (node: { columns?: string[] }, collapsed: boolean) =>
   collapsed ? COLLAPSED_HEIGHT : boxHeight(node.columns?.length ?? 0);
-
-/** What the reader arranged: where each box sits, and which ones are folded shut. */
-type SavedGraph = { positions: Record<string, Position>; collapsed: string[] };
-
-function readSaved(key: string | undefined): SavedGraph {
-  const empty: SavedGraph = { positions: {}, collapsed: [] };
-  if (!key) return empty;
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return empty;
-    const parsed = JSON.parse(raw) as Partial<SavedGraph>;
-    return {
-      positions: parsed.positions ?? {},
-      collapsed: parsed.collapsed ?? [],
-    };
-  } catch {
-    /* A corrupt or unavailable store is an unarranged diagram, not a crash. */
-    return empty;
-  }
-}
 
 /** The element whose `overflow-y` clips this one — `window` when none does. */
 function scrollAncestor(el: HTMLElement): HTMLElement | null {
@@ -126,7 +107,7 @@ export function DatasetErGraph({
   onOpen,
   emptyLabel,
   fill = false,
-  storageKey,
+  layoutScope,
 }: {
   nodes: ErGraphNode[];
   links: ErGraphLink[];
@@ -135,22 +116,18 @@ export function DatasetErGraph({
   /** Let the diagram claim the page's remaining height instead of a fixed box. */
   fill?: boolean;
   /**
-   * Remember the reader's arrangement — dragged boxes and folded ones — across visits.
+   * Persist the arrangement — dragged boxes and folded ones — under this scope.
    *
-   * One key per scope — the catalog, one dataset, one model — because the model's picture is the same
-   * datasets but not the same picture, and an arrangement dragged in one place should not silently
-   * rearrange another. The browser keeps it, like the rail widths; it is a reader's preference, not
-   * something other people on the model should inherit.
+   * One scope per picture: the catalog, one dataset, one model. The arrangement is **shared**, not
+   * per-reader: it describes the diagram, and everyone looking at the same joins should see the same
+   * picture. Without a scope the diagram is a local arrangement that is forgotten on unmount.
    */
-  storageKey?: string;
+  layoutScope?: string;
 }) {
   const { t } = useTranslation('ontology');
-  /* Read once, before the first render paints: the saved arrangement is initial state, not a ref read
-     during render (`react-hooks/refs` is right — a render that reads a ref can paint a stale frame). */
-  const [initial] = useState(() => readSaved(storageKey));
   /* Only the boxes the reader moved. A box nobody touched follows the layout, so a narrower window
      re-flows it instead of pinning it to coordinates from a wider one. */
-  const [arranged, setArranged] = useState<Record<string, Position>>(initial.positions);
+  const [arranged, setArranged] = useState<Record<string, Position>>({});
   const dragRef = useRef<{
     id: string;
     dx: number;
@@ -164,7 +141,14 @@ export function DatasetErGraph({
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [rowOffsets, setRowOffsets] = useState<Record<string, Record<string, number>>>({});
-  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set(initial.collapsed));
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  /* The scope whose saved arrangement is in state. Derived `ready` means a diagram with no scope is
+     usable immediately, without a state write in an effect to say so. */
+  const [loadedScope, setLoadedScope] = useState<string | null>(null);
+  const ready = !layoutScope || loadedScope === layoutScope;
+  /* Whether this reader changed something since the load — a diagram nobody touched must not write
+     back the arrangement it just read. */
+  const dirty = useRef(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const nodeRefs = useRef(new Map<string, HTMLElement>());
 
@@ -213,6 +197,26 @@ export function DatasetErGraph({
   );
   const grid = layout.positions;
 
+  useEffect(() => {
+    if (!layoutScope) return;
+    let cancelled = false;
+    void fetchErGraphLayout(layoutScope)
+      .then((saved) => {
+        if (cancelled) return;
+        setArranged(saved.positions ?? {});
+        setCollapsed(new Set(saved.collapsed ?? []));
+      })
+      .catch(() => {
+        /* No saved arrangement (or no permission to read it) is an unarranged diagram, not an error page. */
+      })
+      .finally(() => {
+        if (!cancelled) setLoadedScope(layoutScope);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [layoutScope]);
+
   /** Where each box draws: the reader's arrangement over the layout the joins imply. */
   const positions = useMemo(
     () => ({ ...grid, ...arranged }),
@@ -221,23 +225,18 @@ export function DatasetErGraph({
 
   /* Debounced so a drag writes once, not on every pointer move. */
   useEffect(() => {
-    if (!storageKey) return;
+    if (!layoutScope || !ready || !dirty.current) return;
     const timer = window.setTimeout(() => {
-      try {
-        const live = new Set(nodes.map((node) => node.id));
-        const moved = Object.fromEntries(
-          Object.entries(arranged).filter(([id]) => live.has(id)),
-        );
-        localStorage.setItem(
-          storageKey,
-          JSON.stringify({ positions: moved, collapsed: [...collapsed] } satisfies SavedGraph),
-        );
-      } catch {
-        /* A full or blocked store costs the arrangement, not the page. */
-      }
-    }, 200);
+      const live = new Set(nodes.map((node) => node.id));
+      const moved = Object.fromEntries(
+        Object.entries(arranged).filter(([id]) => live.has(id)),
+      );
+      void saveErGraphLayout(layoutScope, { positions: moved, collapsed: [...collapsed] }).catch(
+        () => undefined,
+      );
+    }, 400);
     return () => window.clearTimeout(timer);
-  }, [arranged, collapsed, nodes, storageKey]);
+  }, [arranged, collapsed, ready, nodes, layoutScope]);
 
   /* Row centres relative to each box's top, so an edge meets its field rather than the space next to it. */
   useEffect(() => {
@@ -271,6 +270,7 @@ export function DatasetErGraph({
         movedRef.current = true;
       }
       if (!movedRef.current) return;
+      dirty.current = true;
       setArranged((current) => ({
         ...current,
         [drag.id]: {
@@ -373,13 +373,14 @@ export function DatasetErGraph({
         <button
           type="button"
           className="dataset-er-graph__tool"
-          onClick={() =>
+          onClick={() => {
+            dirty.current = true;
             setCollapsed((current) =>
               current.size === collapsible.length
                 ? new Set<string>()
                 : new Set<string>(collapsible),
-            )
-          }
+            );
+          }}
         >
           {collapsed.size === collapsible.length ? (
             <ChevronsDownUp size={14} aria-hidden />
@@ -395,7 +396,10 @@ export function DatasetErGraph({
         <button
           type="button"
           className="dataset-er-graph__tool"
-          onClick={() => setArranged({})}
+          onClick={() => {
+            dirty.current = true;
+            setArranged({});
+          }}
         >
           <RotateCcw size={14} aria-hidden />
           <span>{t('dataModel.erResetLayout')}</span>
@@ -544,14 +548,15 @@ export function DatasetErGraph({
                     type="button"
                     className="dataset-er-graph__node-toggle"
                     onPointerDown={(event) => event.stopPropagation()}
-                    onClick={() =>
+                    onClick={() => {
+                      dirty.current = true;
                       setCollapsed((current) => {
                         const next = new Set(current);
                         if (next.has(node.id)) next.delete(node.id);
                         else next.add(node.id);
                         return next;
-                      })
-                    }
+                      });
+                    }}
                     title={t(
                       collapsed.has(node.id) ? 'dataModel.erExpand' : 'dataModel.erCollapse',
                     )}

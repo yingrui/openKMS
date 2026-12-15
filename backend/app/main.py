@@ -70,6 +70,7 @@ from app.api.semantic_model_fields import router as semantic_model_fields_router
 from app.api.dataset_ingests import router as dataset_ingests_router
 from app.api.dataset_rows import router as dataset_rows_router
 from app.api.dataset_joins import router as dataset_joins_router
+from app.api.er_graph_layouts import router as er_graph_layouts_router
 from app.api.quality_rules import router as quality_rules_router
 from app.api.metrics import router as metrics_router
 from app.api.rules import events_router as rules_events_router
@@ -266,6 +267,7 @@ app.include_router(semantic_models_router, prefix="/api")
 app.include_router(data_resources_router, prefix="/api")
 app.include_router(semantic_model_fields_router, prefix="/api")
 app.include_router(dataset_joins_router, prefix="/api")
+app.include_router(er_graph_layouts_router, prefix="/api")
 app.include_router(quality_rules_router, prefix="/api")
 app.include_router(metrics_router, prefix="/api")
 app.include_router(rules_router, prefix="/api")

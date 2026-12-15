@@ -491,6 +491,9 @@ DEFAULT_PATTERNS_BY_KEY: dict[str, tuple[list[str], list[str]]] = {
             "POST /api/datasets/*/aggregate",
             "GET /api/dataset-joins",
             "GET /api/dataset-joins/*",
+            # The ER diagram's arrangement: a picture of joins the reader may already see.
+            "GET /api/er-graph-layouts",
+            "HEAD /api/er-graph-layouts",
             "GET /api/dataset-ingests",
             "GET /api/dataset-ingests/*",
             "HEAD /api/dataset-joins",
@@ -518,6 +521,7 @@ DEFAULT_PATTERNS_BY_KEY: dict[str, tuple[list[str], list[str]]] = {
             "PATCH /api/datasets/*",
             "DELETE /api/datasets/*",
             "POST /api/dataset-joins/*",
+            "PUT /api/er-graph-layouts",
             "PUT /api/dataset-joins/*",
             "POST /api/dataset-ingests",
             "POST /api/dataset-ingests/*",
