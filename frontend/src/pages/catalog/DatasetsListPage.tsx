@@ -38,7 +38,7 @@ import {
   DatasetErGraph,
   type ErGraphLink,
   type ErGraphNode,
-} from "./DatasetErGraph";
+} from "../../components/catalog/DatasetErGraph";
 import { useConfirm } from "../../contexts/ConfirmContext";
 import {
   Dialog,

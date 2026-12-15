@@ -22,7 +22,7 @@ import {
 import { useConfirm } from '../../contexts/ConfirmContext';
 import { Dialog, EmptyState, StatusChip, FormField, Spinner } from '../../styles/design-system/index';
 import { EntityViewHeader, EntityViewPanel, EntityViewLoading } from '../shared/EntityViewShell';
-import { DatasetErGraph, type ErGraphLink, type ErGraphNode } from './DatasetErGraph';
+import { DatasetErGraph, type ErGraphLink, type ErGraphNode } from '../../components/catalog/DatasetErGraph';
 import { datasetLabel } from '../shared/datasetLabel';
 
 /** A column pair: `from` = FK column, `to` = referenced key column. */

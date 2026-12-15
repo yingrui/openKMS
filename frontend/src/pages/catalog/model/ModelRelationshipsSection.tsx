@@ -12,6 +12,12 @@ import {
 } from '../../../styles/design-system/index';
 import { useSemanticModelDetail } from './useSemanticModelDetail';
 import { Loading } from "../../../styles/design-system";
+import {
+  DatasetErGraph,
+  type ErGraphLink,
+  type ErGraphNode,
+} from '../../../components/catalog/DatasetErGraph';
+import { datasetLabel } from '../../shared/datasetLabel';
 
 /**
  * Model → Relationships: the FK edges **among the datasets in scope**. Relationships are
@@ -21,7 +27,7 @@ import { Loading } from "../../../styles/design-system";
 export function ModelRelationshipsSection() {
   const { t } = useTranslation('ontology');
   const navigate = useNavigate();
-  const { model } = useSemanticModelDetail();
+  const { model, allDatasets } = useSemanticModelDetail();
   const memberIds = useMemo(() => new Set(model.dataset_ids), [model.dataset_ids]);
 
   const { data: joins, loading, error } = useAsyncData(
@@ -37,6 +43,46 @@ export function ModelRelationshipsSection() {
   useEffect(() => {
     if (error) toast.error(error instanceof Error ? error.message : t('datasets.loadFailed'));
   }, [error, t]);
+
+  /**
+   * The same drawing the Catalog uses (`DatasetsListPage`): every dataset in scope is a box, an
+   * unconnected one included — a table nobody joins is a fact about the model, not a reason to hide
+   * it. Columns are the key columns plus whatever the joins here run on.
+   */
+  const graphNodes: ErGraphNode[] = useMemo(() => {
+    const byId = new Map(allDatasets.map((d) => [d.id, d]));
+    const scoped = joins ?? [];
+    return model.datasets.map((ref) => {
+      const full = byId.get(ref.id);
+      const touching = scoped.filter(
+        (j) => j.from_dataset_id === ref.id || j.to_dataset_id === ref.id,
+      );
+      const used = new Set<string>(full?.primary_key_columns ?? []);
+      for (const join of touching) {
+        const own = join.from_dataset_id === ref.id ? join.from_columns : join.to_columns;
+        for (const column of own) used.add(column);
+      }
+      return {
+        id: ref.id,
+        name: full ? datasetLabel(full) : ref.name,
+        joins: touching.length,
+        columns: [...used],
+      };
+    });
+  }, [allDatasets, joins, model.datasets]);
+
+  const graphLinks: ErGraphLink[] = useMemo(
+    () =>
+      (joins ?? []).map((j) => ({
+        source: j.from_dataset_id,
+        target: j.to_dataset_id,
+        fromColumn: j.from_columns[0],
+        toColumn: j.to_columns[0],
+        required: j.required,
+        fromUnique: j.from_unique,
+      })),
+    [joins],
+  );
 
   const nameOf = (j: DatasetJoinResponse) =>
     j.from_dataset_name ?? model.datasets.find((d) => d.id === j.from_dataset_id)?.name ?? '';
@@ -66,6 +112,19 @@ export function ModelRelationshipsSection() {
           </button>
         }
       />
+
+      <EntityViewPanel>
+        {loading ? (
+          <Loading label={t('shared.loading')} inline />
+        ) : (
+          <DatasetErGraph
+            nodes={graphNodes}
+            links={graphLinks}
+            onOpen={(id) => navigate(`/datasets/${id}/relationships`)}
+            emptyLabel={t('dataModel.noRelationships')}
+          />
+        )}
+      </EntityViewPanel>
 
       <EntityViewPanel>
         {loading ? (
