@@ -52,6 +52,25 @@ const boxHeight = (columns: number) =>
 const boxHeightFor = (node: { columns?: string[] }, collapsed: boolean) =>
   collapsed ? COLLAPSED_HEIGHT : boxHeight(node.columns?.length ?? 0);
 
+/** The element whose `overflow-y` clips this one — `window` when none does. */
+function scrollAncestor(el: HTMLElement): HTMLElement | null {
+  for (let node = el.parentElement; node; node = node.parentElement) {
+    const overflow = getComputedStyle(node).overflowY;
+    if (overflow === 'auto' || overflow === 'scroll') return node;
+  }
+  return null;
+}
+
+/** Height the diagram may take below `top`, less the pane's bottom gutter and the toolbar above the canvas. */
+function fillHeight(el: HTMLElement, top: number): number {
+  const pane = scrollAncestor(el);
+  const bottom = pane
+    ? pane.getBoundingClientRect().bottom - parseFloat(getComputedStyle(pane).paddingBottom || '0')
+    : window.innerHeight;
+  const toolbar = el.querySelector<HTMLElement>('.dataset-er-graph__toolbar')?.offsetHeight ?? 0;
+  return bottom - top - toolbar;
+}
+
 /**
  * The y of a column's row inside a box. Measured from the DOM when the row has rendered — the head is a name, a
  * count and a gap whose heights come from the type scale, so arithmetic on constants drifts by a few pixels and
@@ -117,16 +136,25 @@ export function DatasetErGraph({
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const measure = () =>
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
       setSize({
         width: el.clientWidth,
-        /* `fill` → the space left in the viewport below the diagram, so it reaches the page's bottom edge. */
+        /* `fill` → the space left in the pane below the diagram, so it reaches the pane's bottom edge.
+           Measured against the **scrolling ancestor's** bottom (minus its padding), not the window:
+           `window.innerHeight - top` overshot by the pane's bottom gutter and by the toolbar above the
+           canvas, and the page grew a scrollbar for those ~65px. Reading the parent instead of the
+           element also keeps the measurement from feeding back into the height it sets. */
         height: fill
-          ? Math.max(320, window.innerHeight - el.getBoundingClientRect().top - 24)
+          ? Math.max(320, fillHeight(el, rect.top))
           : el.clientHeight,
       });
+    };
     const observer = new ResizeObserver(measure);
     observer.observe(el);
+    /* The pane, not the window, is what clips the diagram — a rail that changes width changes it too. */
+    const pane = scrollAncestor(el);
+    if (pane) observer.observe(pane);
     window.addEventListener('resize', measure);
     measure();
     return () => {
