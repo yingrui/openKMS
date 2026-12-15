@@ -266,13 +266,21 @@ def prompt_sections(
         if scope_rules:
             lines.append("Rules already computed on these objects — read the property, do not recompute it:")
             for rule in scope_rules:
-                target = (
-                    f"`{rule.get('target_property')}` = {rule.get('target_value')!r}"
-                    if rule.get("target_property")
-                    else "a saved condition (nothing is written; the definition is)"
-                )
-                definition = f" — {rule['defines']}" if rule.get("defines") else ""
-                lines.append(f"- {rule.get('name')}: {target}{definition}")
+                property_name = rule.get("target_property")
+                outcomes = list(rule.get("outcomes") or [])
+                if property_name and outcomes:
+                    # A classification: the agent needs every value and the condition that wins it, in order.
+                    parts = []
+                    for outcome in outcomes:
+                        when = outcome.get("defines")
+                        parts.append(
+                            f"`{property_name}` = {outcome.get('value')!r}" + (f" when {when}" if when else "")
+                        )
+                    lines.append(f"- {rule.get('name')}: " + "; ".join(parts))
+                elif rule.get("defines"):
+                    lines.append(
+                        f"- {rule.get('name')}: a saved condition (nothing is written) — {rule['defines']}"
+                    )
         scope_transitive = list((data_scope or {}).get("transitive_links") or [])
         if scope_transitive:
             lines.append(

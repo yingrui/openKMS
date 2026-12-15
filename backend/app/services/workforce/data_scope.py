@@ -62,14 +62,24 @@ async def _rules_and_links(
     rules = (
         await db.execute(
             select(OntologyRule)
-            .where(
-                OntologyRule.scope_type_id.in_(expanded),
-                OntologyRule.status == "active",
-            )
+            .where(OntologyRule.scope_type_id.in_(expanded))
             .order_by(OntologyRule.name)
         )
     ).scalars()
     from app.services.ontology_rules.condition import describe
+
+    def _outcomes(rule: OntologyRule) -> list[dict[str, str]]:
+        """Each outcome as the agent has to read it: the value it writes and the condition that wins it."""
+        rows = []
+        for outcome in rule.outcomes or []:
+            when = outcome.get("when") if isinstance(outcome, dict) else None
+            rows.append(
+                {
+                    "value": str(outcome.get("value") or ""),
+                    "defines": " and ".join(describe(when)) if when else "",
+                }
+            )
+        return rows
 
     rule_rows = [
         {
@@ -78,7 +88,8 @@ async def _rules_and_links(
             "description": rule.description,
             "product": rule.product,
             "target_property": rule.target_property,
-            "target_value": rule.target_value,
+            "outcomes": _outcomes(rule),
+            # A saved condition has no outcomes: the condition itself is what the agent is told.
             "defines": " and ".join(describe(rule.condition)) if rule.condition else "",
         }
         for rule in rules

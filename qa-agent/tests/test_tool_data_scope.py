@@ -99,3 +99,41 @@ def test_two_bound_groups_ask_which_one():
         ontology.fetch_ontology_schema = original  # type: ignore[assignment]
         request_context.reset_request_data_scope(handle)
     assert "more than one ontology group" in out
+
+
+def test_a_classification_rule_is_told_with_its_values():
+    """An agent has to know which value means what — `pnl_band = 'large' when realized_pnl >= 40000`."""
+    from qa_agent import request_context
+    from qa_agent.agent import prompt_sections
+
+    scope = {
+            "semantic_models": [],
+            "ontology_groups": [{"id": "og-1", "name": "分货"}],
+            "rules": [
+                {
+                    "name": "大额已实现收益",
+                    "product": "derive_property",
+                    "target_property": "pnl_band",
+                    "outcomes": [
+                        {"value": "large", "defines": "realized_pnl >= 40000"},
+                        {"value": "small", "defines": "realized_pnl >= 20000"},
+                    ],
+                    "defines": "",
+                },
+                {
+                    "name": "被约束的分货行",
+                    "product": "filter",
+                    "target_property": None,
+                    "outcomes": [],
+                    "defines": "constrained = true",
+                },
+            ],
+        }
+    handle = request_context.set_request_data_scope(scope)
+    try:
+        block = dict(prompt_sections([], None, None, None, None, None, None, scope))["bound_data"]
+    finally:
+        request_context.reset_request_data_scope(handle)
+    assert "`pnl_band` = 'large' when realized_pnl >= 40000" in block
+    assert "`pnl_band` = 'small' when realized_pnl >= 20000" in block
+    assert "被约束的分货行: a saved condition (nothing is written) — constrained = true" in block
