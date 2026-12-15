@@ -1,6 +1,5 @@
 {
   "title": "Ontology Rules",
-  "tagline": "Decide which objects carry a label, by writing the rule once",
   "subtitle": "A rule names a judgement over one type. Evaluating it writes one property on every object that matches — that property filters like any other in Object Explorer, and an agent is told it is already computed.",
   "newRule": "New rule",
   "empty": {
@@ -20,9 +19,7 @@
   },
   "product": {
     "derive_property": "Derived property",
-    "filter": "Saved condition",
-    "violation": "Violation",
-    "flag": "Note"
+    "filter": "Saved condition"
   },
   "tabs": {
     "overview": "Overview",
@@ -36,8 +33,6 @@
     "scopeHint": "The type whose objects are checked.",
     "product": "Produces",
     "targetProperty": "Property name",
-    "targetValue": "Value",
-    "owner": "Owner",
     "condition": "Condition",
     "conditionHint": "Every clause must hold, unless the rule is set to match any.",
     "matchAll": "All of",
@@ -45,13 +40,8 @@
     "addClause": "Add condition",
     "removeClause": "Remove",
     "clauseField": "Property",
-    "clauseLink": "Link",
-    "clauseAggregate": "Count",
-    "clauseWhere": "where",
-    "clauseValue": "Value",
     "saved": "Rule saved.",
     "saveFailed": "Could not save the rule.",
-    "invalidCondition": "This condition cannot be stored. Check the property and link names.",
     "save": "Save",
     "saving": "Saving…",
     "productHint": "A derived property writes a value on every object that matches. A saved condition writes nothing: it keeps the condition under a name, lists the objects that satisfy it, and tells an agent what the condition means.",
@@ -69,7 +59,6 @@
     "hopFilterField": "Only where this field…",
     "addHopFilter": "Filter this hop",
     "removeHopFilter": "Clear filter",
-    "objectsReached": "Objects reached",
     "matchPrefix": "Match",
     "hopFilterPrefix": "where",
     "sumField": "Sum of",
@@ -93,20 +82,13 @@
     "matched": "Matched",
     "cleared": "Cleared",
     "lastRun": "Last evaluated",
-    "skipped": "This rule starts later; nothing was evaluated.",
     "runFailed": "Evaluation failed.",
-    "hits": "Matched objects",
     "evidence": "Matched on",
     "noHits": "Nothing matched.",
     "preview": "Preview change",
     "previewing": "Comparing…",
-    "previewHint": "Matched objects before and after the unsaved condition.",
-    "lastEvaluation": "Last evaluation",
-    "hitsAfterRun": "The matched objects are listed after you run an evaluation here; this panel keeps the count from the last run.",
     "graph": "What the rule selects",
     "graphHint": "Filled nodes are the objects it marks; the pale ones are the linked objects that made them match.",
-    "showGraph": "Show graph",
-    "hideGraph": "Hide graph",
     "objects": "Objects",
     "objectsHint": "Up to 50 shown, with the evidence behind each match.",
     "object": "Object",
@@ -129,7 +111,6 @@
     "explorerFilter": "Nothing is written, so there is no property to filter on; Results lists the objects this condition matches.",
     "agent": "Agents bound to this type: their brief names the rule, so they read the value instead of recomputing it.",
     "results": "This page: Results lists the objects the last evaluation matched, with what each one matched on.",
-    "hidden": "No agent is bound to this type yet, so only people see it.",
     "agentFilter": "Agents bound to this type: their brief names the condition and spells out what it means."
   },
   "danger": {

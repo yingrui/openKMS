@@ -1,6 +1,5 @@
 {
   "title": "本体规则",
-  "tagline": "把判断写一次，让对象自动带上标记",
   "subtitle": "一条规则把某个类型上的一句判断存下来。求值后，命中的对象会带上一个属性——这个属性和别的属性一样能在 Object Explorer 里筛选，数字员工也会被告知它已经算好。",
   "newRule": "新建规则",
   "empty": {
@@ -20,9 +19,7 @@
   },
   "product": {
     "derive_property": "派生属性",
-    "filter": "保存的条件",
-    "violation": "违规",
-    "flag": "提示"
+    "filter": "保存的条件"
   },
   "tabs": {
     "overview": "概览",
@@ -36,8 +33,6 @@
     "scopeHint": "被检查对象所属的类型。",
     "product": "产出",
     "targetProperty": "属性名",
-    "targetValue": "属性值",
-    "owner": "负责人",
     "condition": "条件",
     "conditionHint": "默认所有条件都要满足；也可以改为满足任一条件。",
     "matchAll": "满足全部",
@@ -45,13 +40,8 @@
     "addClause": "添加条件",
     "removeClause": "移除",
     "clauseField": "属性",
-    "clauseLink": "关系",
-    "clauseAggregate": "数量",
-    "clauseWhere": "其中",
-    "clauseValue": "值",
     "saved": "规则已保存。",
     "saveFailed": "保存失败。",
-    "invalidCondition": "这个条件无法保存，请检查属性名与关系名。",
     "save": "保存",
     "saving": "保存中…",
     "productHint": "派生属性会在每个命中的对象上写一个值。保存的条件不写任何数据：它把这条条件按名字存下来，列出满足它的对象，并告诉数字员工这条条件是什么意思。",
@@ -69,7 +59,6 @@
     "hopFilterField": "只保留这个字段…",
     "addHopFilter": "给这一跳加条件",
     "removeHopFilter": "清除条件",
-    "objectsReached": "到达的对象数",
     "matchPrefix": "满足",
     "hopFilterPrefix": "其中",
     "sumField": "合计字段",
@@ -93,20 +82,13 @@
     "matched": "命中",
     "cleared": "已清除",
     "lastRun": "上次求值",
-    "skipped": "规则尚未到生效时间，本次没有求值。",
     "runFailed": "求值失败。",
-    "hits": "命中的对象",
     "evidence": "命中依据",
     "noHits": "没有对象命中。",
     "preview": "预览改动",
     "previewing": "对比中…",
-    "previewHint": "未保存的条件对命中数量的影响。",
-    "lastEvaluation": "上次求值",
-    "hitsAfterRun": "命中的对象在本次求值后列出；这里保留上一次运行的数量。",
     "graph": "规则选中的对象",
     "graphHint": "实心节点是它标记的对象；浅色节点是让它们命中的关联对象。",
-    "showGraph": "显示图谱",
-    "hideGraph": "隐藏图谱",
     "objects": "对象",
     "objectsHint": "最多列出 50 个，并标明每个命中的依据。",
     "object": "对象",
@@ -129,7 +111,6 @@
     "explorerFilter": "不写任何属性，所以没有可筛选的字段；这条条件命中的对象在「结果」里列出。",
     "agent": "绑定这个类型的数字员工：提示里会写明这条规则，它读结果而不是重新算一遍。",
     "results": "本页：结果里列出上次求值命中的对象，以及每个对象命中的依据。",
-    "hidden": "还没有数字员工绑定这个类型，所以目前只有人能看到它。",
     "agentFilter": "绑定这个类型的数字员工：提示里会给出这条条件的名字和含义。"
   },
   "danger": {

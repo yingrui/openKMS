@@ -21,13 +21,12 @@ Route `/ontology-rules`. Backend area `backend/app/services/ontology_rules/`, ta
 | Field | Meaning |
 |---|---|
 | `scope_type_id` | The object type whose instances are checked — **and its subtypes**: naming a parent means the family, so a rule on `保险产品` also covers `重疾险`. Permissions follow it |
-| `condition` | The judgement, in one of three shapes (below) |
-| `product` | `derive_property` writes a property; `filter` (shown as "saved condition") keeps a condition under a name and writes nothing. `violation` / `flag` are declared but not implemented, and the API says so |
+| `product` | **Two**: `derive_property` writes a property on every matching object; `filter` (shown in the UI as a *saved condition*) keeps a condition under a name and writes nothing. Nothing else is accepted — an earlier sketch named `violation` / `flag`, which were never built |
 | `target_property` + `outcomes` | For `derive_property`: the property to write, and the ordered outcomes that decide its value |
 | `condition` | For `filter`: the condition it names. A rule carries one or the other, never both |
-| `owner`, `version`, `status`, `effective_from` | Who is responsible; an edit bumps the version; a future `effective_from` means "declared, not yet in effect" — evaluation skips it instead of guessing |
+| `owner`, `version`, `effective_from` | Who is responsible; an edit bumps the version; a future `effective_from` means "declared, not yet in effect" — evaluation skips it instead of guessing |
 
-### The condition, in four shapes
+### The condition, in five shapes
 
 ```json
 {"match": "all", "conditions": [
@@ -42,7 +41,8 @@ Route `/ontology-rules`. Backend area `backend/app/services/ontology_rules/`, ta
 - **`field`** — compare a property of the object itself
 - **`exists`** — one hop along a link type, optionally filtered
 - **`aggregate`** — `count` or `sum` over one hop, optionally filtered (`where`)
-- **`path`** — the same aggregate over a **chain of 1–4 hops**, each with its own optional filter (see below)
+- **`path`** — the same aggregate over a **chain of 1–4 hops**, each with its own optional filter
+- **`traverse`** — the same aggregate over **1–3 hops of one composable relation** (`*1..N`)
 
 ### More than one hop
 

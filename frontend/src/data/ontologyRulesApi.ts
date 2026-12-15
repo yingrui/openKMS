@@ -7,7 +7,7 @@
 
 const API_BASE = '/api';
 
-export type RuleProduct = 'derive_property' | 'filter' | 'violation' | 'flag';
+export type RuleProduct = 'derive_property' | 'filter';
 
 export type HopWhere = { field: string; op: string; value: string | number };
 

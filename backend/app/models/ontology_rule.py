@@ -27,8 +27,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
 
-#: What a rule produces. `filter` names a condition for object sets; the others write or report.
-RULE_PRODUCTS = ("derive_property", "filter", "violation", "flag")
+#: What a rule produces — the two things a rule can do today. `violation` / `flag` were named in an earlier
+#: sketch and never built; naming them here would let an API client store a rule nothing can evaluate.
+RULE_PRODUCTS = ("derive_property", "filter")
 
 
 class OntologyRule(Base):
