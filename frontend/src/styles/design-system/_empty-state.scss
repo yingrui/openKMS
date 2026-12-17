@@ -71,3 +71,13 @@
   margin-bottom: var(--space-5);
   opacity: 0.5;
 }
+
+/* Not "there is nothing here" — "we could not ask". The list is unknown, not empty. */
+.ds-empty-state--unreachable {
+  color: var(--color-text-secondary);
+
+  .ds-empty-state__icon {
+    color: var(--color-error);
+    opacity: 0.7;
+  }
+}

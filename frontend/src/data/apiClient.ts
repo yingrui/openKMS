@@ -2,6 +2,7 @@
 
 import { config } from '../config';
 import { getStoredLocale } from '../i18n/config';
+import { reportApiNetworkError, reportApiResponse } from './apiHealth';
 
 let tokenProvider: (() => Promise<string | undefined>) | null = null;
 
@@ -133,7 +134,18 @@ async function mergeFreshAuthHeaders(init?: RequestInit): Promise<RequestInit> {
  * retry provider is registered), runs one silent session retry then the handler registered by Auth if still failing.
  */
 export async function authAwareFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  let res = await fetch(input, init);
+  /* Every request in the app passes here, so this is where "the API is down" is known first-hand —
+     the banner listens to what these two lines report rather than each page deciding for itself. */
+  let res = await fetch(input, init).then(
+    (response) => {
+      reportApiResponse(response.status);
+      return response;
+    },
+    (error: unknown) => {
+      reportApiNetworkError();
+      throw error;
+    },
+  );
 
   if (res.status !== 401) {
     return res;
