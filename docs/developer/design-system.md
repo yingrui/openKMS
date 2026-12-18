@@ -26,8 +26,10 @@ SCSS tokens, shared layouts, and UI conventions for the SPA (`frontend/src/style
 | **`Dialog.tsx`** | The modal shell. `dismissOnOverlay` defaults to **false** (closing is deliberate); Escape and the close button always work. Only a pick-or-confirm dialog should opt into backdrop dismissal |
 | **`_view-toggle.scss`** / **`ResourceViewToggle.tsx`** | The list / graph / card switch (`modes`). `labels` overrides a word when the page has a better one (`依赖图` rather than `图谱`) — the override reaches the visible label *and* the tooltip, so a page does not ship two words for one control. Do not hand-roll a segmented control, and do not borrow `.settings-page-tab` inside a panel: that is the page-level tab strip (elevated bar, negative margin), which reads as loose links anywhere else |
 | **`_status.scss`** / **`StatusChip.tsx`** | A short state word (`draft` / `ready` / …) as a chip, so list pages stop inventing their own pill. Tones: neutral (default) / accent / ok / warn. |
-| **`--report-series-1…8`** (`_css-variables.scss`) | The Data Insights's series palette — distinguishable hues for charts and rankings, **themed** (dark mode lifts them) rather than hard-coded in a component. A caller may retheme without touching TS. |
+| **`--finding-series-1…8`** (`_css-variables.scss`) | The categorical series palette — distinguishable hues for charts and rankings (a pie's slices, a finding's series), **themed** (dark mode lifts them) rather than hard-coded in a component. A caller may retheme without touching TS. |
 | **`--sql-keyword/string/number/comment/placeholder`** | Syntax colours for the SQL rule editor — a *code* palette, themed like the series, muted so code reads as code rather than as status. **`--color-selection`** is translucent on purpose: that selection sits over a highlight layer. |
+| **`.ds-icon-button`** (`.ds-icon-button--danger`) | A small **borderless** icon control: clear a field, remove a chip, drop a card. Four places had written this block by hand with only the hover colour differing — that is what the modifier is for. Needs an `aria-label` (`check-a11y-buttons`). Not for a 40px toolbar row (use `btn btn-secondary`) |
+| **`<TableSkeleton>` / `<CardGridSkeleton>`** | The shape of what is arriving, instead of a spinner: `TableSkeleton rows columns` mirrors `.ds-table`'s rhythm, `CardGridSkeleton cards` the card grid. A spinner says "wait"; a skeleton says "this table with eight rows is on its way", and the page does not move when the data lands. Bare `<Skeleton>` is the piece they are built from |
 | **`CheckList.tsx`** | Dense membership / filter lists (`CheckList` / `CheckListItem`). |
 | **`_field.scss`** / **`FormField.tsx`** | Labeled text field stack (`.ds-field`) + shared control look (`.ds-control`). |
 | **`_index.scss`** | Optional Sass barrel (`@forward` tokens + mixins). |
@@ -324,7 +326,7 @@ Import from page TSX: **`import '../../styles/<name>.scss'`**. Never import anot
 ## Conventions
 
 1. **Colors** — **`var(--color-*)`**, **`var(--status-doc-*)`**; no new raw hex in feature SCSS (charts/print excepted).
-2. **Spacing & type** — **`var(--space-*)`**, **`var(--text-*)`**; **`$space-*`** only in Sass `calc`.
+2. **Spacing & type** — **`var(--space-*)`**, **`var(--text-*)`**; **`$space-*`** only in Sass `calc`. The scale runs `--text-xs` (11) → `--text-2xl` (24) → `--text-page-title` (28) → **`--text-display`** (32) — that last one is for a number that is the whole content of its card (a single statistic), not for headings.
 3. **Breakpoints & z-index** — tokens + mixins; **`var(--z-*)`** for overlays.
 4. **TSX styling** — `className` + SCSS; `style={{}}` only for data-driven geometry.
 5. **Settings width** — `max-width: ds.$km-layout-max`, left-aligned.
@@ -415,7 +417,7 @@ npm run check   # typecheck → check:app-layout → check:app-modules → check
 | 9 | Raw `rgba(0,0,0,…)` modal backdrop | **`var(--overlay-backdrop)`** |
 | 10 | New TS/TSX file under `src/` > 700 lines | Split like **`DocumentDetail`**; the gate covers `pages/`, `contexts/`, `components/`, `data/` and `graph/` |
 | 11 | `var(--token)` that no stylesheet defines | use a token from **`_css-variables.scss`** (or add an alias there). An undefined custom property does not fall back to a theme colour — `fill` becomes black, `stroke` disappears. `scripts/check-undefined-tokens.py` (inside `check:styles`) keeps the set closed; it ignores a `var(--x, fallback)` and names built at build time |
-| 12 | `select` / text `input` with no skin (outside `<FormField>`, no `.ds-control`) | **`<FormField>`**, or **`className="ds-control"`**; use **`ds-control ds-control--compact`** when a dense wrapper owns the padding/type. `scripts/ds-controls-baseline.txt` freezes the remaining **16** bespoke controls — a file only fails when it *adds* one |
+| 12 | `select` / text `input` with no skin (outside `<FormField>`, no `.ds-control`) | **`<FormField>`**, or **`className="ds-control"`**; use **`ds-control ds-control--compact`** when a dense wrapper owns the padding/type (`--compact` shrinks the **type too** — 13px — so a compact select is not the largest thing in a 12–13px row). `scripts/ds-controls-baseline.txt` freezes the remaining **16** bespoke controls — a file only fails when it *adds* one |
 | 11b | A **built** key (`` t(`detail.tabs.${tab}`) ``) missing one member | The guardrail only checks the **prefix** exists, so adding a tab without its word ships the raw key. Pair every enumerable key set with a test that asserts the list and the locale name the same members (`KnowledgeBaseDetail.types.test.ts` does this for `TAB_ORDER`) |
 | 12 | `t('key')` missing from the locale files (i18next prints the key, so the UI shows `dataModel.removeDimension`) | add the key, or fix the reference. Only files whose namespace is knowable are checked; a dynamic `useTranslation(ns)` falls back to "exists in some namespace". **Also covers `appModules.ts`'s `labelKey` / `taglineKey`** — those reach `t()` as a *variable* (`t(mod.labelKey)`), so the literal scan cannot see them, and renaming an app id leaves the rail printing `appTaglineCatalog`. That is how four of them were renamed with every gate green |
 | 13 | Icon-only `<button>` with no accessible name | **`aria-label`** (or `title`) |
@@ -477,6 +479,7 @@ Reach for a **shared primitive** before writing markup. The list below is the an
 | Checkbox / switch row | **`.ds-check-row`** (or `<CheckRow>`) | never a bare `<input type=checkbox>` |
 | Multi-select list (pick several) | **`<CheckList>` + `<CheckListItem>`** | scrollable, uses the shared checkbox skin |
 | Buttons | **`btn btn-primary` / `btn-secondary` / `btn-danger`** | `btn-danger` for destructive actions only |
+| Icon-only action (clear, remove, collapse) | **`.ds-icon-button`** / **`.ds-icon-button--danger`** | borderless, hover colours the glyph; `aria-label` is its name. A bare icon between labelled buttons is the shape that reads as a button with a missing label — see *Exploring*'s copy-link, which moved next to the title |
 | Destructive action (delete, purge) | **`.ontology-danger-zone`** + **`btn-danger`** + **`useConfirm()`** | never `window.confirm` |
 | Confirm / blocking prompt | **`useConfirm()`** (`ConfirmProvider` in `MainLayout`) | |
 | Modal dialog | **`<Dialog>`** (`_dialog.scss`) | `size="sm|md|lg"`, `footer` slot |
