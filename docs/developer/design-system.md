@@ -325,7 +325,7 @@ Import from page TSX: **`import '../../styles/<name>.scss'`**. Never import anot
 
 ## Conventions
 
-1. **Colors** — **`var(--color-*)`**, **`var(--status-doc-*)`**; no new raw hex in feature SCSS (charts/print excepted).
+1. **Colors** — **`var(--color-*)`**; no new raw hex in feature SCSS (charts/print excepted).
 2. **Spacing & type** — **`var(--space-*)`**, **`var(--text-*)`**; **`$space-*`** only in Sass `calc`. The scale runs `--text-xs` (11) → `--text-2xl` (24) → `--text-page-title` (28) → **`--text-display`** (32) — that last one is for a number that is the whole content of its card (a single statistic), not for headings.
 3. **Breakpoints & z-index** — tokens + mixins; **`var(--z-*)`** for overlays.
 4. **TSX styling** — `className` + SCSS; `style={{}}` only for data-driven geometry.
