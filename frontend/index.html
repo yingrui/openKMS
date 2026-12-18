@@ -32,6 +32,8 @@
       .boot-splash--leaving {
         opacity: 0;
       }
+      /* Same ring as `.ds-loading__spinner` in design-system/_loading.scss — a literal copy because this runs before
+         any stylesheet. Change one, change the other. */
       .boot-splash__ring {
         width: 32px;
         height: 32px;
@@ -45,7 +47,9 @@
         to { transform: rotate(360deg); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .boot-splash__ring { animation-duration: 2.4s; }
+        /* Same ring as `.ds-loading__spinner` in design-system/_loading.scss — a literal copy because this runs before
+         any stylesheet. Change one, change the other. */
+      .boot-splash__ring { animation-duration: 2.4s; }
       }
       @media (prefers-color-scheme: dark) {
         .boot-splash { background: #1c1b19; }
