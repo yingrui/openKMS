@@ -1,30 +1,27 @@
-/* "The API is not answering" — one strip at the top of the viewport, above every page. */
+/* "The API is not answering" mid-session — a strip across the top, not a floating popup. */
 
 @use '../styles/design-system/mixins' as mix;
 @use '../styles/design-system/tokens' as ds;
+
 .api-unreachable {
   position: fixed;
-  top: var(--space-3);
-  left: 50%;
+  inset: 0 0 auto 0;
   z-index: 2000;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-3);
-  max-width: calc(100vw - var(--space-6));
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-4);
   font-size: var(--text-sm);
   color: var(--color-text);
-  background: var(--color-bg-elevated);
-  border: 1px solid color-mix(in srgb, var(--color-error) 55%, var(--color-border));
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--color-error) 14%, var(--color-bg-elevated));
+  border-bottom: 1px solid color-mix(in srgb, var(--color-error) 45%, var(--color-border));
 }
 
 .api-unreachable__text {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
   min-width: 0;
 }
 
@@ -38,9 +35,7 @@
 
 @include mix.max-width(ds.$bp-md-min) {
   .api-unreachable {
-    flex-wrap: wrap;
     justify-content: space-between;
-    width: calc(100vw - var(--space-4));
   }
 
   .api-unreachable__hint {

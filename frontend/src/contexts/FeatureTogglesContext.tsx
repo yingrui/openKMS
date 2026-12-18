@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from './AuthContext';
+import { apiHealth } from '../data/apiHealth';
 import {
   fetchToggles,
   updateToggles,
@@ -54,7 +55,10 @@ export function FeatureTogglesProvider({ children }: { children: React.ReactNode
       })
       .catch((e) => {
         if (cancelled) return;
-        toast.error(e instanceof Error ? e.message : 'Failed to load feature toggles');
+        /* The service-down page (or the top strip) already says why; a toast would repeat it. */
+        if (apiHealth().reachable) {
+          toast.error(e instanceof Error ? e.message : 'Failed to load feature toggles');
+        }
         /* The defaults stand in for an answer the deployment could not give; the gates must stop waiting either way. */
         setFetched(true);
       });

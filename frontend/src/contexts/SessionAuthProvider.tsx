@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { config, type AuthMode } from '../config';
+import { reportApiNetworkError, reportApiResponse } from '../data/apiHealth';
+import { ServiceUnavailablePage } from '../components/ServiceUnavailablePage';
 import { setAuthTokenProvider, setSessionExpiredHandler, setSessionRetryProvider } from '../data/apiClient';
 import { applyLocaleFromAuthMe } from '../i18n/config';
 import { clearReturnTo, consumeReturnTo, rememberReturnTo } from './authReturnTo';
@@ -29,12 +31,24 @@ export function SessionAuthProvider({
   const [isLoading, setIsLoading] = useState(true);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  /** The session probe could not reach the service — neither "signed in" nor "signed out". */
+  const [serviceDown, setServiceDown] = useState(false);
+  const [probing, setProbing] = useState(false);
   const navigate = useNavigate();
 
   const loadSession = useCallback(async (): Promise<boolean> => {
     try {
       const res = await fetch(`${config.apiUrl}/api/auth/me`, { credentials: 'include' });
+      /* This probe is the one request that decides whether the app is usable at all, and it does not go
+         through `apiClient` — so it reports reachability itself. A 5xx here is not "signed out": it is
+         "unknown", and signing in to an unreachable service was the wrong screen to show. */
+      reportApiResponse(res.status);
+      if (res.status >= 500) {
+        setServiceDown(true);
+        return false;
+      }
       if (!res.ok) {
+        setServiceDown(false);
         setUser(null);
         setIsAuthenticated(false);
         return false;
@@ -43,10 +57,11 @@ export function SessionAuthProvider({
       applyLocaleFromAuthMe((data as { ui_locale?: string | null }).ui_locale);
       setUser(userFromMeJson(data));
       setIsAuthenticated(true);
+      setServiceDown(false);
       return true;
     } catch {
-      setUser(null);
-      setIsAuthenticated(false);
+      reportApiNetworkError();
+      setServiceDown(true);
       return false;
     }
   }, []);
@@ -128,7 +143,9 @@ export function SessionAuthProvider({
   const retryAuth = useCallback(async () => {
     setAuthError(null);
     setIsLoading(true);
+    setProbing(true);
     await loadSession();
+    setProbing(false);
     setIsLoading(false);
   }, [loadSession]);
 
@@ -176,6 +193,12 @@ export function SessionAuthProvider({
   const refreshUser = useCallback(async () => {
     await loadSession();
   }, [loadSession]);
+
+  /* Nothing behind this page can work: no session to read, no list to load. Showing the shell with a
+     "sign in" button offered a door into a service that is not answering. */
+  if (serviceDown) {
+    return <ServiceUnavailablePage onRetry={() => void retryAuth()} retrying={probing} />;
+  }
 
   return (
     <AuthContext.Provider

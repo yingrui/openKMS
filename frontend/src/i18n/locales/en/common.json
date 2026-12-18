@@ -73,6 +73,7 @@
     "unreachableHttp": "The server answered HTTP {{status}} — nothing on screen is a statement about your data.",
     "unreachableNetwork": "No response from the server — nothing on screen is a statement about your data.",
     "unreachableDevHint": "Development: is the DB tunnel up? kubectl -n mlops-hub port-forward svc/postgres-service 5432:5432",
-    "retrying": "Retrying…"
+    "retrying": "Retrying…",
+    "serviceDownTitle": "This service is temporarily unavailable."
   }
 }

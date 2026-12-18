@@ -21,6 +21,7 @@ import {
   isOntologySuitePath,
 } from '../ontology/getOntologySubApp';
 import '../../App.scss';
+import { ApiUnreachableBanner } from '../ApiUnreachableBanner';
 
 function OntologyRail({ subApp }: { subApp: ReturnType<typeof getOntologySubApp> }) {
   if (subApp === 'ontology-manager') return <ManagerNavRail />;
@@ -146,6 +147,8 @@ function MainLayoutInner() {
       className={`app-layout ${consoleShell ? 'app-layout--console' : 'app-layout--sidebar-collapsed'}`}
     >
       <Header />
+      {/* Only inside the shell: at boot an unreachable service gets the whole page, not a strip. */}
+      <ApiUnreachableBanner />
       <div className="app-shell-body">
         {showConsoleMobileNav ? (
           <button
@@ -195,7 +198,10 @@ function MainLayoutInner() {
             </button>
           </div>
         )}
-        {!showAuthRequired && !showPathDenied && (
+        {/* While the session probe is in flight the page is not mounted: every page mounts its own fetch,
+            and against a service that is down that burst of requests produced a toast per failure before
+            the answer ("signed in" or "unavailable") had arrived. */}
+        {!isLoading && !showAuthRequired && !showPathDenied && (
           <SidebarLayoutProvider sidebarCollapsed={sidebarCollapsed}>
             <div
               className={`app-content ${isDetailPage ? 'app-content--compact' : ''}${isHome ? ' app-content--home' : ''}${isSearchPage ? ' app-content--search' : ''}${isExplorePage ? ' app-content--object-explorer' : ''}${isEditorWorkspace ? ' app-content--function-editor-workspace' : ''}${isChamberRun ? ' app-content--chamber-run' : ''}${showChannelRail ? ' app-content--with-channel-rail' : ''}${showRail ? ' app-content--with-rail' : ''}${ontologyRailModifier}`}

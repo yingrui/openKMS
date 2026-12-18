@@ -62,7 +62,6 @@ import { EvaluationRunDetailPage } from './pages/evaluations/EvaluationRunDetail
 import { EvaluationDatasetSettings } from './pages/evaluations/EvaluationDatasetSettings';
 import { FeatureGate } from './components/FeatureGate';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { ApiUnreachableBanner } from './components/ApiUnreachableBanner';
 import {
   GroupMembersLegacyRedirect,
   LegacyJobRunRedirect,
@@ -689,7 +688,6 @@ function App() {
       </FeatureTogglesProvider>
       </SystemPublicProvider>
       </AuthProvider>
-      <ApiUnreachableBanner />
       <BuildStamp />
     </BrowserRouter>
   );

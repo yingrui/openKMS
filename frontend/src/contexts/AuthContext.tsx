@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { config, type AuthMode } from '../config';
 import { SessionAuthProvider } from './SessionAuthProvider';
 import { BootLoading } from '../components/BootLoading';
+import { apiHealth, reportApiNetworkError, reportApiResponse } from '../data/apiHealth';
 import './AuthContext.scss';
 
 type PublicAuthConfigJson = {
@@ -10,7 +11,15 @@ type PublicAuthConfigJson = {
 };
 
 async function fetchPublicAuthConfig(): Promise<PublicAuthConfigJson> {
-  const res = await fetch(`${config.apiUrl}/api/auth/public-config`);
+  let res: Response;
+  try {
+    res = await fetch(`${config.apiUrl}/api/auth/public-config`);
+  } catch (error) {
+    reportApiNetworkError();
+    throw error;
+  }
+  /* Raw fetch, so it reports reachability itself (this is the first request the app makes). */
+  reportApiResponse(res.status);
   if (!res.ok) throw new Error(`public-config ${res.status}`);
   return (await res.json()) as PublicAuthConfigJson;
 }
@@ -43,8 +52,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             );
           }
         }
-      } catch {
+      } catch (error) {
         if (cancelled) return;
+        if (!apiHealth().reachable) {
+          /* The service is down: the full-page "unavailable" state says so. A build-mismatch warning
+             on top of it would be advice about a deployment nobody can reach. */
+          void error;
+          return;
+        }
         const fb = config.authMode;
         setAuthMode(fb);
         setAllowSignup(fb === 'local');
