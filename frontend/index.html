@@ -11,9 +11,10 @@
     <!-- Outside #root: React replaces everything inside #root on mount, so a placeholder put there blinked out for a
          frame and a half, and each layer after it drew its own spinner somewhere else. This one is removed by
          src/boot/bootSplash.ts once the app has decided what to show. -->
-    <div id="boot-splash" class="boot-splash" role="status" aria-live="polite">
+    <!-- A ring and nothing else: static HTML is one language, and a hardcoded "Loading…" would be English in a
+         Chinese UI for the half second before the app's own loader takes over and says it properly. -->
+    <div id="boot-splash" class="boot-splash" aria-hidden="true">
       <span class="boot-splash__ring"></span>
-      <span class="boot-splash__label">Loading…</span>
     </div>
     <div id="root"></div>
     <style>
@@ -25,10 +26,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 12px;
         background: #faf9f7;
-        color: #8a8379;
-        font: 13px/1.5 -apple-system, 'Segoe UI', system-ui, sans-serif;
         transition: opacity 0.16s ease;
       }
       .boot-splash--leaving {
@@ -50,7 +48,7 @@
         .boot-splash__ring { animation-duration: 2.4s; }
       }
       @media (prefers-color-scheme: dark) {
-        .boot-splash { background: #1c1b19; color: #8a857c; }
+        .boot-splash { background: #1c1b19; }
       }
     </style>
     <script type="module" src="/src/main.tsx"></script>
