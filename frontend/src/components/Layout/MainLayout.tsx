@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { RouteSuspense } from '../RouteLoading';
+import { RouteSuspense } from '../DelayedLoading';
 import { X, LogIn, Home } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { isConsoleShellPath } from '../../config/appModules';

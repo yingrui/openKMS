@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { config, type AuthMode } from '../config';
 import { SessionAuthProvider } from './SessionAuthProvider';
-import { BootLoading } from '../components/BootLoading';
+import { BootLoading } from '../components/DelayedLoading';
 import { apiHealth, reportApiNetworkError, reportApiResponse } from '../data/apiHealth';
 import './AuthContext.scss';
 

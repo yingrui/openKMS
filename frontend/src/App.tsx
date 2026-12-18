@@ -10,7 +10,7 @@ import {
 } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { AuthProvider } from './contexts/AuthContext';
-import { BootLoading } from './components/BootLoading';
+import { BootLoading } from './components/DelayedLoading';
 import { SystemPublicProvider } from './contexts/SystemPublicContext';
 import { FeatureTogglesProvider } from './contexts/FeatureTogglesContext';
 import { DocumentChannelsProvider } from './contexts/DocumentChannelsContext';
