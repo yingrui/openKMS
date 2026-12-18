@@ -78,7 +78,7 @@
   cursor: pointer;
 
   &:hover {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
     color: var(--color-text);
   }
 }
@@ -97,7 +97,7 @@
   text-decoration: none;
 
   &:hover {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
     color: var(--color-text);
   }
 }
@@ -116,7 +116,7 @@
 
   &:hover,
   &:focus-within {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
 
     .agents-session-more {
       opacity: 1;

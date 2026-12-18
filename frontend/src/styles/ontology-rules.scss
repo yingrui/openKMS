@@ -133,7 +133,7 @@
   cursor: pointer;
 
   &:hover {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
     color: var(--color-text);
   }
 
@@ -189,7 +189,7 @@
 }
 
 .rule-graph__node {
-  fill: var(--color-bg-surface);
+  fill: var(--color-bg-elevated);
   stroke-width: 1.4;
 }
 
@@ -200,7 +200,7 @@
 
 .rule-graph__node--hub {
   stroke: var(--color-border);
-  fill: var(--color-bg-subtle);
+  fill: var(--color-bg-muted);
 }
 
 .rule-graph__label {

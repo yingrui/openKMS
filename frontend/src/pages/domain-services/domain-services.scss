@@ -43,13 +43,13 @@
   min-height: 30rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md, 8px);
-  background: var(--color-surface);
+  background: var(--color-bg-elevated);
   overflow: hidden;
 }
 
 .domain-services-map__canvas--boxes {
   position: relative;
-  background: var(--color-surface);
+  background: var(--color-bg-elevated);
 }
 
 .domain-services-map__edges {
@@ -199,7 +199,7 @@
   min-height: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md, 8px);
-  background: var(--color-surface, var(--color-bg));
+  background: var(--color-bg-elevated);
   overflow: hidden;
 }
 
@@ -218,7 +218,7 @@
 }
 
 .domain-model-diagram__edge-label-bg {
-  fill: var(--color-surface, var(--color-bg));
+  fill: var(--color-bg-elevated);
   stroke: none;
 }
 

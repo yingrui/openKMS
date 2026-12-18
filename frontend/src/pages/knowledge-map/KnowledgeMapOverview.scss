@@ -95,7 +95,7 @@
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  background: var(--color-bg-elevated);
 }
 
 .km-overview-canvas {
@@ -180,7 +180,7 @@
 
 .km-overview-banner--stale,
 .km-overview-banner--warn {
-  background: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-warning) 12%, var(--color-bg-elevated));
   color: var(--color-text);
 }
 

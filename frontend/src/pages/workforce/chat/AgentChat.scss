@@ -1130,15 +1130,15 @@ body.openkms-agent-chat .agent-chat-shell {
   margin: 0 0 var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-left: 3px solid var(--color-warning);
-  background: var(--color-surface-sunken);
+  background: var(--color-bg-muted);
   border-radius: var(--radius-sm);
-  font-size: var(--font-size-sm);
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
   list-style: none;
 }
 
 .agent-chat-source-card__usage {
-  font-size: var(--font-size-xs);
+  font-size: var(--text-xs);
   padding: 0 var(--space-2);
   border-radius: 999px;
   border: 1px solid var(--color-border);
@@ -1180,7 +1180,7 @@ body.openkms-agent-chat .agent-chat-shell {
   padding: 0.2rem 0.35rem;
   border: none;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  background: color-mix(in srgb, var(--color-bg-elevated) 55%, transparent);
   color: var(--color-text-muted);
   cursor: pointer;
   transition: color 0.15s ease, background 0.15s ease;

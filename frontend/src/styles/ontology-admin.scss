@@ -139,7 +139,7 @@
   padding: var(--space-2) var(--space-3);
   border-left: 2px solid var(--color-warning);
   border-radius: var(--radius-sm);
-  background: var(--color-bg-subtle);
+  background: var(--color-bg-muted);
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 
@@ -717,7 +717,7 @@
 
 .playground__field-check {
   flex-shrink: 0;
-  color: var(--color-primary, var(--color-text));
+  color: var(--color-accent);
 }
 
 .playground__null-share {

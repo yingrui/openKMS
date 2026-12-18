@@ -376,7 +376,7 @@ export function ObjectExplorer() {
     const read = (name: string, fallback: string) =>
       style.getPropertyValue(name).trim() || fallback;
     return {
-      background: read('--color-bg-surface', '#f8fafc'),
+      background: read('--color-bg-elevated', '#ffffff'),
       nodeFill: read('--color-bg-elevated', '#ffffff'),
       text: read('--color-text', '#0f172a'),
     };

@@ -54,7 +54,7 @@
 .workforce-skill-versions {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--color-bg-elevated);
   padding: 12px;
 }
 
@@ -249,7 +249,7 @@
     padding: 0;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background: var(--color-surface);
+    background: var(--color-bg-elevated);
     overflow: hidden;
   }
 }

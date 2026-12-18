@@ -395,7 +395,7 @@
     padding: var(--space-3);
     overflow-x: auto;
     font-family: var(--font-mono, ui-monospace, Menlo, monospace);
-    background: var(--color-surface-alt, var(--color-surface));
+    background: var(--color-bg-muted);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md, 8px);
   }
@@ -567,7 +567,7 @@
   &__hint {
     margin: 0;
     color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
+    font-size: var(--text-sm);
   }
 
   &__option {
@@ -584,7 +584,7 @@
 
   &__meaning {
     color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
+    font-size: var(--text-sm);
   }
 }
 

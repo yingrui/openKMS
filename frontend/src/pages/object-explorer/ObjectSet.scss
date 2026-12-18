@@ -107,7 +107,7 @@
   justify-content: space-between;
   gap: var(--space-2);
   padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border);
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text);
@@ -895,7 +895,7 @@
 
       &:hover,
       &.is-selected {
-        background: var(--color-bg-hover);
+        background: var(--color-bg-muted);
       }
     }
   }
@@ -932,7 +932,7 @@
     font-size: var(--text-sm);
 
     &:hover {
-      background: var(--color-bg-hover);
+      background: var(--color-bg-muted);
     }
 
     &.is-selected {
@@ -1373,7 +1373,7 @@
 .object-set-preview__count {
   padding: 0 var(--space-1);
   border-radius: var(--radius-sm);
-  background: var(--color-bg-subtle);
+  background: var(--color-bg-muted);
 }
 
 
@@ -1409,7 +1409,7 @@
   cursor: pointer;
 
   &:hover {
-    background: var(--color-bg-subtle);
+    background: var(--color-bg-muted);
   }
 
   &.is-selected {
@@ -1452,7 +1452,7 @@
 
 /* The row the keyboard is on: visible without competing with the selection colour, which means something else. */
 .object-set-table tbody tr.is-active td {
-  background: var(--color-bg-subtle);
+  background: var(--color-bg-muted);
   box-shadow: inset 2px 0 0 var(--color-accent);
 }
 
@@ -1507,7 +1507,7 @@
 .ontology-home-hits__count {
   padding: 0 var(--space-1);
   border-radius: var(--radius-sm);
-  background: var(--color-bg-subtle);
+  background: var(--color-bg-muted);
   font-size: var(--text-xs);
   font-weight: var(--font-weight-normal);
   color: var(--color-text-muted);
@@ -1608,7 +1608,7 @@
   cursor: pointer;
 
   &:hover {
-    background: var(--color-bg-subtle);
+    background: var(--color-bg-muted);
     color: var(--color-text);
   }
 }
@@ -1844,7 +1844,7 @@
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      background: var(--color-bg-subtle);
+      background: var(--color-bg-muted);
       color: var(--color-text);
     }
 

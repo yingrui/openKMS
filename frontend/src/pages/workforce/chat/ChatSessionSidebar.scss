@@ -79,7 +79,7 @@
   font-family: inherit;
 
   &:hover:not(:disabled) {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
     color: var(--color-text);
   }
 
@@ -105,7 +105,7 @@
   font-family: inherit;
 
   &:hover {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
     color: var(--color-text);
   }
 }
@@ -132,7 +132,7 @@
 
   &:hover,
   &:focus-within {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
 
     .agent-chat-session-more {
       opacity: 1;

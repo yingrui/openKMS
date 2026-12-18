@@ -21,7 +21,7 @@
   height: 100%;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  background: var(--color-bg-elevated);
   overflow: hidden;
 }
 
@@ -67,7 +67,7 @@
   gap: 0.4rem 0.5rem;
   padding: 0.4rem 1rem 0.5rem;
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--color-bg-elevated);
 }
 
 .km-html-copilot__chats-select {
@@ -99,7 +99,7 @@
 }
 
 .km-html-copilot__chats-icon-btn:hover:not(:disabled) {
-  background: var(--color-bg-subtle);
+  background: var(--color-bg-muted);
 }
 
 .km-html-copilot__chats-icon-btn:disabled {

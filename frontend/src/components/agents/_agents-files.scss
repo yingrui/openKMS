@@ -69,7 +69,7 @@
 
   &:hover {
     color: var(--color-text);
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
   }
 
   &--active {
@@ -93,7 +93,7 @@
   text-decoration: none;
 
   &:hover {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
     color: var(--color-text);
   }
 }
@@ -319,7 +319,7 @@
 
   &:hover,
   &:focus-within {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
     color: var(--color-text);
 
     .agents-file-delete {
@@ -467,7 +467,7 @@
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
     color: var(--color-text);
   }
 
@@ -605,7 +605,7 @@
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
     color: var(--color-text);
   }
 
@@ -624,7 +624,7 @@
   color: var(--color-text);
 
   &:hover {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
   }
 
   &--selected {
@@ -758,7 +758,7 @@
   font-size: var(--text-sm);
 
   &:hover {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
   }
 }
 
@@ -848,7 +848,7 @@
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
     color: var(--color-text);
   }
 
@@ -883,7 +883,7 @@
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      background: var(--color-bg-hover);
+      background: var(--color-bg-muted);
     }
 
     &:disabled {

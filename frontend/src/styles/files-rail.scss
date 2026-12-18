@@ -83,7 +83,7 @@
   cursor: pointer;
 
   &:hover {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
     color: var(--color-text);
   }
 }
@@ -108,7 +108,7 @@
   cursor: pointer;
 
   &:hover {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
     color: var(--color-text);
   }
 
@@ -130,7 +130,7 @@
   cursor: pointer;
 
   &:hover {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
   }
 
   &--static {
@@ -179,7 +179,7 @@
 
   &:hover,
   &:focus-visible {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-muted);
     color: var(--color-text);
   }
 }

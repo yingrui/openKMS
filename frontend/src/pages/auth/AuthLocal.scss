@@ -7,14 +7,14 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-6);
-  background: var(--color-bg-subtle);
+  background: var(--color-bg-muted);
 }
 
 .auth-local-card {
   width: 100%;
   max-width: 400px;
   padding: var(--space-8) 1.75rem;
-  background: var(--color-surface);
+  background: var(--color-bg-elevated);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-auth-card);
   border: 1px solid var(--color-border);
@@ -31,7 +31,7 @@
   margin: 0 0 var(--space-6);
   font-size: var(--text-sm);
   line-height: var(--text-sm--line);
-  color: var(--color-muted);
+  color: var(--color-text-muted);
 }
 
 .auth-local-field {
@@ -44,7 +44,7 @@
   line-height: var(--text-sm--line);
   font-weight: var(--font-weight-medium);
   margin-bottom: 6px;
-  color: var(--color-fg);
+  color: var(--color-text);
 }
 
 .auth-local-field input {
@@ -55,7 +55,7 @@
   line-height: var(--text-md--line);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--color-bg-elevated);
 }
 
 .auth-local-field input:focus {
@@ -101,7 +101,7 @@
   font-size: var(--text-sm);
   line-height: var(--text-sm--line);
   text-align: center;
-  color: var(--color-muted);
+  color: var(--color-text-muted);
 }
 
 .auth-local-footer a {
@@ -114,10 +114,10 @@
   margin-bottom: var(--space-5);
   font-size: var(--text-sm);
   line-height: var(--text-sm--line);
-  color: var(--color-muted);
+  color: var(--color-text-muted);
   text-decoration: none;
 }
 
 .auth-local-back:hover {
-  color: var(--color-fg);
+  color: var(--color-text);
 }

@@ -62,7 +62,7 @@
   text-align: left;
 
   &:hover strong {
-    color: var(--color-primary);
+    color: var(--color-accent);
     text-decoration: underline;
   }
 }
@@ -138,7 +138,7 @@
   white-space: pre-wrap;
   word-break: break-word;
   font-size: var(--text-sm);
-  background: var(--color-surface-muted);
+  background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm, 4px);
 }
@@ -164,7 +164,7 @@
 
   &.is-active {
     color: var(--color-text);
-    border-bottom-color: var(--color-primary);
+    border-bottom-color: var(--color-accent);
   }
 }
 
@@ -176,7 +176,7 @@
   white-space: pre;
   word-break: normal;
   font-size: var(--text-sm);
-  background: var(--color-surface-muted);
+  background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm, 4px);
 }

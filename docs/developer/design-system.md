@@ -14,7 +14,7 @@ SCSS tokens, shared layouts, and UI conventions for the SPA (`frontend/src/style
 | **`_tokens.scss`** | Compile-time mirrors: breakpoints (see below), grid mins, dialog widths, spacing (`$space-*`), z-index. `@use '…/tokens' as ds`. |
 | **`_mixins.scss`** | **`max-width` / `min-width`**, **`focus-ring-accent`**, **`text-truncate`**, **`motion-tokens`**. |
 | **`_global.scss`** | Reset, `body`, links, buttons. |
-| **`_utilities.scss`** | Cross-route helpers + **`.ds-compact-label`**, **`.ds-tap-target`**. |
+| **`_utilities.scss`** | Cross-route helpers + **`.ds-compact-label`** (hide button text ≤768px, keep the `aria-label`). |
 | **`_table-wrap.scss`** | **`.ds-table-wrap`** — scrollable table card (`overflow-x: auto`). |
 | **`_dialog.scss`** / **`Dialog.tsx`** | Modal shell: Escape / overlay dismiss, focus trap, scroll lock, `min(--dialog-w, 100vw - 2rem)`, `max-height: 90dvh`. |
 | **`_empty-state.scss`** / **`EmptyState.tsx`** | Zero-results panel (`icon` / `title` / `description` / `action`). |
@@ -24,7 +24,7 @@ SCSS tokens, shared layouts, and UI conventions for the SPA (`frontend/src/style
 | **`_check-row.scss`** / **`CheckRow.tsx`** | Checkbox + title + hint card row (uses `.ds-checkbox`). |
 | **`_query-failure.scss`** / **`QueryFailureNotice.tsx`** | A failed query, told apart by cause (`definition` / `request` / `data`) with the driver detail folded away. Shared by the Playground and the Data Insights — **not** a page sheet, because both routes need it. |
 | **`Dialog.tsx`** | The modal shell. `dismissOnOverlay` defaults to **false** (closing is deliberate); Escape and the close button always work. Only a pick-or-confirm dialog should opt into backdrop dismissal |
-| **`_view-toggle.scss`** / **`ResourceViewToggle.tsx`** | The list / graph / card switch (`modes`). `labels` overrides a word when the page has a better one (`依赖图` rather than `图谱`) — the override reaches the visible label *and* the tooltip, so a page does not ship two words for one control. Do not hand-roll a segmented control, and do not borrow `.settings-page-tab` inside a panel: that is the page-level tab strip (elevated bar, negative margin), which reads as loose links anywhere else |
+| **`_view-toggle.scss`** / **`ResourceViewToggle.tsx`** | The list / graph / card switch (`modes`). `labels` overrides a word when the page has a better one (`依赖图` rather than `图谱`) — the override reaches the visible label *and* the tooltip, so a page does not ship two words for one control. Do not hand-roll a segmented control, and do not borrow `.ds-settings-tab` inside a panel: that is the page-level tab strip (elevated bar, negative margin), which reads as loose links anywhere else |
 | **`_status.scss`** / **`StatusChip.tsx`** | A short state word (`draft` / `ready` / …) as a chip, so list pages stop inventing their own pill. Tones: neutral (default) / accent / ok / warn. |
 | **`--finding-series-1…8`** (`_css-variables.scss`) | The categorical series palette — distinguishable hues for charts and rankings (a pie's slices, a finding's series), **themed** (dark mode lifts them) rather than hard-coded in a component. A caller may retheme without touching TS. |
 | **`--sql-keyword/string/number/comment/placeholder`** | Syntax colours for the SQL rule editor — a *code* palette, themed like the series, muted so code reads as code rather than as status. **`--color-selection`** is translucent on purpose: that selection sits over a highlight layer. |
@@ -73,7 +73,7 @@ Use these instead of per-page copies. **`npm run check:styles`** blocks regressi
 | **`<CheckList>` / `<CheckListItem>`** (`.ds-check-list*`) | Dense multi-select lists (e.g. group ↔ object-type membership). |
 | **`<FormField>`** (`.ds-field` / `.ds-control`) | Label + text input / select / textarea in dialogs and forms. Prefer over bare `<input>` or page-local **`console-form-control`** / **`account-input`** for new UI. |
 | **`.ds-compact-label`** | Hide button/link text ≤768px; keep **`aria-label`**. |
-| **`--tap-min` (40px)** | Minimum hit area for icon buttons on phone (via **`.ds-tap-target`** or component rules). |
+| **`--tap-min` (40px)** | Minimum hit area for icon buttons on phone — set `min-width` / `min-height: var(--tap-min)` in the component's own rule (there is no utility class; `_resource-list.scss` and `UserMenu.scss` are the two places that need it). |
 
 **Confirm example:**
 
@@ -110,12 +110,12 @@ pane owns the gutter from there. A page that sits inside a pane must never expec
 **Dividers do not stack.** `.entity-view__main .page-header` carries `padding-bottom` and a
 `border-bottom` because content usually follows it directly. When a **tab strip** follows instead,
 the strip already draws the top edge of the card — a page-local rule therefore cancels the header's
-own padding and border (`:has(+ .settings-page-tabs)`, `:has(+ .settings-page)` in `entity-view.scss`).
+own padding and border (`:has(+ .ds-settings-tabs)`, `:has(+ .ds-settings)` in `entity-view.scss`).
 Two adjacent dividers plus two paddings is what reads as "a large unexplained gap".
 
 **Every routed tab of an `EntityViewShell` page opens the same way.** `EntityViewHeader` — the tab's name and one line
 saying what it holds — then the tab's body. The header takes at most one primary action on the right. A tab strip directly under the header
-is the header's own card head — `entity-view.scss` cancels the header's divider for it (`:has(+ .settings-page-tabs)`).
+is the header's own card head — `entity-view.scss` cancels the header's divider for it (`:has(+ .ds-settings-tabs)`).
 Do not fight that rule by wrapping the strip in a div: a strip that no longer touches the card it switches is the one
 shape that reads as broken. If a page's header is a real header (Save on the right) and the sections are not siblings of
 one form, make the section a `navItems` entry in the shell's rail instead — that is what Catalog does with Sharing.
@@ -168,7 +168,7 @@ heading and button one character per line — that is a shell rule, not a page r
 `styles/entity-view.scss` and every shell page gets it.
 
 **A tab strip and its panel are one card.** `EntityViewShell` puts page children in `.account-stack`
-(`gap: var(--space-5)`). Render `.settings-page-tabs` and `.settings-page-form` as siblings there and
+(`gap: var(--space-5)`). Render `.ds-settings-tabs` and `.ds-settings-form` as siblings there and
 the ancestor's gap opens a 25px hole between the two halves of the card — no page rule can cancel a
 flex `gap`. Wrap both in one `<div className="settings-page">`. Pages living in
 `.ontology-admin-content` (e.g. `ConnectorDetailPage`) have no such gap and may keep them as siblings.
@@ -197,7 +197,7 @@ The baseline separates two kinds of debt, and only one of them is a mistake to f
   the baseline so that a new area reaching for them is still a deliberate decision.
 
 `scripts/check-page-chrome.py` flags the entity-view case, and — the other half of the same rule — a page
-that renders `DatasetAppTabs` (a Catalog **list**) must not wrap its content in `settings-page-form`: that
+that renders `DatasetAppTabs` (a Catalog **list**) must not wrap its content in `ds-settings-form`: that
 is an elevated card with its own padding, so the same table and the same 14px text sit in a card on one
 list page and on the page itself on the four beside it. A Catalog list is `page-header` + `DatasetAppTabs`
 + `.ontology-admin-content` + `.console-datasets-toolbar` + `.ds-table-wrap > .ds-table`.
@@ -210,7 +210,7 @@ JSX tree (including components that render a trigger button, resolved from their
 
 **A local margin on `.page-subtitle` must be scoped.** The global rule is `margin: 0`
 (`app-page.scss`). A colocated `.foo { margin-bottom: … }` ties on specificity, so it only applies if
-its sheet loads last. Scope it (`settings-page-form .foo`) instead of relying on import order.
+its sheet loads last. Scope it (`ds-settings-form .foo`) instead of relying on import order.
 
 ## App shell layout
 
@@ -487,9 +487,9 @@ Reach for a **shared primitive** before writing markup. The list below is the an
 | Whole detail page with several sections | **`<EntityViewShell>` + `navItems`** (see the dataset and semantic-model pages) | sidebar identity + routed sections |
 | Collapsible section | **`<EntityViewPanel title defaultCollapsed>`** | not a hand-rolled `<details>` |
 | Card surface | **`.account-card`** / **`<EntityViewPanel>`** | |
-| Tabs | **`.settings-page-tabs` + `.settings-page-form`** (shared, `src/styles/settings-page.scss`) for page sections; `EntityViewShell` nav when the page is an entity detail (datasets, semantic models, knowledge bases) — a page-local tab row only where no shell applies | no `ds-tabs` primitive exists. A page that uses these classes **must import `settings-page.scss`** — the class names match nothing otherwise, which renders unstyled buttons and a white gap where the card belongs. Inside `EntityViewShell`, wrap the strip and the panel in one **`.settings-page`** so `.account-stack`'s gap cannot split the card |
+| Tabs | **`.ds-settings-tabs` + `.ds-settings-form`** (shared, `src/styles/settings-page.scss`) for page sections; `EntityViewShell` nav when the page is an entity detail (datasets, semantic models, knowledge bases) — a page-local tab row only where no shell applies | no `ds-tabs` primitive exists. A page that uses these classes **must import `settings-page.scss`** — the class names match nothing otherwise, which renders unstyled buttons and a white gap where the card belongs. Inside `EntityViewShell`, wrap the strip and the panel in one **`.ds-settings`** so `.account-stack`'s gap cannot split the card |
 | Pagination | **`<Pagination>`** | server-side when the API supports it, otherwise slice |
-| Empty / loading state | **`<EmptyState>`** / `console-loading` | |
+| Empty / loading state | **`<EmptyState>`** / **`<Loading>`** (list) / **`<TableSkeleton>`** (a table on its way) | |
 | An explanation, not a status | **`EntityViewHeader hint`** (ⓘ beside the title) or a `title` on an icon | **State is text; contract is a tooltip.** A page's job description ("this search covers chunks and FAQs; link wiki spaces then index") belongs behind the ⓘ — read once, then in the way. What stays visible is what is *true right now*: which inputs are missing, what the last run answered, how many rows matched. The same rule applies inside a page: a panel's permanent explanation goes behind an icon; its missing-field warning does not |
 | Search box | **`<SearchField>`** (`.ds-search`) and **`<FilterSelect>`** (`.ds-filter`) | one primitive for list toolbars and panel headers; pass `label` / `placeholder` / `className` / `disabled` / `autoFocus`. Do not hand-roll another magnifier + input wrapper |
 | Row actions | **`<TableRowActions>`** / **`.table-row-actions`** | |
@@ -500,7 +500,7 @@ Reach for a **shared primitive** before writing markup. The list below is the an
 
 | Thing | Where the CSS lives |
 |-------|--------------------|
-| Chip / tag (e.g. the Playground's group-by chips) | page-local (`.playground__chip`) |
+| Chip / tag (a condition on a filter row, a chat source) | page-local (`.object-set-filters__chip`, `.agent-chat-source-chip`) — one owner, one prefix |
 | Code / YAML / SQL block | page-local (`<pre>` + a small class) |
 | Right-docked drawer (the Ossie document inspector) | page-local `.model-yaml`, using `--z-modal` + `--overlay-backdrop`; a deliberate `<Dialog>` exception (see § Style guardrails) |
 
@@ -546,4 +546,4 @@ reports were blocks that merely had the same shape as `.ds-metric`.
 The visible difference appears when the *system* changes, not when a page is migrated: switching the theme, or
 changing the table skin once, reaches every page that borrows instead of copying. That is the point of the
 migration — the page looks the same *because* it now gets its values from the same place as its neighbours, and a
-canvas that reads `--color-bg-surface` is the fastest way to see it (it followed the theme; a literal did not).
+canvas that reads `--color-bg-elevated` is the fastest way to see it (it followed the theme; a literal did not).

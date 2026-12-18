@@ -44,7 +44,7 @@ $utility-w: 40px;
   padding: 0.5rem 0.25rem;
   box-sizing: border-box;
   border-left: 1px solid var(--color-border);
-  background: color-mix(in srgb, var(--color-surface) 92%, var(--color-bg-muted));
+  background: color-mix(in srgb, var(--color-bg-elevated) 92%, var(--color-bg-muted));
   box-shadow: -2px 0 12px rgba(0, 0, 0, 0.04);
 }
 
@@ -92,7 +92,7 @@ $utility-w: 40px;
   align-items: stretch;
   box-sizing: border-box;
   border-left: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--color-bg-elevated);
   box-shadow: -8px 0 28px rgba(0, 0, 0, 0.07);
 }
 
@@ -140,7 +140,7 @@ $utility-w: 40px;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--color-bg-elevated);
 }
 
 .content-comments-panel__title {
@@ -166,7 +166,7 @@ $utility-w: 40px;
 
 .content-comments-panel__close:hover {
   color: var(--color-text);
-  background: var(--color-bg-subtle);
+  background: var(--color-bg-muted);
 }
 
 .content-comments-panel__summary {
@@ -191,7 +191,7 @@ $utility-w: 40px;
   width: 100%;
   padding: 0.55rem 1rem;
   border: none;
-  background: var(--color-bg-subtle);
+  background: var(--color-bg-muted);
   color: var(--color-text);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -227,7 +227,7 @@ $utility-w: 40px;
 .content-comments-panel__composer-wrap {
   flex-shrink: 0;
   padding: 0.65rem 1rem 0.75rem;
-  background: var(--color-bg-subtle);
+  background: var(--color-bg-muted);
   border-top: 1px solid var(--color-border);
 }
 
@@ -264,7 +264,7 @@ $utility-w: 40px;
   justify-content: center;
   font-size: var(--text-xs);
   font-weight: 600;
-  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-elevated));
   color: var(--color-accent);
   border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
@@ -289,7 +289,7 @@ $utility-w: 40px;
   line-height: 1.4;
   resize: vertical;
   min-height: 3.25rem;
-  background: var(--color-surface);
+  background: var(--color-bg-elevated);
 }
 
 .comment-composer__input:focus,
@@ -351,13 +351,13 @@ $utility-w: 40px;
   align-items: flex-start;
   padding: 0.65rem 0.7rem;
   border-radius: 10px;
-  background: var(--color-bg-subtle);
+  background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }
 
 .comment-thread-item--reply {
   margin-top: 0.5rem;
-  background: var(--color-surface);
+  background: var(--color-bg-elevated);
 }
 
 .comment-thread-item__body {

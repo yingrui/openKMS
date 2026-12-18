@@ -4,7 +4,7 @@
   position: relative;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md, 8px);
-  background: var(--color-surface);
+  background: var(--color-bg-elevated);
 
   &:focus-within {
     border-color: var(--color-accent);
