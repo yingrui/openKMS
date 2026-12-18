@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { config, type AuthMode } from '../config';
 import { reportApiNetworkError, reportApiResponse } from '../data/apiHealth';
 import { ServiceUnavailablePage } from '../components/ServiceUnavailablePage';
+import { dismissBootSplash } from '../boot/bootSplash';
 import { setAuthTokenProvider, setSessionExpiredHandler, setSessionRetryProvider } from '../data/apiClient';
 import { applyLocaleFromAuthMe } from '../i18n/config';
 import { clearReturnTo, consumeReturnTo, rememberReturnTo } from './authReturnTo';
@@ -185,6 +186,12 @@ export function SessionAuthProvider({
     setSessionExpiredHandler(onApiSessionInvalid);
     return () => setSessionExpiredHandler(null);
   }, [onApiSessionInvalid]);
+
+  /* The splash stays until this provider has answered: it is the one place that decides what the first screen is
+     (a page, the sign-in screen, or "unavailable"). Before that, anything React could draw is a guess. */
+  useEffect(() => {
+    if (!isLoading) dismissBootSplash();
+  }, [isLoading]);
 
   const isAdmin = hasAdminRole(user);
   const { hasPermission, canAccessConsole } = useMemo(() => buildPermissionHelpers(user), [user]);

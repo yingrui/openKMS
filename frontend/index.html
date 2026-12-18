@@ -8,7 +8,51 @@
     <title>openKMS - Open Knowledge Management System</title>
   </head>
   <body>
+    <!-- Outside #root: React replaces everything inside #root on mount, so a placeholder put there blinked out for a
+         frame and a half, and each layer after it drew its own spinner somewhere else. This one is removed by
+         src/boot/bootSplash.ts once the app has decided what to show. -->
+    <div id="boot-splash" class="boot-splash" role="status" aria-live="polite">
+      <span class="boot-splash__ring"></span>
+      <span class="boot-splash__label">Loading…</span>
+    </div>
     <div id="root"></div>
+    <style>
+      .boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: #faf9f7;
+        color: #8a8379;
+        font: 13px/1.5 -apple-system, 'Segoe UI', system-ui, sans-serif;
+        transition: opacity 0.16s ease;
+      }
+      .boot-splash--leaving {
+        opacity: 0;
+      }
+      .boot-splash__ring {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: conic-gradient(from 0deg, transparent 0deg 90deg, #99f6e4 200deg, #0d9488 340deg, #0d9488 360deg);
+        mask: radial-gradient(farthest-side, transparent calc(100% - 14%), #000 calc(100% - 13%));
+        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14%), #000 calc(100% - 13%));
+        animation: boot-spin 0.9s linear infinite;
+      }
+      @keyframes boot-spin {
+        to { transform: rotate(360deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-splash__ring { animation-duration: 2.4s; }
+      }
+      @media (prefers-color-scheme: dark) {
+        .boot-splash { background: #1c1b19; color: #8a857c; }
+      }
+    </style>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
