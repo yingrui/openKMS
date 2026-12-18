@@ -69,11 +69,8 @@
   "errors": {
     "somethingWrong": "出了点问题",
     "tryAgain": "重试",
-    "unreachableTitle": "服务没有响应。",
-    "unreachableHttp": "服务器返回 HTTP {{status}} —— 屏幕上的内容不代表你的数据。",
-    "unreachableNetwork": "服务器没有响应 —— 屏幕上的内容不代表你的数据。",
-    "unreachableDevHint": "开发环境：数据库隧道还在吗？kubectl -n mlops-hub port-forward svc/postgres-service 5432:5432",
     "retrying": "重试中…",
-    "serviceDownTitle": "服务暂时不可用。"
+    "serviceDownTitle": "服务暂时不可用。",
+    "serviceDownText": "请稍后重试。"
   }
 }

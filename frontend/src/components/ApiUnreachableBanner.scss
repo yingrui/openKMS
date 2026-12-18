@@ -25,20 +25,8 @@
   min-width: 0;
 }
 
-.api-unreachable__hint {
-  font-size: var(--text-2xs);
-  color: var(--color-text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 @include mix.max-width(ds.$bp-md-min) {
   .api-unreachable {
     justify-content: space-between;
-  }
-
-  .api-unreachable__hint {
-    display: none;
   }
 }

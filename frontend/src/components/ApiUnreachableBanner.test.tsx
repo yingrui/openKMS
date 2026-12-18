@@ -16,20 +16,19 @@ describe('ApiUnreachableBanner', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('names the status when the server answered with a 5xx', () => {
+  it('says the service is unavailable and never names a status', () => {
     render(<ApiUnreachableBanner />);
     act(() => reportApiResponse(500));
-    expect(screen.getByRole('alert').textContent).toContain(
-      i18n.t('errors.unreachableTitle', { ns: 'common' }),
-    );
-    expect(screen.getByRole('alert').textContent).toContain('500');
+    const text = screen.getByRole('alert').textContent ?? '';
+    expect(text).toContain(i18n.t('errors.serviceDownTitle', { ns: 'common' }));
+    expect(text).not.toMatch(/\b5\d\d\b/);
   });
 
-  it('says no response when the request never arrived', () => {
+  it('says the same when the request never arrived', () => {
     render(<ApiUnreachableBanner />);
     act(() => reportApiNetworkError());
     expect(screen.getByRole('alert').textContent).toContain(
-      i18n.t('errors.unreachableNetwork', { ns: 'common' }),
+      i18n.t('errors.serviceDownText', { ns: 'common' }),
     );
   });
 

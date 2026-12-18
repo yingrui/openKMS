@@ -46,16 +46,8 @@ export function ApiUnreachableBanner() {
   return (
     <div className="api-unreachable" role="alert">
       <div className="api-unreachable__text">
-        <strong>{t('errors.unreachableTitle')}</strong>{' '}
-        <span>
-          {health.status
-            ? t('errors.unreachableHttp', { status: health.status })
-            : t('errors.unreachableNetwork')}
-        </span>
+        <strong>{t('errors.serviceDownTitle')}</strong> <span>{t('errors.serviceDownText')}</span>
       </div>
-      {import.meta.env.DEV && (
-        <code className="api-unreachable__hint">{t('errors.unreachableDevHint')}</code>
-      )}
       <button
         type="button"
         className="btn btn-secondary btn-sm"

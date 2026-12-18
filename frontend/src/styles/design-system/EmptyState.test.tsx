@@ -17,20 +17,20 @@ describe('EmptyState', () => {
     expect(screen.getByText('Create')).toBeTruthy();
   });
 
-  it('says the service is unreachable instead of "nothing here" after a 5xx', () => {
+  it('says the service is unavailable instead of "nothing here" after a 5xx', () => {
     act(() => reportApiResponse(500));
     render(<EmptyState title="No datasets yet" action={<button type="button">Create</button>} />);
     expect(screen.queryByText('No datasets yet')).toBeNull();
     // The create button would fail on the same dead service, so it is not offered.
     expect(screen.queryByText('Create')).toBeNull();
-    expect(screen.getByText(i18n.t('errors.unreachableTitle', { ns: 'common' }))).toBeTruthy();
+    expect(screen.getByText(i18n.t('errors.serviceDownTitle', { ns: 'common' }))).toBeTruthy();
+    // A reader is not told the HTTP status: what it means is the copy, what it is, is operations.
+    expect(screen.queryByText(/500/)).toBeNull();
   });
 
-  it('distinguishes no answer at all from an HTTP status', () => {
+  it('shows the same copy when there was no answer at all', () => {
     act(() => reportApiNetworkError());
     render(<EmptyState title="No datasets yet" />);
-    expect(
-      screen.getByText(i18n.t('errors.unreachableNetwork', { ns: 'common' })),
-    ).toBeTruthy();
+    expect(screen.getByText(i18n.t('errors.serviceDownText', { ns: 'common' }))).toBeTruthy();
   });
 });

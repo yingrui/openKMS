@@ -70,17 +70,6 @@
   --color-info-fg: #1d4ed8;
   --color-info-border: #bfdbfe;
 
-  /* Document pipeline status pills (light) */
-  --status-doc-uploaded-bg: #e5e7eb;
-  --status-doc-uploaded-fg: #374151;
-  --status-doc-pending-bg: var(--color-warning-bg);
-  --status-doc-pending-fg: var(--color-warning-fg);
-  --status-doc-running-bg: #dbeafe;
-  --status-doc-running-fg: #1d4ed8;
-  --status-doc-completed-bg: #dcfce7;
-  --status-doc-completed-fg: #166534;
-  --status-doc-failed-bg: #fee2e2;
-  --status-doc-failed-fg: #991b1b;
 
   /* Typography — stacks */
   --font-sans:
@@ -233,16 +222,6 @@
   --color-info-fg: #93c5fd;
   --color-info-border: #1d4ed8;
 
-  --status-doc-uploaded-bg: #374151;
-  --status-doc-uploaded-fg: #d1d5db;
-  --status-doc-pending-bg: #422006;
-  --status-doc-pending-fg: var(--color-warning-border);
-  --status-doc-running-bg: #1e3a5f;
-  --status-doc-running-fg: #93c5fd;
-  --status-doc-completed-bg: #14532d;
-  --status-doc-completed-fg: #86efac;
-  --status-doc-failed-bg: #450a0a;
-  --status-doc-failed-fg: #fca5a5;
 
   /* On a dark surface a shadow is nearly invisible, so depth comes from a light edge instead: the first shadow is an
      inner top highlight, the second the drop shadow that still reads. */

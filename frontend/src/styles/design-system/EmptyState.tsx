@@ -31,8 +31,7 @@ export function EmptyState({
   variant = 'panel',
 }: EmptyStateProps) {
   const { t } = useTranslation('common');
-  const health = useApiHealth();
-  const unreachable = !health.reachable;
+  const unreachable = !useApiHealth().reachable;
 
   const classes = [
     'ds-empty-state',
@@ -49,12 +48,8 @@ export function EmptyState({
         <div className="ds-empty-state__icon">
           <CloudOff size={32} aria-hidden />
         </div>
-        <h2 className="ds-empty-state__title">{t('errors.unreachableTitle')}</h2>
-        <p className="ds-empty-state__description">
-          {health.status
-            ? t('errors.unreachableHttp', { status: health.status })
-            : t('errors.unreachableNetwork')}
-        </p>
+        <h2 className="ds-empty-state__title">{t('errors.serviceDownTitle')}</h2>
+        <p className="ds-empty-state__description">{t('errors.serviceDownText')}</p>
       </div>
     );
   }

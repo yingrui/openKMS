@@ -13,12 +13,12 @@ describe('apiHealth', () => {
   });
 
   it('starts reachable', () => {
-    expect(apiHealth()).toEqual({ reachable: true, status: null });
+    expect(apiHealth()).toEqual({ reachable: true });
   });
 
-  it('treats a 5xx as unreachable and carries the status', () => {
+  it('treats a 5xx as unreachable', () => {
     reportApiResponse(500);
-    expect(apiHealth()).toEqual({ reachable: false, status: 500 });
+    expect(apiHealth()).toEqual({ reachable: false });
   });
 
   it('treats a 4xx as reachable: the service answered, the request was wrong', () => {
@@ -26,9 +26,9 @@ describe('apiHealth', () => {
     expect(apiHealth().reachable).toBe(true);
   });
 
-  it('treats no answer as unreachable with no status', () => {
+  it('treats no answer as unreachable', () => {
     reportApiNetworkError();
-    expect(apiHealth()).toEqual({ reachable: false, status: null });
+    expect(apiHealth()).toEqual({ reachable: false });
   });
 
   it('notifies only on a change, and lets a later success clear it', () => {

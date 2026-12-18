@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { CloudOff, RefreshCw } from 'lucide-react';
-import { useApiHealth } from '../data/apiHealth';
 import './ServiceUnavailablePage.scss';
 
 /**
@@ -12,7 +11,6 @@ import './ServiceUnavailablePage.scss';
  */
 export function ServiceUnavailablePage({ onRetry, retrying }: { onRetry: () => void; retrying?: boolean }) {
   const { t } = useTranslation('common');
-  const health = useApiHealth();
 
   return (
     <div className="service-down" role="alert">
@@ -20,18 +18,11 @@ export function ServiceUnavailablePage({ onRetry, retrying }: { onRetry: () => v
         <CloudOff size={40} strokeWidth={1.5} />
       </div>
       <h1 className="service-down__title">{t('errors.serviceDownTitle')}</h1>
-      <p className="service-down__text">
-        {health.status
-          ? t('errors.unreachableHttp', { status: health.status })
-          : t('errors.unreachableNetwork')}
-      </p>
+      <p className="service-down__text">{t('errors.serviceDownText')}</p>
       <button type="button" className="btn btn-primary service-down__retry" onClick={onRetry} disabled={retrying}>
         <RefreshCw size={16} aria-hidden />
         {retrying ? t('errors.retrying') : t('errors.tryAgain')}
       </button>
-      {import.meta.env.DEV && (
-        <code className="service-down__hint">{t('errors.unreachableDevHint')}</code>
-      )}
     </div>
   );
 }

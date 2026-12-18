@@ -83,29 +83,3 @@ export function TableRowActionButton({
 
   return button;
 }
-
-type TableRowActionLinkProps = {
-  href: string;
-  title: string;
-  'aria-label': string;
-  icon: ReactNode;
-};
-
-export function TableRowActionLink({
-  href,
-  title,
-  'aria-label': ariaLabel,
-  icon,
-}: TableRowActionLinkProps) {
-  return (
-    <a
-      href={href}
-      title={title}
-      aria-label={ariaLabel}
-      className="ds-table-row-action"
-      onClick={(e) => e.stopPropagation()}
-    >
-      {icon}
-    </a>
-  );
-}
