@@ -1,4 +1,4 @@
-"""Unified global search API (metadata: documents, articles, wiki spaces, knowledge bases).
+"""Unified global search API (metadata: documents, articles, wiki spaces, knowledge bases, media).
 
 One module for the `/search` resource, as `api/` means: the route (`global_search`, `global_search_head`)
 and the read model behind it sit together, because the queries *are* the resource's shape — five
@@ -65,7 +65,6 @@ def allowed_types_from_permissions(perms: frozenset[str]) -> set[str]:
         PERM_ARTICLES_READ,
         PERM_DOCUMENTS_READ,
         PERM_KB_READ,
-        PERM_MEDIA_READ,
         PERM_WIKIS_READ,
     )
 
@@ -80,8 +79,11 @@ def allowed_types_from_permissions(perms: frozenset[str]) -> set[str]:
         out.add("wiki_spaces")
     if PERM_KB_READ in perms:
         out.add("knowledge_bases")
-    if PERM_MEDIA_READ in perms:
-        out.add("media")
+    # Media has no operation key on its routes either: `require_media_feature` + `scoped_media_predicate`
+    # decide (channel ACL). So search gates it the same way — the feature toggle below, plus the scope in
+    # `search_media_section`. Requiring `media:read` here meant nobody but an `all` holder could find an
+    # asset, because no role and no pattern ever granted it.
+    out.add("media")
     return out
 
 
@@ -571,9 +573,13 @@ async def global_search(
     request: Request,
     db: AsyncSession = Depends(get_db),
     q: str | None = Query(None, description="Substring match on name/title (case-insensitive)"),
-    types: str | None = Query("all", description="all | documents | articles | wiki_spaces | knowledge_bases (comma-separated)"),
+    types: str | None = Query(
+        "all",
+        description="all | documents | articles | wiki_spaces | knowledge_bases | media (comma-separated)",
+    ),
     document_channel_id: str | None = None,
     article_channel_id: str | None = None,
+    media_channel_id: str | None = None,
     updated_after: str | None = None,
     updated_before: str | None = None,
     limit: int = Query(30, ge=1, le=100),
@@ -598,6 +604,7 @@ async def global_search(
         q=q,
         document_channel_id=document_channel_id,
         article_channel_id=article_channel_id,
+        media_channel_id=media_channel_id,
         updated_after=ua,
         updated_before=ub,
         limit=limit,
@@ -608,6 +615,8 @@ async def global_search(
         raise http_error(request, 404, "SEARCH_DOCUMENT_CHANNEL_NOT_FOUND")
     if err == "article_channel_not_found":
         raise http_error(request, 404, "SEARCH_ARTICLE_CHANNEL_NOT_FOUND")
+    if err == "media_channel_not_found":
+        raise http_error(request, 404, "SEARCH_MEDIA_CHANNEL_NOT_FOUND")
     assert out is not None
     return out
 

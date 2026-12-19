@@ -4,11 +4,13 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal } from 'lucide-react';
 import { useEnsureDocumentChannels } from '../contexts/DocumentChannelsContext';
 import { useEnsureArticleChannels } from '../contexts/ArticleChannelsContext';
+import { useEnsureMediaChannels } from '../contexts/MediaChannelsContext';
+import { useFeatureToggles } from '../contexts/FeatureTogglesContext';
 import { fetchGlobalSearch, type GlobalSearchHit, type GlobalSearchResponse } from '../data/globalSearchApi';
 import './GlobalSearch.scss';
 import { Loading } from "../styles/design-system";
 
-type SearchTab = 'all' | 'documents' | 'articles' | 'wiki_spaces' | 'knowledge_bases';
+type SearchTab = 'all' | 'documents' | 'articles' | 'wiki_spaces' | 'knowledge_bases' | 'media';
 
 function formatUpdated(iso: string): string {
   try {
@@ -39,12 +41,20 @@ function normalizeTab(raw: string | null): SearchTab {
   if (t === 'articles') return 'articles';
   if (t === 'wiki_spaces') return 'wiki_spaces';
   if (t === 'knowledge_bases') return 'knowledge_bases';
+  if (t === 'media') return 'media';
   if (t === 'all' || t === '') return 'all';
   return 'all';
 }
 
 function sumAllTotals(d: GlobalSearchResponse): number {
-  return d.documents.total + d.articles.total + d.wiki_spaces.total + d.knowledge_bases.total;
+  return (
+    d.documents.total +
+    d.articles.total +
+    d.wiki_spaces.total +
+    d.knowledge_bases.total +
+    /* A deployment with the media feature off sends no section — absent is zero, not an error. */
+    (d.media?.total ?? 0)
+  );
 }
 
 function tabResultCount(d: GlobalSearchResponse | null, id: SearchTab): number | null {
@@ -60,6 +70,8 @@ function tabResultCount(d: GlobalSearchResponse | null, id: SearchTab): number |
       return d.wiki_spaces.total;
     case 'knowledge_bases':
       return d.knowledge_bases.total;
+    case 'media':
+      return d.media?.total ?? 0;
     default:
       return null;
   }
@@ -121,6 +133,8 @@ export function GlobalSearch() {
   const qParam = searchParams.get('q') ?? '';
   const { channels: docChannels } = useEnsureDocumentChannels();
   const { channels: artChannels } = useEnsureArticleChannels();
+  const { channels: mediaChannels } = useEnsureMediaChannels();
+  const { toggles } = useFeatureToggles();
   const activeTab = useMemo(() => normalizeTab(searchParams.get('tab')), [searchParams]);
 
   const tabDefs = useMemo(
@@ -130,12 +144,15 @@ export function GlobalSearch() {
       { id: 'articles' as const, label: t('tabArticles') },
       { id: 'wiki_spaces' as const, label: t('tabWikiSpaces') },
       { id: 'knowledge_bases' as const, label: t('tabKnowledgeBases') },
+      /* Media is a toggled feature: a deployment with it off has no section, so it gets no tab. */
+      ...(toggles.media ? [{ id: 'media' as const, label: t('tabMedia') }] : []),
     ],
-    [t],
+    [t, toggles.media],
   );
 
   const [docChannel, setDocChannel] = useState(searchParams.get('document_channel_id') ?? '');
   const [artChannel, setArtChannel] = useState(searchParams.get('article_channel_id') ?? '');
+  const [mediaChannel, setMediaChannel] = useState(searchParams.get('media_channel_id') ?? '');
   const [updatedAfter, setUpdatedAfter] = useState('');
   const [updatedBefore, setUpdatedBefore] = useState('');
 
@@ -152,6 +169,7 @@ export function GlobalSearch() {
     setLastUrlKey(urlKey);
     setDocChannel(searchParams.get('document_channel_id') ?? '');
     setArtChannel(searchParams.get('article_channel_id') ?? '');
+    setMediaChannel(searchParams.get('media_channel_id') ?? '');
     const ua = searchParams.get('updated_after');
     const ub = searchParams.get('updated_before');
     setUpdatedAfter(ua ? isoToDatetimeLocalValue(ua) : '');
@@ -161,7 +179,9 @@ export function GlobalSearch() {
   /** Request all entity kinds so tab badges match section totals. */
   const typesParam = 'all';
 
-  const hasActiveFilters = Boolean(docChannel || artChannel || updatedAfter || updatedBefore);
+  const hasActiveFilters = Boolean(
+    docChannel || artChannel || mediaChannel || updatedAfter || updatedBefore,
+  );
 
   const runSearch = useCallback(() => {
     const q = qParam.trim();
@@ -178,6 +198,7 @@ export function GlobalSearch() {
       types: typesParam,
       document_channel_id: docChannel || undefined,
       article_channel_id: artChannel || undefined,
+      media_channel_id: mediaChannel || undefined,
       updated_after: localDatetimeInputToIso(updatedAfter),
       updated_before: localDatetimeInputToIso(updatedBefore),
       limit: 30,
@@ -188,7 +209,17 @@ export function GlobalSearch() {
         setError(e instanceof Error ? e.message : t('searchFailed'));
       })
       .finally(() => setLoading(false));
-  }, [qParam, typesParam, docChannel, artChannel, updatedAfter, updatedBefore, hasActiveFilters, t]);
+  }, [
+    qParam,
+    typesParam,
+    docChannel,
+    artChannel,
+    mediaChannel,
+    updatedAfter,
+    updatedBefore,
+    hasActiveFilters,
+    t,
+  ]);
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -215,6 +246,8 @@ export function GlobalSearch() {
     else next.delete('document_channel_id');
     if (artChannel) next.set('article_channel_id', artChannel);
     else next.delete('article_channel_id');
+    if (mediaChannel) next.set('media_channel_id', mediaChannel);
+    else next.delete('media_channel_id');
     const ua = localDatetimeInputToIso(updatedAfter);
     const ub = localDatetimeInputToIso(updatedBefore);
     if (ua) next.set('updated_after', ua);
@@ -249,6 +282,19 @@ export function GlobalSearch() {
     walk(artChannels, '');
     return flat;
   }, [artChannels]);
+
+  const mediaOptions = useMemo(() => {
+    const flat: { id: string; label: string }[] = [];
+    const walk = (nodes: typeof mediaChannels, prefix: string) => {
+      for (const n of nodes) {
+        const label = prefix ? `${prefix} / ${n.name}` : n.name;
+        flat.push({ id: n.id, label });
+        if (n.children?.length) walk(n.children, label);
+      }
+    };
+    walk(mediaChannels, '');
+    return flat;
+  }, [mediaChannels]);
 
   const show = (kind: SearchTab) => activeTab === 'all' || activeTab === kind;
 
@@ -303,6 +349,19 @@ export function GlobalSearch() {
                 ))}
               </select>
             </label>
+            {toggles.media && (
+              <label>
+                {t('mediaChannel')}
+                <select value={mediaChannel} onChange={(e) => setMediaChannel(e.target.value)} aria-label={t('mediaChannel')} className="ds-control">
+                  <option value="">{t('channelAny')}</option>
+                  {mediaOptions.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label>
               {t('updatedAfter')}
               <input
@@ -354,6 +413,9 @@ export function GlobalSearch() {
               section={data.knowledge_bases}
               emptyHint={t('emptyKnowledgeBases')}
             />
+          )}
+          {show('media') && data.media && (
+            <Section title={t('sectionMedia')} section={data.media} emptyHint={t('emptyMedia')} />
           )}
         </div>
       )}

@@ -26,5 +26,9 @@
   "resultsCount_one": "{{count}} 条结果",
   "resultsCount_other": "{{count}} 条结果",
   "firstPageSuffix": "（仅显示首页）",
-  "resultTypeNav": "结果类型"
+  "resultTypeNav": "结果类型",
+  "tabMedia": "媒体",
+  "sectionMedia": "媒体",
+  "emptyMedia": "没有匹配的媒体。",
+  "mediaChannel": "媒体频道"
 }

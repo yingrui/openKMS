@@ -26,5 +26,9 @@
   "resultsCount_one": "{{count}} result",
   "resultsCount_other": "{{count}} results",
   "firstPageSuffix": "(showing first page)",
-  "resultTypeNav": "Result type"
+  "resultTypeNav": "Result type",
+  "tabMedia": "Media",
+  "sectionMedia": "Media",
+  "emptyMedia": "No media matched.",
+  "mediaChannel": "Media channel"
 }

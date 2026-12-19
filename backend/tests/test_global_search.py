@@ -36,14 +36,16 @@ def test_allowed_types_all_perm():
 
 
 def test_allowed_types_granular():
+    """Media rides along: its routes have no operation key — the feature toggle and channel ACL decide."""
     assert allowed_types_from_permissions(frozenset({PERM_DOCUMENTS_READ, PERM_WIKIS_READ})) == {
         "documents",
         "wiki_spaces",
+        "media",
     }
 
 
 def test_allowed_types_empty():
-    assert allowed_types_from_permissions(frozenset()) == set()
+    assert allowed_types_from_permissions(frozenset()) == {"media"}
 
 
 def test_resolve_api_search_path_union():

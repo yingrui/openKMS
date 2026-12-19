@@ -257,6 +257,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Article channel not found",
         "zh_CN": "未找到文章频道",
     },
+    "SEARCH_MEDIA_CHANNEL_NOT_FOUND": {
+        "en": "Media channel not found",
+        "zh_CN": "未找到媒体频道",
+    },
     "DOCUMENT_NOT_FOUND": {
         "en": "Document not found",
         "zh_CN": "未找到文档",
