@@ -65,6 +65,7 @@ def allowed_types_from_permissions(perms: frozenset[str]) -> set[str]:
         PERM_ARTICLES_READ,
         PERM_DOCUMENTS_READ,
         PERM_KB_READ,
+        PERM_MEDIA_READ,
         PERM_WIKIS_READ,
     )
 
@@ -79,11 +80,8 @@ def allowed_types_from_permissions(perms: frozenset[str]) -> set[str]:
         out.add("wiki_spaces")
     if PERM_KB_READ in perms:
         out.add("knowledge_bases")
-    # Media has no operation key on its routes either: `require_media_feature` + `scoped_media_predicate`
-    # decide (channel ACL). So search gates it the same way — the feature toggle below, plus the scope in
-    # `search_media_section`. Requiring `media:read` here meant nobody but an `all` holder could find an
-    # asset, because no role and no pattern ever granted it.
-    out.add("media")
+    if PERM_MEDIA_READ in perms:
+        out.add("media")
     return out
 
 
