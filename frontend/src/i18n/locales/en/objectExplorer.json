@@ -53,5 +53,7 @@
   "linkColors": "Link colors",
   "colorForName": "Color for {{name}}",
   "toastDagWarning": "Graph has cycles. Layout “{{mode}}” works best for DAGs. Nodes in loops: {{nodes}}",
-  "noGraphData": "No graph data to display."
+  "noGraphData": "No graph data to display.",
+  "resultCount": "{{count}} rows",
+  "resultTruncated": "First {{count}} rows only — the query returned more. Add a LIMIT or narrow the selection."
 }

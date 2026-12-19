@@ -29,32 +29,39 @@ mode, which is the same mistake as a black one.
 
 | Surface | Description |
 |---------|-------------|
-| Query | **Cypher** tab (manual) or **Natural language** tab (generate + run); checkbox selection for object/link types seeds `buildCypher` when link types are selected |
+| Query | **Cypher** tab (manual) or **Natural language** tab (generate + run); checkbox selection seeds `buildCypher` (chained links or `UNION` branches) |
 | List view | Paginated table (25–200 rows per page, client-side) to limit DOM size on large `RETURN` sets |
 | Graph view | `react-force-graph-2d` canvas; fills remaining main-column height (`app-content--object-explorer` flex layout) |
 | Style panel | Collapsed-by-default legend on the right: per object-type node stroke color, per link-type edge color |
 | Controls | Layout mode select, reheat simulation, center view, zoom in/out/fit, fullscreen overlay |
+| Result header | Row count; says "first N rows only" when the server truncated at 500 |
 
 ## Graph data pipeline
 
-Implementation lives in `frontend/src/pages/object-explorer/ObjectExplorer.tsx` (`resultToGraph`, inline).
+`frontend/src/pages/object-explorer/exploreCypher.ts` holds the two pure functions: `buildCypher` (selection → query)
+and `resultToGraph` (rows → nodes and links).
 
-1. **Execute** posts Cypher to Neo4j; API returns `{ columns, rows }`.
-2. For each row, every column value that looks like a node object (`isNodeLike`: has `id` / `name` / multiple keys) is collected in column order.
-3. **Nodes** are deduped by `getNodeId` (`n-{id}` or `n-{_id}` from the Neo4j payload; row/column fallback if missing).
-4. **Links** are inferred by connecting **consecutive node columns within the same row** (`nodeColumns[i]` → `nodeColumns[i+1]`). Link type id is taken from the selected link-type list at the same index when the query was built from checkboxes.
-5. `objectTypeId` on nodes is assigned from `buildNodeColIndexToObjectType` (mirrors `buildCypher`: each selected link type contributes source then target type in order).
-
-### Limitations of link inference
-
-| Case | Behavior |
-|------|----------|
-| Checkbox-built `MATCH (a)-[r0]->(b), (c)-[r1]->(d) RETURN a,r0,b,c,r1,d` | Works: node columns alternate with relationship columns; consecutive nodes match the pattern |
-| Custom Cypher with extra node columns or different column order | May create **spurious edges** or miss real ones — the graph reflects column adjacency, not parsed relationship variables |
-| Multi-hop paths in one row | Only adjacent node columns are linked; intermediate hops need to appear as consecutive node values in `RETURN` |
-| Duplicate edges across rows | Deduped by `source→target` key |
-
-When debugging a confusing graph, compare **List** column order to the inferred edges.
+1. **The API returns the graph, not just property bags.** POST `/api/ontology/explore` returns
+   `{ columns, rows, truncated }`. A node is `{ _id, _labels, ...props }`, a relationship is
+   `{ _id, _type, _start, _end, ...props }`, a path is `{ _nodes, _relationships }` — element ids, labels and
+   relationship types all come from Neo4j (`_serialize_val` in `backend/app/api/ontology_explore.py`).
+2. **Nodes** are keyed by `_id` (element id), so an object that appears in ten rows is one node. `objectTypeId`
+   comes from matching `_labels[0]` against the object type's `neo4j_label`; the on-screen name uses the type's
+   `display_property`, then `name`, then a key property, then any scalar.
+3. **Links** come from the returned relationships: `_start` → `_end`, `linkTypeId` from matching `_type` against
+   the link type's `neo4j_rel_type`, and the edge is labelled with the link type's name (or the raw type when no
+   link type matches). Nothing is inferred from column order — `RETURN b, a` draws the same edge as `RETURN a, b`.
+4. A relationship returned without its endpoints (`RETURN r` alone) still draws its edge: the endpoints are added as
+   placeholder nodes.
+5. **`buildCypher` uses the stored identities** — `neo4j_label` / `neo4j_rel_type`, never the display name
+   (`AllocationLine` is indexed as `allocationLine`, `毛利产品` as `MarginProduct`; a name-derived label matched
+   nothing). Link types that meet at a type chain into one path
+   `(a)-[r0]->(b)-[r1]->(c)`; link types with no shared type become `UNION` branches (each `RETURN a, r, b`), never
+   a comma-separated Cartesian product where a `LIMIT` returns unrelated pairs. Several object types are `UNION`ed
+   the same way.
+6. **Truncation is reported.** The server returns at most 500 rows (`MAX_CYPHER_ROWS`) and sets `truncated` when
+   more records existed; the results header shows the row count, and when truncated says the rows are the first N
+   only. The generated queries ask for `LIMIT 100` per branch; the query text is editable, so a reader can raise it.
 
 ## Layout modes
 
@@ -121,7 +128,7 @@ Experiments on Object Explorer Graph view (not the ontology **schema** graph) sh
 | | Object Explorer (`/object-explorer`) | Ontology overview (`/ontology` Graph) |
 |---|--------------------------------------|----------------------------------------|
 | Data | Neo4j **instances** from user Cypher | **Schema**: object types + link types from API |
-| Model | `resultToGraph` in `ObjectExplorer.tsx` | `ontologySchemaGraphModel.ts` + `OntologySchemaGraph.tsx` |
+| Model | `exploreCypher.ts` (`resultToGraph` / `buildCypher`) | `ontologySchemaGraphModel.ts` + `OntologySchemaGraph.tsx` |
 | Self-ref links | Shown when data/query includes them | Omitted from diagram |
 | Default layout | Force simulation | Custom layered schema layout (`lr` internally) |
 | Edges | Curved (`0.15`) | Straight (`linkCurvature=0`) |
@@ -131,8 +138,11 @@ Reuse patterns (colors, layout select UI, zoom controls) but **not** the schema 
 
 ## Operational notes
 
-- Generated checkbox Cypher uses `LIMIT 100`; dense graphs are expected — reduce scope in Cypher or use List view for full row sets.
-- Graph view requires at least one node-like column in results; otherwise **no graph data** empty state.
+- Generated checkbox Cypher uses `LIMIT 100` per branch; the server caps a response at 500 rows and flags
+  truncation. Dense graphs are expected — narrow the query, add a `WHERE`, or use List view for the full row set.
+- Graph view requires at least one node-shaped column (`_id` + `_labels`) in results; otherwise **no graph data**
+  empty state.
+- Model: `exploreCypher.ts` (`resultToGraph` / `buildCypher`), tested in `exploreCypher.test.ts`.
 - Fullscreen graph uses `object-explorer-graph-fullscreen`; canvas size tracked with `ResizeObserver` on the graph container.
 - i18n namespace: `objectExplorer` (`frontend/src/i18n/locales/*/objectExplorer.json`).
 

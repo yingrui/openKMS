@@ -566,6 +566,16 @@
   padding: 5px 7px;
 }
 
+.object-explorer-result-count {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.object-explorer-result-count--truncated {
+  color: var(--color-warning);
+}
+
 
 
 .object-explorer-view-btn.active {

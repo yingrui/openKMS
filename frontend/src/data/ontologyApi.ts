@@ -196,8 +196,15 @@ export async function summarizeAnswer(payload: {
   });
 }
 
-export async function executeCypherQuery(cypher: string): Promise<{ columns: string[]; rows: Record<string, unknown>[] }> {
-  return request<{ columns: string[]; rows: Record<string, unknown>[] }>('/api/ontology/explore', {
+export interface CypherQueryResult {
+  columns: string[];
+  rows: Record<string, unknown>[];
+  /** More records existed than the server returns per query (500); the rows are a prefix, not the whole set. */
+  truncated?: boolean;
+}
+
+export async function executeCypherQuery(cypher: string): Promise<CypherQueryResult> {
+  return request<CypherQueryResult>('/api/ontology/explore', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ cypher }),

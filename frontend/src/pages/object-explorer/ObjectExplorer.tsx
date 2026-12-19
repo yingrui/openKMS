@@ -12,6 +12,7 @@ import {
   summarizeAnswer,
   type ObjectTypeResponse,
   type LinkTypeResponse,
+  type CypherQueryResult,
 } from '../../data/ontologyApi';
 import { EmptyState } from '../../styles/design-system/EmptyState';
 import { ResourceViewToggle } from '../../styles/design-system/ResourceViewToggle';
@@ -20,91 +21,12 @@ import { Pagination } from '../../styles/design-system/Pagination';
 import { ExplorerMenu } from '../../components/ontology/ExplorerMenu';
 import './ObjectExplorer.scss';
 import { Spinner } from "../../styles/design-system";
-
-/** Convert object type name to Neo4j label (alphanumeric, underscore) */
-function neo4jLabel(name: string): string {
-  const s = name.replace(/[^a-zA-Z0-9_]/g, '_');
-  return s || 'Node';
-}
-
-/** Convert link type name to Neo4j relationship type. Preserves case — link_type names are stored in lower_snake_case (e.g. governed_by, covers) and indexed verbatim in Neo4j. */
-function neo4jRelType(name: string): string {
-  const s = name.replace(/[^a-zA-Z0-9_]/g, '_');
-  return s || 'relates_to';
-}
-
-function linkTypeRowTitle(lt: LinkTypeResponse): string {
-  const src = (lt.source_object_type_name ?? '').trim();
-  const tgt = (lt.target_object_type_name ?? '').trim();
-  return `${src} —[${lt.name}]→ ${tgt}`;
-}
-
-function buildCypher(
-  selectedObjectTypes: ObjectTypeResponse[],
-  selectedLinkTypes: LinkTypeResponse[]
-): string {
-  if (selectedLinkTypes.length > 0) {
-    const matchParts: string[] = [];
-    const returnParts: string[] = [];
-    let nodeIdx = 0;
-    let relIdx = 0;
-    // Assign unique variable per link role so (Disease)-[HAS_PARENT]->(Disease) gets two vars, not one
-    const varForNode = () => {
-      const v = String.fromCharCode(97 + (nodeIdx % 26)) + (nodeIdx >= 26 ? String(Math.floor(nodeIdx / 26)) : '');
-      nodeIdx += 1;
-      return v;
-    };
-    for (const lt of selectedLinkTypes) {
-      const srcLabel = lt.source_object_type_name
-        ? neo4jLabel(lt.source_object_type_name)
-        : 'Node';
-      const tgtLabel = lt.target_object_type_name
-        ? neo4jLabel(lt.target_object_type_name)
-        : 'Node';
-      const rel = neo4jRelType(lt.name);
-      const a = varForNode();
-      const b = varForNode();
-      const r = `r${relIdx++}`;
-      matchParts.push(`(${a}:${srcLabel})-[${r}:${rel}]->(${b}:${tgtLabel})`);
-      returnParts.push(a, r, b);
-    }
-    const match = matchParts.join(', ');
-    const ret = [...new Set(returnParts)].join(', ');
-    return `MATCH ${match}\nRETURN ${ret}\nLIMIT 100`;
-  }
-  if (selectedObjectTypes.length > 0) {
-    const first = selectedObjectTypes[0];
-    const label = neo4jLabel(first.name);
-    return `MATCH (n:${label})\nRETURN n\nLIMIT 100`;
-  }
-  return '';
-}
-
-function formatCellValue(v: unknown, dash: string): string {
-  if (v === null || v === undefined) return dash;
-  if (typeof v === 'object') return JSON.stringify(v);
-  return String(v);
-}
-
-function isNodeLike(obj: unknown): obj is Record<string, unknown> {
-  if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) return false;
-  const o = obj as Record<string, unknown>;
-  const keys = Object.keys(o);
-  return keys.length > 0 && ('id' in o || 'name' in o || keys.length >= 2);
-}
-
-function getNodeLabel(obj: Record<string, unknown>, nodeFallback: string): string {
-  if (typeof obj.name === 'string') return obj.name;
-  if (obj.id != null) return String(obj.id);
-  const first = Object.values(obj).find((v) => v != null && v !== '');
-  return first != null ? String(first) : nodeFallback;
-}
-
-function getNodeId(obj: Record<string, unknown>, fallback: string): string {
-  if (obj._id != null) return `n-${String(obj._id)}`;
-  if (obj.id != null) return `n-${String(obj.id)}`;
-  return fallback;
-}
+import {
+  buildCypher,
+  resultToGraph,
+  type GraphLink,
+  type GraphNode,
+} from './exploreCypher';
 
 /** Default palette for object/link types (Neo4j Browser style) */
 const DEFAULT_COLORS = [
@@ -116,8 +38,11 @@ function getDefaultColor(index: number): string {
   return DEFAULT_COLORS[index % DEFAULT_COLORS.length];
 }
 
-type GraphNode = { id: string; name: string; objectTypeId?: string };
-type GraphLink = { source: string; target: string; linkTypeId?: string };
+function linkTypeRowTitle(lt: LinkTypeResponse): string {
+  const src = (lt.source_object_type_name ?? '').trim();
+  const tgt = (lt.target_object_type_name ?? '').trim();
+  return `${src} —[${lt.name}]→ ${tgt}`;
+}
 
 const DAG_LAYOUT_I18N_KEY: Record<string, string> = {
   '': 'layoutDefault',
@@ -129,63 +54,10 @@ const DAG_LAYOUT_I18N_KEY: Record<string, string> = {
   radialin: 'layoutRadialIn',
 };
 
-/** Build column-index-to-objectTypeId mapping from selected link types (mirrors buildCypher: each link adds src, tgt in order). */
-function buildNodeColIndexToObjectType(selectedLinks: LinkTypeResponse[]): string[] {
-  const order: string[] = [];
-  for (const lt of selectedLinks) {
-    order.push(lt.source_object_type_id);
-    order.push(lt.target_object_type_id);
-  }
-  return order;
-}
-
-/** Build graph data for force-directed layout. Nodes have id, name, optional objectTypeId; links have source, target, optional linkTypeId. */
-function resultToGraph(
-  result: { columns: string[]; rows: Record<string, unknown>[] },
-  selectedLinks: LinkTypeResponse[],
-  selectedObjects: ObjectTypeResponse[],
-  nodeFallback: string,
-): { nodes: GraphNode[]; links: GraphLink[] } {
-  const nodes: GraphNode[] = [];
-  const links: GraphLink[] = [];
-  const nodeMap = new Map<string, GraphNode>();
-  const linkSet = new Set<string>();
-
-  const nodeColIndexToObjectType = selectedLinks.length > 0
-    ? buildNodeColIndexToObjectType(selectedLinks)
-    : selectedObjects.length > 0
-      ? [selectedObjects[0].id]
-      : [];
-
-  result.rows.forEach((row, rowIdx) => {
-    const nodeColumns: { col: string; obj: Record<string, unknown> }[] = [];
-    result.columns.forEach((col) => {
-      const v = row[col];
-      if (isNodeLike(v)) nodeColumns.push({ col, obj: v });
-    });
-
-    nodeColumns.forEach(({ col, obj }, idx) => {
-      const id = getNodeId(obj, `n-${col}-${rowIdx}`);
-      if (!nodeMap.has(id)) {
-        const objectTypeId = nodeColIndexToObjectType[idx];
-        nodeMap.set(id, { id, name: getNodeLabel(obj, nodeFallback), ...(objectTypeId && { objectTypeId }) });
-      }
-    });
-
-    for (let i = 0; i < nodeColumns.length - 1; i++) {
-      const srcId = getNodeId(nodeColumns[i].obj, `n-${nodeColumns[i].col}-${rowIdx}`);
-      const tgtId = getNodeId(nodeColumns[i + 1].obj, `n-${nodeColumns[i + 1].col}-${rowIdx}`);
-      const key = `${srcId}→${tgtId}`;
-      if (!linkSet.has(key)) {
-        linkSet.add(key);
-        const linkTypeId = i < selectedLinks.length ? selectedLinks[i].id : undefined;
-        links.push({ source: srcId, target: tgtId, ...(linkTypeId && { linkTypeId }) });
-      }
-    }
-  });
-
-  nodes.push(...nodeMap.values());
-  return { nodes, links };
+function formatCellValue(v: unknown, dash: string): string {
+  if (v === null || v === undefined) return dash;
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
 }
 
 type ObjectExplorerQueryTab = 'cypher' | 'natural';
@@ -222,7 +94,7 @@ export function ObjectExplorer() {
   const [queryTab, setQueryTab] = useState<ObjectExplorerQueryTab>('cypher');
   const [loading, setLoading] = useState(true);
   const [executing, setExecuting] = useState(false);
-  const [result, setResult] = useState<{ columns: string[]; rows: Record<string, unknown>[] } | null>(null);
+  const [result, setResult] = useState<CypherQueryResult | null>(null);
   const [listPage, setListPage] = useState(0);
   const [listPageSize, setListPageSize] = useState(DEFAULT_LIST_PAGE_SIZE);
   const [resultView, setResultView] = useState<'list' | 'graph'>('list');
@@ -327,8 +199,8 @@ export function ObjectExplorer() {
   );
   /** The Cypher the current selection describes; the editor shows an edit of it when there is one. */
   const generatedCypher = useMemo(
-    () => buildCypher(selectedObjects, selectedLinks),
-    [selectedObjects, selectedLinks]
+    () => buildCypher(selectedObjects, selectedLinks, objectTypes),
+    [selectedObjects, selectedLinks, objectTypes]
   );
   const [cypherDraft, setCypherDraft] = useState<string | null>(null);
   // A new selection replaces whatever was typed, during render (no effect + state round trip).
@@ -359,8 +231,8 @@ export function ObjectExplorer() {
 
   const graphData = useMemo(() => {
     if (!result || result.rows.length === 0) return null;
-    return resultToGraph(result, selectedLinks, selectedObjects, t('nodeFallback'));
-  }, [result, selectedLinks, selectedObjects, t]);
+    return resultToGraph(result, objectTypes, linkTypes, t('nodeFallback'));
+  }, [result, objectTypes, linkTypes, t]);
 
   const listPagedRows = useMemo(() => {
     if (!result) return [];
@@ -489,7 +361,7 @@ export function ObjectExplorer() {
     }
 
     setExecuting(true);
-    let data: { columns: string[]; rows: Record<string, unknown>[] } | null = null;
+    let data: CypherQueryResult | null = null;
     try {
       data = await executeCypherQuery(cypher);
       setResult(data);
@@ -737,6 +609,16 @@ export function ObjectExplorer() {
                       {canvasFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
                     </button>
                   )}
+                  <span
+                    className={`object-explorer-result-count${
+                      result.truncated ? ' object-explorer-result-count--truncated' : ''
+                    }`}
+                    role="status"
+                  >
+                    {result.truncated
+                      ? t('resultTruncated', { count: result.rows.length })
+                      : t('resultCount', { count: result.rows.length })}
+                  </span>
                 </div>
                 {resultView === 'list' ? (
                   <>
@@ -1006,6 +888,25 @@ export function ObjectExplorer() {
                         return l.linkTypeId
                           ? getLinkTypeColor(l.linkTypeId, idx >= 0 ? idx : 0)
                           : 'rgba(100,100,100,0.6)';
+                      }}
+                      linkCanvasObjectMode={() => 'after'}
+                      linkCanvasObject={(link, ctx, globalScale) => {
+                        const l = link as GraphLink & {
+                          source?: unknown;
+                          target?: unknown;
+                        };
+                        if (!l.label) return;
+                        const source = l.source as { x?: number; y?: number } | null;
+                        const target = l.target as { x?: number; y?: number } | null;
+                        if (!source || !target || typeof source !== 'object' || typeof target !== 'object') return;
+                        const x = ((source.x ?? 0) + (target.x ?? 0)) / 2;
+                        const y = ((source.y ?? 0) + (target.y ?? 0)) / 2;
+                        const fontSize = Math.max(8, 10 / globalScale);
+                        ctx.font = `${fontSize}px system-ui, sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillStyle = canvasTheme.text;
+                        ctx.fillText(l.label.slice(0, 20), x, y);
                       }}
                       linkDirectionalArrowLength={6}
                       linkDirectionalArrowRelPos={1}

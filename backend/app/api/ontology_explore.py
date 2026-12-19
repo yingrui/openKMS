@@ -38,6 +38,8 @@ class CypherQueryRequest(BaseModel):
 class CypherQueryResponse(BaseModel):
     columns: list[str]
     rows: list[dict]
+    #: True when more records existed than `MAX_CYPHER_ROWS`; the caller must not call the rows complete.
+    truncated: bool = False
 
 
 class TextToCypherRequest(BaseModel):
@@ -81,20 +83,45 @@ def validate_ontology_explore_cypher(cypher: str) -> tuple[bool, str | None]:
 
 
 def _serialize_val(v):
+    """Turn a Neo4j value into JSON that still says what the graph is.
+
+    A node keeps its element id and labels (plus its properties at the top level); a relationship keeps
+    its type and the element ids of both ends. Flattening them to plain property dicts would leave the
+    reader guessing which node is which and which edge is which type — the reason the canvas used to
+    infer edges from column order. Duck-typed on `labels` / `type` / `nodes` so the driver stays optional.
+    """
     if v is None:
         return None
     if isinstance(v, (str, int, float, bool)):
         return v
     if hasattr(v, "isoformat"):
         return v.isoformat()
-    if hasattr(v, "keys") and hasattr(v, "__getitem__"):  # Node, Relationship, dict
+    if hasattr(v, "labels") and hasattr(v, "element_id"):  # neo4j.graph.Node
+        out = {"_id": v.element_id, "_labels": sorted(v.labels)}
+        out.update({k: _serialize_val(v[k]) for k in v.keys()})
+        return out
+    if hasattr(v, "start_node") and hasattr(v, "end_node") and hasattr(v, "element_id"):  # Relationship
+        out = {
+            "_id": v.element_id,
+            "_type": v.type,
+            "_start": v.start_node.element_id,
+            "_end": v.end_node.element_id,
+        }
+        out.update({k: _serialize_val(v[k]) for k in v.keys()})
+        return out
+    if hasattr(v, "nodes") and hasattr(v, "relationships"):  # neo4j.graph.Path
+        return {
+            "_nodes": [_serialize_val(n) for n in v.nodes],
+            "_relationships": [_serialize_val(r) for r in v.relationships],
+        }
+    if hasattr(v, "keys") and hasattr(v, "__getitem__"):  # plain dict
         return {k: _serialize_val(v[k]) for k in v.keys()}
     if isinstance(v, (list, tuple)):
         return [_serialize_val(x) for x in v]
     return str(v)
 
 
-def _run_neo4j_cypher(uri: str, username: str, password: str, cypher: str) -> tuple[list[str], list[dict]]:
+def _run_neo4j_cypher(uri: str, username: str, password: str, cypher: str) -> tuple[list[str], list[dict], bool]:
     from neo4j import GraphDatabase
 
     driver = GraphDatabase.driver(uri, auth=(username, password))
@@ -103,14 +130,16 @@ def _run_neo4j_cypher(uri: str, username: str, password: str, cypher: str) -> tu
             result = session.run(cypher)
             keys = list(result.keys())
             rows: list[dict] = []
+            truncated = False
             for record in result:
+                if len(rows) >= MAX_CYPHER_ROWS:
+                    truncated = True
+                    break
                 row = {}
                 for k in keys:
                     row[k] = _serialize_val(record.get(k))
                 rows.append(row)
-                if len(rows) >= MAX_CYPHER_ROWS:
-                    break
-            return keys, rows
+            return keys, rows, truncated
     finally:
         driver.close()
 
@@ -135,8 +164,8 @@ async def execute_cypher(
     password = decrypt(neo4j_ds.password_encrypted) if neo4j_ds.password_encrypted else ""
     uri = f"bolt://{neo4j_ds.host}:{neo4j_ds.port or 7687}"
     try:
-        keys, rows = await asyncio.to_thread(_run_neo4j_cypher, uri, username, password, cypher)
-        return CypherQueryResponse(columns=keys, rows=rows)
+        keys, rows, truncated = await asyncio.to_thread(_run_neo4j_cypher, uri, username, password, cypher)
+        return CypherQueryResponse(columns=keys, rows=rows, truncated=truncated)
     except Exception as e:
         raise HTTPException(status_code=502, detail=str(e)) from e
 
