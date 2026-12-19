@@ -761,6 +761,54 @@ def neighbours_of_object(
     return out
 
 
+def shortest_path_between(
+    driver,
+    left_label: str,
+    left_columns: list[str],
+    left_values: list[Any],
+    right_label: str,
+    right_columns: list[str],
+    right_values: list[Any],
+    max_hops: int,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]] | None:
+    """The shortest chain of relationships between two nodes, or None when they are not that close.
+
+    Undirected: "how are these two connected" does not depend on how the link type was declared. ``max_hops`` is an
+    integer literal because Cypher takes no parameter in a variable-length bound; the API clamps it.
+    """
+    left_map = ", ".join(f"`{column}`: $l{i}" for i, column in enumerate(left_columns))
+    right_map = ", ".join(f"`{column}`: $r{i}" for i, column in enumerate(right_columns))
+    params = {f"l{i}": value for i, value in enumerate(left_values)}
+    params.update({f"r{i}": value for i, value in enumerate(right_values)})
+    with driver.session() as session:
+        record = session.run(
+            f"MATCH (a:{left_label} {{{left_map}}}), (b:{right_label} {{{right_map}}}) "
+            f"MATCH p = shortestPath((a)-[*..{int(max_hops)}]-(b)) "
+            "RETURN p LIMIT 1",
+            **params,
+        ).single()
+        if not record or record["p"] is None:
+            return None
+        path = record["p"]
+        nodes = [
+            {
+                "labels": list(node.labels),
+                "element_id": node.element_id,
+                "props": flatten_props(dict(node)) if hasattr(node, "keys") else {},
+            }
+            for node in path.nodes
+        ]
+        rels = [
+            {
+                "type": rel.type,
+                "start": rel.start_node.element_id,
+                "end": rel.end_node.element_id,
+            }
+            for rel in path.relationships
+        ]
+        return nodes, rels
+
+
 async def fetch_object_from_neo4j(
     db: AsyncSession,
     obj_type: ObjectType,

@@ -120,6 +120,28 @@ class ObjectLinkGroupResponse(BaseModel):
     has_more: bool = False
 
 
+class ObjectPathNode(BaseModel):
+    id: str
+    type_id: str | None = None
+    type_name: str
+    label: str = ""
+
+
+class ObjectPathLink(BaseModel):
+    """One step of the chain: the relationship between the previous node and the next."""
+
+    link_type_id: str | None = None
+    name: str
+    #: True when the relationship runs from the previous node to the next (the walk is undirected).
+    forward: bool = True
+
+
+class ObjectPathResponse(BaseModel):
+    found: bool
+    nodes: list[ObjectPathNode] = []
+    links: list[ObjectPathLink] = []
+
+
 class ObjectActionLogEntry(BaseModel):
     id: str
     action_type_id: str

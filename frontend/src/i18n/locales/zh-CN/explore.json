@@ -585,7 +585,13 @@
     "objectGraphIncoming": "← {{name}}",
     "objectGraphOutgoing": "→ {{name}}",
     "objectDerived": "由规则写入",
-    "objectDerivedFrom": "来自 {{names}}"
+    "objectDerivedFrom": "来自 {{names}}",
+    "objectPath": "路径…",
+    "objectPathTitle": "两者怎么连上的",
+    "objectPathPlaceholder": "搜索另一个对象…",
+    "objectPathLoading": "正在查找路径…",
+    "objectPathNone": "{{hops}} 跳内没有连上。",
+    "objectPathHint": "搜索一个对象，看它怎么连过来。"
   },
   "explorerSections": {
     "explorations": "探索",

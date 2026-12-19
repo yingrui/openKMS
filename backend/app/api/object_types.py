@@ -59,6 +59,7 @@ from app.services.ontology_manager.object_neo4j_store import (
     decode_object_id,
     fetch_object_from_neo4j,
     neighbours_of_object,
+    shortest_path_between,
     graph_property_keys,
     get_first_neo4j_datasource,
     merge_object_row_to_neo4j,
@@ -81,6 +82,9 @@ from app.schemas.ontology import (
     ObjectInstanceResponse,
     ObjectInstanceUpdate,
     ObjectLinkGroupResponse,
+    ObjectPathLink,
+    ObjectPathNode,
+    ObjectPathResponse,
     ObjectActionLogEntry,
     ObjectActionLogResponse,
     ObjectSearchRequest,
@@ -1729,6 +1733,109 @@ async def get_object_links(
             )
         )
     return ObjectLinksResponse(items=items)
+
+
+@router.get("/{object_type_id}/objects/{object_id}/path", response_model=ObjectPathResponse)
+async def get_object_path(
+    object_type_id: str,
+    object_id: str,
+    request: Request,
+    to_type: str = Query(...),
+    to_object: str = Query(...),
+    max_hops: int = Query(default=4, ge=1, le=6),
+    db: AsyncSession = Depends(get_db),
+):
+    """How two objects are connected: the shortest chain of links between them, within `max_hops` (at most 6).
+
+    "Why is this one related to that one" is a walk, not a property — the same question a rule's `path` or
+    `traverse` asks. Undirected on purpose: the reader wants the chain, not an orientation.
+    """
+    await _require_object_type_read(request, db, object_type_id)
+    await _require_object_type_read(request, db, to_type)
+    left = await db.get(ObjectType, object_type_id)
+    right = await db.get(ObjectType, to_type)
+    if not left or not right:
+        raise HTTPException(status_code=404, detail="Object type not found")
+    left_columns = resolve_write_id_columns(left)
+    right_columns = resolve_write_id_columns(right)
+    try:
+        left_values = decode_object_id(object_id, left_columns)
+        right_values = decode_object_id(to_object, right_columns)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    neo4j_ds = await get_first_neo4j_datasource(db)
+    if not neo4j_ds:
+        raise HTTPException(status_code=409, detail="No ontology graph is configured")
+    try:
+        found = await run_with_neo4j_driver(
+            neo4j_ds,
+            lambda driver: shortest_path_between(
+                driver,
+                object_label(left),
+                left_columns,
+                left_values,
+                object_label(right),
+                right_columns,
+                right_values,
+                max_hops,
+            ),
+        )
+    except NEO4J_ERRORS as e:
+        raise HTTPException(status_code=503, detail=f"Ontology graph unavailable: {e}") from e
+    if not found:
+        return ObjectPathResponse(found=False)
+
+    raw_nodes, raw_rels = found
+    all_types = (await db.execute(select(ObjectType))).scalars().all()
+    type_by_label = {object_label(obj_type): obj_type for obj_type in all_types}
+    all_links = (await db.execute(select(LinkType))).scalars().all()
+    link_by_rel = {link_rel_type(link): link for link in all_links}
+
+    nodes: list[ObjectPathNode] = []
+    for raw in raw_nodes:
+        props = raw["props"]
+        first_label = (raw["labels"] or [""])[0]
+        obj_type = type_by_label.get(first_label)
+        if obj_type is None:
+            nodes.append(
+                ObjectPathNode(
+                    id=str(props.get("id") or raw["element_id"]),
+                    type_name=first_label or "?",
+                    label=str(props.get("name") or ""),
+                )
+            )
+            continue
+        columns = resolve_write_id_columns(obj_type)
+        values = [props.get(column) for column in columns]
+        api_id = (
+            encode_object_id(values)
+            if values and all(value is not None for value in values)
+            else str(props.get("id") or raw["element_id"])
+        )
+        display_key = obj_type.display_property or (columns[0] if columns else "id")
+        display = props.get(display_key)
+        nodes.append(
+            ObjectPathNode(
+                id=api_id,
+                type_id=obj_type.id,
+                type_name=obj_type.name,
+                label=str(display) if display is not None else "",
+            )
+        )
+
+    links: list[ObjectPathLink] = []
+    for index, rel in enumerate(raw_rels):
+        link = link_by_rel.get(rel["type"])
+        links.append(
+            ObjectPathLink(
+                link_type_id=link.id if link is not None else None,
+                name=link.name if link is not None else rel["type"],
+                forward=rel["start"] == raw_nodes[index]["element_id"],
+            )
+        )
+
+    return ObjectPathResponse(found=True, nodes=nodes, links=links)
 
 
 @router.put("/{object_type_id}/objects/{object_id}", response_model=ObjectInstanceResponse)

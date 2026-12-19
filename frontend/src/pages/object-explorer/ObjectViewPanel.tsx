@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, Link2, Network, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Link2, Network, Route, X } from 'lucide-react';
 import type { ObjectLinksResponse, ObjectTypeResponse } from '../../data/ontologyApi';
 import type { ActionApplicability } from '../../data/ontologyActionsApi';
 import { EmptyState } from '../../styles/design-system/EmptyState';
@@ -9,6 +9,7 @@ import { Loading } from '../../styles/design-system/Loading';
 import { cellText } from './cellText';
 import { ObjectDerivedFacts } from './ObjectDerivedFacts';
 import { ObjectNeighborhoodGraph } from './ObjectNeighborhoodGraph';
+import { ObjectPathDialog } from './ObjectPathDialog';
 import { derivedFacts, readableProps } from './objectDerived';
 import type { ObjectViewState } from './useObjectView';
 
@@ -55,6 +56,7 @@ export function ObjectViewPanel({
 }) {
   const { t } = useTranslation('explore');
   const [graphOpen, setGraphOpen] = useState(false);
+  const [pathOpen, setPathOpen] = useState(false);
   if (!state) return null;
   /* The name a person would use: the declared display property, else the first value that reads as one — an id is a
      fallback, not a name. */
@@ -149,14 +151,24 @@ export function ObjectViewPanel({
           {links.length > 0 ? (
             <div className="object-view__linksHead">
               <h3 className="object-view__linkTitle">{t('objectSet.objectLinks')}</h3>
-              <button
-                type="button"
-                className="object-view__graphBtn"
-                onClick={() => setGraphOpen(true)}
-              >
-                <Network size={12} aria-hidden />
-                {t('objectSet.objectLinksGraph')}
-              </button>
+              <span className="object-view__linkActions">
+                <button
+                  type="button"
+                  className="object-view__graphBtn"
+                  onClick={() => setGraphOpen(true)}
+                >
+                  <Network size={12} aria-hidden />
+                  {t('objectSet.objectLinksGraph')}
+                </button>
+                <button
+                  type="button"
+                  className="object-view__graphBtn"
+                  onClick={() => setPathOpen(true)}
+                >
+                  <Route size={12} aria-hidden />
+                  {t('objectSet.objectPath')}
+                </button>
+              </span>
             </div>
           ) : null}
           {links.map((group) => (
@@ -202,6 +214,18 @@ export function ObjectViewPanel({
           }}
         />
       </Dialog>
+      {pathOpen ? (
+        <ObjectPathDialog
+          onClose={() => setPathOpen(false)}
+          from={{
+            typeId: state.typeId,
+            objectId: state.objectId,
+            typeName: type?.name ?? '',
+            label: title,
+          }}
+          onOpenObject={onOpen}
+        />
+      ) : null}
     </aside>
   );
 }

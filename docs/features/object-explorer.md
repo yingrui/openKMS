@@ -182,6 +182,12 @@ when the API's `has_more` said there are more than it returned). At most 16 neig
 neighbour in the drawing walks the panel there, as the list does. A star is the honest shape: every neighbour is one
 hop away, so there is no tension for a force simulation to resolve.
 
+The same heading has a **Path…** button (`ObjectPathDialog.tsx`): search for another object (the ontology-wide object
+search) and see the shortest chain of links between the two — `GET /api/object-types/{id}/objects/{obj_id}/path`,
+walked undirected, at most 4 hops by default (1–6 allowed). The chain lists each object with its type and, between
+them, the relationship name with an arrow saying which way it runs; clicking a node in the chain opens it in the
+panel. "How are these two connected" is a walk, not a property — the same question a rule's `path` asks.
+
 ## Charts
 
 A chart is one `c` parameter, settings trimmed to the ones that were chosen:

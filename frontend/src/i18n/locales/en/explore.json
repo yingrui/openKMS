@@ -589,7 +589,13 @@
     "objectGraphIncoming": "← {{name}}",
     "objectGraphOutgoing": "→ {{name}}",
     "objectDerived": "Set by rules",
-    "objectDerivedFrom": "from {{names}}"
+    "objectDerivedFrom": "from {{names}}",
+    "objectPath": "Path…",
+    "objectPathTitle": "How are they connected",
+    "objectPathPlaceholder": "Search for the other object…",
+    "objectPathLoading": "Finding a path…",
+    "objectPathNone": "Not connected within {{hops}} hops.",
+    "objectPathHint": "Search for an object to see how it connects."
   },
   "explorerSections": {
     "explorations": "Explorations",
