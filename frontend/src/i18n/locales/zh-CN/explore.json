@@ -583,7 +583,9 @@
     "objectGraphEmpty": "这个对象没有关联对象。",
     "objectGraphOpen": "打开 {{name}}",
     "objectGraphIncoming": "← {{name}}",
-    "objectGraphOutgoing": "→ {{name}}"
+    "objectGraphOutgoing": "→ {{name}}",
+    "objectDerived": "由规则写入",
+    "objectDerivedFrom": "来自 {{names}}"
   },
   "explorerSections": {
     "explorations": "探索",

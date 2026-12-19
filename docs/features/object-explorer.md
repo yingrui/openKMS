@@ -169,6 +169,12 @@ Opening a row (or `?o=<typeId>:<objectId>`) reads that object in a panel over th
 type's declared order, the Actions applicable to it, recent Actions, and its links grouped by link type. Each group is
 walkable — clicking a neighbour reads that object instead, and Back returns.
 
+**Set by rules** above the properties lists what a rule wrote on the object (`derivedFacts` / `readableProps` in
+`objectDerived.ts`, tested in `objectDerived.test.ts`): each derived property and its value, then the rule's name
+(linked to `/ontology-rules/<id>`), the version, the time, and the ids the condition walked through — all read from the
+`<property>__derived` evidence string the rule writes. Both that string and the derived value are kept out of the
+property list below, so the evidence is never shown as raw JSON and the value appears once.
+
 **Graph** in the links heading draws the same links as a star (`ObjectNeighborhoodGraph.tsx` + the pure
 `neighborhoodLayout.ts`, tested in `neighborhoodLayout.test.ts`): the object in the middle, its neighbours on an
 ellipse grouped by link type, one series colour per group, the legend naming direction, target type and count (`+`

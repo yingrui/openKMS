@@ -7,7 +7,9 @@ import { EmptyState } from '../../styles/design-system/EmptyState';
 import { Dialog } from '../../styles/design-system/Dialog';
 import { Loading } from '../../styles/design-system/Loading';
 import { cellText } from './cellText';
+import { ObjectDerivedFacts } from './ObjectDerivedFacts';
 import { ObjectNeighborhoodGraph } from './ObjectNeighborhoodGraph';
+import { derivedFacts, readableProps } from './objectDerived';
 import type { ObjectViewState } from './useObjectView';
 
 /**
@@ -17,18 +19,6 @@ import type { ObjectViewState } from './useObjectView';
  * it is the part of "looking at objects" a table of rows cannot give: the properties in full, and the neighbours to
  * walk to. Read-only on purpose — acting on an object is what Actions are for, and they already work on a selection.
  */
-/** Declared properties in the order the type declares them; whatever the graph holds beyond them follows. */
-function orderedProps(
-  data: Record<string, unknown>,
-  type: ObjectTypeResponse | null
-): [string, unknown][] {
-  const declared = (type?.properties ?? []).map((property) => property.name);
-  const rank = (name: string) => {
-    const at = declared.indexOf(name);
-    return at === -1 ? declared.length : at;
-  };
-  return Object.entries(data).sort(([a], [b]) => rank(a) - rank(b));
-}
 
 export function ObjectViewPanel({
   state,
@@ -80,6 +70,7 @@ export function ObjectViewPanel({
   );
   const title =
     (display ? cellText(object?.data?.[display]) : '') || (named?.[1] as string) || object?.id || '';
+  const facts = derivedFacts(object?.data ?? {});
   return (
     <aside className="object-view" aria-label={t('objectSet.objectView')}>
       <div className="object-view__head">
@@ -126,8 +117,10 @@ export function ObjectViewPanel({
             </section>
           ) : null}
 
+          <ObjectDerivedFacts facts={facts} />
+
           <dl className="object-view__props">
-            {orderedProps(object.data, type).map(([name, value]) => (
+            {readableProps(object.data, type, facts).map(([name, value]) => (
               <div key={name} className="object-view__prop">
                 <dt>{name}</dt>
                 <dd>{cellText(value)}</dd>

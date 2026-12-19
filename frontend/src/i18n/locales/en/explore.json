@@ -587,7 +587,9 @@
     "objectGraphEmpty": "This object has no links.",
     "objectGraphOpen": "Open {{name}}",
     "objectGraphIncoming": "← {{name}}",
-    "objectGraphOutgoing": "→ {{name}}"
+    "objectGraphOutgoing": "→ {{name}}",
+    "objectDerived": "Set by rules",
+    "objectDerivedFrom": "from {{names}}"
   },
   "explorerSections": {
     "explorations": "Explorations",

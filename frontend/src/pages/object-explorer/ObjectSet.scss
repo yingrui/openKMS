@@ -1620,6 +1620,55 @@
 }
 
 /* Properties are a list of name/value pairs, not a table: there is one object, and its shape is its own. */
+.object-view__derivedList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.object-view__derivedFact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-muted);
+}
+
+.object-view__derivedName {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.object-view__derivedBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.object-view__derivedValue {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.object-view__derivedMeta {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.object-view__derivedRule {
+  color: var(--color-accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .object-view__props {
   display: flex;
   flex-direction: column;
