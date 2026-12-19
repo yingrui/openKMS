@@ -1718,6 +1718,128 @@
   }
 }
 
+/* The links section of the object panel: a heading row with the way into the drawn neighbourhood. */
+.object-view__linksHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.object-view__graphBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.object-neighborhood-dialog {
+  --dialog-w: 780px;
+}
+
+.object-neighborhood {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.object-neighborhood__svg {
+  width: 100%;
+  height: auto;
+  max-height: 60dvh;
+}
+
+.object-neighborhood__hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.object-neighborhood__edge {
+  stroke-width: 1.2;
+  opacity: 0.55;
+}
+
+.object-neighborhood__node {
+  cursor: pointer;
+
+  &:hover .object-neighborhood__box,
+  &:focus-visible .object-neighborhood__box {
+    fill: var(--color-accent-subtle);
+  }
+}
+
+.object-neighborhood__box {
+  fill: var(--color-bg-elevated);
+  stroke-width: 1.4;
+}
+
+.object-neighborhood__label {
+  font-size: var(--text-xs);
+  fill: var(--color-text);
+  pointer-events: none;
+}
+
+.object-neighborhood__hubBox {
+  fill: var(--color-bg-muted);
+  stroke: var(--color-border-strong);
+  stroke-width: 1.4;
+}
+
+.object-neighborhood__hubType {
+  font-size: var(--text-xs);
+  fill: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.object-neighborhood__hubLabel {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  fill: var(--color-text);
+  pointer-events: none;
+}
+
+.object-neighborhood__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.object-neighborhood__legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.object-neighborhood__swatch {
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.object-neighborhood__legendTarget {
+  color: var(--color-text-muted);
+}
+
+.object-neighborhood__legendCount {
+  color: var(--color-text-muted);
+}
+
 /* Rows per page, beside the button that opens the column configuration: both are "how this table reads". */
 .object-set-page-size {
   display: inline-flex;

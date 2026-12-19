@@ -199,7 +199,7 @@
     "listViewTitle": "以列表查看对象类型、关联类型、函数与操作类型",
     "graphView": "关系图",
     "graphViewTitle": "以图查看类型之间的关系",
-    "graphHint": "默认仅展示对象类型与关联类型（间距更大）。可勾选操作 / 函数，逻辑节点会排在对应类型下方。点击节点或关联类型边打开对应页面。",
+    "graphHint": "对象类型以及它们之间的关联类型；需要时叠加动作与函数。点击节点查看并可从卡片打开，点击关联类型的边则打开该关联类型。",
     "graphLayersAria": "图逻辑图层",
     "graphShowActions": "操作",
     "graphShowFunctions": "函数",
@@ -279,7 +279,14 @@
       "runAction": "运行 {{name}}",
       "actionRunOk": "{{name}} 已完成",
       "actionRunFailed": "操作执行失败"
-    }
+    },
+    "graphSearch": "查找类型或函数…",
+    "graphSearchClear": "清除搜索",
+    "graphSearchNone": "没有匹配的节点。",
+    "graphOpen": "打开",
+    "graphClose": "关闭",
+    "graphLegendObject": "对象类型",
+    "graphLegendLink": "关联类型"
   },
   "objects": {
     "subtitle": "选择下面的对象类型，开始一次探索（图表）或直接看结果（列表）。",
@@ -568,7 +575,15 @@
     "actionCreateCategory": "新建",
     "actionCreateOne": "新建一条 · {{name}}",
     "chartsRefused": "这张图按现在的设置画不出来",
-    "derived": "规则派生"
+    "derived": "规则派生",
+    "objectLinks": "关联",
+    "objectLinksGraph": "关系图",
+    "objectGraphTitle": "相邻对象",
+    "objectGraph": "相邻对象图",
+    "objectGraphEmpty": "这个对象没有关联对象。",
+    "objectGraphOpen": "打开 {{name}}",
+    "objectGraphIncoming": "← {{name}}",
+    "objectGraphOutgoing": "→ {{name}}"
   },
   "explorerSections": {
     "explorations": "探索",

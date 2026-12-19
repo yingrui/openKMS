@@ -199,7 +199,7 @@
     "listViewTitle": "List of object types, link types, functions, and action types",
     "graphView": "Graph",
     "graphViewTitle": "Schema graph of types and relationships",
-    "graphHint": "Schema shows object types and link types (spacious by default). Optionally overlay Actions / Functions under each type. Click a node or link-type edge to open it.",
+    "graphHint": "Object types and the link types between them; overlay actions and functions if you need the logic. Click a node to read it, then open it from the card — a link-type edge opens that link type.",
     "graphLayersAria": "Graph logic layers",
     "graphShowActions": "Actions",
     "graphShowFunctions": "Functions",
@@ -279,7 +279,14 @@
       "runAction": "Run {{name}}",
       "actionRunOk": "{{name}} completed",
       "actionRunFailed": "Action failed"
-    }
+    },
+    "graphSearch": "Find a type or function…",
+    "graphSearchClear": "Clear search",
+    "graphSearchNone": "No node matches.",
+    "graphOpen": "Open",
+    "graphClose": "Close",
+    "graphLegendObject": "object type",
+    "graphLegendLink": "link type"
   },
   "objects": {
     "subtitle": "Pick an object type below to explore it as charts, or read it as results.",
@@ -572,7 +579,15 @@
     "actionCreateCategory": "New",
     "actionCreateOne": "New {{name}}",
     "chartsRefused": "This chart cannot be drawn as asked",
-    "derived": "derived"
+    "derived": "derived",
+    "objectLinks": "Links",
+    "objectLinksGraph": "Graph",
+    "objectGraphTitle": "Neighbours",
+    "objectGraph": "Neighbouring objects",
+    "objectGraphEmpty": "This object has no links.",
+    "objectGraphOpen": "Open {{name}}",
+    "objectGraphIncoming": "← {{name}}",
+    "objectGraphOutgoing": "→ {{name}}"
   },
   "explorerSections": {
     "explorations": "Explorations",

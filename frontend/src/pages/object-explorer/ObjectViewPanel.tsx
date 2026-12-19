@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, Link2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Link2, Network, X } from 'lucide-react';
 import type { ObjectLinksResponse, ObjectTypeResponse } from '../../data/ontologyApi';
 import type { ActionApplicability } from '../../data/ontologyActionsApi';
 import { EmptyState } from '../../styles/design-system/EmptyState';
+import { Dialog } from '../../styles/design-system/Dialog';
 import { Loading } from '../../styles/design-system/Loading';
 import { cellText } from './cellText';
+import { ObjectNeighborhoodGraph } from './ObjectNeighborhoodGraph';
 import type { ObjectViewState } from './useObjectView';
 
 /**
@@ -61,6 +64,7 @@ export function ObjectViewPanel({
   onRunAction?: (action: ActionApplicability) => void;
 }) {
   const { t } = useTranslation('explore');
+  const [graphOpen, setGraphOpen] = useState(false);
   if (!state) return null;
   /* The name a person would use: the declared display property, else the first value that reads as one — an id is a
      fallback, not a name. */
@@ -149,6 +153,19 @@ export function ObjectViewPanel({
               </ul>
             </section>
           ) : null}
+          {links.length > 0 ? (
+            <div className="object-view__linksHead">
+              <h3 className="object-view__linkTitle">{t('objectSet.objectLinks')}</h3>
+              <button
+                type="button"
+                className="object-view__graphBtn"
+                onClick={() => setGraphOpen(true)}
+              >
+                <Network size={12} aria-hidden />
+                {t('objectSet.objectLinksGraph')}
+              </button>
+            </div>
+          ) : null}
           {links.map((group) => (
             <section key={group.link_type_id} className="object-view__link">
               <h3 className="object-view__linkTitle">
@@ -175,6 +192,23 @@ export function ObjectViewPanel({
           ))}
         </>
       )}
+      <Dialog
+        open={graphOpen}
+        onClose={() => setGraphOpen(false)}
+        title={t('objectSet.objectGraphTitle')}
+        className="object-neighborhood-dialog"
+        dismissOnOverlay
+      >
+        <ObjectNeighborhoodGraph
+          hubLabel={title}
+          hubTypeName={type?.name ?? ''}
+          groups={links}
+          onOpen={(nextTypeId, nextObjectId) => {
+            setGraphOpen(false);
+            onOpen({ typeId: nextTypeId, objectId: nextObjectId });
+          }}
+        />
+      </Dialog>
     </aside>
   );
 }

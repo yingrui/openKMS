@@ -148,9 +148,8 @@ Reuse patterns (colors, layout select UI, zoom controls) but **not** the schema 
 
 ## Likely follow-ups (not implemented)
 
-- Build links from **relationship columns** in each row (skip rel objects when pairing nodes) to support arbitrary `RETURN` shapes.
 - Optional force tuning UI (charge / link distance) without changing layout mode.
-- Soft limit or sampling hint when node count exceeds a threshold.
+- A suggested `LIMIT` when a generated query is truncated (the header states the truncation; it does not propose one).
 
 ## Getting back
 
@@ -163,6 +162,19 @@ without that, the page says "需求分布 · 2026-W46" and never which object ty
 There is no breadcrumb trail beyond that one level: the explorer has two levels (list → exploration), and the third level
 (a single object) opens as a panel over the exploration rather than as a page, so there is nothing deeper to spell out.
 The `Explorations ▾` menu stays for switching to another exploration without going back first.
+
+## The object panel
+
+Opening a row (or `?o=<typeId>:<objectId>`) reads that object in a panel over the exploration: its properties in the
+type's declared order, the Actions applicable to it, recent Actions, and its links grouped by link type. Each group is
+walkable — clicking a neighbour reads that object instead, and Back returns.
+
+**Graph** in the links heading draws the same links as a star (`ObjectNeighborhoodGraph.tsx` + the pure
+`neighborhoodLayout.ts`, tested in `neighborhoodLayout.test.ts`): the object in the middle, its neighbours on an
+ellipse grouped by link type, one series colour per group, the legend naming direction, target type and count (`+`
+when the API's `has_more` said there are more than it returned). At most 16 neighbours, 8 per link type. Clicking a
+neighbour in the drawing walks the panel there, as the list does. A star is the honest shape: every neighbour is one
+hop away, so there is no tension for a force simulation to resolve.
 
 ## Charts
 
