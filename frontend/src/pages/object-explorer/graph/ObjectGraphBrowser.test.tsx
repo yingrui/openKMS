@@ -122,7 +122,7 @@ describe('the object graph browser', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
-    const row = await screen.findByText('scenarioCycle');
+    const row = await screen.findByText(/scenarioCycle/);
     expect(row.closest('button')!.textContent).toMatch(/42/);
 
     fireEvent.click(row.closest('button')!);
@@ -235,5 +235,36 @@ describe('the object graph browser', () => {
       { type_id: 't-1', object_id: 'a' },
       { type_id: 't-1', object_id: 'b' },
     ]);
+  });
+
+  it('groups the menu by object type and filters the list as you type', async () => {
+    fetchObjectLinks.mockResolvedValue({
+      items: [
+        GROUP,
+        {
+          link_type_id: 'lt-2',
+          api_name: 'prevCycle',
+          name: 'prevCycle',
+          direction: 'out',
+          target_type_id: 't-3',
+          target_type_name: 'PrevCycleType',
+          objects: [{ id: 'X', label: 'X', data: {} }],
+          count: 1,
+          has_more: false,
+        },
+      ],
+    });
+    await addCycle();
+    await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
+
+    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+    await screen.findByText(/scenarioCycle/);
+    expect(screen.getByText(/prevCycle/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText(/Filter relations|过滤关系/i), {
+      target: { value: 'prev' },
+    });
+    expect(screen.queryByText(/scenarioCycle/)).toBeNull();
+    expect(screen.getByText(/prevCycle/)).toBeInTheDocument();
   });
 });

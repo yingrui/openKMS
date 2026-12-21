@@ -440,6 +440,7 @@ export function ObjectGraphBrowser() {
           onFit={fit}
           onClear={clearGraph}
           hasNodes={nodeCount > 0}
+          colorForType={colorForType}
         />
         <div className="object-graph__body">
           <GraphLeftPanel

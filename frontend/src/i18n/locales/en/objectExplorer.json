@@ -83,5 +83,7 @@
   "graphNoPath": "Not connected within 4 hops.",
   "graphLinksAdded": "Added {{count}} links.",
   "graphLinksNone": "No new links.",
-  "graphNoEdgesHint": "no links drawn yet — use \"Links to objects on graph\" in Search Around"
+  "graphNoEdgesHint": "no links drawn yet — use \"Links to objects on graph\" in Search Around",
+  "graphSearchAroundFilter": "Filter relations…",
+  "graphVia": "via {{name}}"
 }

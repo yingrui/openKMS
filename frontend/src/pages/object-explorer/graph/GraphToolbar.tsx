@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Maximize, Network, Redo2, Trash2, Undo2 } from 'lucide-react';
 import type { ObjectLinkGroup } from '../../../data/ontologyApi';
@@ -37,6 +37,7 @@ export function GraphToolbar({
   onFit,
   onClear,
   hasNodes,
+  colorForType,
 }: {
   selectedCount: number;
   /** The selected node's neighbour groups (with totals); null while loading or when nothing is selected. */
@@ -57,10 +58,83 @@ export function GraphToolbar({
   onFit: () => void;
   onClear: () => void;
   hasNodes: boolean;
+  colorForType: (typeId: string) => string;
 }) {
   const { t } = useTranslation('objectExplorer');
   const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState('');
   const wrapRef = useRef<HTMLDivElement>(null);
+
+  /* Grouped by the object type on the other side, as Vertex's menu is: a type reached by one relation is one row;
+     a type reached by several is a heading with a row per relation (via …). */
+  const groupsByType = useMemo(() => {
+    const map = new Map<string, { typeId: string; typeName: string; items: ObjectLinkGroup[] }>();
+    for (const group of groups ?? []) {
+      const entry = map.get(group.target_type_id) ?? {
+        typeId: group.target_type_id,
+        typeName: group.target_type_name,
+        items: [],
+      };
+      entry.items.push(group);
+      map.set(group.target_type_id, entry);
+    }
+    return [...map.values()];
+  }, [groups]);
+
+  const needle = filter.trim().toLowerCase();
+  const visibleGroups = groupsByType
+    .map((entry) => ({
+      ...entry,
+      items: needle
+        ? entry.items.filter(
+            (group) =>
+              entry.typeName.toLowerCase().includes(needle) ||
+              group.name.toLowerCase().includes(needle)
+          )
+        : entry.items,
+    }))
+    .filter((entry) => entry.items.length > 0)
+    .sort((a, b) => {
+      const total = (entry: { items: ObjectLinkGroup[] }) =>
+        entry.items.reduce((sum, group) => sum + (group.count ?? group.objects.length), 0);
+      return total(b) - total(a);
+    });
+
+  const renderGroupRow = (group: ObjectLinkGroup, showType: boolean) => {
+    const key = linkGroupKey(group);
+    const added = expanded[key] ?? 0;
+    const count = group.count ?? group.objects.length;
+    const done = count > 0 && added >= count;
+    return (
+      <button
+        key={key}
+        type="button"
+        role="menuitem"
+        className="object-graph__menu-item"
+        disabled={done || count === 0}
+        onClick={() => {
+          setOpen(false);
+          onExpandGroup(group, added);
+        }}
+      >
+        <span className="object-graph__menu-dir" aria-hidden>
+          {group.direction === 'out' ? '→' : '←'}
+        </span>
+        {showType ? (
+          <>
+            <span
+              className="object-graph__swatch"
+              style={{ background: colorForType(group.target_type_id) }}
+              aria-hidden
+            />
+            <span className="object-graph__menu-name">{group.target_type_name}</span>
+          </>
+        ) : null}
+        <span className="object-graph__menu-via">{t('graphVia', { name: group.name })}</span>
+        <span className="object-graph__menu-count">{added > 0 ? `${added}/${count}` : count}</span>
+      </button>
+    );
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -78,7 +152,10 @@ export function GraphToolbar({
           type="button"
           className="btn btn-secondary btn-sm"
           disabled={selectedCount === 0}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => {
+            setFilter('');
+            setOpen((v) => !v);
+          }}
           aria-expanded={open}
           aria-haspopup="menu"
         >
@@ -87,6 +164,13 @@ export function GraphToolbar({
         </button>
         {open && selectedCount > 0 ? (
           <div className="object-graph__menu" role="menu">
+            <input
+              className="ds-control object-graph__menu-filter"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              placeholder={t('graphSearchAroundFilter')}
+              aria-label={t('graphSearchAroundFilter')}
+            />
             <button
               type="button"
               role="menuitem"
@@ -122,38 +206,28 @@ export function GraphToolbar({
             >
               {t('graphLinksOnGraph')}
             </button>
-            {selectedCount === 1 && groups && groups.length > 0 ? (
+            {selectedCount === 1 && visibleGroups.length > 0 ? (
               <div className="object-graph__menu-sep" role="separator" />
             ) : null}
             {selectedCount === 1
-              ? (groups ?? []).map((group) => {
-                  const key = linkGroupKey(group);
-                  const added = expanded[key] ?? 0;
-                  const count = group.count ?? group.objects.length;
-                  const done = count > 0 && added >= count;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      role="menuitem"
-                      className="object-graph__menu-item"
-                      disabled={done || count === 0}
-                      onClick={() => {
-                        setOpen(false);
-                        onExpandGroup(group, added);
-                      }}
-                    >
-                      <span className="object-graph__menu-dir" aria-hidden>
-                        {group.direction === 'out' ? '→' : '←'}
-                      </span>
-                      <span className="object-graph__menu-name">{group.name}</span>
-                      <span className="object-graph__menu-target">{group.target_type_name}</span>
-                      <span className="object-graph__menu-count">
-                        {added > 0 ? `${added}/${count}` : count}
-                      </span>
-                    </button>
-                  );
-                })
+              ? visibleGroups.map((entry) =>
+                  entry.items.length === 1 ? (
+                    <Fragment key={entry.typeId}>{renderGroupRow(entry.items[0], true)}</Fragment>
+                  ) : (
+                    <div key={entry.typeId} className="object-graph__menu-group">
+                      <div className="object-graph__menu-group-head">
+                        <span
+                          className="object-graph__swatch"
+                          style={{ background: colorForType(entry.typeId) }}
+                          aria-hidden
+                        />
+                        <span className="object-graph__menu-name">{entry.typeName}</span>
+                        <span className="object-graph__menu-count">{entry.items.length}</span>
+                      </div>
+                      {entry.items.map((group) => renderGroupRow(group, false))}
+                    </div>
+                  )
+                )
               : null}
           </div>
         ) : null}
