@@ -89,5 +89,7 @@
   "graphEmptyPrefix": "这张图是空的，",
   "graphEmptyAction": "添加对象",
   "graphEmptySuffix": "开始探索。",
-  "graphAddObject": "添加对象"
+  "graphAddObject": "添加对象",
+  "graphCollapsePanel": "收起面板",
+  "graphExpandPanel": "展开面板"
 }

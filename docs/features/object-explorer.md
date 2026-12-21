@@ -17,6 +17,7 @@ select it, and use **Search Around** to add its neighbours. Files: `frontend/src
 | **Toolbar** | `Search Around ▾`: a filter box, All linked objects, Shortest path (two selected), Links to objects on graph, then the adjacent types **grouped by object type** — one row when a type is reached by one relation (`AllocationScenario · via scenarioCycle · 42`), a type heading with a row per relation when several reach it (as Vertex's menu does); click expands a page. Plus layout select (force / hierarchy / radial), `Delete`, `Undo`/`Redo`, fit, clear |
 | **Canvas** | object = type-coloured square (lucide `Box`, the same icon as the Object Type card) with the display value on a white chip below; selection = accent wash behind the node; link = curved arrow with its name on a pill at the midpoint. Derived value → a small dot on the square |
 | **Status** | `X objects · Y relations` |
+| **Panel** | The left panel sits in the layout (never over the canvas, so a fit never hides nodes behind it) and collapses from its chevron or the toolbar toggle; the canvas takes the width and re-fits |
 
 **Expansion.** One click on a relation adds 25 neighbours (`GET …/links?per_link=25&offset=0`); the menu row then reads
 `25/1620` and the next click continues from `offset=25`. "All linked objects" takes up to 10 per relation in one go.

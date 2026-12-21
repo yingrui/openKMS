@@ -175,9 +175,22 @@
   overflow: hidden;
 }
 
-.object-graph__tabs {
+.object-graph__tabs-row {
   display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-right: var(--space-1);
   border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.object-graph__tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.object-graph__collapse {
   flex-shrink: 0;
 }
 
@@ -218,7 +231,7 @@
 
 .object-graph__add-btn {
   width: 100%;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .object-graph__add-dialog {

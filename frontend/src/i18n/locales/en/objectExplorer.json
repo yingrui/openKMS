@@ -89,5 +89,7 @@
   "graphEmptyPrefix": "This graph is empty,",
   "graphEmptyAction": "add objects",
   "graphEmptySuffix": "to get started.",
-  "graphAddObject": "Add object"
+  "graphAddObject": "Add object",
+  "graphCollapsePanel": "Collapse panel",
+  "graphExpandPanel": "Show layers"
 }

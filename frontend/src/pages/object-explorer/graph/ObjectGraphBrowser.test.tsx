@@ -269,4 +269,15 @@ describe('the object graph browser', () => {
     expect(screen.queryByText(/scenarioCycle/)).toBeNull();
     expect(screen.getByText(/prevCycle/)).toBeInTheDocument();
   });
+
+  it('collapses and re-opens the layers panel from the toolbar', async () => {
+    mount();
+    expect(await screen.findByRole('tab', { name: /Layers|图层/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Collapse panel|收起面板/i }));
+    expect(screen.queryByRole('tab', { name: /Layers|图层/i })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Show layers|展开面板/i }));
+    expect(screen.getByRole('tab', { name: /Layers|图层/i })).toBeInTheDocument();
+  });
 });

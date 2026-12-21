@@ -72,6 +72,7 @@ export function ObjectGraphBrowser() {
   const [expanded, setExpanded] = useState<Record<string, number>>({});
   const [recent, setRecent] = useState<RecentObject[]>(readRecent);
   const [addOpen, setAddOpen] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(true);
   const graphRef = useRef<ForceGraphMethods | undefined>(undefined);
 
   /* The latest snapshot, for handlers that run after an await. */
@@ -443,8 +444,15 @@ export function ObjectGraphBrowser() {
           onClear={clearGraph}
           hasNodes={nodeCount > 0}
           colorForType={colorForType}
+          panelOpen={panelOpen}
+          onTogglePanel={() => {
+            setPanelOpen((open) => !open);
+            // The canvas gets wider or narrower — re-fit once the new size is applied.
+            window.setTimeout(() => fitGraph(graphRef.current, Object.keys(graphStateRef.current.nodes).length === 0), 80);
+          }}
         />
         <div className="object-graph__body">
+          {panelOpen ? (
           <GraphLeftPanel
             tab={tab}
             onTab={setTab}
@@ -457,7 +465,9 @@ export function ObjectGraphBrowser() {
             onOpenAdd={() => setAddOpen(true)}
             onAddObject={(typeId, objectId) => void addObject(typeId, objectId)}
             onAddType={(typeId) => void addType(typeId)}
+            onCollapse={() => setPanelOpen(false)}
           />
+          ) : null}
           <div className="object-graph__stage">
             <GraphCanvas
               graph={graph}

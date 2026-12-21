@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Maximize, Network, Redo2, Trash2, Undo2 } from 'lucide-react';
+import { Maximize, Network, PanelLeftOpen, Redo2, Trash2, Undo2 } from 'lucide-react';
 import type { ObjectLinkGroup } from '../../../data/ontologyApi';
 import type { CanvasLayout } from './GraphCanvas';
 import { linkGroupKey } from './objectGraphModel';
@@ -38,6 +38,8 @@ export function GraphToolbar({
   onClear,
   hasNodes,
   colorForType,
+  panelOpen,
+  onTogglePanel,
 }: {
   selectedCount: number;
   /** The selected node's neighbour groups (with totals); null while loading or when nothing is selected. */
@@ -59,6 +61,8 @@ export function GraphToolbar({
   onClear: () => void;
   hasNodes: boolean;
   colorForType: (typeId: string) => string;
+  panelOpen: boolean;
+  onTogglePanel: () => void;
 }) {
   const { t } = useTranslation('objectExplorer');
   const [open, setOpen] = useState(false);
@@ -147,6 +151,17 @@ export function GraphToolbar({
 
   return (
     <div className="object-graph__toolbar">
+      {!panelOpen ? (
+        <button
+          type="button"
+          className="ds-icon-button"
+          onClick={onTogglePanel}
+          title={t('graphExpandPanel')}
+          aria-label={t('graphExpandPanel')}
+        >
+          <PanelLeftOpen size={16} aria-hidden />
+        </button>
+      ) : null}
       <div className="object-graph__menu-wrap" ref={wrapRef}>
         <button
           type="button"

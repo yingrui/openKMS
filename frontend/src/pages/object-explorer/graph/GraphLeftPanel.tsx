@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Plus } from 'lucide-react';
+import { PanelLeftClose, Plus } from 'lucide-react';
 import type { ObjectTypeResponse } from '../../../data/ontologyApi';
 import { ObjectDerivedFacts } from '../ObjectDerivedFacts';
 import { cellText } from '../cellText';
@@ -28,6 +28,7 @@ export function GraphLeftPanel({
   onOpenAdd,
   onAddObject,
   onAddType,
+  onCollapse,
 }: {
   tab: 'layers' | 'selection';
   onTab: (tab: 'layers' | 'selection') => void;
@@ -41,6 +42,7 @@ export function GraphLeftPanel({
   onOpenAdd: () => void;
   onAddObject: (typeId: string, objectId: string) => void;
   onAddType: (typeId: string) => void;
+  onCollapse: () => void;
 }) {
   const { t } = useTranslation('objectExplorer');
 
@@ -51,7 +53,8 @@ export function GraphLeftPanel({
 
   return (
     <aside className="object-graph__left">
-      <div className="object-graph__tabs" role="tablist">
+      <div className="object-graph__tabs-row">
+        <div className="object-graph__tabs" role="tablist">
         <button
           type="button"
           role="tab"
@@ -71,11 +74,21 @@ export function GraphLeftPanel({
           {t('graphTabSelection')}
           {selected.size > 0 ? <span className="object-graph__tab-count">{selected.size}</span> : null}
         </button>
+        </div>
+        <button
+          type="button"
+          className="ds-icon-button object-graph__collapse"
+          onClick={onCollapse}
+          title={t('graphCollapsePanel')}
+          aria-label={t('graphCollapsePanel')}
+        >
+          <PanelLeftClose size={14} aria-hidden />
+        </button>
       </div>
 
       {tab === 'layers' ? (
         <div className="object-graph__panel">
-          <button type="button" className="btn btn-secondary object-graph__add-btn" onClick={onOpenAdd}>
+          <button type="button" className="btn btn-secondary btn-sm object-graph__add-btn" onClick={onOpenAdd}>
             <Plus size={14} aria-hidden />
             {t('graphAddObject')}
           </button>
