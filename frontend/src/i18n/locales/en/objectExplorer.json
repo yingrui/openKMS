@@ -82,5 +82,6 @@
   "graphLinksOnGraph": "Links to objects on graph",
   "graphNoPath": "Not connected within 4 hops.",
   "graphLinksAdded": "Added {{count}} links.",
-  "graphLinksNone": "No new links."
+  "graphLinksNone": "No new links.",
+  "graphNoEdgesHint": "no links drawn yet — use \"Links to objects on graph\" in Search Around"
 }

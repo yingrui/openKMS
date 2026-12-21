@@ -23,6 +23,12 @@ select it, and use **Search Around** to add its neighbours. Files: `frontend/src
 Neighbours already on the canvas are not duplicated — only the missing edges are added. Direction follows the ontology:
 `direction === 'in'` means the neighbour points at the selected object.
 
+**Where edges come from.** A link is only drawn when a walk found it: expanding a relation adds its 10/25 edges, the
+shortest path adds the chain. A searched object — or a type's 20 instances — arrives as loose nodes, so adding a type
+immediately posts those objects to `links-between` and draws the links among them (a `prevCycle` chain, a `HAS_PARENT`
+tree). When the canvas holds more than one node and no edge, the status bar says so and names "Links to objects on
+graph".
+
 **Selection of several objects.** The same menu works on the whole selection: "All linked objects" expands every
 selected object (10 per relation each). With exactly two selected, **Shortest path** asks
 `GET …/objects/{id}/path` and adds the chain — its nodes and directed links — selecting the whole path, or toasts

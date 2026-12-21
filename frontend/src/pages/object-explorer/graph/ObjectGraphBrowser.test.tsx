@@ -206,4 +206,34 @@ describe('the object graph browser', () => {
       { type_id: 't-2', object_id: 's-1' },
     ]);
   });
+
+  it('draws the links between a type’s instances as they are added', async () => {
+    mount();
+    await screen.findByText('Cycle');
+    fetchObjectInstances.mockResolvedValue({
+      items: [
+        { id: 'a', data: { cycle: 'a' } },
+        { id: 'b', data: { cycle: 'b' } },
+      ],
+      total: 2,
+    });
+    fetchLinksBetween.mockResolvedValue([
+      {
+        link_type_id: 'lt-x',
+        name: 'prevCycle',
+        source: { type_id: 't-1', object_id: 'a' },
+        target: { type_id: 't-1', object_id: 'b' },
+      },
+    ]);
+
+    fireEvent.click(screen.getByText('Cycle'));
+
+    await waitFor(() =>
+      expect(screen.getByText(/2 objects · 1 relations|2 个对象 · 1 条关系/i)).toBeInTheDocument()
+    );
+    expect(fetchLinksBetween).toHaveBeenCalledWith([
+      { type_id: 't-1', object_id: 'a' },
+      { type_id: 't-1', object_id: 'b' },
+    ]);
+  });
 });

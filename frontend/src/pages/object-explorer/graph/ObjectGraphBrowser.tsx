@@ -121,6 +121,42 @@ export function ObjectGraphBrowser() {
     });
   }, []);
 
+  /**
+   * Ask which of the objects already on the canvas link to each other, and add the missing edges.
+   * `announce` is off when this runs by itself (after a type's instances are added) — no toast for the automatic pass.
+   */
+  const linkCanvas = useCallback(
+    async (announce: boolean) => {
+      const nodes = Object.values(graphStateRef.current.nodes);
+      if (nodes.length < 2) return;
+      try {
+        const edges = await fetchLinksBetween(
+          nodes.map((node) => ({ type_id: node.typeId, object_id: node.objectId }))
+        );
+        let nextEdges = { ...graphStateRef.current.edges };
+        let added = 0;
+        for (const edge of edges) {
+          const source = nodeKey(edge.source.type_id, edge.source.object_id);
+          const target = nodeKey(edge.target.type_id, edge.target.object_id);
+          const key = edgeKey(edge.link_type_id, source, target);
+          if (nextEdges[key]) continue;
+          nextEdges = {
+            ...nextEdges,
+            [key]: { key, linkTypeId: edge.link_type_id, name: edge.name, source, target },
+          };
+          added += 1;
+        }
+        if (added > 0) commit({ nodes: graphStateRef.current.nodes, edges: nextEdges });
+        if (announce) {
+          toast.message(added > 0 ? t('graphLinksAdded', { count: added }) : t('graphLinksNone'));
+        }
+      } catch (e) {
+        if (announce) toast.error(e instanceof Error ? e.message : t('graphExpandFailed'));
+      }
+    },
+    [commit, t]
+  );
+
   const addObject = useCallback(
     async (typeId: string, objectId: string) => {
       const key = nodeKey(typeId, objectId);
@@ -167,11 +203,14 @@ export function ObjectGraphBrowser() {
           }).graph;
         }
         commit(next);
+        // A type's instances arrive as loose nodes; the links between them (a prevCycle chain, a parent tree) are
+        // what makes the picture a graph, so draw them right away instead of waiting for a click.
+        await linkCanvas(false);
       } catch (e) {
         toast.error(e instanceof Error ? e.message : t('graphLoadObjectFailed'));
       }
     },
-    [commit, t, typeById]
+    [commit, linkCanvas, t, typeById]
   );
 
   const onSelectNode = useCallback((node: GraphNodeRecord, additive: boolean) => {
@@ -335,34 +374,6 @@ export function ObjectGraphBrowser() {
     }
   }, [commit, selected, t]);
 
-  /** Links the canvas does not show yet because neither end was expanded along them. */
-  const linksOnGraph = useCallback(async () => {
-    const nodes = Object.values(graphStateRef.current.nodes);
-    if (nodes.length < 2) return;
-    try {
-      const edges = await fetchLinksBetween(
-        nodes.map((node) => ({ type_id: node.typeId, object_id: node.objectId }))
-      );
-      let nextEdges = { ...graphStateRef.current.edges };
-      let added = 0;
-      for (const edge of edges) {
-        const source = nodeKey(edge.source.type_id, edge.source.object_id);
-        const target = nodeKey(edge.target.type_id, edge.target.object_id);
-        const key = edgeKey(edge.link_type_id, source, target);
-        if (nextEdges[key]) continue;
-        nextEdges = {
-          ...nextEdges,
-          [key]: { key, linkTypeId: edge.link_type_id, name: edge.name, source, target },
-        };
-        added += 1;
-      }
-      if (added > 0) commit({ nodes: graphStateRef.current.nodes, edges: nextEdges });
-      toast.message(added > 0 ? t('graphLinksAdded', { count: added }) : t('graphLinksNone'));
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : t('graphExpandFailed'));
-    }
-  }, [commit, t]);
-
   const deleteSelected = useCallback(() => {
     if (selected.size === 0) return;
     commit(removeNodes(graphStateRef.current, selected));
@@ -420,7 +431,7 @@ export function ObjectGraphBrowser() {
           onExpandGroup={(group, offset) => void expandGroup(group, offset)}
           onExpandAll={() => void expandAll()}
           onShortestPath={() => void shortestPath()}
-          onLinksOnGraph={() => void linksOnGraph()}
+          onLinksOnGraph={() => void linkCanvas(true)}
           onDelete={deleteSelected}
           canUndo={past.length > 0}
           canRedo={future.length > 0}
@@ -458,6 +469,7 @@ export function ObjectGraphBrowser() {
         </div>
         <footer className="object-graph__status">
           {t('graphCounts', { nodes: nodeCount, edges: edgeCount })}
+          {nodeCount > 1 && edgeCount === 0 ? ` · ${t('graphNoEdgesHint')}` : ''}
         </footer>
       </div>
     </div>

@@ -82,5 +82,6 @@
   "graphLinksOnGraph": "画布内连线",
   "graphNoPath": "4 跳内没有连上。",
   "graphLinksAdded": "补了 {{count}} 条关系。",
-  "graphLinksNone": "没有新的连线。"
+  "graphLinksNone": "没有新的连线。",
+  "graphNoEdgesHint": "还没有连线——在「展开邻居」里用“画布内连线”补出来"
 }
