@@ -1,16 +1,24 @@
-import type { LinkTypeResponse, ObjectTypeResponse } from '../data/ontologyApi';
-import type { OntologyActionTypeResponse, OntologyFunctionResponse } from '../data/ontologyFunctionsApi';
+import type { LinkTypeResponse, ObjectTypeResponse } from "../data/ontologyApi";
+import type {
+  OntologyActionTypeResponse,
+  OntologyFunctionResponse,
+} from "../data/ontologyFunctionsApi";
 
-export type OntologySchemaNodeKind = 'object' | 'action' | 'function';
-export type OntologySchemaLinkKind = 'linkType' | 'appliesTo' | 'bindsFunction' | 'affiliatedWith';
+export type OntologySchemaNodeKind = "object" | "action" | "function";
+export type OntologySchemaLinkKind =
+  "linkType" | "appliesTo" | "bindsFunction" | "affiliatedWith";
 
 export type OntologySchemaNode = {
   id: string;
   name: string;
   instanceCount: number;
   kind?: OntologySchemaNodeKind;
+  /** The type's own description, for the card that opens when a node is selected. */
+  description?: string | null;
   fx?: number;
   fy?: number;
+  x?: number;
+  y?: number;
 };
 
 export type OntologySchemaLink = {
@@ -36,29 +44,15 @@ export type OntologyLogicLayerOptions = {
   linkTypes?: LinkTypeResponse[];
 };
 
-/** Satellites sit in a grid below the host OT so they do not collide with LR neighbors. */
-const SATELLITE_OFFSET_Y = 96;
-const SATELLITE_ROW_GAP = 56;
-const SATELLITE_COL_GAP = 28;
-const SATELLITE_MAX_COLS = 2;
-const SATELLITE_MIN_LABEL_W = 96;
-const SATELLITE_MAX_LABEL_W = 190;
-const SATELLITE_CHAR_W = 7.2;
-
 export type OntologyLayoutMode =
-  | 'schema'
-  | 'lr'
-  | 'rl'
-  | 'td'
-  | 'bu'
-  | 'radialout'
-  | 'radialin';
+  "schema" | "lr" | "rl" | "td" | "bu" | "radialout" | "radialin";
 
-const LAYER_SPACING = 360;
+const LAYER_SPACING = 480;
 const NODE_SPACING = 180;
-const COMPONENT_GAP = 420;
-const ORPHAN_GAP = 220;
-const ORPHAN_SPACING = 200;
+const COMPONENT_GAP = 300;
+const ORPHAN_GAP = 180;
+/* Wide enough for a two-line card at the zoom a fit produces — 200 overlapped 「毛利产品」with its neighbour. */
+const ORPHAN_SPACING = 260;
 const RADIAL_BASE = 100;
 const RADIAL_RING = 140;
 
@@ -71,7 +65,10 @@ function linkedNodeIds(links: OntologySchemaLink[]): Set<string> {
   return linked;
 }
 
-function findComponents(nodeIds: Set<string>, links: OntologySchemaLink[]): string[][] {
+function findComponents(
+  nodeIds: Set<string>,
+  links: OntologySchemaLink[],
+): string[][] {
   const adj = new Map<string, Set<string>>();
   for (const id of nodeIds) adj.set(id, new Set());
   for (const l of links) {
@@ -101,7 +98,10 @@ function findComponents(nodeIds: Set<string>, links: OntologySchemaLink[]): stri
 }
 
 /** Longest-path layering along directed edges (source → target). */
-function assignDirectedLayers(nodeIds: Set<string>, links: OntologySchemaLink[]): string[][] {
+function assignDirectedLayers(
+  nodeIds: Set<string>,
+  links: OntologySchemaLink[],
+): string[][] {
   const layerOf = new Map<string, number>();
   for (const id of nodeIds) layerOf.set(id, 0);
 
@@ -126,7 +126,10 @@ function assignDirectedLayers(nodeIds: Set<string>, links: OntologySchemaLink[])
   return layers;
 }
 
-function orderLayerNodes(layers: string[][], links: OntologySchemaLink[]): void {
+function orderLayerNodes(
+  layers: string[][],
+  links: OntologySchemaLink[],
+): void {
   const prevPos = new Map<string, number>();
   layers[0]?.forEach((id, i) => prevPos.set(id, i));
 
@@ -139,7 +142,9 @@ function orderLayerNodes(layers: string[][], links: OntologySchemaLink[]): void 
         .map((l) => prevPos.get(l.source))
         .filter((v): v is number => v != null);
       const score =
-        neighbors.length > 0 ? neighbors.reduce((a, b) => a + b, 0) / neighbors.length : layer.indexOf(id);
+        neighbors.length > 0
+          ? neighbors.reduce((a, b) => a + b, 0) / neighbors.length
+          : layer.indexOf(id);
       return { id, score };
     });
     scored.sort((a, b) => a.score - b.score || a.id.localeCompare(b.id));
@@ -153,24 +158,25 @@ type LocalPos = { id: string; x: number; y: number };
 function layoutComponentLocal(
   compIds: string[],
   compLinks: OntologySchemaLink[],
-  mode: OntologyLayoutMode
+  mode: OntologyLayoutMode,
 ): LocalPos[] {
   const compSet = new Set(compIds);
   const layers = assignDirectedLayers(compSet, compLinks);
   orderLayerNodes(layers, compLinks);
 
-  const direction = mode === 'schema' ? 'lr' : mode;
+  const direction = mode === "schema" ? "lr" : mode;
   const positions: LocalPos[] = [];
 
-  if (direction === 'radialout' || direction === 'radialin') {
+  if (direction === "radialout" || direction === "radialin") {
     const maxLayer = Math.max(0, layers.length - 1);
     layers.forEach((layer, layerIndex) => {
       const radius =
-        direction === 'radialout'
+        direction === "radialout"
           ? RADIAL_BASE + layerIndex * RADIAL_RING
           : RADIAL_BASE + (maxLayer - layerIndex) * RADIAL_RING;
       layer.forEach((nodeId, rowIndex) => {
-        const angle = (2 * Math.PI * rowIndex) / Math.max(1, layer.length) - Math.PI / 2;
+        const angle =
+          (2 * Math.PI * rowIndex) / Math.max(1, layer.length) - Math.PI / 2;
         positions.push({
           id: nodeId,
           x: radius * Math.cos(angle),
@@ -187,19 +193,19 @@ function layoutComponentLocal(
       let x = 0;
       let y = 0;
       switch (direction) {
-        case 'lr':
+        case "lr":
           x = layerIndex * LAYER_SPACING;
           y = centered * NODE_SPACING;
           break;
-        case 'rl':
+        case "rl":
           x = (layers.length - 1 - layerIndex) * LAYER_SPACING;
           y = centered * NODE_SPACING;
           break;
-        case 'td':
+        case "td":
           x = centered * NODE_SPACING;
           y = layerIndex * LAYER_SPACING;
           break;
-        case 'bu':
+        case "bu":
           x = centered * NODE_SPACING;
           y = (layers.length - 1 - layerIndex) * LAYER_SPACING;
           break;
@@ -214,7 +220,12 @@ function layoutComponentLocal(
   return positions;
 }
 
-function componentBounds(positions: LocalPos[]): { minX: number; maxX: number; minY: number; maxY: number } {
+function componentBounds(positions: LocalPos[]): {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+} {
   const xs = positions.map((p) => p.x);
   const ys = positions.map((p) => p.y);
   return {
@@ -238,7 +249,7 @@ function componentGridColumns(count: number): number {
 export function layoutOntologyGraph(
   nodes: OntologySchemaNode[],
   links: OntologySchemaLink[],
-  mode: OntologyLayoutMode
+  mode: OntologyLayoutMode,
 ): void {
   for (const n of nodes) {
     delete n.fx;
@@ -246,8 +257,12 @@ export function layoutOntologyGraph(
   }
 
   const linked = linkedNodeIds(links);
-  const linkedIds = new Set([...linked].filter((id) => nodes.some((n) => n.id === id)));
-  const components = findComponents(linkedIds, links).sort((a, b) => b.length - a.length);
+  const linkedIds = new Set(
+    [...linked].filter((id) => nodes.some((n) => n.id === id)),
+  );
+  const components = findComponents(linkedIds, links).sort(
+    (a, b) => b.length - a.length,
+  );
 
   type Packed = {
     local: LocalPos[];
@@ -257,7 +272,9 @@ export function layoutOntologyGraph(
 
   const packed: Packed[] = components.map((compIds) => {
     const compSet = new Set(compIds);
-    const compLinks = links.filter((l) => compSet.has(l.source) && compSet.has(l.target));
+    const compLinks = links.filter(
+      (l) => compSet.has(l.source) && compSet.has(l.target),
+    );
     const localRaw = layoutComponentLocal(compIds, compLinks, mode);
     const bounds = componentBounds(localRaw);
     const local = localRaw.map((p) => ({
@@ -315,8 +332,10 @@ export function layoutOntologyGraph(
 
   const positioned = nodes.filter((n) => n.fx != null && linkedIds.has(n.id));
   if (positioned.length > 0) {
-    const cx = positioned.reduce((s, n) => s + (n.fx ?? 0), 0) / positioned.length;
-    const cy = positioned.reduce((s, n) => s + (n.fy ?? 0), 0) / positioned.length;
+    const cx =
+      positioned.reduce((s, n) => s + (n.fx ?? 0), 0) / positioned.length;
+    const cy =
+      positioned.reduce((s, n) => s + (n.fy ?? 0), 0) / positioned.length;
     for (const n of positioned) {
       n.fx = (n.fx ?? 0) - cx;
       n.fy = (n.fy ?? 0) - cy;
@@ -345,13 +364,14 @@ export function layoutOntologyGraph(
 
 export function buildOntologySchemaGraph(
   objectTypes: ObjectTypeResponse[],
-  linkTypes: LinkTypeResponse[]
+  linkTypes: LinkTypeResponse[],
 ): OntologySchemaGraphData {
   const nodes: OntologySchemaNode[] = objectTypes.map((ot) => ({
     id: ot.id,
     name: ot.name,
     instanceCount: ot.instance_count,
-    kind: 'object',
+    kind: "object",
+    description: ot.description ?? null,
   }));
 
   const nodeIds = new Set(nodes.map((n) => n.id));
@@ -360,7 +380,10 @@ export function buildOntologySchemaGraph(
     if (lt.source_object_type_id === lt.target_object_type_id) {
       continue;
     }
-    if (!nodeIds.has(lt.source_object_type_id) || !nodeIds.has(lt.target_object_type_id)) {
+    if (
+      !nodeIds.has(lt.source_object_type_id) ||
+      !nodeIds.has(lt.target_object_type_id)
+    ) {
       continue;
     }
     links.push({
@@ -369,7 +392,7 @@ export function buildOntologySchemaGraph(
       target: lt.target_object_type_id,
       name: lt.name,
       cardinality: lt.cardinality,
-      kind: 'linkType',
+      kind: "linkType",
     });
   }
 
@@ -377,129 +400,16 @@ export function buildOntologySchemaGraph(
 }
 
 function linkEndpointId(endpoint: string | OntologySchemaNode): string {
-  return typeof endpoint === 'object' ? endpoint.id : endpoint;
+  return typeof endpoint === "object" ? endpoint.id : endpoint;
 }
 
-function estimatedLabelWidth(name: string): number {
-  return Math.min(
-    SATELLITE_MAX_LABEL_W,
-    Math.max(SATELLITE_MIN_LABEL_W, name.length * SATELLITE_CHAR_W + 20),
-  );
-}
-
-function satelliteBlockHalfWidth(satellites: OntologySchemaNode[]): number {
-  if (satellites.length === 0) return 56;
-  const cols = Math.min(SATELLITE_MAX_COLS, satellites.length);
-  const row0 = satellites.slice(0, cols);
-  const totalW =
-    row0.reduce((sum, n) => sum + estimatedLabelWidth(n.name), 0) +
-    SATELLITE_COL_GAP * Math.max(0, row0.length - 1);
-  return totalW / 2 + 20;
-}
-
-/** Widen gaps between same-layer OTs so below-host satellite grids do not collide. */
-function expandObjectSpacingForSatellites(
-  otById: Map<string, OntologySchemaNode>,
-  satellitesByOt: Map<string, OntologySchemaNode[]>,
-): void {
-  const ots = [...otById.values()].sort((a, b) => (a.fx ?? 0) - (b.fx ?? 0));
-  for (let i = 1; i < ots.length; i++) {
-    const left = ots[i - 1]!;
-    const right = ots[i]!;
-    if (Math.abs((left.fy ?? 0) - (right.fy ?? 0)) > NODE_SPACING) continue;
-    const need =
-      satelliteBlockHalfWidth(satellitesByOt.get(left.id) ?? []) +
-      satelliteBlockHalfWidth(satellitesByOt.get(right.id) ?? []) +
-      48;
-    const gap = (right.fx ?? 0) - (left.fx ?? 0);
-    if (gap >= need) continue;
-    const shift = need - gap;
-    const bandY = right.fy ?? 0;
-    for (let j = i; j < ots.length; j++) {
-      const ot = ots[j]!;
-      if (Math.abs((ot.fy ?? 0) - bandY) <= NODE_SPACING) {
-        ot.fx = (ot.fx ?? 0) + shift;
-      }
-    }
-  }
-}
-
-/** Place Action/Function chips in rows under the host — keeps LR schema edges readable. */
-function placeSatellitesBelowHost(host: OntologySchemaNode, satellites: OntologySchemaNode[]): void {
-  const hx = host.fx ?? 0;
-  const hy = host.fy ?? 0;
-  const n = satellites.length;
-  if (n === 0) return;
-
-  const cols = Math.min(SATELLITE_MAX_COLS, n);
-  const widths = satellites.map((s) => estimatedLabelWidth(s.name));
-
-  for (let rowStart = 0; rowStart < n; rowStart += cols) {
-    const row = satellites.slice(rowStart, rowStart + cols);
-    const rowWidths = widths.slice(rowStart, rowStart + cols);
-    const rowIndex = Math.floor(rowStart / cols);
-    const totalW =
-      rowWidths.reduce((sum, w) => sum + w, 0) + SATELLITE_COL_GAP * Math.max(0, row.length - 1);
-    let x = hx - totalW / 2;
-    row.forEach((node, col) => {
-      const w = rowWidths[col]!;
-      node.fx = x + w / 2;
-      node.fy = hy + SATELLITE_OFFSET_Y + rowIndex * SATELLITE_ROW_GAP;
-      x += w + SATELLITE_COL_GAP;
-    });
-  }
-}
-
-/** After satellites hang below OTs, push stacked schema components apart so they do not overlap. */
-function separateStackedComponents(nodes: OntologySchemaNode[]): void {
-  const objects = nodes
-    .filter((n) => (n.kind ?? 'object') === 'object' && n.fy != null)
-    .sort((a, b) => (a.fy ?? 0) - (b.fy ?? 0) || (a.fx ?? 0) - (b.fx ?? 0));
-  if (objects.length < 2) return;
-
-  // Group OTs that share roughly the same vertical band (same schema component after LR layout).
-  const bands: OntologySchemaNode[][] = [];
-  const BAND_Y = NODE_SPACING * 0.75;
-  for (const ot of objects) {
-    const last = bands[bands.length - 1];
-    if (!last) {
-      bands.push([ot]);
-      continue;
-    }
-    const refY = last.reduce((s, n) => s + (n.fy ?? 0), 0) / last.length;
-    if (Math.abs((ot.fy ?? 0) - refY) <= BAND_Y) last.push(ot);
-    else bands.push([ot]);
-  }
-
-  if (bands.length < 2) return;
-
-  const pad = 36;
-  let prevMaxY = -Infinity;
-  for (const band of bands) {
-    const bandIds = new Set(band.map((n) => n.id));
-    // Include satellites hosted under any OT in this band (below-host placement).
-    const related = nodes.filter((n) => {
-      if (bandIds.has(n.id)) return true;
-      if ((n.kind ?? 'object') === 'object') return false;
-      return band.some((ot) => {
-        const dx = Math.abs((n.fx ?? 0) - (ot.fx ?? 0));
-        const dy = (n.fy ?? 0) - (ot.fy ?? 0);
-        return dy > 0 && dy < SATELLITE_OFFSET_Y + SATELLITE_ROW_GAP * 4 && dx < 420;
-      });
-    });
-    const minY = Math.min(...related.map((n) => n.fy ?? 0));
-    if (prevMaxY > -Infinity && minY < prevMaxY + pad) {
-      const shift = prevMaxY + pad - minY;
-      for (const n of related) {
-        n.fy = (n.fy ?? 0) + shift;
-      }
-    }
-    const newMax = Math.max(...related.map((n) => n.fy ?? 0));
-    prevMaxY = Math.max(prevMaxY, newMax);
-  }
-}
-
-/** Attach Action / Function nodes after schema OT+LT layout. */
+/**
+ * The Action / Function nodes attached to the object types, and the edges that say how.
+ *
+ * They are added to the graph **before** layout and take part in the same directed layers as the schema: the edge runs
+ * out of the object type to the action / function, so the logic lands in the next column to the right — expansion goes
+ * one way (type → action → function), not scattered around the host.
+ */
 export function attachLogicOverlay(
   schemaLaidOut: OntologySchemaGraphData,
   options: OntologyLogicLayerOptions,
@@ -510,35 +420,35 @@ export function attachLogicOverlay(
 
   const nodes = [...schemaLaidOut.nodes];
   const links = [...schemaLaidOut.links];
-  const otById = new Map(nodes.filter((n) => (n.kind ?? 'object') === 'object').map((n) => [n.id, n]));
+  const otById = new Map(
+    nodes
+      .filter((n) => (n.kind ?? "object") === "object")
+      .map((n) => [n.id, n]),
+  );
   const nodeIds = new Set(nodes.map((n) => n.id));
-  const satellitesByOt = new Map<string, OntologySchemaNode[]>();
 
-  const addSatellite = (otId: string, node: OntologySchemaNode) => {
+  const addLogicNode = (node: OntologySchemaNode) => {
     if (nodeIds.has(node.id)) return;
     nodeIds.add(node.id);
     nodes.push(node);
-    const list = satellitesByOt.get(otId) ?? [];
-    list.push(node);
-    satellitesByOt.set(otId, list);
   };
 
   if (showActions) {
     for (const action of options.actions ?? []) {
       if (!otById.has(action.object_type_id)) continue;
-      addSatellite(action.object_type_id, {
+      addLogicNode({
         id: action.id,
         name: action.display_name,
         instanceCount: 0,
-        kind: 'action',
+        kind: "action",
       });
       links.push({
         id: `action-applies-${action.id}`,
-        source: action.id,
-        target: action.object_type_id,
+        source: action.object_type_id,
+        target: action.id,
         name: action.api_name,
-        cardinality: 'applies-to',
-        kind: 'appliesTo',
+        cardinality: "applies-to",
+        kind: "appliesTo",
       });
     }
   }
@@ -564,8 +474,10 @@ export function attachLogicOverlay(
       for (const ltName of fn.schema_relations?.link_type_names ?? []) {
         const lt = linkTypes.find((row) => row.name === ltName);
         if (!lt) continue;
-        if (otById.has(lt.source_object_type_id)) ids.add(lt.source_object_type_id);
-        if (otById.has(lt.target_object_type_id)) ids.add(lt.target_object_type_id);
+        if (otById.has(lt.source_object_type_id))
+          ids.add(lt.source_object_type_id);
+        if (otById.has(lt.target_object_type_id))
+          ids.add(lt.target_object_type_id);
       }
       return [...ids];
     };
@@ -573,26 +485,22 @@ export function attachLogicOverlay(
     for (const fn of functions) {
       const related = relatedOtIdsForFn(fn);
       if (related.length === 0) continue;
-      const hostId =
-        fn.object_type_id && related.includes(fn.object_type_id)
-          ? fn.object_type_id
-          : related[0]!;
       if (!nodeIds.has(fn.id)) {
-        addSatellite(hostId, {
+        addLogicNode({
           id: fn.id,
           name: fn.display_name,
           instanceCount: 0,
-          kind: 'function',
+          kind: "function",
         });
       }
       for (const otId of related) {
         links.push({
           id: `fn-ref-${fn.id}-${otId}`,
-          source: fn.id,
-          target: otId,
+          source: otId,
+          target: fn.id,
           name: fn.api_name,
-          cardinality: 'schema-ref',
-          kind: 'affiliatedWith',
+          cardinality: "schema-ref",
+          kind: "affiliatedWith",
         });
       }
     }
@@ -603,11 +511,11 @@ export function attachLogicOverlay(
         const fn = fnById.get(action.function_id);
         if (!fn) continue;
         if (!nodeIds.has(fn.id)) {
-          addSatellite(action.object_type_id, {
+          addLogicNode({
             id: fn.id,
             name: fn.display_name,
             instanceCount: 0,
-            kind: 'function',
+            kind: "function",
           });
         }
         if (nodeIds.has(action.id) && nodeIds.has(fn.id)) {
@@ -615,43 +523,55 @@ export function attachLogicOverlay(
             id: `action-binds-${action.id}-${fn.id}`,
             source: action.id,
             target: fn.id,
-            name: 'binds',
-            cardinality: 'binds',
-            kind: 'bindsFunction',
+            name: "binds",
+            cardinality: "binds",
+            kind: "bindsFunction",
           });
         }
       }
     }
   }
 
-  // Prefer stable order: actions then functions, by name.
-  for (const [, satellites] of satellitesByOt) {
-    satellites.sort((a, b) => {
-      const ka = a.kind === 'action' ? 0 : 1;
-      const kb = b.kind === 'action' ? 0 : 1;
-      if (ka !== kb) return ka - kb;
-      return a.name.localeCompare(b.name);
-    });
-  }
-
-  expandObjectSpacingForSatellites(otById, satellitesByOt);
-
-  for (const [otId, satellites] of satellitesByOt) {
-    const host = otById.get(otId);
-    if (!host) continue;
-    placeSatellitesBelowHost(host, satellites);
-  }
-
-  separateStackedComponents(nodes);
-
-  for (const n of nodes) {
-    if (n.fx != null && n.fy != null) {
-      (n as OntologySchemaNode & { x?: number; y?: number }).x = n.fx;
-      (n as OntologySchemaNode & { x?: number; y?: number }).y = n.fy;
-    }
-  }
-
   return { nodes, links };
+}
+
+/**
+ * Move the logic hanging off a dragged node (type → actions → functions) by the same delta, so a block moves as a
+ * whole instead of one card sliding out from under its own edges.
+ */
+export function dragLogicAlong(
+  nodes: OntologySchemaNode[],
+  links: OntologySchemaLink[],
+  draggedId: string,
+  dx: number,
+  dy: number,
+): void {
+  if (!draggedId || (!dx && !dy)) return;
+  const children = new Map<string, string[]>();
+  for (const link of links) {
+    if ((link.kind ?? "linkType") === "linkType") continue;
+    const source = linkEndpointId(link.source as string | OntologySchemaNode);
+    const target = linkEndpointId(link.target as string | OntologySchemaNode);
+    const list = children.get(source) ?? [];
+    list.push(target);
+    children.set(source, list);
+  }
+  const moved = new Set<string>();
+  const queue = [...(children.get(draggedId) ?? [])];
+  while (queue.length > 0) {
+    const next = queue.pop()!;
+    if (moved.has(next)) continue;
+    moved.add(next);
+    queue.push(...(children.get(next) ?? []));
+  }
+  if (moved.size === 0) return;
+  for (const node of nodes) {
+    if (!moved.has(node.id)) continue;
+    node.x = (node.x ?? node.fx ?? 0) + dx;
+    node.y = (node.y ?? node.fy ?? 0) + dy;
+    node.fx = node.x;
+    node.fy = node.y;
+  }
 }
 
 /** Fresh graph payload for ForceGraph2D — avoids stale link→node refs after layout switches. */
@@ -660,58 +580,70 @@ export function graphDataForLayoutMode(
   layoutMode: string,
   logic?: OntologyLogicLayerOptions,
 ): OntologySchemaGraphData {
-  const mode = (layoutMode === 'schema' ? 'schema' : layoutMode) as OntologyLayoutMode;
-  const schemaNodes = data.nodes.filter((n) => (n.kind ?? 'object') === 'object');
-  const schemaLinks = data.links.filter((l) => (l.kind ?? 'linkType') === 'linkType');
+  const mode = (
+    layoutMode === "schema" ? "schema" : layoutMode
+  ) as OntologyLayoutMode;
+  const schemaNodes = data.nodes.filter(
+    (n) => (n.kind ?? "object") === "object",
+  );
+  const schemaLinks = data.links.filter(
+    (l) => (l.kind ?? "linkType") === "linkType",
+  );
 
   const nodes: OntologySchemaNode[] = schemaNodes.map((n) => ({
     id: n.id,
     name: n.name,
     instanceCount: n.instanceCount,
-    kind: 'object' as const,
+    kind: "object" as const,
+    description: n.description ?? null,
   }));
   const links = schemaLinks.map((l) => ({
     id: l.id,
     name: l.name,
     cardinality: l.cardinality,
-    kind: 'linkType' as const,
+    kind: "linkType" as const,
     source: linkEndpointId(l.source as string | OntologySchemaNode),
     target: linkEndpointId(l.target as string | OntologySchemaNode),
   }));
 
-  layoutOntologyGraph(nodes, links, mode);
+  /* Logic nodes join the same layout: their edges point at their object type, so the directed layering puts them in
+     the columns to the left of it — expansion goes one way, and the grid packing counts them in the component. */
+  const withLogic = attachLogicOverlay({ nodes, links }, logic ?? {});
+  layoutOntologyGraph(withLogic.nodes, withLogic.links, mode);
 
-  for (const n of nodes) {
+  for (const n of withLogic.nodes) {
     if (n.fx != null && n.fy != null) {
       (n as OntologySchemaNode & { x?: number; y?: number }).x = n.fx;
       (n as OntologySchemaNode & { x?: number; y?: number }).y = n.fy;
     }
   }
 
-  return attachLogicOverlay({ nodes, links }, logic ?? {});
+  return withLogic;
 }
 
 export const ONTOLOGY_SCHEMA_NODE_COLORS = [
-  '#4f46e5',
-  '#059669',
-  '#dc2626',
-  '#d97706',
-  '#7c3aed',
-  '#0d9488',
-  '#be185d',
-  '#2563eb',
-  '#16a34a',
-  '#ea580c',
+  "#4f46e5",
+  "#059669",
+  "#dc2626",
+  "#d97706",
+  "#7c3aed",
+  "#0d9488",
+  "#be185d",
+  "#2563eb",
+  "#16a34a",
+  "#ea580c",
 ] as const;
 
 export function ontologySchemaNodeColor(index: number): string {
-  return ONTOLOGY_SCHEMA_NODE_COLORS[index % ONTOLOGY_SCHEMA_NODE_COLORS.length];
+  return ONTOLOGY_SCHEMA_NODE_COLORS[
+    index % ONTOLOGY_SCHEMA_NODE_COLORS.length
+  ];
 }
 
 export function zoomOntologySchemaGraph(
   g: { zoomToFit?: (ms?: number, padding?: number) => void },
   durationMs = 400,
-  padding = 48
+  padding = 48,
 ): void {
   g.zoomToFit?.(durationMs, padding);
 }

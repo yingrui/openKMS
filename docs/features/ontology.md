@@ -26,7 +26,7 @@ The **Objects & links** sidebar group is shown when route patterns allow; a **Ne
 | Purge object type instances | ✅ | Object type Overview Danger zone: purge one type’s apply-queue rows + Neo4j label (`POST /api/object-types/{id}/purge-instances`, confirm `PURGE {Name}`). Does not delete the type schema or datasets. |
 | Links list | ✅ | User-facing list at `/links`; instances and link_count from the graph. No Neo4j data source → 409; a junction/FK link type with rows but no indexed edges → `indexed: false` |
 | Object Explorer | ✅ | Cypher / text-to-Cypher at `/object-explorer`; list + **instance graph** (Neo4j results via `react-force-graph-2d`); see [Object Explorer](object-explorer.md) for Graph view pipeline, layout modes, and implementation notes |
-| Ontology overview | ✅ | Single page at `/ontology-manager` (legacy `/ontology` redirects) with **Card** / **List** (object types, link types, functions, action types) or **Graph** (schema OT nodes + LT edges; optional **Actions** / **Functions** overlay: Action→OT, Function→OT when affiliated, Action→Function when Custom; self-referential link types omitted; layout modes schema/LR/TD/radial; click OT/LT → Explorer, Action/Function → Manager) toggle; preference stored in `localStorage` |
+| Ontology overview | ✅ | Single page at `/ontology-manager` (legacy `/ontology` redirects) with **Card** / **List** (object types, link types, functions, action types) or **Graph** (schema OT nodes + LT edges; optional **Actions** / **Functions** overlay: OT→Action, OT→Function when affiliated, Action→Function when bound; self-referential link types omitted; layout modes schema/LR/TD/radial; click OT/LT → Explorer, Action/Function → Manager) toggle; preference stored in `localStorage` |
 | Ontology sidebar | ✅ | **Ontology** is a top-level item **next to Glossaries** (same menu group); links to `/ontology`; indented subnav for Datasets, Object types, Link types, Objects, Links, Object Explorer when on those routes; visibility follows permission patterns (Neo4j presence still affects graph-backed counts) |
 | Search | ✅ | Optional substring filter on object instances, applied in the graph |
 | Schema admin counts | ✅ | Ontology Object types / Link types pages: instance_count and link_count from datasets (PostgreSQL) |
@@ -156,7 +156,23 @@ be a second copy of the fact table that takes hours to index and answers nothing
 
 ## Ontology overview graph
 
-`/ontology-manager` **Graph** toggle shows the schema diagram (`OntologySchemaGraph.tsx`, `ontologySchemaGraphModel.ts`): object types as nodes, link types as straight directed edges; self-referential link types omitted; **disconnected type groups pack into a 2D grid** (not a single vertical column) with wider layer/node gaps. **Actions** / **Functions** overlays are off by default; when enabled, logic chips sit in a grid under their object type (not around it) so LR neighbors stay readable. Functions also link to every Object Type named in their I/O `x-ontology` contract (and Link Type endpoints). Logic nodes navigate to Manager detail; OT/LT edges still open Object Explorer. Instance exploration and layout lessons for query results are documented in [Object Explorer](object-explorer.md).
+`/ontology-manager` **Graph** toggle shows the schema diagram (`OntologySchemaGraph.tsx`, `ontologySchemaGraphModel.ts`): object types as nodes, link types as directed edges; self-referential link types omitted; **disconnected type groups pack into a 2D grid** (not a single vertical column). **Actions** / **Functions** overlays are off by default; when enabled the logic joins the same directed layers as the schema — type → action → function, always to the right — so the expansion goes one way instead of scattering chips around the host. Dragging a node carries the logic block hanging off it (edge kind other than link type) along, so a type and its actions/functions move together. Functions also link to every Object Type named in their I/O `x-ontology` contract (and Link Type endpoints).
+
+The drawing follows Palantir's lineage view, because a schema diagram is read the same way:
+**one colour per kind**, not per node — object types teal, functions violet, actions amber, taken from the design tokens at
+paint time (`schemaGraphTheme.ts`) so both themes work (the canvas used to be a fixed light colour and every node had its
+own hue, which said nothing); a **card per node** with the kind dot, the name and one muted line (its instance count) —
+so a type that exists with no objects looks different from one that failed to load; a **dotted grid** behind the canvas as
+the paper; edges in the border colour, so they read as structure rather than as another data series.
+
+**Clicking a node selects it rather than opening it**: the node and its one-hop neighbours stay lit while the rest of the
+graph dims (alpha 0.28) and the incident edges turn accent — the path is what a reader is looking at. A card appears top
+right with the kind, name, instance count, description and **Open**; a link-type edge still opens that link type on click.
+The toolbar carries a **node search** (type to filter, Enter jumps to the first match, selecting and centring it) and a
+legend for the two marks (object type, link type). The canvas height is computed from the space left under the page
+header (`100vh - top`), because the previous `100vh - 13rem` was taller than that and pushed the bottom row of types
+below the fold. Instance exploration and layout lessons for query results are documented in
+[Object Explorer](object-explorer.md).
 
 ## Identity: key columns and the missing RID
 
