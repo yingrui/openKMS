@@ -238,6 +238,7 @@ nav:
       - Data grid selection: research/data_grid_selection.md
       - Apache Ossie semantic layer: research/ossie_semantic_layer.md
       - Palantir Object Explorer vs openKMS: research/palantir_object_explorer_vs_openkms.md
+      - Palantir Vertex Search Around: research/vertex-search-around.md
       - Palantir Foundry Rules: research/foundry-rules.md
       - Palantir LLM functions (AIP Logic): research/palantir-llm-functions.md
       - Ant Group SPG & KAG: research/ant-spg-kag.md
