@@ -265,6 +265,8 @@ export interface ObjectLinkGroup {
   target_type_id: string;
   target_type_name: string;
   objects: LinkedObject[];
+  /** Total neighbours in this group (not just this page). */
+  count?: number;
   has_more: boolean;
 }
 
@@ -370,11 +372,14 @@ export async function fetchObject(
 export async function fetchObjectLinks(
   objectTypeId: string,
   objectId: string,
-  params?: { perLink?: number }
+  params?: { perLink?: number; offset?: number }
 ): Promise<ObjectLinksResponse> {
-  const qs = params?.perLink ? `?per_link=${params.perLink}` : '';
+  const qs = new URLSearchParams();
+  if (params?.perLink) qs.set('per_link', String(params.perLink));
+  if (params?.offset) qs.set('offset', String(params.offset));
+  const suffix = qs.toString();
   return request<ObjectLinksResponse>(
-    `/api/object-types/${objectTypeId}/objects/${encodeURIComponent(objectId)}/links${qs}`
+    `/api/object-types/${objectTypeId}/objects/${encodeURIComponent(objectId)}/links${suffix ? `?${suffix}` : ''}`
   );
 }
 

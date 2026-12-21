@@ -117,6 +117,8 @@ class ObjectLinkGroupResponse(BaseModel):
     target_type_id: str
     target_type_name: str
     objects: list[LinkedObjectResponse]
+    #: Total neighbours in this group (not just this page) — what a Search Around menu shows next to the relation.
+    count: int = 0
     has_more: bool = False
 
 

@@ -1,0 +1,372 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import type { ForceGraphMethods } from 'react-force-graph-2d';
+import {
+  fetchObject,
+  fetchObjectInstances,
+  fetchObjectLinks,
+  fetchObjectTypes,
+  type ObjectLinkGroup,
+  type ObjectTypeResponse,
+} from '../../../data/ontologyApi';
+import { ExplorerMenu } from '../../../components/ontology/ExplorerMenu';
+import { GraphCanvas, type CanvasLayout } from './GraphCanvas';
+import { GraphLeftPanel, type RecentObject } from './GraphLeftPanel';
+import { GraphToolbar } from './GraphToolbar';
+import {
+  EMPTY_GRAPH,
+  addNeighbourGroup,
+  addNode,
+  linkGroupKey,
+  nodeKey,
+  objectLabel,
+  removeNodes,
+  type GraphNodeRecord,
+  type GraphSnapshot,
+} from './objectGraphModel';
+import './ObjectGraphBrowser.scss';
+
+const TYPE_COLORS = [
+  '#4f46e5', '#059669', '#dc2626', '#d97706', '#7c3aed', '#0d9488',
+  '#be185d', '#2563eb', '#16a34a', '#ea580c',
+];
+const RECENT_KEY = 'openkms.objectGraph.recent';
+const RECENT_LIMIT = 8;
+const HISTORY_LIMIT = 50;
+/** Neighbours added per "expand" click — the menu shows the total, the canvas takes a page. */
+const EXPAND_PAGE = 25;
+/** Neighbours per relation for "All linked objects". */
+const EXPAND_ALL_PAGE = 10;
+
+function readRecent(): RecentObject[] {
+  try {
+    const raw = window.localStorage.getItem(RECENT_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? (parsed as RecentObject[]).slice(0, RECENT_LIMIT) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Object instances on a canvas, built by walking links from what is there.
+ *
+ * Selecting a node opens its properties and, from the toolbar, the relations it has — each with a count, so the
+ * reader decides whether to expand 3 neighbours or 1,620. Nothing here writes to the ontology.
+ */
+export function ObjectGraphBrowser() {
+  const { t } = useTranslation('objectExplorer');
+  const [objectTypes, setObjectTypes] = useState<ObjectTypeResponse[]>([]);
+  const [graph, setGraph] = useState<GraphSnapshot>(EMPTY_GRAPH);
+  const [past, setPast] = useState<GraphSnapshot[]>([]);
+  const [future, setFuture] = useState<GraphSnapshot[]>([]);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [tab, setTab] = useState<'layers' | 'selection'>('layers');
+  const [layout, setLayout] = useState<CanvasLayout>('');
+  const [groupsFor, setGroupsFor] = useState<{ key: string; items: ObjectLinkGroup[] } | null>(null);
+  const [expanded, setExpanded] = useState<Record<string, number>>({});
+  const [recent, setRecent] = useState<RecentObject[]>(readRecent);
+  const graphRef = useRef<ForceGraphMethods | undefined>(undefined);
+
+  /* The latest snapshot, for handlers that run after an await. */
+  const graphStateRef = useRef(graph);
+  useEffect(() => {
+    graphStateRef.current = graph;
+  }, [graph]);
+
+  useEffect(() => {
+    fetchObjectTypes({ countFromNeo4j: true, includeHidden: true })
+      .then((res) => setObjectTypes(res.items))
+      .catch((e) => toast.error(e instanceof Error ? e.message : t('toastLoadTypesFailed')));
+  }, [t]);
+
+  const typeById = useMemo(
+    () => new Map(objectTypes.map((type) => [type.id, type])),
+    [objectTypes]
+  );
+
+  const colorForType = useCallback(
+    (typeId: string) => {
+      const index = objectTypes.findIndex((type) => type.id === typeId);
+      return TYPE_COLORS[(index < 0 ? 0 : index) % TYPE_COLORS.length];
+    },
+    [objectTypes]
+  );
+
+  const commit = useCallback((next: GraphSnapshot) => {
+    const current = graphStateRef.current;
+    if (next === current) return;
+    setPast((p) => [...p, current].slice(-HISTORY_LIMIT));
+    setFuture([]);
+    graphStateRef.current = next;
+    setGraph(next);
+  }, []);
+
+  const remember = useCallback((entry: RecentObject) => {
+    setRecent((prev) => {
+      const next = [
+        entry,
+        ...prev.filter((e) => !(e.typeId === entry.typeId && e.objectId === entry.objectId)),
+      ].slice(0, RECENT_LIMIT);
+      try {
+        window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      } catch {
+        /* a full quota only loses the convenience list */
+      }
+      return next;
+    });
+  }, []);
+
+  const addObject = useCallback(
+    async (typeId: string, objectId: string) => {
+      const key = nodeKey(typeId, objectId);
+      if (graphStateRef.current.nodes[key]) {
+        setSelected(new Set([key]));
+        setTab('selection');
+        return;
+      }
+      try {
+        const object = await fetchObject(typeId, objectId);
+        const type = typeById.get(typeId);
+        const node: GraphNodeRecord = {
+          key,
+          typeId,
+          objectId,
+          label: objectLabel(object.data, type?.display_property, objectId),
+          data: object.data,
+        };
+        commit(addNode(graphStateRef.current, node).graph);
+        setSelected(new Set([key]));
+        setTab('selection');
+        remember({ typeId, objectId, label: node.label });
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : t('graphLoadObjectFailed'));
+      }
+    },
+    [commit, remember, t, typeById]
+  );
+
+  const addType = useCallback(
+    async (typeId: string) => {
+      try {
+        const res = await fetchObjectInstances(typeId, { limit: 20 });
+        const type = typeById.get(typeId);
+        let next = graphStateRef.current;
+        for (const row of res.items) {
+          const objectId = row.id;
+          next = addNode(next, {
+            key: nodeKey(typeId, objectId),
+            typeId,
+            objectId,
+            label: objectLabel(row.data, type?.display_property, objectId),
+            data: row.data,
+          }).graph;
+        }
+        commit(next);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : t('graphLoadObjectFailed'));
+      }
+    },
+    [commit, t, typeById]
+  );
+
+  const onSelectNode = useCallback((node: GraphNodeRecord, additive: boolean) => {
+    setSelected((prev) => {
+      if (!additive) return new Set([node.key]);
+      const next = new Set(prev);
+      if (next.has(node.key)) next.delete(node.key);
+      else next.add(node.key);
+      return next;
+    });
+    setTab('selection');
+  }, []);
+
+  const clearSelection = useCallback(() => {
+    setSelected(new Set());
+    setTab('layers');
+  }, []);
+
+  /* The single selected node's neighbour groups (with totals) — the Search Around menu reads them. */
+  const selectedKey = selected.size === 1 ? [...selected][0] : null;
+  useEffect(() => {
+    if (!selectedKey) return;
+    const node = graphStateRef.current.nodes[selectedKey];
+    if (!node) return;
+    let cancelled = false;
+    fetchObjectLinks(node.typeId, node.objectId, { perLink: EXPAND_PAGE })
+      .then((res) => {
+        if (!cancelled) setGroupsFor({ key: selectedKey, items: res.items });
+      })
+      .catch(() => {
+        if (!cancelled) setGroupsFor({ key: selectedKey, items: [] });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedKey, graph]);
+  const groups = groupsFor && groupsFor.key === selectedKey ? groupsFor.items : null;
+
+  const expandedForSelected = useMemo(() => {
+    if (!selectedKey) return {};
+    const prefix = `${selectedKey}|`;
+    const out: Record<string, number> = {};
+    for (const [key, value] of Object.entries(expanded)) {
+      if (key.startsWith(prefix)) out[key.slice(prefix.length)] = value;
+    }
+    return out;
+  }, [expanded, selectedKey]);
+
+  const expandGroup = useCallback(
+    async (group: ObjectLinkGroup, offset: number) => {
+      if (!selectedKey) return;
+      const node = graphStateRef.current.nodes[selectedKey];
+      if (!node) return;
+      try {
+        const res = await fetchObjectLinks(node.typeId, node.objectId, {
+          perLink: EXPAND_PAGE,
+          offset,
+        });
+        const fresh = res.items.find(
+          (g) =>
+            g.link_type_id === group.link_type_id &&
+            g.direction === group.direction &&
+            g.target_type_id === group.target_type_id
+        );
+        if (!fresh || fresh.objects.length === 0) return;
+        const result = addNeighbourGroup(graphStateRef.current, selectedKey, fresh);
+        commit(result.graph);
+        setExpanded((prev) => ({
+          ...prev,
+          [`${selectedKey}|${linkGroupKey(fresh)}`]: offset + fresh.objects.length,
+        }));
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : t('graphExpandFailed'));
+      }
+    },
+    [commit, selectedKey, t]
+  );
+
+  const expandAll = useCallback(async () => {
+    if (!selectedKey) return;
+    const node = graphStateRef.current.nodes[selectedKey];
+    if (!node) return;
+    try {
+      const res = await fetchObjectLinks(node.typeId, node.objectId, { perLink: EXPAND_ALL_PAGE });
+      let next = graphStateRef.current;
+      const added: Record<string, number> = {};
+      for (const group of res.items) {
+        next = addNeighbourGroup(next, selectedKey, group).graph;
+        added[`${selectedKey}|${linkGroupKey(group)}`] = group.objects.length;
+      }
+      commit(next);
+      setExpanded((prev) => {
+        const out = { ...prev };
+        for (const [key, value] of Object.entries(added)) {
+          out[key] = Math.max(out[key] ?? 0, value);
+        }
+        return out;
+      });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t('graphExpandFailed'));
+    }
+  }, [commit, selectedKey, t]);
+
+  const deleteSelected = useCallback(() => {
+    if (selected.size === 0) return;
+    commit(removeNodes(graphStateRef.current, selected));
+    setSelected(new Set());
+    setTab('layers');
+  }, [commit, selected]);
+
+  const clearGraph = useCallback(() => {
+    commit(EMPTY_GRAPH);
+    setSelected(new Set());
+    setExpanded({});
+    setTab('layers');
+  }, [commit]);
+
+  const undo = useCallback(() => {
+    const previous = past[past.length - 1];
+    if (!previous) return;
+    setPast(past.slice(0, -1));
+    setFuture([graph, ...future].slice(0, HISTORY_LIMIT));
+    graphStateRef.current = previous;
+    setGraph(previous);
+    setSelected((s) => new Set([...s].filter((key) => previous.nodes[key])));
+  }, [future, graph, past]);
+
+  const redo = useCallback(() => {
+    const next = future[0];
+    if (!next) return;
+    setFuture(future.slice(1));
+    setPast([...past, graph].slice(-HISTORY_LIMIT));
+    graphStateRef.current = next;
+    setGraph(next);
+    setSelected((s) => new Set([...s].filter((key) => next.nodes[key])));
+  }, [future, graph, past]);
+
+  const fit = useCallback(() => {
+    graphRef.current?.zoomToFit(300, 60);
+  }, []);
+
+  const nodeCount = Object.keys(graph.nodes).length;
+  const edgeCount = Object.keys(graph.edges).length;
+
+  return (
+    <div className="object-graph">
+      <div className="object-graph__menubar">
+        <h1 className="object-graph__title">{t('graphTitle')}</h1>
+        <ExplorerMenu />
+      </div>
+      <div className="object-graph__workspace">
+        <GraphToolbar
+          selectedCount={selected.size}
+          groups={groups}
+          expanded={expandedForSelected}
+          layout={layout}
+          onLayout={setLayout}
+          onExpandGroup={(group, offset) => void expandGroup(group, offset)}
+          onExpandAll={() => void expandAll()}
+          onDelete={deleteSelected}
+          canUndo={past.length > 0}
+          canRedo={future.length > 0}
+          onUndo={undo}
+          onRedo={redo}
+          onFit={fit}
+          onClear={clearGraph}
+          hasNodes={nodeCount > 0}
+        />
+        <div className="object-graph__body">
+          <GraphLeftPanel
+            tab={tab}
+            onTab={setTab}
+            objectTypes={objectTypes}
+            typeById={typeById}
+            graph={graph}
+            selected={selected}
+            recent={recent}
+            colorForType={colorForType}
+            onAddObject={(typeId, objectId) => void addObject(typeId, objectId)}
+            onAddType={(typeId) => void addType(typeId)}
+          />
+          <div className="object-graph__stage">
+            <GraphCanvas
+              graph={graph}
+              selected={selected}
+              layout={layout}
+              colorForType={colorForType}
+              graphRef={graphRef}
+              onSelectNode={onSelectNode}
+              onClearSelection={clearSelection}
+            />
+            {nodeCount === 0 ? <p className="object-graph__empty">{t('graphHint')}</p> : null}
+          </div>
+        </div>
+        <footer className="object-graph__status">
+          {t('graphCounts', { nodes: nodeCount, edges: edgeCount })}
+        </footer>
+      </div>
+    </div>
+  );
+}

@@ -246,7 +246,7 @@ const ChamberRunPage = lazy(() =>
 const ChamberSettingsPage = lazy(() =>
   import('./pages/chamber/ChamberSettingsPage').then((m) => ({ default: m.ChamberSettingsPage })),
 );
-const ObjectExplorer = lazy(() => import('./pages/object-explorer/ObjectExplorer').then((m) => ({ default: m.ObjectExplorer })));
+const ObjectGraphBrowser = lazy(() => import('./pages/object-explorer/graph/ObjectGraphBrowser').then((m) => ({ default: m.ObjectGraphBrowser })));
 const OntologyRulesPage = lazy(() => import('./pages/ontology-rules/RulesListPage').then((m) => ({ default: m.RulesListPage })));
 const OntologyRuleDetailPage = lazy(() => import('./pages/ontology-rules/RuleDetailPage').then((m) => ({ default: m.RuleDetailPage })));
 const OntologyRuleOverviewTab = lazy(() => import('./pages/ontology-rules/RuleDetailPage').then((m) => ({ default: m.RuleOverviewTab })));
@@ -617,7 +617,7 @@ function App() {
               path="links/:typeId"
               element={<LegacyExplorerLinkRedirect />}
             />
-            <Route path="explore" element={<ObjectExplorer />} />
+            <Route path="explore" element={<ObjectGraphBrowser />} />
           </Route>
           <Route path="ontology-manager/external-services" element={<Navigate to="/domain-services" replace />} />
           <Route path="function-editor/external-services" element={<Navigate to="/domain-services" replace />} />

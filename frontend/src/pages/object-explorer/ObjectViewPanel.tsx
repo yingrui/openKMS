@@ -119,7 +119,7 @@ export function ObjectViewPanel({
             </section>
           ) : null}
 
-          <ObjectDerivedFacts facts={facts} />
+          <ObjectDerivedFacts facts={facts} className="object-view__link" />
 
           <dl className="object-view__props">
             {readableProps(object.data, type, facts).map(([name, value]) => (

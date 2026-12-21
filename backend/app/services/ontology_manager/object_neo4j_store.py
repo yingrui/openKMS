@@ -736,20 +736,24 @@ def neighbours_of_object(
     columns: list[str],
     values: list[Any],
     groups: dict[tuple[str, str, str], int],
-) -> dict[tuple[str, str, str], list[dict]]:
-    """The objects one hop away, one list per `(rel_type, direction, target_label)`.
+    offset: int = 0,
+) -> dict[tuple[str, str, str], tuple[list[dict], int]]:
+    """The objects one hop away, per `(rel_type, direction, target_label)`: the page of rows and the total count.
 
-    This is what an Object View shows under "linked objects": not a search, just the neighbours of one node. Each
-    group asks for one row more than it will show, so the caller can say "and more" without a second counting query.
+    This is what an Object View shows under "linked objects": not a search, just the neighbours of one node. `offset`
+    pages through a group larger than the requested `limit`. The count is returned with the page because a Search
+    Around menu shows it next to the relation ("1,620 AllocationScenario") before anything is expanded.
     """
-    out: dict[tuple[str, str, str], list[dict]] = {}
+    out: dict[tuple[str, str, str], tuple[list[dict], int]] = {}
     with driver.session() as session:
         for (rel, direction, target_label), limit in groups.items():
             arrow = f"-[:{rel}]->" if direction == "out" else f"<-[:{rel}]-"
+            params = {f"k{i}": value for i, value in enumerate(values)}
             result = session.run(
                 f"MATCH (n:{label} {{{_match_map(columns)}}}){arrow}(m:{target_label}) "
-                f"RETURN m LIMIT $limit",
-                **{f"k{i}": value for i, value in enumerate(values)},
+                f"RETURN m SKIP $offset LIMIT $limit",
+                **params,
+                offset=offset,
                 limit=limit + 1,
             )
             rows = []
@@ -757,7 +761,13 @@ def neighbours_of_object(
                 node = record["m"]
                 if node is not None:
                     rows.append(flatten_props(dict(node)) if hasattr(node, "keys") else {})
-            out[(rel, direction, target_label)] = rows
+            counted = session.run(
+                f"MATCH (n:{label} {{{_match_map(columns)}}}){arrow}(m:{target_label}) "
+                f"RETURN count(m) AS c",
+                **params,
+            ).single()
+            total = int(counted["c"]) if counted and counted["c"] is not None else 0
+            out[(rel, direction, target_label)] = (rows, total)
     return out
 
 

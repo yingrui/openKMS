@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { fetchOntologyRule } from '../../data/ontologyRulesApi';
 import { cellText } from './cellText';
 import type { DerivedFact } from './objectDerived';
+import '../../styles/derived-facts.scss';
 
 /**
  * The values a rule wrote on this object, with the rule that set them.
@@ -12,7 +13,7 @@ import type { DerivedFact } from './objectDerived';
  * time without another read of the object. Rule names are fetched once per rule id — the id is already a link, the
  * name is what makes it readable.
  */
-export function ObjectDerivedFacts({ facts }: { facts: DerivedFact[] }) {
+export function ObjectDerivedFacts({ facts, className }: { facts: DerivedFact[]; className?: string }) {
   const { t } = useTranslation('explore');
   const [names, setNames] = useState<Record<string, string>>({});
 
@@ -43,17 +44,17 @@ export function ObjectDerivedFacts({ facts }: { facts: DerivedFact[] }) {
   if (facts.length === 0) return null;
 
   return (
-    <section className="object-view__link">
+    <section className={className}>
       <h3 className="object-view__linkTitle">{t('objectSet.objectDerived')}</h3>
-      <dl className="object-view__derivedList">
+      <dl className="object-derived__list">
         {facts.map((fact) => (
-          <div key={fact.property} className="object-view__derivedFact">
-            <dt className="object-view__derivedName">{fact.property}</dt>
-            <dd className="object-view__derivedBody">
-              <span className="object-view__derivedValue">{cellText(fact.value)}</span>
-              <span className="object-view__derivedMeta">
+          <div key={fact.property} className="object-derived__fact">
+            <dt className="object-derived__name">{fact.property}</dt>
+            <dd className="object-derived__body">
+              <span className="object-derived__value">{cellText(fact.value)}</span>
+              <span className="object-derived__meta">
                 {fact.ruleId ? (
-                  <Link className="object-view__derivedRule" to={`/ontology-rules/${fact.ruleId}`}>
+                  <Link className="object-derived__rule" to={`/ontology-rules/${fact.ruleId}`}>
                     {names[fact.ruleId] ?? fact.ruleId}
                   </Link>
                 ) : null}
@@ -61,7 +62,7 @@ export function ObjectDerivedFacts({ facts }: { facts: DerivedFact[] }) {
                 {fact.at ? ` · ${new Date(fact.at).toLocaleString()}` : ''}
               </span>
               {fact.from.length > 0 ? (
-                <span className="object-view__derivedMeta">
+                <span className="object-derived__meta">
                   {t('objectSet.objectDerivedFrom', { names: fact.from.join(', ') })}
                 </span>
               ) : null}

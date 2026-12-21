@@ -24,8 +24,13 @@ class FakeResult:
 
 
 class FakeSession:
-    def __init__(self, records: list[dict[str, Any]]) -> None:
+    def __init__(
+        self,
+        records: list[dict[str, Any]],
+        responses: list[list[dict[str, Any]]] | None = None,
+    ) -> None:
         self.records = records
+        self.responses = responses
         self.calls: list[tuple[str, dict[str, Any]]] = []
 
     def __enter__(self) -> "FakeSession":
@@ -36,12 +41,19 @@ class FakeSession:
 
     def run(self, cypher: str, **params: Any) -> FakeResult:
         self.calls.append((cypher, params))
+        if self.responses:
+            index = min(len(self.calls) - 1, len(self.responses) - 1)
+            return FakeResult(self.responses[index])
         return FakeResult(self.records)
 
 
 class FakeDriver:
-    def __init__(self, records: list[dict[str, Any]] | None = None) -> None:
-        self.inner = FakeSession(records or [])
+    def __init__(
+        self,
+        records: list[dict[str, Any]] | None = None,
+        responses: list[list[dict[str, Any]]] | None = None,
+    ) -> None:
+        self.inner = FakeSession(records or [], responses)
 
     def session(self) -> FakeSession:
         return self.inner
@@ -61,7 +73,9 @@ def _balanced(cypher: str) -> bool:
 
 def test_a_neighbour_query_closes_its_node_pattern():
     """`MATCH (n:Label {`id`: $k0}` with no `)` is what broke this in production."""
-    driver = FakeDriver([{"m": {"id": "d1", "name": "广州恒昌商贸"}}])
+    driver = FakeDriver(
+        responses=[[{"m": {"id": "d1", "name": "广州恒昌商贸"}}], [{"c": 7}]]
+    )
 
     found = neighbours_of_object(
         driver, "AllocLine", ["id"], ["l1"], {("LINE_OF_DISTRIBUTOR", "out", "Distributor"): 3}
@@ -70,13 +84,15 @@ def test_a_neighbour_query_closes_its_node_pattern():
     cypher, params = driver.inner.calls[0]
     assert _balanced(cypher), cypher
     assert "MATCH (n:AllocLine {`id`: $k0})" in cypher
-    assert "LIMIT $limit" in cypher
+    assert "SKIP $offset LIMIT $limit" in cypher
     assert params["k0"] == "l1"
+    assert params["offset"] == 0
     # One more than shown, so the caller can say "and more" without counting.
     assert params["limit"] == 4
-    assert found[("LINE_OF_DISTRIBUTOR", "out", "Distributor")] == [
-        {"id": "d1", "name": "广州恒昌商贸"}
-    ]
+    rows, total = found[("LINE_OF_DISTRIBUTOR", "out", "Distributor")]
+    assert rows == [{"id": "d1", "name": "广州恒昌商贸"}]
+    assert total == 7
+    assert "count(m)" in driver.inner.calls[1][0]
 
 
 def test_a_neighbour_query_points_the_arrow_the_way_the_link_does():

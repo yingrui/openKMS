@@ -1,8 +1,34 @@
 # Object Explorer
 
-Run Cypher (or plain-language text-to-Cypher) against the configured **Neo4j** data source and inspect results as a **list** or **instance graph** at `/object-explorer/explore`. Query params restore the workspace: **`?types=`** / **`?links=`** (comma-separated ids), **`?tab=cypher|natural`**, **`?q=`** (natural-language question), **`?view=list|graph`**. Sidebar checkboxes filter which object/link types appear in generated queries; ACL limits which types are listed.
+`/object-explorer/explore` is the **object graph browser**: a canvas of object instances built by walking links from what is there (see [The object graph browser](#the-object-graph-browser)). What follows after that section describes the **Cypher console** — run read-only Cypher (or plain-language text-to-Cypher) against the configured **Neo4j** data source and inspect results as a list or graph. Its component (`ObjectExplorer.tsx`) is kept for the Cypher tab; the query params `?types=` / `?links=` / `?tab=cypher|natural` / `?q=` / `?view=list|graph` still restore its workspace.
 
 Broader ontology schema, datasets, and indexing are documented in [Ontology — objects, links, datasets](ontology.md). This page focuses on **Graph view** behavior and implementation lessons.
+
+## The object graph browser
+
+A canvas of **object instances**, built incrementally: start from a searched object (or a type's first 20 instances),
+select it, and use **Search Around** to add its neighbours. Files: `frontend/src/pages/object-explorer/graph/`
+(`ObjectGraphBrowser.tsx`, `GraphCanvas.tsx`, `GraphLeftPanel.tsx`, `GraphToolbar.tsx`, `objectGraphModel.ts`).
+
+| Area | What it does |
+|---|---|
+| **Layers** tab (left) | full-ontology object search (`searchObjects`) → click a hit adds the object; recent objects (localStorage); the legend of what is on the canvas (objects per type, relations per link type); every object type with its instance count — click adds its first 20 instances |
+| **Selection** tab (left) | the selected object's derived values with rule evidence (`ObjectDerivedFacts`) and its properties (`readableProps`); several selected → the list |
+| **Toolbar** | `Search Around ▾` (lists the selected object's relations, each with its total; click expands a page), layout select (force / hierarchy / radial), `Delete`, `Undo`/`Redo`, fit, clear |
+| **Canvas** | object = type-coloured square (lucide `Box`, the same icon as the Object Type card) with the display value on a white chip below; selection = accent wash behind the node; link = curved arrow with its name on a pill at the midpoint. Derived value → a small dot on the square |
+| **Status** | `X objects · Y relations` |
+
+**Expansion.** One click on a relation adds 25 neighbours (`GET …/links?per_link=25&offset=0`); the menu row then reads
+`25/1620` and the next click continues from `offset=25`. "All linked objects" takes up to 10 per relation in one go.
+Neighbours already on the canvas are not duplicated — only the missing edges are added. Direction follows the ontology:
+`direction === 'in'` means the neighbour points at the selected object.
+
+**State** is a snapshot `{ nodes, edges }` (`objectGraphModel.ts`, keys `typeId:objectId` and
+`linkTypeId|source|target`). Every change pushes the previous snapshot onto an undo stack (last 50); URLs do not yet
+carry the graph.
+
+**Backend read** (`GET /api/object-types/{id}/objects/{obj}/links`) carries `count` (the total for the group, not this
+page) and accepts `offset` — the menu's number and "expand more" read these.
 
 ## Design-system scope
 

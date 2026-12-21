@@ -1622,6 +1622,7 @@ async def get_object_links(
     object_id: str,
     request: Request,
     per_link: int = Query(default=10, ge=1, le=50),
+    offset: int = Query(default=0, ge=0),
     db: AsyncSession = Depends(get_db),
 ):
     """One hop from one object: its neighbours, grouped by the link type that connects them.
@@ -1687,7 +1688,7 @@ async def get_object_links(
         found = await run_with_neo4j_driver(
             neo4j_ds,
             lambda driver: neighbours_of_object(
-                driver, object_label(obj_type), columns, values, groups
+                driver, object_label(obj_type), columns, values, groups, offset
             ),
         )
     except SearchSyntaxError as e:
@@ -1706,7 +1707,7 @@ async def get_object_links(
         if other is None:
             continue
         direction = "out" if link.source_object_type_id == obj_type.id else "in"
-        rows = found.get((link_rel_type(link), direction, object_label(other)), [])
+        rows, total = found.get((link_rel_type(link), direction, object_label(other)), ([], 0))
         key_props = resolve_write_id_columns(other)
         display = other.display_property or (key_props[0] if key_props else "id")
         objects = []
@@ -1729,7 +1730,8 @@ async def get_object_links(
                 target_type_id=other.id,
                 target_type_name=other.name,
                 objects=objects,
-                has_more=len(rows) > per_link,
+                count=total,
+                has_more=total > offset + len(objects),
             )
         )
     return ObjectLinksResponse(items=items)
