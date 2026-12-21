@@ -86,6 +86,8 @@ const mount = () =>
 /** Search, click the hit, and wait for the node to land on the canvas. */
 async function addCycle() {
   mount();
+  await waitFor(() => expect(document.querySelector('.object-graph__add-btn')).not.toBeNull());
+  fireEvent.click(document.querySelector('.object-graph__add-btn')!);
   const input = await screen.findByPlaceholderText(/search objects|搜索对象/i);
   fireEvent.change(input, { target: { value: '2026-W46' } });
   const hit = await screen.findByText('2026-W46', {}, { timeout: 2000 });
@@ -97,7 +99,7 @@ describe('the object graph browser', () => {
   it('opens empty, with a hint and no selection actions', async () => {
     mount();
     expect(await screen.findByText(/objects · .*relations|个对象 · .*条关系/i)).toBeInTheDocument();
-    expect(screen.getByText(/Search for an object|搜索一个对象/i)).toBeInTheDocument();
+    expect(screen.getByText(/This graph is empty|这张图是空的/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Search Around|展开邻居/i })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Delete|删除/i })).toBeDisabled();
   });

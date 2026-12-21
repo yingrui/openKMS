@@ -72,7 +72,6 @@
   "graphRedo": "Redo",
   "graphFit": "Fit view",
   "graphClear": "Clear",
-  "graphHint": "Search for an object, or pick a type on the left, to start.",
   "graphCounts": "{{nodes}} objects · {{edges}} relations",
   "graphSelectionEmpty": "Select a node on the canvas to see its properties.",
   "graphSelectionCount": "{{count}} objects selected",
@@ -85,5 +84,10 @@
   "graphLinksNone": "No new links.",
   "graphNoEdgesHint": "no links drawn yet — use \"Links to objects on graph\" in Search Around",
   "graphSearchAroundFilter": "Filter relations…",
-  "graphVia": "via {{name}}"
+  "graphVia": "via {{name}}",
+  "graphAddSearchHint": "Type to search objects.",
+  "graphEmptyPrefix": "This graph is empty,",
+  "graphEmptyAction": "add objects",
+  "graphEmptySuffix": "to get started.",
+  "graphAddObject": "Add object"
 }

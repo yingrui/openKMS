@@ -72,7 +72,6 @@
   "graphRedo": "重做",
   "graphFit": "适应窗口",
   "graphClear": "清空",
-  "graphHint": "搜索一个对象，或在左侧选一个类型开始。",
   "graphCounts": "{{nodes}} 个对象 · {{edges}} 条关系",
   "graphSelectionEmpty": "在画布上选中一个节点查看属性。",
   "graphSelectionCount": "已选 {{count}} 个对象",
@@ -85,5 +84,10 @@
   "graphLinksNone": "没有新的连线。",
   "graphNoEdgesHint": "还没有连线——在「展开邻居」里用“画布内连线”补出来",
   "graphSearchAroundFilter": "过滤关系…",
-  "graphVia": "经由 {{name}}"
+  "graphVia": "经由 {{name}}",
+  "graphAddSearchHint": "输入关键字搜索对象。",
+  "graphEmptyPrefix": "这张图是空的，",
+  "graphEmptyAction": "添加对象",
+  "graphEmptySuffix": "开始探索。",
+  "graphAddObject": "添加对象"
 }

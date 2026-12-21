@@ -12,6 +12,7 @@ import {
 } from '../../../data/ontologyApi';
 import { ExplorerMenu } from '../../../components/ontology/ExplorerMenu';
 import { fetchLinksBetween, fetchObjectPath } from '../../../data/objectPathApi';
+import { AddObjectDialog } from './AddObjectDialog';
 import { GraphCanvas, type CanvasLayout } from './GraphCanvas';
 import { fitGraph } from './graphView';
 import { GraphLeftPanel, type RecentObject } from './GraphLeftPanel';
@@ -70,6 +71,7 @@ export function ObjectGraphBrowser() {
   const [groupsFor, setGroupsFor] = useState<{ key: string; items: ObjectLinkGroup[] } | null>(null);
   const [expanded, setExpanded] = useState<Record<string, number>>({});
   const [recent, setRecent] = useState<RecentObject[]>(readRecent);
+  const [addOpen, setAddOpen] = useState(false);
   const graphRef = useRef<ForceGraphMethods | undefined>(undefined);
 
   /* The latest snapshot, for handlers that run after an await. */
@@ -452,6 +454,7 @@ export function ObjectGraphBrowser() {
             selected={selected}
             recent={recent}
             colorForType={colorForType}
+            onOpenAdd={() => setAddOpen(true)}
             onAddObject={(typeId, objectId) => void addObject(typeId, objectId)}
             onAddType={(typeId) => void addType(typeId)}
           />
@@ -465,9 +468,27 @@ export function ObjectGraphBrowser() {
               onSelectNode={onSelectNode}
               onClearSelection={clearSelection}
             />
-            {nodeCount === 0 ? <p className="object-graph__empty">{t('graphHint')}</p> : null}
+            {nodeCount === 0 ? (
+              <p className="object-graph__empty">
+                {t('graphEmptyPrefix')}{' '}
+                <button type="button" className="btn-link" onClick={() => setAddOpen(true)}>
+                  {t('graphEmptyAction')}
+                </button>{' '}
+                {t('graphEmptySuffix')}
+              </p>
+            ) : null}
           </div>
         </div>
+        {addOpen ? (
+          <AddObjectDialog
+            onClose={() => setAddOpen(false)}
+            onPick={(typeId, objectId) => {
+              setAddOpen(false);
+              void addObject(typeId, objectId);
+            }}
+            colorForType={colorForType}
+          />
+        ) : null}
         <footer className="object-graph__status">
           {t('graphCounts', { nodes: nodeCount, edges: edgeCount })}
           {nodeCount > 1 && edgeCount === 0 ? ` · ${t('graphNoEdgesHint')}` : ''}

@@ -216,6 +216,21 @@
   color: var(--color-accent);
 }
 
+.object-graph__add-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.object-graph__add-dialog {
+  --dialog-w: 560px;
+}
+
+.object-graph__add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
 .object-graph__panel {
   flex: 1;
   min-height: 0;
@@ -380,11 +395,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-1);
   padding: var(--space-4);
   text-align: center;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   pointer-events: none;
+
+  button {
+    pointer-events: auto;
+    font-size: var(--text-sm);
+  }
 }
 
 .object-graph__status {

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { searchObjects, type ObjectTypeResponse } from '../../../data/ontologyApi';
+import { Plus } from 'lucide-react';
+import type { ObjectTypeResponse } from '../../../data/ontologyApi';
 import { ObjectDerivedFacts } from '../ObjectDerivedFacts';
 import { cellText } from '../cellText';
 import { derivedFacts, readableProps } from '../objectDerived';
@@ -11,8 +11,6 @@ import {
 } from './objectGraphModel';
 
 export type RecentObject = { typeId: string; objectId: string; label: string };
-
-type Hit = { typeId: string; typeName: string; objectId: string; label: string };
 
 /**
  * The left column: Layers (what is on the canvas, and how to put something on it) and Selection (the object(s)
@@ -27,6 +25,7 @@ export function GraphLeftPanel({
   selected,
   recent,
   colorForType,
+  onOpenAdd,
   onAddObject,
   onAddType,
 }: {
@@ -38,37 +37,12 @@ export function GraphLeftPanel({
   selected: Set<string>;
   recent: RecentObject[];
   colorForType: (typeId: string) => string;
+  /** Opens the object search pop-up (`Add object`). */
+  onOpenAdd: () => void;
   onAddObject: (typeId: string, objectId: string) => void;
   onAddType: (typeId: string) => void;
 }) {
   const { t } = useTranslation('objectExplorer');
-  const [query, setQuery] = useState('');
-  const [hits, setHits] = useState<Hit[]>([]);
-
-  useEffect(() => {
-    const needle = query.trim();
-    const timer = window.setTimeout(() => {
-      if (!needle) {
-        setHits([]);
-        return;
-      }
-      void searchObjects({ q: needle, perType: 5 })
-        .then((items) =>
-          setHits(
-            items.flatMap((item) =>
-              item.sample.map((hit) => ({
-                typeId: item.object_type_id,
-                typeName: item.name,
-                objectId: hit.id,
-                label: hit.label ?? '',
-              }))
-            )
-          )
-        )
-        .catch(() => setHits([]));
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [query]);
 
   const nodeCounts = countNodesByType(graph);
   const edgeCounts = countEdgesByType(graph);
@@ -101,36 +75,10 @@ export function GraphLeftPanel({
 
       {tab === 'layers' ? (
         <div className="object-graph__panel">
-          <input
-            className="ds-control"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('graphSearchPlaceholder')}
-            aria-label={t('graphSearchPlaceholder')}
-          />
-          {query.trim() && hits.length === 0 ? (
-            <p className="object-graph__hint">{t('graphSearchEmpty')}</p>
-          ) : null}
-          {hits.length > 0 ? (
-            <ul className="object-graph__hits">
-              {hits.map((hit) => (
-                <li key={`${hit.typeId}:${hit.objectId}`}>
-                  <button
-                    type="button"
-                    className="object-graph__row"
-                    onClick={() => {
-                      onAddObject(hit.typeId, hit.objectId);
-                      setQuery('');
-                      setHits([]);
-                    }}
-                  >
-                    <span className="object-graph__hit-type">{hit.typeName}</span>
-                    <span className="object-graph__row-label">{hit.label || hit.objectId}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <button type="button" className="btn btn-secondary object-graph__add-btn" onClick={onOpenAdd}>
+            <Plus size={14} aria-hidden />
+            {t('graphAddObject')}
+          </button>
 
           {recent.length > 0 ? (
             <section className="object-graph__section">
