@@ -278,7 +278,9 @@ export function ObjectExplorer() {
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [resultView, canvasFullscreen]);
+    // `result` too: the container only mounts once there are rows, so opening in graph view (?view=graph) and
+    // executing left the canvas sized to the window — its nodes drawn below the visible box.
+  }, [resultView, canvasFullscreen, result]);
 
   useEffect(() => {
     const g = graphRef.current;
