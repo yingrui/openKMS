@@ -77,5 +77,10 @@
   "graphSelectionEmpty": "Select a node on the canvas to see its properties.",
   "graphSelectionCount": "{{count}} objects selected",
   "graphLoadObjectFailed": "Could not load this object.",
-  "graphExpandFailed": "Could not load neighbours."
+  "graphExpandFailed": "Could not load neighbours.",
+  "graphShortestPath": "Shortest path",
+  "graphLinksOnGraph": "Links to objects on graph",
+  "graphNoPath": "Not connected within 4 hops.",
+  "graphLinksAdded": "Added {{count}} links.",
+  "graphLinksNone": "No new links."
 }

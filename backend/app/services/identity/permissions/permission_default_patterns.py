@@ -366,6 +366,7 @@ DEFAULT_PATTERNS_BY_KEY: dict[str, tuple[list[str], list[str]]] = {
             "HEAD /api/ontology-rules/*",
             "GET /api/object-types/*",
             "HEAD /api/object-types/*",
+            "POST /api/object-types/links-between",
             "GET /api/link-types/*",
             "HEAD /api/link-types/*",
             "GET /api/ontology/*",

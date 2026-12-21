@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import ForceGraph2D, { type ForceGraphMethods } from 'react-force-graph-2d';
 import type { GraphNodeRecord, GraphSnapshot } from './objectGraphModel';
 import { fitLabel } from '../neighborhoodLayout';
+import { fitGraph } from './graphView';
 
 export type CanvasLayout = '' | 'lr' | 'rl' | 'td' | 'bu' | 'radialout' | 'radialin';
 
@@ -109,41 +110,54 @@ export function GraphCanvas({
     [graph]
   );
 
+  /* Default forces leave 26 nodes in a clump: push them apart and give the links room for their labels. */
+  useEffect(() => {
+    const g = graphRef.current;
+    if (!g) return;
+    const count = graphData.nodes.length;
+    const charge = g.d3Force('charge');
+    if (charge && typeof charge.strength === 'function') charge.strength(-420);
+    const link = g.d3Force('link');
+    /* A hub with 25 leaves needs a ring wide enough for 25 label chips — the distance grows with the node count. */
+    if (link && typeof link.distance === 'function') link.distance(100 + Math.min(220, count * 9));
+  }, [graphData, graphRef]);
+
   const drawNode = (raw: unknown, ctx: CanvasRenderingContext2D, globalScale: number) => {
     const node = raw as RenderNode;
     const x = node.x ?? 0;
     const y = node.y ?? 0;
-    const s = 1 / globalScale;
-    const sq = 26 * s;
-    const gap = 4 * s;
-    const chipH = 18 * s;
-    const fontPx = Math.max(10, 12 * s);
+    /* Sizes live in graph units (so zooming scales them), with a floor that keeps labels ~12px when zoomed out. */
+    const inv = 1 / globalScale;
+    const fontPx = Math.max(10, 12 * inv);
+    const sq = Math.max(26, fontPx * 2);
+    const gap = fontPx * 0.3;
+    const chipH = fontPx + 6;
+    const pad = fontPx * 0.4;
     ctx.font = `${fontPx}px system-ui, sans-serif`;
     const text = fitLabel(node.label, 24);
-    const chipW = Math.max(sq, ctx.measureText(text).width + 12 * s);
+    const chipW = Math.max(sq, ctx.measureText(text).width + fontPx);
     const blockW = Math.max(sq, chipW);
     const totalH = sq + gap + chipH;
     const top = y - totalH / 2;
-    const pad = 5 * s;
     node.__hit = { x: x - blockW / 2 - pad, y: top - pad, w: blockW + pad * 2, h: totalH + pad * 2 };
 
     if (selected.has(node.key)) {
       ctx.save();
       ctx.globalAlpha = 0.14;
       ctx.fillStyle = theme.accent;
-      roundRect(ctx, x - blockW / 2 - pad, top - pad, blockW + pad * 2, totalH + pad * 2, 6 * s);
+      roundRect(ctx, x - blockW / 2 - pad, top - pad, blockW + pad * 2, totalH + pad * 2, fontPx * 0.5);
       ctx.fill();
       ctx.globalAlpha = 1;
       ctx.strokeStyle = theme.accent;
-      ctx.lineWidth = 1.5 * s;
-      roundRect(ctx, x - blockW / 2 - pad, top - pad, blockW + pad * 2, totalH + pad * 2, 6 * s);
+      ctx.lineWidth = Math.max(1, fontPx * 0.12);
+      roundRect(ctx, x - blockW / 2 - pad, top - pad, blockW + pad * 2, totalH + pad * 2, fontPx * 0.5);
       ctx.stroke();
       ctx.restore();
     }
 
     const sqX = x - sq / 2;
     ctx.fillStyle = colorForType(node.typeId);
-    roundRect(ctx, sqX, top, sq, sq, 5 * s);
+    roundRect(ctx, sqX, top, sq, sq, fontPx * 0.4);
     ctx.fill();
 
     const iconSize = sq * 0.62;
@@ -161,10 +175,10 @@ export function GraphCanvas({
     const derived = node.data ? Object.keys(node.data).some((k) => k.endsWith('__derived')) : false;
     if (derived) {
       ctx.beginPath();
-      ctx.arc(sqX + sq, top, 3.4 * s, 0, 2 * Math.PI);
+      ctx.arc(sqX + sq, top, fontPx * 0.28, 0, 2 * Math.PI);
       ctx.fillStyle = theme.accent;
       ctx.fill();
-      ctx.lineWidth = 1 * s;
+      ctx.lineWidth = Math.max(1, fontPx * 0.1);
       ctx.strokeStyle = theme.chipFill;
       ctx.stroke();
     }
@@ -172,8 +186,8 @@ export function GraphCanvas({
     const chipY = top + sq + gap;
     ctx.fillStyle = theme.chipFill;
     ctx.strokeStyle = theme.chipBorder;
-    ctx.lineWidth = 1 * s;
-    roundRect(ctx, x - chipW / 2, chipY, chipW, chipH, 4 * s);
+    ctx.lineWidth = Math.max(1, fontPx * 0.08);
+    roundRect(ctx, x - chipW / 2, chipY, chipW, chipH, fontPx * 0.33);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = theme.text;
@@ -190,16 +204,16 @@ export function GraphCanvas({
     if (!source || !target || typeof source !== 'object' || typeof target !== 'object') return;
     const x = ((source.x ?? 0) + (target.x ?? 0)) / 2;
     const y = ((source.y ?? 0) + (target.y ?? 0)) / 2;
-    const s = 1 / globalScale;
-    const fontPx = Math.max(9, 11 * s);
+    const inv = 1 / globalScale;
+    const fontPx = Math.max(9, 11 * inv);
     ctx.font = `${fontPx}px system-ui, sans-serif`;
     const text = fitLabel(link.name, 20);
-    const w = ctx.measureText(text).width + 10 * s;
-    const h = fontPx + 6 * s;
+    const w = ctx.measureText(text).width + fontPx;
+    const h = fontPx + fontPx * 0.5;
     ctx.fillStyle = theme.chipFill;
     ctx.strokeStyle = theme.chipBorder;
-    ctx.lineWidth = 1 * s;
-    roundRect(ctx, x - w / 2, y - h / 2, w, h, 4 * s);
+    ctx.lineWidth = Math.max(1, fontPx * 0.08);
+    roundRect(ctx, x - w / 2, y - h / 2, w, h, fontPx * 0.33);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = theme.muted;
@@ -217,7 +231,11 @@ export function GraphCanvas({
         graphData={graphData}
         width={size.width || undefined}
         height={size.height || undefined}
+        nodeId="key"
         dagMode={layout || undefined}
+        maxZoom={1.6}
+        d3AlphaMin={0.01}
+        cooldownTime={6000}
         dagLevelDistance={layout ? 130 : undefined}
         backgroundColor={theme.background}
         onNodeClick={(node, event) => {
@@ -227,10 +245,7 @@ export function GraphCanvas({
           onBackgroundClick?.();
           onClearSelection();
         }}
-        onEngineStop={() => {
-          const g = graphRef.current;
-          if (g && typeof g.zoomToFit === 'function' && !showEmpty) g.zoomToFit(400, 60);
-        }}
+        onEngineStop={() => fitGraph(graphRef.current, showEmpty)}
         nodeLabel={(node) => (node as RenderNode).label}
         nodeCanvasObject={(node, ctx, globalScale) => drawNode(node, ctx, globalScale)}
         nodePointerAreaPaint={(node, color, ctx) => {

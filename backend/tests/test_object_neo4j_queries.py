@@ -9,7 +9,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.services.ontology_manager.object_neo4j_store import clear_exclusive_flag, neighbours_of_object
+from app.services.ontology_manager.object_neo4j_store import (
+    clear_exclusive_flag,
+    links_between_objects,
+    neighbours_of_object,
+)
 
 
 class FakeResult:
@@ -119,3 +123,23 @@ def test_clearing_an_exclusive_flag_leaves_the_object_it_is_setting_alone():
     assert "n.`cycle` = $w0" in cypher
     assert params == {"k0": "sc-1", "w0": "2026-W46"}
     assert cleared == 2
+
+
+def test_a_links_between_query_narrows_both_ends_and_keeps_exact_pairs():
+    driver = FakeDriver(
+        [
+            {"a": {"id": "a1"}, "b": {"id": "b1"}},
+            {"a": {"id": "a1"}, "b": {"id": "b2"}},
+        ]
+    )
+
+    pairs = links_between_objects(
+        driver, "R", "A", ["id"], [("a1",)], "B", ["id"], [("b1",)]
+    )
+
+    cypher, params = driver.inner.calls[0]
+    assert "MATCH (a:A)-[:R]->(b:B)" in cypher
+    assert "a.`id` IN $a0" in cypher and "b.`id` IN $b0" in cypher
+    assert params == {"a0": ["a1"], "b0": ["b1"]}
+    # b2 shares the `b` column value list only if the WHERE is coarse; the python filter enforces the pair.
+    assert pairs == [(("a1",), ("b1",))]

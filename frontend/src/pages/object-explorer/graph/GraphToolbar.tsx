@@ -27,6 +27,8 @@ export function GraphToolbar({
   onLayout,
   onExpandGroup,
   onExpandAll,
+  onShortestPath,
+  onLinksOnGraph,
   onDelete,
   canUndo,
   canRedo,
@@ -45,6 +47,8 @@ export function GraphToolbar({
   onLayout: (layout: CanvasLayout) => void;
   onExpandGroup: (group: ObjectLinkGroup, offset: number) => void;
   onExpandAll: () => void;
+  onShortestPath: () => void;
+  onLinksOnGraph: () => void;
   onDelete: () => void;
   canUndo: boolean;
   canRedo: boolean;
@@ -94,6 +98,30 @@ export function GraphToolbar({
             >
               {t('graphAllLinked')}
             </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="object-graph__menu-item object-graph__menu-item--default"
+              disabled={selectedCount !== 2}
+              onClick={() => {
+                setOpen(false);
+                onShortestPath();
+              }}
+            >
+              {t('graphShortestPath')}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="object-graph__menu-item object-graph__menu-item--default"
+              disabled={!hasNodes}
+              onClick={() => {
+                setOpen(false);
+                onLinksOnGraph();
+              }}
+            >
+              {t('graphLinksOnGraph')}
+            </button>
             {selectedCount === 1 && groups && groups.length > 0 ? (
               <div className="object-graph__menu-sep" role="separator" />
             ) : null}
@@ -110,7 +138,10 @@ export function GraphToolbar({
                       role="menuitem"
                       className="object-graph__menu-item"
                       disabled={done || count === 0}
-                      onClick={() => onExpandGroup(group, added)}
+                      onClick={() => {
+                        setOpen(false);
+                        onExpandGroup(group, added);
+                      }}
                     >
                       <span className="object-graph__menu-dir" aria-hidden>
                         {group.direction === 'out' ? '→' : '←'}

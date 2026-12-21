@@ -23,6 +23,13 @@ select it, and use **Search Around** to add its neighbours. Files: `frontend/src
 Neighbours already on the canvas are not duplicated — only the missing edges are added. Direction follows the ontology:
 `direction === 'in'` means the neighbour points at the selected object.
 
+**Selection of several objects.** The same menu works on the whole selection: "All linked objects" expands every
+selected object (10 per relation each). With exactly two selected, **Shortest path** asks
+`GET …/objects/{id}/path` and adds the chain — its nodes and directed links — selecting the whole path, or toasts
+"not connected within 4 hops". **Links to objects on graph** posts the canvas's objects to
+`POST /api/object-types/links-between` and adds edges the walk never revealed (two objects already on the canvas
+linked to each other), toasting how many were added.
+
 **State** is a snapshot `{ nodes, edges }` (`objectGraphModel.ts`, keys `typeId:objectId` and
 `linkTypeId|source|target`). Every change pushes the previous snapshot onto an undo stack (last 50); URLs do not yet
 carry the graph.

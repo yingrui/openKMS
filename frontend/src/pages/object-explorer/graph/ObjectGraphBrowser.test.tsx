@@ -8,8 +8,21 @@ const fetchObject = vi.fn();
 const fetchObjectLinks = vi.fn();
 const fetchObjectInstances = vi.fn();
 const searchObjects = vi.fn();
+const fetchObjectPath = vi.fn();
+const fetchLinksBetween = vi.fn();
 
-vi.mock('react-force-graph-2d', () => ({ default: () => null }));
+vi.mock('react-force-graph-2d', () => ({
+  default: ({ graphData, onNodeClick }: { graphData?: { nodes?: { key: string; label: string }[] }; onNodeClick?: (node: unknown, event: unknown) => void }) => (
+    <div data-testid="graph">
+      {(graphData?.nodes ?? []).map((node) => (
+        <button key={node.key} data-testid={`node-${node.key}`} onClick={(e) => onNodeClick?.(node, e)}>
+          {node.label}
+        </button>
+      ))}
+    </div>
+  ),
+}));
+vi.mock('../../../data/objectPathApi', () => ({ fetchObjectPath, fetchLinksBetween }));
 vi.mock('../../../data/explorationsApi', () => ({
   fetchExplorations: vi.fn(async () => []),
 }));
@@ -56,6 +69,8 @@ beforeEach(() => {
   fetchObject.mockReset().mockResolvedValue({ id: '2026-W46', object_type_id: 't-1', data: { cycle: '2026-W46' } });
   fetchObjectLinks.mockReset().mockResolvedValue({ items: [GROUP] });
   fetchObjectInstances.mockReset().mockResolvedValue({ items: [], total: 0 });
+  fetchObjectPath.mockReset().mockResolvedValue({ found: false, nodes: [], links: [] });
+  fetchLinksBetween.mockReset().mockResolvedValue([]);
   searchObjects.mockReset().mockResolvedValue([
     { object_type_id: 't-1', name: 'Cycle', total: 1, capped: false, sample: [{ id: '2026-W46', label: '2026-W46' }] },
   ]);
@@ -128,5 +143,67 @@ describe('the object graph browser', () => {
     await waitFor(() =>
       expect(screen.getByText(/1 objects · 0 relations|1 个对象 · 0 条关系/i)).toBeInTheDocument()
     );
+  });
+
+  it('finds the shortest path between the two selected objects', async () => {
+    await addCycle();
+    /* A second object via the type list (the mocked instances carry one). */
+    fetchObjectInstances.mockResolvedValue({
+      items: [{ id: 's-1', data: { name: 'Scenario A' } }],
+      total: 1,
+    });
+    fireEvent.click(screen.getByRole('tab', { name: /Layers|图层/i }));
+    fireEvent.click(screen.getByText('AllocationScenario'));
+    const second = await screen.findByTestId('node-t-2:s-1');
+    // Select 2026-W46, then Cmd-click the second node.
+    fireEvent.click(screen.getByTestId('node-t-1:2026-W46'));
+    fireEvent.click(second, { ctrlKey: true });
+
+    fetchObjectPath.mockResolvedValue({
+      found: true,
+      nodes: [
+        { id: '2026-W46', type_id: 't-1', type_name: 'Cycle', label: '2026-W46' },
+        { id: 's-1', type_id: 't-2', type_name: 'AllocationScenario', label: 'Scenario A' },
+      ],
+      links: [{ link_type_id: 'lt-1', name: 'scenarioCycle', forward: false }],
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Shortest path|最短路径/i }));
+
+    await waitFor(() =>
+      expect(screen.getByText(/2 objects · 1 relations|2 个对象 · 1 条关系/i)).toBeInTheDocument()
+    );
+    expect(fetchObjectPath).toHaveBeenCalledWith('t-1', '2026-W46', 't-2', 's-1', 4);
+  });
+
+  it('adds links between objects already on the canvas', async () => {
+    await addCycle();
+    fetchObjectInstances.mockResolvedValue({
+      items: [{ id: 's-1', data: { name: 'Scenario A' } }],
+      total: 1,
+    });
+    fireEvent.click(screen.getByRole('tab', { name: /Layers|图层/i }));
+    fireEvent.click(screen.getByText('AllocationScenario'));
+    await screen.findByTestId('node-t-2:s-1');
+
+    fetchLinksBetween.mockResolvedValue([
+      {
+        link_type_id: 'lt-1',
+        name: 'scenarioCycle',
+        source: { type_id: 't-2', object_id: 's-1' },
+        target: { type_id: 't-1', object_id: '2026-W46' },
+      },
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Links to objects on graph|画布内连线/i }));
+
+    await waitFor(() =>
+      expect(screen.getByText(/2 objects · 1 relations|2 个对象 · 1 条关系/i)).toBeInTheDocument()
+    );
+    expect(fetchLinksBetween).toHaveBeenCalledWith([
+      { type_id: 't-1', object_id: '2026-W46' },
+      { type_id: 't-2', object_id: 's-1' },
+    ]);
   });
 });

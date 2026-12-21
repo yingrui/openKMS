@@ -11,13 +11,16 @@ import {
   type ObjectTypeResponse,
 } from '../../../data/ontologyApi';
 import { ExplorerMenu } from '../../../components/ontology/ExplorerMenu';
+import { fetchLinksBetween, fetchObjectPath } from '../../../data/objectPathApi';
 import { GraphCanvas, type CanvasLayout } from './GraphCanvas';
+import { fitGraph } from './graphView';
 import { GraphLeftPanel, type RecentObject } from './GraphLeftPanel';
 import { GraphToolbar } from './GraphToolbar';
 import {
   EMPTY_GRAPH,
   addNeighbourGroup,
   addNode,
+  edgeKey,
   linkGroupKey,
   nodeKey,
   objectLabel,
@@ -248,17 +251,23 @@ export function ObjectGraphBrowser() {
   );
 
   const expandAll = useCallback(async () => {
-    if (!selectedKey) return;
-    const node = graphStateRef.current.nodes[selectedKey];
-    if (!node) return;
+    const keys = [...selected].filter((key) => graphStateRef.current.nodes[key]);
+    if (keys.length === 0) return;
     try {
-      const res = await fetchObjectLinks(node.typeId, node.objectId, { perLink: EXPAND_ALL_PAGE });
+      const results = await Promise.all(
+        keys.map((key) => {
+          const node = graphStateRef.current.nodes[key];
+          return fetchObjectLinks(node.typeId, node.objectId, { perLink: EXPAND_ALL_PAGE });
+        })
+      );
       let next = graphStateRef.current;
       const added: Record<string, number> = {};
-      for (const group of res.items) {
-        next = addNeighbourGroup(next, selectedKey, group).graph;
-        added[`${selectedKey}|${linkGroupKey(group)}`] = group.objects.length;
-      }
+      keys.forEach((key, index) => {
+        for (const group of results[index].items) {
+          next = addNeighbourGroup(next, key, group).graph;
+          added[`${key}|${linkGroupKey(group)}`] = group.objects.length;
+        }
+      });
       commit(next);
       setExpanded((prev) => {
         const out = { ...prev };
@@ -270,7 +279,89 @@ export function ObjectGraphBrowser() {
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('graphExpandFailed'));
     }
-  }, [commit, selectedKey, t]);
+  }, [commit, selected, t]);
+
+  /** The shortest chain between the two selected objects — added to the canvas and selected. */
+  const shortestPath = useCallback(async () => {
+    const keys = [...selected];
+    if (keys.length !== 2) return;
+    const [from, to] = keys.map((key) => graphStateRef.current.nodes[key]);
+    if (!from || !to) return;
+    try {
+      const path = await fetchObjectPath(from.typeId, from.objectId, to.typeId, to.objectId, 4);
+      if (!path.found) {
+        toast.message(t('graphNoPath'));
+        return;
+      }
+      let next = graphStateRef.current;
+      for (const node of path.nodes) {
+        if (!node.type_id) continue;
+        next = addNode(next, {
+          key: nodeKey(node.type_id, node.id),
+          typeId: node.type_id,
+          objectId: node.id,
+          label: node.label || node.id,
+        }).graph;
+      }
+      let edges = { ...next.edges };
+      path.links.forEach((link, index) => {
+        const a = path.nodes[index];
+        const b = path.nodes[index + 1];
+        if (!a?.type_id || !b?.type_id) return;
+        const aKey = nodeKey(a.type_id, a.id);
+        const bKey = nodeKey(b.type_id, b.id);
+        const source = link.forward ? aKey : bKey;
+        const target = link.forward ? bKey : aKey;
+        const linkTypeId = link.link_type_id ?? link.name;
+        const key = edgeKey(linkTypeId, source, target);
+        if (!edges[key]) {
+          edges = {
+            ...edges,
+            [key]: { key, linkTypeId, name: link.name, source, target },
+          };
+        }
+      });
+      commit({ nodes: next.nodes, edges });
+      setSelected(
+        new Set(
+          path.nodes
+            .filter((node): node is typeof node & { type_id: string } => Boolean(node.type_id))
+            .map((node) => nodeKey(node.type_id, node.id))
+        )
+      );
+      setTab('selection');
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t('graphExpandFailed'));
+    }
+  }, [commit, selected, t]);
+
+  /** Links the canvas does not show yet because neither end was expanded along them. */
+  const linksOnGraph = useCallback(async () => {
+    const nodes = Object.values(graphStateRef.current.nodes);
+    if (nodes.length < 2) return;
+    try {
+      const edges = await fetchLinksBetween(
+        nodes.map((node) => ({ type_id: node.typeId, object_id: node.objectId }))
+      );
+      let nextEdges = { ...graphStateRef.current.edges };
+      let added = 0;
+      for (const edge of edges) {
+        const source = nodeKey(edge.source.type_id, edge.source.object_id);
+        const target = nodeKey(edge.target.type_id, edge.target.object_id);
+        const key = edgeKey(edge.link_type_id, source, target);
+        if (nextEdges[key]) continue;
+        nextEdges = {
+          ...nextEdges,
+          [key]: { key, linkTypeId: edge.link_type_id, name: edge.name, source, target },
+        };
+        added += 1;
+      }
+      if (added > 0) commit({ nodes: graphStateRef.current.nodes, edges: nextEdges });
+      toast.message(added > 0 ? t('graphLinksAdded', { count: added }) : t('graphLinksNone'));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t('graphExpandFailed'));
+    }
+  }, [commit, t]);
 
   const deleteSelected = useCallback(() => {
     if (selected.size === 0) return;
@@ -307,7 +398,7 @@ export function ObjectGraphBrowser() {
   }, [future, graph, past]);
 
   const fit = useCallback(() => {
-    graphRef.current?.zoomToFit(300, 60);
+    fitGraph(graphRef.current);
   }, []);
 
   const nodeCount = Object.keys(graph.nodes).length;
@@ -328,6 +419,8 @@ export function ObjectGraphBrowser() {
           onLayout={setLayout}
           onExpandGroup={(group, offset) => void expandGroup(group, offset)}
           onExpandAll={() => void expandAll()}
+          onShortestPath={() => void shortestPath()}
+          onLinksOnGraph={() => void linksOnGraph()}
           onDelete={deleteSelected}
           canUndo={past.length > 0}
           canRedo={future.length > 0}

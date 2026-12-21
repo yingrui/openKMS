@@ -77,5 +77,10 @@
   "graphSelectionEmpty": "在画布上选中一个节点查看属性。",
   "graphSelectionCount": "已选 {{count}} 个对象",
   "graphLoadObjectFailed": "加载对象失败。",
-  "graphExpandFailed": "加载邻居失败。"
+  "graphExpandFailed": "加载邻居失败。",
+  "graphShortestPath": "最短路径",
+  "graphLinksOnGraph": "画布内连线",
+  "graphNoPath": "4 跳内没有连上。",
+  "graphLinksAdded": "补了 {{count}} 条关系。",
+  "graphLinksNone": "没有新的连线。"
 }

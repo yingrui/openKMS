@@ -321,9 +321,9 @@
   font-size: var(--text-sm);
 
   dt {
+    flex: 0 0 auto;
     color: var(--color-text-muted);
-    min-width: 0;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
 
   dd {

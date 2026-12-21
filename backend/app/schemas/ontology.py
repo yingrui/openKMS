@@ -144,6 +144,26 @@ class ObjectPathResponse(BaseModel):
     links: list[ObjectPathLink] = []
 
 
+class ObjectRef(BaseModel):
+    type_id: str
+    object_id: str
+
+
+class ObjectLinksBetweenRequest(BaseModel):
+    objects: list[ObjectRef]
+
+
+class ObjectLinkBetweenEdge(BaseModel):
+    link_type_id: str
+    name: str
+    source: ObjectRef
+    target: ObjectRef
+
+
+class ObjectLinksBetweenResponse(BaseModel):
+    edges: list[ObjectLinkBetweenEdge] = []
+
+
 class ObjectActionLogEntry(BaseModel):
     id: str
     action_type_id: str

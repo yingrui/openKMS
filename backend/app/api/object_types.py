@@ -58,6 +58,7 @@ from app.services.ontology_manager.searchable import search_fields, searchable_p
 from app.services.ontology_manager.object_neo4j_store import (
     decode_object_id,
     fetch_object_from_neo4j,
+    links_between_objects,
     neighbours_of_object,
     shortest_path_between,
     graph_property_keys,
@@ -81,10 +82,14 @@ from app.schemas.ontology import (
     ObjectInstanceListResponse,
     ObjectInstanceResponse,
     ObjectInstanceUpdate,
+    ObjectLinkBetweenEdge,
     ObjectLinkGroupResponse,
+    ObjectLinksBetweenRequest,
+    ObjectLinksBetweenResponse,
     ObjectPathLink,
     ObjectPathNode,
     ObjectPathResponse,
+    ObjectRef,
     ObjectActionLogEntry,
     ObjectActionLogResponse,
     ObjectSearchRequest,
@@ -1838,6 +1843,109 @@ async def get_object_path(
         )
 
     return ObjectPathResponse(found=True, nodes=nodes, links=links)
+
+
+@router.post("/links-between", response_model=ObjectLinksBetweenResponse)
+async def links_between(
+    body: ObjectLinksBetweenRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    """Links among a set of objects: which given objects are connected to each other, and by which link type.
+
+    The graph browser has a canvas of objects and asks whether any edge exists between them that it has not drawn
+    yet — an expansion only knows the links it walked out along, never the ones between two objects it already holds.
+    """
+    if len(body.objects) < 2:
+        return ObjectLinksBetweenResponse(edges=[])
+    by_type: dict[str, list[str]] = {}
+    for obj in body.objects:
+        by_type.setdefault(obj.type_id, []).append(obj.object_id)
+
+    types: dict[str, ObjectType] = {}
+    keys_by_type: dict[str, list[tuple[str, ...]]] = {}
+    for type_id, ids in by_type.items():
+        await _require_object_type_read(request, db, type_id)
+        obj_type = await db.get(ObjectType, type_id)
+        if obj_type is None:
+            raise HTTPException(status_code=404, detail="Object type not found")
+        columns = resolve_write_id_columns(obj_type)
+        try:
+            keys_by_type[type_id] = [tuple(decode_object_id(object_id, columns)) for object_id in ids]
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        types[type_id] = obj_type
+
+    links = (
+        (
+            await db.execute(
+                select(LinkType).where(
+                    LinkType.source_object_type_id.in_(list(types)),
+                    LinkType.target_object_type_id.in_(list(types)),
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    if not links:
+        return ObjectLinksBetweenResponse(edges=[])
+
+    neo4j_ds = await get_first_neo4j_datasource(db)
+    if not neo4j_ds:
+        raise HTTPException(status_code=409, detail="No ontology graph is configured")
+
+    edges: list[ObjectLinkBetweenEdge] = []
+    for link in links:
+        source_type = types[link.source_object_type_id]
+        target_type = types[link.target_object_type_id]
+        source_columns = resolve_write_id_columns(source_type)
+        target_columns = resolve_write_id_columns(target_type)
+        rel_type = link_rel_type(link)
+        source_label = object_label(source_type)
+        target_label = object_label(target_type)
+        source_keys = keys_by_type[source_type.id]
+        target_keys = keys_by_type[target_type.id]
+
+        def _query(
+            driver,
+            rel_type: str = rel_type,
+            source_label: str = source_label,
+            source_columns: list[str] = source_columns,
+            source_keys: list[tuple[str, ...]] = source_keys,
+            target_label: str = target_label,
+            target_columns: list[str] = target_columns,
+            target_keys: list[tuple[str, ...]] = target_keys,
+        ):
+            return links_between_objects(
+                driver,
+                rel_type,
+                source_label,
+                source_columns,
+                source_keys,
+                target_label,
+                target_columns,
+                target_keys,
+            )
+
+        try:
+            pairs = await run_with_neo4j_driver(neo4j_ds, _query)
+        except NEO4J_ERRORS as e:
+            raise HTTPException(status_code=503, detail=f"Ontology graph unavailable: {e}") from e
+        for source_key, target_key in pairs:
+            edges.append(
+                ObjectLinkBetweenEdge(
+                    link_type_id=link.id,
+                    name=link.name,
+                    source=ObjectRef(
+                        type_id=source_type.id, object_id=encode_object_id(list(source_key))
+                    ),
+                    target=ObjectRef(
+                        type_id=target_type.id, object_id=encode_object_id(list(target_key))
+                    ),
+                )
+            )
+    return ObjectLinksBetweenResponse(edges=edges)
 
 
 @router.put("/{object_type_id}/objects/{object_id}", response_model=ObjectInstanceResponse)

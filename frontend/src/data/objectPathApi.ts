@@ -1,4 +1,4 @@
-/** How two objects are connected — the shortest chain of links between them. */
+/** Relations between given objects: the shortest chain between two, or the links among a set. */
 import { request } from './apiClient';
 
 export interface ObjectPathNode {
@@ -37,4 +37,26 @@ export async function fetchObjectPath(
   return request<ObjectPathResponse>(
     `/api/object-types/${fromTypeId}/objects/${encodeURIComponent(fromObjectId)}/path?${qs.toString()}`
   );
+}
+
+export interface ObjectRef {
+  type_id: string;
+  object_id: string;
+}
+
+export interface ObjectLinkBetweenEdge {
+  link_type_id: string;
+  name: string;
+  source: ObjectRef;
+  target: ObjectRef;
+}
+
+/** Which of the given objects are connected to each other (link types either end is on). */
+export async function fetchLinksBetween(objects: ObjectRef[]): Promise<ObjectLinkBetweenEdge[]> {
+  const res = await request<{ edges: ObjectLinkBetweenEdge[] }>('/api/object-types/links-between', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ objects }),
+  });
+  return res.edges;
 }

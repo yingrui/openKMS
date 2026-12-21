@@ -819,6 +819,55 @@ def shortest_path_between(
         return nodes, rels
 
 
+def links_between_objects(
+    driver,
+    rel_type: str,
+    source_label: str,
+    source_columns: list[str],
+    source_keys: list[tuple[str, ...]],
+    target_label: str,
+    target_columns: list[str],
+    target_keys: list[tuple[str, ...]],
+) -> list[tuple[tuple[str, ...], tuple[str, ...]]]:
+    """Which of the given source objects are linked to which of the given target objects, one link type.
+
+    Both endpoints come from a known set, so the Cypher narrows by each key column and Python enforces the exact
+    (possibly composite) key pairs. Returns ``(source key values, target key values)`` pairs, one per link.
+    """
+    if not source_keys or not target_keys:
+        return []
+    wanted_source = {tuple(key) for key in source_keys}
+    wanted_target = {tuple(key) for key in target_keys}
+    where: list[str] = []
+    params: dict[str, Any] = {}
+    for i, column in enumerate(source_columns):
+        where.append(f"a.`{column}` IN $a{i}")
+        params[f"a{i}"] = [key[i] for key in source_keys]
+    for i, column in enumerate(target_columns):
+        where.append(f"b.`{column}` IN $b{i}")
+        params[f"b{i}"] = [key[i] for key in target_keys]
+    out: list[tuple[tuple[str, ...], tuple[str, ...]]] = []
+    seen: set[tuple[tuple[str, ...], tuple[str, ...]]] = set()
+    with driver.session() as session:
+        result = session.run(
+            f"MATCH (a:{source_label})-[:{rel_type}]->(b:{target_label}) "
+            f"WHERE {' AND '.join(where)} RETURN a, b",
+            **params,
+        )
+        for record in result:
+            a, b = record["a"], record["b"]
+            src_key = tuple("" if a[c] is None else str(a[c]) for c in source_columns)
+            tgt_key = tuple("" if b[c] is None else str(b[c]) for c in target_columns)
+            if src_key not in wanted_source or tgt_key not in wanted_target:
+                continue
+            pair = (src_key, tgt_key)
+            if pair in seen:
+                continue
+            seen.add(pair)
+            out.append(pair)
+    return out
+
+
 async def fetch_object_from_neo4j(
     db: AsyncSession,
     obj_type: ObjectType,
