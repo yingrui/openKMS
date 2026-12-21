@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Maximize, Network, PanelLeftOpen, Redo2, Trash2, Undo2 } from 'lucide-react';
+import { Funnel, Maximize, Network, PanelLeftOpen, Redo2, Trash2, Undo2 } from 'lucide-react';
 import type { ObjectLinkGroup } from '../../../data/ontologyApi';
 import type { CanvasLayout } from './GraphCanvas';
 import { linkGroupKey } from './objectGraphModel';
@@ -27,6 +27,7 @@ export function GraphToolbar({
   onLayout,
   onExpandGroup,
   onExpandAll,
+  onOpenFilters,
   onShortestPath,
   onLinksOnGraph,
   onDelete,
@@ -50,6 +51,8 @@ export function GraphToolbar({
   onLayout: (layout: CanvasLayout) => void;
   onExpandGroup: (group: ObjectLinkGroup, offset: number) => void;
   onExpandAll: () => void;
+  /** Opens the Search Around panel for a relation: filter its neighbours before adding. */
+  onOpenFilters: (group: ObjectLinkGroup) => void;
   onShortestPath: () => void;
   onLinksOnGraph: () => void;
   onDelete: () => void;
@@ -110,33 +113,47 @@ export function GraphToolbar({
     const count = group.count ?? group.objects.length;
     const done = count > 0 && added >= count;
     return (
-      <button
-        key={key}
-        type="button"
-        role="menuitem"
-        className="object-graph__menu-item"
-        disabled={done || count === 0}
-        onClick={() => {
-          setOpen(false);
-          onExpandGroup(group, added);
-        }}
-      >
-        <span className="object-graph__menu-dir" aria-hidden>
-          {group.direction === 'out' ? '→' : '←'}
-        </span>
-        {showType ? (
-          <>
-            <span
-              className="object-graph__swatch"
-              style={{ background: colorForType(group.target_type_id) }}
-              aria-hidden
-            />
-            <span className="object-graph__menu-name">{group.target_type_name}</span>
-          </>
-        ) : null}
-        <span className="object-graph__menu-via">{t('graphVia', { name: group.name })}</span>
-        <span className="object-graph__menu-count">{added > 0 ? `${added}/${count}` : count}</span>
-      </button>
+      <div key={key} className="object-graph__menu-row">
+        <button
+          type="button"
+          role="menuitem"
+          className="object-graph__menu-item"
+          disabled={done || count === 0}
+          onClick={() => {
+            setOpen(false);
+            onExpandGroup(group, added);
+          }}
+        >
+          <span className="object-graph__menu-dir" aria-hidden>
+            {group.direction === 'out' ? '→' : '←'}
+          </span>
+          {showType ? (
+            <>
+              <span
+                className="object-graph__swatch"
+                style={{ background: colorForType(group.target_type_id) }}
+                aria-hidden
+              />
+              <span className="object-graph__menu-name">{group.target_type_name}</span>
+            </>
+          ) : null}
+          <span className="object-graph__menu-via">{t('graphVia', { name: group.name })}</span>
+          <span className="object-graph__menu-count">{added > 0 ? `${added}/${count}` : count}</span>
+        </button>
+        <button
+          type="button"
+          className="ds-icon-button object-graph__menu-filter-btn"
+          disabled={count === 0}
+          title={t('graphFilterAction')}
+          aria-label={t('graphFilterAction')}
+          onClick={() => {
+            setOpen(false);
+            onOpenFilters(group);
+          }}
+        >
+          <Funnel size={13} aria-hidden />
+        </button>
+      </div>
     );
   };
 

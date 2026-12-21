@@ -737,6 +737,8 @@ def neighbours_of_object(
     values: list[Any],
     groups: dict[tuple[str, str, str], int],
     offset: int = 0,
+    where: str = "",
+    where_params: dict[str, Any] | None = None,
 ) -> dict[tuple[str, str, str], tuple[list[dict], int]]:
     """The objects one hop away, per `(rel_type, direction, target_label)`: the page of rows and the total count.
 
@@ -749,8 +751,9 @@ def neighbours_of_object(
         for (rel, direction, target_label), limit in groups.items():
             arrow = f"-[:{rel}]->" if direction == "out" else f"<-[:{rel}]-"
             params = {f"k{i}": value for i, value in enumerate(values)}
+            params.update(where_params or {})
             result = session.run(
-                f"MATCH (n:{label} {{{_match_map(columns)}}}){arrow}(m:{target_label}) "
+                f"MATCH (n:{label} {{{_match_map(columns)}}}){arrow}(m:{target_label}) {where} "
                 f"RETURN m SKIP $offset LIMIT $limit",
                 **params,
                 offset=offset,
@@ -762,7 +765,7 @@ def neighbours_of_object(
                 if node is not None:
                     rows.append(flatten_props(dict(node)) if hasattr(node, "keys") else {})
             counted = session.run(
-                f"MATCH (n:{label} {{{_match_map(columns)}}}){arrow}(m:{target_label}) "
+                f"MATCH (n:{label} {{{_match_map(columns)}}}){arrow}(m:{target_label}) {where} "
                 f"RETURN count(m) AS c",
                 **params,
             ).single()

@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import type { PropertyDef } from "../../data/ontologyApi";
 import { FilterPropertyPicker } from "./FilterPropertyPicker";
 import { FilterValueList } from "./FilterValueList";
+import '../../styles/object-set-filters.scss';
 import {
   FILTER_OPS,
   TYPED_OPS,
@@ -26,6 +27,7 @@ export function ObjectSetFilters({
   options,
   typeId,
   search,
+  emptyHint,
   onChange,
 }: {
   filters: string[];
@@ -38,6 +40,8 @@ export function ObjectSetFilters({
   typeId?: string;
   /** The set's own keyword search, so the values offered are the values this set holds. */
   search?: string;
+  /** Shown when there is no condition yet; the set's default names charts, which a dialog may not have. */
+  emptyHint?: string;
   onChange: (next: string[]) => void;
 }) {
   const { t } = useTranslation("explore");
@@ -110,7 +114,7 @@ export function ObjectSetFilters({
         </button>
       ) : (
         <span className="object-set-filters__hint">
-          {t("objectSet.noFilters")}
+          {emptyHint ?? t("objectSet.noFilters")}
         </span>
       )}
       {properties.length > 0 && !open ? (

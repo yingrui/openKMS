@@ -372,11 +372,14 @@ export async function fetchObject(
 export async function fetchObjectLinks(
   objectTypeId: string,
   objectId: string,
-  params?: { perLink?: number; offset?: number }
+  params?: { perLink?: number; offset?: number; filters?: string[] }
 ): Promise<ObjectLinksResponse> {
   const qs = new URLSearchParams();
   if (params?.perLink) qs.set('per_link', String(params.perLink));
   if (params?.offset) qs.set('offset', String(params.offset));
+  for (const filter of params?.filters ?? []) {
+    if (filter.trim()) qs.append('f', filter);
+  }
   const suffix = qs.toString();
   return request<ObjectLinksResponse>(
     `/api/object-types/${objectTypeId}/objects/${encodeURIComponent(objectId)}/links${suffix ? `?${suffix}` : ''}`

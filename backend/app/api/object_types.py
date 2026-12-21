@@ -45,6 +45,7 @@ from app.services.ontology_manager.object_query import (
     QueryError as ObjectQueryError,
     parse_filters as parse_object_filters,
     parse_sort as parse_object_sort,
+    where_clause as object_where_clause,
 )
 from app.services.object_explorer.object_visibility import object_scope_filters
 from app.services.ontology_manager.object_neo4j_store import (
@@ -1628,12 +1629,14 @@ async def get_object_links(
     request: Request,
     per_link: int = Query(default=10, ge=1, le=50),
     offset: int = Query(default=0, ge=0),
+    f: list[str] = Query(default=[]),
     db: AsyncSession = Depends(get_db),
 ):
     """One hop from one object: its neighbours, grouped by the link type that connects them.
 
     An object on its own is a row of properties. What makes it part of an ontology is what it is attached to, and this
     is the read an Object View needs — the same one-hop relation the chart filters use, asked in the other direction.
+    Repeatable `f=<prop>:<op>:<value>` conditions narrow the neighbours themselves (the object type on the far side).
     """
     await _require_object_type_read(request, db, object_type_id)
     obj_type = await db.get(ObjectType, object_type_id)
@@ -1643,6 +1646,12 @@ async def get_object_links(
     try:
         values = decode_object_id(object_id, columns)
     except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    try:
+        neighbour_filters = parse_object_filters(f) if f else []
+        where, where_params = object_where_clause(neighbour_filters, link_info={}, prefix="m")
+    except ObjectQueryError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     links = (
@@ -1693,7 +1702,7 @@ async def get_object_links(
         found = await run_with_neo4j_driver(
             neo4j_ds,
             lambda driver: neighbours_of_object(
-                driver, object_label(obj_type), columns, values, groups, offset
+                driver, object_label(obj_type), columns, values, groups, offset, where, where_params
             ),
         )
     except SearchSyntaxError as e:

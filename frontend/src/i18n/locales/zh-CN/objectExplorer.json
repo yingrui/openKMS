@@ -91,5 +91,10 @@
   "graphEmptySuffix": "开始探索。",
   "graphAddObject": "添加对象",
   "graphCollapsePanel": "收起面板",
-  "graphExpandPanel": "展开面板"
+  "graphExpandPanel": "展开面板",
+  "graphFilterAction": "筛选结果",
+  "graphFilterCount": "{{count}} 个对象",
+  "graphAddToCanvas": "添加到画布",
+  "graphLoading": "加载中…",
+  "graphFilterEmpty": "没有筛选条件——统计全部邻居。"
 }

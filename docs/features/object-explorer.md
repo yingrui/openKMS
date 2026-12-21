@@ -30,6 +30,12 @@ immediately posts those objects to `links-between` and draws the links among the
 tree). When the canvas holds more than one node and no edge, the status bar says so and names "Links to objects on
 graph".
 
+**Filtering a relation.** Every relation row in the menu has a funnel button: it opens the Search Around panel for
+that relation — the object-set condition chips (`ObjectSetFilters`) over the neighbouring type's properties. The
+conditions travel as `f=<prop>:<op>:<value>` on `GET …/links` (repeatable; the filter is on the neighbour), the count
+under them is the filtered total, and **Add to canvas** adds the filtered page. That is Vertex's "Add filter →
+Resulting Objects → Add to graph", one hop at a time.
+
 **Selection of several objects.** The same menu works on the whole selection: "All linked objects" expands every
 selected object (10 per relation each). With exactly two selected, **Shortest path** asks
 `GET …/objects/{id}/path` and adds the chain — its nodes and directed links — selecting the whole path, or toasts

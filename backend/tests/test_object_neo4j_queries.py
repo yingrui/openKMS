@@ -143,3 +143,23 @@ def test_a_links_between_query_narrows_both_ends_and_keeps_exact_pairs():
     assert params == {"a0": ["a1"], "b0": ["b1"]}
     # b2 shares the `b` column value list only if the WHERE is coarse; the python filter enforces the pair.
     assert pairs == [(("a1",), ("b1",))]
+
+
+def test_a_neighbour_query_can_filter_the_neighbours():
+    driver = FakeDriver(responses=[[], [{"c": 0}]])
+
+    neighbours_of_object(
+        driver,
+        "Cycle",
+        ["cycle"],
+        ["2026-W46"],
+        {("forecastCycle", "in", "WeeklyForecast"): 3},
+        where="WHERE toString(m.`week`) = $f_0",
+        where_params={"f_0": "2026-W46"},
+    )
+
+    page_cypher, page_params = driver.inner.calls[0]
+    assert "WHERE toString(m.`week`) = $f_0" in page_cypher
+    assert page_params["f_0"] == "2026-W46"
+    assert "count(m)" in driver.inner.calls[1][0]
+    assert "WHERE toString(m.`week`) = $f_0" in driver.inner.calls[1][0]

@@ -45,7 +45,7 @@ const { ObjectGraphBrowser } = await import('./ObjectGraphBrowser');
 
 const TYPES = [
   { id: 't-1', name: 'Cycle', properties: [], instance_count: 3, created_at: '', updated_at: '' },
-  { id: 't-2', name: 'AllocationScenario', properties: [], instance_count: 2, created_at: '', updated_at: '' },
+  { id: 't-2', name: 'AllocationScenario', properties: [{ name: 'name', type: 'string', required: false }], instance_count: 2, created_at: '', updated_at: '' },
 ];
 
 const GROUP = {
@@ -279,5 +279,19 @@ describe('the object graph browser', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Show layers|展开面板/i }));
     expect(screen.getByRole('tab', { name: /Layers|图层/i })).toBeInTheDocument();
+  });
+
+  it('opens the Search Around filter dialog from a relation row and adds its result', async () => {
+    await addCycle();
+    await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+
+    fireEvent.click(await screen.findByRole('button', { name: /Filter results|筛选结果/i }));
+    expect(await screen.findByText(/42 objects|42 个对象/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Add to canvas|添加到画布/i }));
+    await waitFor(() =>
+      expect(screen.getByText(/3 objects · 2 relations|3 个对象 · 2 条关系/i)).toBeInTheDocument()
+    );
   });
 });

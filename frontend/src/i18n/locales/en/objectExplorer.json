@@ -91,5 +91,10 @@
   "graphEmptySuffix": "to get started.",
   "graphAddObject": "Add object",
   "graphCollapsePanel": "Collapse panel",
-  "graphExpandPanel": "Show layers"
+  "graphExpandPanel": "Show layers",
+  "graphFilterAction": "Filter results",
+  "graphFilterCount": "{{count}} objects",
+  "graphAddToCanvas": "Add to canvas",
+  "graphLoading": "Loading…",
+  "graphFilterEmpty": "No filter — every neighbour counts."
 }

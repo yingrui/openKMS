@@ -151,6 +151,53 @@
   color: var(--color-text-secondary);
 }
 
+.object-graph__menu-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+
+  .object-graph__menu-item {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.object-graph__menu-filter-btn {
+  flex-shrink: 0;
+}
+
+.object-graph__filter-dialog {
+  --dialog-w: 560px;
+}
+
+.object-graph__filter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.object-graph__filter-from {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.object-graph__filter-count {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.object-graph__filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
 .object-graph__menu-sep {
   height: 1px;
   margin: var(--space-1) 0;

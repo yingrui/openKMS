@@ -17,6 +17,7 @@ import { GraphCanvas, type CanvasLayout } from './GraphCanvas';
 import { fitGraph } from './graphView';
 import { GraphLeftPanel, type RecentObject } from './GraphLeftPanel';
 import { GraphToolbar } from './GraphToolbar';
+import { SearchAroundDialog } from './SearchAroundDialog';
 import {
   EMPTY_GRAPH,
   addNeighbourGroup,
@@ -73,6 +74,7 @@ export function ObjectGraphBrowser() {
   const [recent, setRecent] = useState<RecentObject[]>(readRecent);
   const [addOpen, setAddOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
+  const [filterTarget, setFilterTarget] = useState<ObjectLinkGroup | null>(null);
   const graphRef = useRef<ForceGraphMethods | undefined>(undefined);
 
   /* The latest snapshot, for handlers that run after an await. */
@@ -234,6 +236,7 @@ export function ObjectGraphBrowser() {
 
   /* The single selected node's neighbour groups (with totals) — the Search Around menu reads them. */
   const selectedKey = selected.size === 1 ? [...selected][0] : null;
+  const selectedNode = selectedKey ? graph.nodes[selectedKey] : undefined;
   useEffect(() => {
     if (!selectedKey) return;
     const node = graphStateRef.current.nodes[selectedKey];
@@ -322,6 +325,20 @@ export function ObjectGraphBrowser() {
       toast.error(e instanceof Error ? e.message : t('graphExpandFailed'));
     }
   }, [commit, selected, t]);
+
+  /** Add the neighbours a filtered Search Around found (the dialog already fetched them). */
+  const addFilteredGroup = useCallback(
+    (group: ObjectLinkGroup) => {
+      if (!selectedKey) return;
+      const result = addNeighbourGroup(graphStateRef.current, selectedKey, group);
+      commit(result.graph);
+      setExpanded((prev) => {
+        const key = `${selectedKey}|${linkGroupKey(group)}`;
+        return { ...prev, [key]: (prev[key] ?? 0) + group.objects.length };
+      });
+    },
+    [commit, selectedKey]
+  );
 
   /** The shortest chain between the two selected objects — added to the canvas and selected. */
   const shortestPath = useCallback(async () => {
@@ -433,6 +450,7 @@ export function ObjectGraphBrowser() {
           onLayout={setLayout}
           onExpandGroup={(group, offset) => void expandGroup(group, offset)}
           onExpandAll={() => void expandAll()}
+          onOpenFilters={(group) => setFilterTarget(group)}
           onShortestPath={() => void shortestPath()}
           onLinksOnGraph={() => void linkCanvas(true)}
           onDelete={deleteSelected}
@@ -489,6 +507,20 @@ export function ObjectGraphBrowser() {
             ) : null}
           </div>
         </div>
+        {filterTarget && selectedNode ? (
+          <SearchAroundDialog
+            from={{
+              typeId: selectedNode.typeId,
+              objectId: selectedNode.objectId,
+              typeName: typeById.get(selectedNode.typeId)?.name ?? '',
+              label: selectedNode.label,
+            }}
+            group={filterTarget}
+            targetType={typeById.get(filterTarget.target_type_id) ?? null}
+            onClose={() => setFilterTarget(null)}
+            onAdd={addFilteredGroup}
+          />
+        ) : null}
         {addOpen ? (
           <AddObjectDialog
             onClose={() => setAddOpen(false)}
