@@ -434,4 +434,28 @@ describe('the object graph browser', () => {
       ])
     );
   });
+
+  it('clears the relation’s added counter when undo removes those neighbours', async () => {
+    await addCycle();
+    await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
+
+    fireEvent.click(toolbarSearchAround());
+    fireEvent.click((await screen.findByText(/scenarioCycle/)).closest('button')!);
+    await waitFor(() =>
+      expect(screen.getByText(/3 objects · 2 relations|3 个对象 · 2 条关系/i)).toBeInTheDocument()
+    );
+
+    // The row reads 2/42 — two of the 42 neighbours have been added.
+    fireEvent.click(toolbarSearchAround());
+    const expandedRow = await screen.findByText(/scenarioCycle/);
+    expect(expandedRow.closest('button')!.textContent).toMatch(/2\/42/);
+
+    // Undo takes the two neighbours off the canvas; the menu must show 42 again, not 2/42.
+    fireEvent.click(toolbarSearchAround()); // close the menu first
+    fireEvent.click(screen.getByTitle(/Undo|撤销/i));
+    fireEvent.click(toolbarSearchAround());
+    const afterUndo = await screen.findByText(/scenarioCycle/);
+    expect(afterUndo.closest('button')!.textContent).toMatch(/42/);
+    expect(afterUndo.closest('button')!.textContent).not.toMatch(/\/42/);
+  });
 });

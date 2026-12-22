@@ -442,6 +442,8 @@ export function ObjectGraphBrowser() {
     commit(removeNodes(graphStateRef.current, selected));
     setSelected(new Set());
     setTab('layers');
+    // The panel's "x/y" counters describe nodes currently on the canvas; they are gone with the deletion.
+    setExpanded({});
   }, [commit, selected]);
 
   const clearGraph = useCallback(() => {
@@ -459,6 +461,8 @@ export function ObjectGraphBrowser() {
     graphStateRef.current = previous;
     setGraph(previous);
     setSelected((s) => new Set([...s].filter((key) => previous.nodes[key])));
+    // Undo may have removed the very neighbours a relation's "x/y" counted — start those counters over.
+    setExpanded({});
   }, [future, graph, past]);
 
   const redo = useCallback(() => {
@@ -469,6 +473,7 @@ export function ObjectGraphBrowser() {
     graphStateRef.current = next;
     setGraph(next);
     setSelected((s) => new Set([...s].filter((key) => next.nodes[key])));
+    setExpanded({});
   }, [future, graph, past]);
 
   const fit = useCallback(() => {
