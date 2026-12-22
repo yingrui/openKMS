@@ -62,6 +62,7 @@ from app.services.ontology_manager.object_neo4j_store import (
     links_between_objects,
     neighbours_of_object,
     shortest_path_between,
+    walk_objects,
     graph_property_keys,
     get_first_neo4j_datasource,
     merge_object_row_to_neo4j,
@@ -91,6 +92,10 @@ from app.schemas.ontology import (
     ObjectPathNode,
     ObjectPathResponse,
     ObjectRef,
+    ObjectWalkEdge,
+    ObjectWalkNode,
+    ObjectWalkRequest,
+    ObjectWalkResponse,
     ObjectActionLogEntry,
     ObjectActionLogResponse,
     ObjectSearchRequest,
@@ -1955,6 +1960,140 @@ async def links_between(
                 )
             )
     return ObjectLinksBetweenResponse(edges=edges)
+
+
+MAX_WALK_STEPS = 4
+
+
+@router.post("/{object_type_id}/objects/{object_id}/walk", response_model=ObjectWalkResponse)
+async def walk_from_object(
+    object_type_id: str,
+    object_id: str,
+    body: ObjectWalkRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    """Follow a chain of link types from one object — the Search Around panel's multi-step walk.
+
+    Each step names a link type and a direction relative to the node it starts from, with optional `f=` filters on
+    the node it reaches. One Cypher pattern walks the whole chain, so a filter on a later step narrows the count of
+    every earlier step (as Vertex's panel does). Returns the per-step distinct counts plus the nodes and links of up
+    to 25 complete chains, ready to be added to the canvas.
+    """
+    if not body.steps:
+        raise HTTPException(status_code=400, detail="A walk needs at least one step")
+    if len(body.steps) > MAX_WALK_STEPS:
+        raise HTTPException(status_code=400, detail=f"A walk takes at most {MAX_WALK_STEPS} steps")
+
+    await _require_object_type_read(request, db, object_type_id)
+    obj_type = await db.get(ObjectType, object_type_id)
+    if obj_type is None:
+        raise HTTPException(status_code=404, detail="Object type not found")
+    columns = resolve_write_id_columns(obj_type)
+    try:
+        values = decode_object_id(object_id, columns)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    current_type = obj_type
+    step_payload: list[dict] = []
+    step_links: list[tuple[LinkType, str, ObjectType]] = []
+    for index, step in enumerate(body.steps, start=1):
+        direction = step.direction if step.direction in ("out", "in") else None
+        if direction is None:
+            raise HTTPException(status_code=400, detail="direction must be 'out' or 'in'")
+        link = await db.get(LinkType, step.link_type_id)
+        if link is None:
+            raise HTTPException(status_code=404, detail="Link type not found")
+        if direction == "out":
+            if link.source_object_type_id != current_type.id:
+                raise HTTPException(status_code=400, detail="This relation does not start from the current type")
+            next_type_id = link.target_object_type_id
+        else:
+            if link.target_object_type_id != current_type.id:
+                raise HTTPException(status_code=400, detail="This relation does not end at the current type")
+            next_type_id = link.source_object_type_id
+        next_type = await db.get(ObjectType, next_type_id)
+        if next_type is None:
+            raise HTTPException(status_code=400, detail="The relation points at an unknown object type")
+        await _require_object_type_read(request, db, next_type.id)
+        try:
+            neighbour_filters = parse_object_filters(step.filters) if step.filters else []
+            clause, params = object_where_clause(
+                neighbour_filters,
+                link_info={},
+                prefix=f"n{index}",
+                param_prefix=f"f{index}",
+            )
+        except ObjectQueryError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        where = clause[len("WHERE ") :] if clause.startswith("WHERE ") else clause
+        step_payload.append(
+            {
+                "rel_type": link_rel_type(link),
+                "direction": direction,
+                "label": object_label(next_type),
+                "where": where,
+                "params": params,
+            }
+        )
+        step_links.append((link, direction, next_type))
+        current_type = next_type
+
+    neo4j_ds = await get_first_neo4j_datasource(db)
+    if not neo4j_ds:
+        raise HTTPException(status_code=409, detail="No ontology graph is configured")
+    try:
+        counts, rows = await run_with_neo4j_driver(
+            neo4j_ds,
+            lambda driver: walk_objects(driver, object_label(obj_type), columns, values, step_payload),
+        )
+    except NEO4J_ERRORS as e:
+        raise HTTPException(status_code=503, detail=f"Ontology graph unavailable: {e}") from e
+
+    key_columns = [resolve_write_id_columns(t) for _, _, t in step_links]
+    nodes_by_key: dict[tuple[str, str], ObjectWalkNode] = {}
+    edges_by_key: dict[tuple[str, str, str], ObjectWalkEdge] = {}
+
+    def node_of(type_row: ObjectType, props: dict, kcols: list[str]) -> tuple[str, str]:
+        key_values = [props.get(name) for name in kcols]
+        api_id = encode_object_id(["" if value is None else str(value) for value in key_values])
+        display = type_row.display_property or (kcols[0] if kcols else "id")
+        raw_label = props.get(display)
+        return api_id, "" if raw_label is None else str(raw_label)
+
+    finals: list[str] = []
+    for row in rows:
+        if len(finals) >= 25:
+            break
+        previous = (obj_type.id, object_id)
+        for i, props in enumerate(row):
+            link, direction, target_type = step_links[i]
+            api_id, label = node_of(target_type, props, key_columns[i])
+            node_key = (target_type.id, api_id)
+            if node_key not in nodes_by_key:
+                nodes_by_key[node_key] = ObjectWalkNode(
+                    type_id=target_type.id, object_id=api_id, label=label, data=props
+                )
+            source_ref = ObjectRef(type_id=previous[0], object_id=previous[1])
+            target_ref = ObjectRef(type_id=target_type.id, object_id=api_id)
+            edge_source, edge_target = (
+                (source_ref, target_ref) if direction == "out" else (target_ref, source_ref)
+            )
+            edge_key = (link.id, edge_source.object_id + edge_source.type_id, edge_target.object_id + edge_target.type_id)
+            if edge_key not in edges_by_key:
+                edges_by_key[edge_key] = ObjectWalkEdge(
+                    link_type_id=link.id, name=link.name, source=edge_source, target=edge_target
+                )
+            previous = node_key
+        if previous[1] not in finals:
+            finals.append(previous[1])
+
+    return ObjectWalkResponse(
+        counts=counts,
+        nodes=list(nodes_by_key.values()),
+        edges=list(edges_by_key.values()),
+    )
 
 
 @router.put("/{object_type_id}/objects/{object_id}", response_model=ObjectInstanceResponse)

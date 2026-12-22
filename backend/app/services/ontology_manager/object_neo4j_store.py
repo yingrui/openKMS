@@ -774,6 +774,63 @@ def neighbours_of_object(
     return out
 
 
+def walk_objects(
+    driver,
+    label: str,
+    columns: list[str],
+    values: list[Any],
+    steps: list[dict[str, Any]],
+    row_limit: int = 500,
+) -> tuple[list[int], list[list[dict]]]:
+    """Follow a chain of link types from one node.
+
+    ``steps`` is a list of ``{rel_type, direction, label, where, params}`` (``where`` is a clause without the WHERE
+    keyword, over that step's target variable ``n{i}``). One pattern — ``(n0)-[r1]->(n1)-[r2]->(n2)…`` — so a filter on
+    a later step narrows every earlier step's count, as Vertex's Search Around panel does.
+
+    Returns ``(counts, rows)``: the distinct count at each step among rows that complete the whole chain, and a bounded
+    page of completed chains as ``[[props of n1, ..., props of nK], ...]``.
+    """
+    if not steps:
+        return [], []
+    params: dict[str, Any] = {f"k{i}": value for i, value in enumerate(values)}
+    pattern = f"(n0:{label} {{{_match_map(columns)}}})"
+    wheres: list[str] = []
+    for index, step in enumerate(steps, start=1):
+        rel_type = step["rel_type"]
+        arrow = f"-[r{index}:{rel_type}]->" if step["direction"] == "out" else f"<-[r{index}:{rel_type}]-"
+        pattern += f"{arrow}(n{index}:{step['label']})"
+        clause = step.get("where") or ""
+        if clause:
+            wheres.append(clause)
+        params.update(step.get("params") or {})
+    where = f"WHERE {' AND '.join(wheres)} " if wheres else ""
+    counts_clause = ", ".join(f"count(DISTINCT n{i}) AS c{i}" for i in range(1, len(steps) + 1))
+    returns = ", ".join(f"n{i}" for i in range(1, len(steps) + 1))
+    with driver.session() as session:
+        record = session.run(
+            f"MATCH {pattern} {where}RETURN {counts_clause}",
+            **params,
+        ).single()
+        counts = [
+            int(record[f"c{i}"]) if record and record[f"c{i}"] is not None else 0
+            for i in range(1, len(steps) + 1)
+        ]
+        rows: list[list[dict]] = []
+        result = session.run(
+            f"MATCH {pattern} {where}RETURN DISTINCT {returns} LIMIT $row_limit",
+            **params,
+            row_limit=row_limit,
+        )
+        for rec in result:
+            nodes: list[dict] = []
+            for i in range(1, len(steps) + 1):
+                node = rec[f"n{i}"]
+                nodes.append(flatten_props(dict(node)) if hasattr(node, "keys") else {})
+            rows.append(nodes)
+    return counts, rows
+
+
 def shortest_path_between(
     driver,
     left_label: str,

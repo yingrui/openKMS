@@ -99,5 +99,8 @@
   "graphRelation": "关系",
   "graphFilters": "筛选条件",
   "graphResultingObjects": "结果对象",
-  "graphClosePanel": "关闭面板"
+  "graphClosePanel": "关闭面板",
+  "graphStep": "第 {{n}} 步",
+  "graphAddLink": "添加下一步",
+  "graphRemoveStep": "移除这一步"
 }

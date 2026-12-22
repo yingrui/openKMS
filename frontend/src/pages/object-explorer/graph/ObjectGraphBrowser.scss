@@ -219,6 +219,23 @@
   color: var(--color-text-muted);
 }
 
+.object-graph__step-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.object-graph__step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.object-graph__add-step {
+  align-self: flex-start;
+}
+
 .object-graph__step {
   display: flex;
   flex-direction: column;

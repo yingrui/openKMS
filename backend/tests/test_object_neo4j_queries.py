@@ -13,6 +13,7 @@ from app.services.ontology_manager.object_neo4j_store import (
     clear_exclusive_flag,
     links_between_objects,
     neighbours_of_object,
+    walk_objects,
 )
 
 
@@ -163,3 +164,41 @@ def test_a_neighbour_query_can_filter_the_neighbours():
     assert page_params["f_0"] == "2026-W46"
     assert "count(m)" in driver.inner.calls[1][0]
     assert "WHERE toString(m.`week`) = $f_0" in driver.inner.calls[1][0]
+
+
+def test_a_walk_chains_the_steps_into_one_pattern_with_per_step_filters():
+    driver = FakeDriver(responses=[[{"c1": 2, "c2": 3}], []])
+
+    counts, rows = walk_objects(
+        driver,
+        "Cycle",
+        ["cycle"],
+        ["2026-W46"],
+        [
+            {
+                "rel_type": "forecastCycle",
+                "direction": "in",
+                "label": "WeeklyForecast",
+                "where": "toFloat(toString(n1.`qty`)) > toFloat($f1_0)",
+                "params": {"f1_0": "5"},
+            },
+            {
+                "rel_type": "forecastProduct",
+                "direction": "out",
+                "label": "Product",
+                "where": "",
+                "params": {},
+            },
+        ],
+    )
+
+    cypher, params = driver.inner.calls[0]
+    assert (
+        "(n0:Cycle {`cycle`: $k0})<-[r1:forecastCycle]-(n1:WeeklyForecast)"
+        "-[r2:forecastProduct]->(n2:Product)" in cypher
+    )
+    assert "WHERE toFloat(toString(n1.`qty`)) > toFloat($f1_0)" in cypher
+    assert "count(DISTINCT n1) AS c1, count(DISTINCT n2) AS c2" in cypher
+    assert params["k0"] == "2026-W46" and params["f1_0"] == "5"
+    assert counts == [2, 3]
+    assert rows == []

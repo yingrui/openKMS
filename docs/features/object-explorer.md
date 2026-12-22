@@ -30,11 +30,16 @@ immediately posts those objects to `links-between` and draws the links among the
 tree). When the canvas holds more than one node and no edge, the status bar says so and names "Links to objects on
 graph".
 
-**Filtering a relation.** Every relation row in the menu has a funnel button: it opens the Search Around panel for
-that relation — the object-set condition chips (`ObjectSetFilters`) over the neighbouring type's properties. The
-conditions travel as `f=<prop>:<op>:<value>` on `GET …/links` (repeatable; the filter is on the neighbour), the count
-under them is the filtered total, and **Add to canvas** adds the filtered page. That is Vertex's "Add filter →
-Resulting Objects → Add to graph", one hop at a time.
+**Search Around panel (multi-step).** Every relation row in the menu has a funnel button opening the docked right-hand
+panel (`SearchAroundPanel`), as Vertex's: Selected objects → per step `Relation` (a select over the relations of the
+current type), `Filters` (`ObjectSetFilters` chips over that step's target type), `Resulting objects` with count →
+`Add link` for the next hop (up to 4 steps, each removable) → **Add to canvas**.
+
+One `POST /api/object-types/{id}/objects/{obj}/walk` call walks the whole chain as a single Cypher pattern
+(`(n0)-[r1]->(n1)-[r2]->(n2)…`) with each step's `f=` filters in the WHERE on that step's node, so a filter on a
+later step narrows the count of every earlier step — the panel's per-step counts are distinct counts over complete
+chains. The response also carries the nodes and links of up to 25 complete chains, which is what **Add to canvas**
+adds. The old single-hop `GET …/links` filter (`f=`, repeatable) stays for one-step use.
 
 **Selection of several objects.** The same menu works on the whole selection: "All linked objects" expands every
 selected object (10 per relation each). With exactly two selected, **Shortest path** asks

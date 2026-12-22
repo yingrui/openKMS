@@ -60,3 +60,38 @@ export async function fetchLinksBetween(objects: ObjectRef[]): Promise<ObjectLin
   });
   return res.edges;
 }
+
+export interface WalkStep {
+  link_type_id: string;
+  direction: 'out' | 'in';
+  filters: string[];
+}
+
+export interface WalkNode {
+  type_id: string;
+  object_id: string;
+  label: string;
+  data: Record<string, unknown>;
+}
+
+export interface WalkResponse {
+  counts: number[];
+  nodes: WalkNode[];
+  edges: ObjectLinkBetweenEdge[];
+}
+
+/** Follow a chain of relations from one object; counts per step and the nodes/links of up to 25 complete chains. */
+export async function fetchWalk(
+  fromTypeId: string,
+  fromObjectId: string,
+  steps: WalkStep[]
+): Promise<WalkResponse> {
+  return request<WalkResponse>(
+    `/api/object-types/${fromTypeId}/objects/${encodeURIComponent(fromObjectId)}/walk`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ steps }),
+    }
+  );
+}

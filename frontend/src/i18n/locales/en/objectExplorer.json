@@ -99,5 +99,8 @@
   "graphRelation": "Relation",
   "graphFilters": "Filters",
   "graphResultingObjects": "Resulting objects",
-  "graphClosePanel": "Close panel"
+  "graphClosePanel": "Close panel",
+  "graphStep": "Step {{n}}",
+  "graphAddLink": "Add link",
+  "graphRemoveStep": "Remove step"
 }

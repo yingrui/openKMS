@@ -3,15 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { ForceGraphMethods } from 'react-force-graph-2d';
 import {
+  fetchLinkTypes,
   fetchObject,
   fetchObjectInstances,
   fetchObjectLinks,
   fetchObjectTypes,
+  type LinkTypeResponse,
   type ObjectLinkGroup,
   type ObjectTypeResponse,
 } from '../../../data/ontologyApi';
 import { ExplorerMenu } from '../../../components/ontology/ExplorerMenu';
-import { fetchLinksBetween, fetchObjectPath } from '../../../data/objectPathApi';
+import { fetchLinksBetween, fetchObjectPath, type WalkResponse } from '../../../data/objectPathApi';
 import { AddObjectDialog } from './AddObjectDialog';
 import { GraphCanvas, type CanvasLayout } from './GraphCanvas';
 import { fitGraph } from './graphView';
@@ -63,6 +65,7 @@ function readRecent(): RecentObject[] {
 export function ObjectGraphBrowser() {
   const { t } = useTranslation('objectExplorer');
   const [objectTypes, setObjectTypes] = useState<ObjectTypeResponse[]>([]);
+  const [linkTypes, setLinkTypes] = useState<LinkTypeResponse[]>([]);
   const [graph, setGraph] = useState<GraphSnapshot>(EMPTY_GRAPH);
   const [past, setPast] = useState<GraphSnapshot[]>([]);
   const [future, setFuture] = useState<GraphSnapshot[]>([]);
@@ -87,6 +90,9 @@ export function ObjectGraphBrowser() {
     fetchObjectTypes({ countFromNeo4j: true, includeHidden: true })
       .then((res) => setObjectTypes(res.items))
       .catch((e) => toast.error(e instanceof Error ? e.message : t('toastLoadTypesFailed')));
+    fetchLinkTypes({ countFromNeo4j: false })
+      .then((res) => setLinkTypes(res.items))
+      .catch(() => setLinkTypes([]));
   }, [t]);
 
   const typeById = useMemo(
@@ -328,18 +334,33 @@ export function ObjectGraphBrowser() {
     }
   }, [commit, selected, t]);
 
-  /** Add the neighbours a filtered Search Around found (the dialog already fetched them). */
-  const addFilteredGroup = useCallback(
-    (group: ObjectLinkGroup) => {
-      if (!selectedKey) return;
-      const result = addNeighbourGroup(graphStateRef.current, selectedKey, group);
-      commit(result.graph);
-      setExpanded((prev) => {
-        const key = `${selectedKey}|${linkGroupKey(group)}`;
-        return { ...prev, [key]: (prev[key] ?? 0) + group.objects.length };
-      });
+  /** Add what a (possibly multi-step) Search Around found: its nodes and the links along the chain. */
+  const addWalkResult = useCallback(
+    (result: WalkResponse) => {
+      let next = graphStateRef.current;
+      for (const node of result.nodes) {
+        next = addNode(next, {
+          key: nodeKey(node.type_id, node.object_id),
+          typeId: node.type_id,
+          objectId: node.object_id,
+          label: node.label || node.object_id,
+          data: node.data,
+        }).graph;
+      }
+      let edges = { ...next.edges };
+      for (const edge of result.edges) {
+        const source = nodeKey(edge.source.type_id, edge.source.object_id);
+        const target = nodeKey(edge.target.type_id, edge.target.object_id);
+        const key = edgeKey(edge.link_type_id, source, target);
+        if (edges[key]) continue;
+        edges = {
+          ...edges,
+          [key]: { key, linkTypeId: edge.link_type_id, name: edge.name, source, target },
+        };
+      }
+      commit({ nodes: next.nodes, edges });
     },
-    [commit, selectedKey]
+    [commit]
   );
 
   /** The shortest chain between the two selected objects — added to the canvas and selected. */
@@ -517,11 +538,12 @@ export function ObjectGraphBrowser() {
                 label: selectedNode.label,
               }}
               groups={groups ?? []}
+              linkTypes={linkTypes}
               initialGroup={filterTarget}
               typeById={typeById}
               colorForType={colorForType}
               onClose={() => setFilterTarget(null)}
-              onAdd={addFilteredGroup}
+              onAdd={addWalkResult}
             />
           ) : null}
         </div>

@@ -164,6 +164,36 @@ class ObjectLinksBetweenResponse(BaseModel):
     edges: list[ObjectLinkBetweenEdge] = []
 
 
+class ObjectWalkStep(BaseModel):
+    link_type_id: str
+    direction: str = "out"
+    filters: list[str] = []
+
+
+class ObjectWalkRequest(BaseModel):
+    steps: list[ObjectWalkStep]
+
+
+class ObjectWalkNode(BaseModel):
+    type_id: str
+    object_id: str
+    label: str = ""
+    data: dict = {}
+
+
+class ObjectWalkEdge(BaseModel):
+    link_type_id: str
+    name: str
+    source: ObjectRef
+    target: ObjectRef
+
+
+class ObjectWalkResponse(BaseModel):
+    counts: list[int] = []
+    nodes: list[ObjectWalkNode] = []
+    edges: list[ObjectWalkEdge] = []
+
+
 class ObjectActionLogEntry(BaseModel):
     id: str
     action_type_id: str

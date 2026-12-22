@@ -10,6 +10,8 @@ const fetchObjectInstances = vi.fn();
 const searchObjects = vi.fn();
 const fetchObjectPath = vi.fn();
 const fetchLinksBetween = vi.fn();
+const fetchWalk = vi.fn();
+const fetchLinkTypes = vi.fn();
 
 vi.mock('react-force-graph-2d', () => ({
   default: ({ graphData, onNodeClick }: { graphData?: { nodes?: { key: string; label: string }[] }; onNodeClick?: (node: unknown, event: unknown) => void }) => (
@@ -22,7 +24,7 @@ vi.mock('react-force-graph-2d', () => ({
     </div>
   ),
 }));
-vi.mock('../../../data/objectPathApi', () => ({ fetchObjectPath, fetchLinksBetween }));
+vi.mock('../../../data/objectPathApi', () => ({ fetchObjectPath, fetchLinksBetween, fetchWalk }));
 vi.mock('../../../data/explorationsApi', () => ({
   fetchExplorations: vi.fn(async () => []),
 }));
@@ -31,6 +33,7 @@ vi.mock('../../../data/ontologyApi', () => ({
   fetchObject,
   fetchObjectLinks,
   fetchObjectInstances,
+  fetchLinkTypes,
   searchObjects,
 }));
 
@@ -71,6 +74,8 @@ beforeEach(() => {
   fetchObjectInstances.mockReset().mockResolvedValue({ items: [], total: 0 });
   fetchObjectPath.mockReset().mockResolvedValue({ found: false, nodes: [], links: [] });
   fetchLinksBetween.mockReset().mockResolvedValue([]);
+  fetchWalk.mockReset().mockResolvedValue({ counts: [], nodes: [], edges: [] });
+  fetchLinkTypes.mockReset().mockResolvedValue({ items: [], total: 0 });
   searchObjects.mockReset().mockResolvedValue([
     { object_type_id: 't-1', name: 'Cycle', total: 1, capped: false, sample: [{ id: '2026-W46', label: '2026-W46' }] },
   ]);
@@ -282,6 +287,27 @@ describe('the object graph browser', () => {
   });
 
   it('opens the Search Around panel from a relation row and adds its result', async () => {
+    fetchWalk.mockResolvedValue({
+      counts: [42],
+      nodes: [
+        { type_id: 't-2', object_id: 's-1', label: 'Scenario A', data: {} },
+        { type_id: 't-2', object_id: 's-2', label: 'Scenario B', data: {} },
+      ],
+      edges: [
+        {
+          link_type_id: 'lt-1',
+          name: 'scenarioCycle',
+          source: { type_id: 't-1', object_id: '2026-W46' },
+          target: { type_id: 't-2', object_id: 's-1' },
+        },
+        {
+          link_type_id: 'lt-1',
+          name: 'scenarioCycle',
+          source: { type_id: 't-1', object_id: '2026-W46' },
+          target: { type_id: 't-2', object_id: 's-2' },
+        },
+      ],
+    });
     await addCycle();
     await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
     fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
@@ -289,10 +315,48 @@ describe('the object graph browser', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Filter results|筛选结果/i }));
     expect(await screen.findByText(/Resulting objects|结果对象/i)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('42')).toBeInTheDocument());
+    expect(fetchWalk).toHaveBeenCalledWith('t-1', '2026-W46', [
+      { link_type_id: 'lt-1', direction: 'out', filters: [] },
+    ]);
 
     fireEvent.click(screen.getByRole('button', { name: /Add to canvas|添加到画布/i }));
     await waitFor(() =>
       expect(screen.getByText(/3 objects · 2 relations|3 个对象 · 2 条关系/i)).toBeInTheDocument()
     );
+  });
+
+  it('adds a second step from the current result type', async () => {
+    fetchLinkTypes.mockResolvedValue({
+      items: [
+        {
+          id: 'lt-2',
+          name: 'allocates',
+          source_object_type_id: 't-2',
+          target_object_type_id: 't-3',
+          source_object_type_name: 'AllocationScenario',
+          target_object_type_name: 'Distributor',
+        },
+      ],
+      total: 1,
+    });
+    fetchWalk.mockResolvedValue({
+      counts: [42, 7],
+      nodes: [],
+      edges: [],
+    });
+    await addCycle();
+    await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Filter results|筛选结果/i }));
+    await screen.findByText(/Resulting objects|结果对象/i);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Add link|添加下一步/i }));
+    await waitFor(() =>
+      expect(fetchWalk).toHaveBeenLastCalledWith('t-1', '2026-W46', [
+        { link_type_id: 'lt-1', direction: 'out', filters: [] },
+        { link_type_id: 'lt-2', direction: 'out', filters: [] },
+      ])
+    );
+    expect(await screen.findByText(/Step 2|第 2 步/i)).toBeInTheDocument();
   });
 });
