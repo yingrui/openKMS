@@ -15,7 +15,7 @@ import {
   type WalkResponse,
 } from '../../../data/objectPathApi';
 import { ObjectSetFilters } from '../ObjectSetFilters';
-import { linkGroupKey } from './objectGraphModel';
+import { linkGroupKey, type GraphNodeRecord } from './objectGraphModel';
 import { SearchAroundSaveDialog } from './SearchAroundSaveDialog';
 
 type RelationOption = {
@@ -36,6 +36,7 @@ type WalkStepDraft = {
   targetTypeId: string;
   targetTypeName: string;
   filters: string[];
+  objectIds: string[];
 };
 
 let uidSeq = 0;
@@ -51,6 +52,7 @@ function stepFromGroup(group: ObjectLinkGroup): WalkStepDraft {
     targetTypeId: group.target_type_id,
     targetTypeName: group.target_type_name,
     filters: [],
+    objectIds: [],
   };
 }
 
@@ -96,6 +98,8 @@ export function SearchAroundPanel({
   initialGroup,
   typeById,
   colorForType,
+  graphNodes,
+  selectedNodeKeys,
   onClose,
   onAdd,
 }: {
@@ -105,6 +109,9 @@ export function SearchAroundPanel({
   initialGroup: ObjectLinkGroup;
   typeById: Map<string, ObjectTypeResponse>;
   colorForType: (typeId: string) => string;
+  /** The nodes on the canvas — the candidates for intersection objects, and their labels. */
+  graphNodes: GraphNodeRecord[];
+  selectedNodeKeys: Set<string>;
   onClose: () => void;
   onAdd: (result: WalkResponse) => void;
 }) {
@@ -155,6 +162,7 @@ export function SearchAroundPanel({
         targetTypeId,
         targetTypeName,
         filters: step.filters,
+        objectIds: step.object_ids ?? [],
       });
     }
     if (drafts.length > 0) setSteps(drafts);
@@ -169,6 +177,7 @@ export function SearchAroundPanel({
         link_type_id: step.linkTypeId,
         direction: step.direction,
         filters: step.filters,
+        object_ids: step.objectIds,
       })),
     })
       .then((created) => {
@@ -221,6 +230,7 @@ export function SearchAroundPanel({
       link_type_id: step.linkTypeId,
       direction: step.direction,
       filters: step.filters,
+      object_ids: step.objectIds,
     }))
   );
 
@@ -231,6 +241,7 @@ export function SearchAroundPanel({
       link_type_id: string;
       direction: 'out' | 'in';
       filters: string[];
+      object_ids: string[];
     }[];
     const timer = window.setTimeout(() => {
       setLoading(true);
@@ -266,6 +277,7 @@ export function SearchAroundPanel({
               targetTypeId: option.targetTypeId,
               targetTypeName: option.targetTypeName,
               filters: [],
+              objectIds: [],
             }
           : step
       )
@@ -288,6 +300,7 @@ export function SearchAroundPanel({
         targetTypeId: option.targetTypeId,
         targetTypeName: option.targetTypeName,
         filters: [],
+        objectIds: [],
       },
     ]);
   };
@@ -298,6 +311,15 @@ export function SearchAroundPanel({
 
   const setFilters = (index: number, filters: string[]) => {
     setSteps((prev) => prev.map((step, i) => (i === index ? { ...step, filters } : step)));
+  };
+
+  const setObjectIds = (index: number, objectIds: string[]) => {
+    setSteps((prev) => prev.map((step, i) => (i === index ? { ...step, objectIds } : step)));
+  };
+
+  const nodeLabelOf = (typeId: string, objectId: string): string => {
+    const node = graphNodes.find((n) => n.typeId === typeId && n.objectId === objectId);
+    return node ? node.label : objectId;
   };
 
   const lastTypeId = steps[steps.length - 1]?.targetTypeId ?? '';
@@ -415,6 +437,59 @@ export function SearchAroundPanel({
                   emptyHint={t('graphFilterEmpty')}
                   onChange={(next) => setFilters(index, next)}
                 />
+
+                <h3 className="object-graph__step-label">{t('graphIntersection')}</h3>
+                {step.objectIds.length > 0 ? (
+                  <ul className="object-graph__chips">
+                    {step.objectIds.map((objectId) => (
+                      <li key={objectId} className="object-graph__chip">
+                        <span>{nodeLabelOf(step.targetTypeId, objectId)}</span>
+                        <button
+                          type="button"
+                          className="ds-icon-button"
+                          onClick={() =>
+                            setObjectIds(
+                              index,
+                              step.objectIds.filter((id) => id !== objectId)
+                            )
+                          }
+                          aria-label={t('graphIntersectionRemove', {
+                            name: nodeLabelOf(step.targetTypeId, objectId),
+                          })}
+                        >
+                          <X size={11} aria-hidden />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="object-graph__hint">{t('graphIntersectionNone')}</p>
+                )}
+                <button
+                  type="button"
+                  className="btn-link object-graph__use-selected"
+                  disabled={
+                    graphNodes.filter(
+                      (n) => n.typeId === step.targetTypeId && selectedNodeKeys.has(n.key)
+                    ).length === 0
+                  }
+                  onClick={() =>
+                    setObjectIds(
+                      index,
+                      graphNodes
+                        .filter(
+                          (n) => n.typeId === step.targetTypeId && selectedNodeKeys.has(n.key)
+                        )
+                        .map((n) => n.objectId)
+                    )
+                  }
+                >
+                  {t('graphIntersectionUseSelected', {
+                    count: graphNodes.filter(
+                      (n) => n.typeId === step.targetTypeId && selectedNodeKeys.has(n.key)
+                    ).length,
+                  })}
+                </button>
 
                 <h3 className="object-graph__step-label">{t('graphResultingObjects')}</h3>
                 <div className="object-graph__pill">

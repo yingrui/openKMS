@@ -77,7 +77,11 @@ export function ObjectGraphBrowser() {
   const [recent, setRecent] = useState<RecentObject[]>(readRecent);
   const [addOpen, setAddOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
-  const [filterTarget, setFilterTarget] = useState<ObjectLinkGroup | null>(null);
+  const [panelTarget, setPanelTarget] = useState<{
+    from: { typeId: string; objectId: string; typeName: string; label: string };
+    group: ObjectLinkGroup;
+    groups: ObjectLinkGroup[];
+  } | null>(null);
   const graphRef = useRef<ForceGraphMethods | undefined>(undefined);
 
   /* The latest snapshot, for handlers that run after an await. */
@@ -225,7 +229,6 @@ export function ObjectGraphBrowser() {
   );
 
   const onSelectNode = useCallback((node: GraphNodeRecord, additive: boolean) => {
-    setFilterTarget(null);
     setSelected((prev) => {
       if (!additive) return new Set([node.key]);
       const next = new Set(prev);
@@ -239,7 +242,6 @@ export function ObjectGraphBrowser() {
   const clearSelection = useCallback(() => {
     setSelected(new Set());
     setTab('layers');
-    setFilterTarget(null);
   }, []);
 
   /* The single selected node's neighbour groups (with totals) — the Search Around menu reads them. */
@@ -473,7 +475,19 @@ export function ObjectGraphBrowser() {
           onLayout={setLayout}
           onExpandGroup={(group, offset) => void expandGroup(group, offset)}
           onExpandAll={() => void expandAll()}
-          onOpenFilters={(group) => setFilterTarget(group)}
+          onOpenFilters={(group) => {
+            if (!selectedNode) return;
+            setPanelTarget({
+              from: {
+                typeId: selectedNode.typeId,
+                objectId: selectedNode.objectId,
+                typeName: typeById.get(selectedNode.typeId)?.name ?? '',
+                label: selectedNode.label,
+              },
+              group,
+              groups: groups ?? [group],
+            });
+          }}
           onShortestPath={() => void shortestPath()}
           onLinksOnGraph={() => void linkCanvas(true)}
           onDelete={deleteSelected}
@@ -529,20 +543,17 @@ export function ObjectGraphBrowser() {
               </p>
             ) : null}
           </div>
-          {filterTarget && selectedNode ? (
+          {panelTarget ? (
             <SearchAroundPanel
-              from={{
-                typeId: selectedNode.typeId,
-                objectId: selectedNode.objectId,
-                typeName: typeById.get(selectedNode.typeId)?.name ?? '',
-                label: selectedNode.label,
-              }}
-              groups={groups ?? []}
+              from={panelTarget.from}
+              groups={panelTarget.groups}
               linkTypes={linkTypes}
-              initialGroup={filterTarget}
+              initialGroup={panelTarget.group}
               typeById={typeById}
               colorForType={colorForType}
-              onClose={() => setFilterTarget(null)}
+              graphNodes={Object.values(graph.nodes)}
+              selectedNodeKeys={selected}
+              onClose={() => setPanelTarget(null)}
               onAdd={addWalkResult}
             />
           ) : null}

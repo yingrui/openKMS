@@ -33,6 +33,7 @@ class SearchAroundStep(BaseModel):
     link_type_id: str
     direction: str = "out"
     filters: list[str] = []
+    object_ids: list[str] = []
 
 
 class SearchAroundWrite(BaseModel):

@@ -261,6 +261,38 @@
   gap: var(--space-2);
 }
 
+.object-graph__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.object-graph__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 1px var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill, var(--radius-md));
+  background: var(--color-bg-muted);
+  font-size: var(--text-xs);
+  color: var(--color-text);
+}
+
+.object-graph__chip .ds-icon-button {
+  padding: 0;
+  width: auto;
+  height: auto;
+}
+
+.object-graph__use-selected {
+  align-self: flex-start;
+  font-size: var(--text-xs);
+}
+
 .object-graph__add-step {
   align-self: flex-start;
 }

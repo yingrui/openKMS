@@ -110,5 +110,9 @@
   "graphSaveAroundName": "名称",
   "graphSave": "保存",
   "graphCancel": "取消",
-  "graphDeleteAround": "删除已保存的 Search Around"
+  "graphDeleteAround": "删除已保存的 Search Around",
+  "graphIntersection": "指定对象",
+  "graphIntersectionNone": "不限定——该类型的任意对象。",
+  "graphIntersectionUseSelected": "用画布上选中的 {{count}} 个对象",
+  "graphIntersectionRemove": "移除 {{name}}"
 }

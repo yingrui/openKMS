@@ -41,6 +41,12 @@ later step narrows the count of every earlier step — the panel's per-step coun
 chains. The response also carries the nodes and links of up to 25 complete chains, which is what **Add to canvas**
 adds. The old single-hop `GET …/links` filter (`f=`, repeatable) stays for one-step use.
 
+**Intersection objects.** Each step also has `Intersection objects`: restrict it to specific objects of its target
+type — select them on the canvas and press "Use the N selected on the canvas", or keep the empty state (any object of
+the type). It travels as `object_ids` on the step (`n{i}.<key> IN …` in the walk's WHERE; a disjunction of key
+equalities for composite keys) and is saved with the Search Around. The panel keeps the object it was opened from
+while the selection is free to change, which is what makes picking them possible.
+
 **Saved Search Arounds.** The panel header carries a picker of saved Search Arounds for the current start type and
 `Save…` — the chain of steps is stored as a resource (`/api/search-arounds`: name + start type + steps, owner, no
 objects), and loading one puts its steps back into the panel to run from the selected object. A saved one can be

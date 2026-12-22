@@ -334,7 +334,7 @@ describe('the object graph browser', () => {
     expect(await screen.findByText(/Resulting objects|结果对象/i)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('42')).toBeInTheDocument());
     expect(fetchWalk).toHaveBeenCalledWith('t-1', '2026-W46', [
-      { link_type_id: 'lt-1', direction: 'out', filters: [] },
+      { link_type_id: 'lt-1', direction: 'out', filters: [], object_ids: [] },
     ]);
 
     fireEvent.click(screen.getByRole('button', { name: /Add to canvas|添加到画布/i }));
@@ -371,8 +371,8 @@ describe('the object graph browser', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Add link|添加下一步/i }));
     await waitFor(() =>
       expect(fetchWalk).toHaveBeenLastCalledWith('t-1', '2026-W46', [
-        { link_type_id: 'lt-1', direction: 'out', filters: [] },
-        { link_type_id: 'lt-2', direction: 'out', filters: [] },
+        { link_type_id: 'lt-1', direction: 'out', filters: [], object_ids: [] },
+        { link_type_id: 'lt-2', direction: 'out', filters: [], object_ids: [] },
       ])
     );
     expect(await screen.findByText(/Step 2|第 2 步/i)).toBeInTheDocument();
@@ -395,9 +395,35 @@ describe('the object graph browser', () => {
       expect(createSearchAround).toHaveBeenCalledWith({
         name: 'Weekly forecast walk',
         object_type_id: 't-1',
-        steps: [{ link_type_id: 'lt-1', direction: 'out', filters: [] }],
+        steps: [{ link_type_id: 'lt-1', direction: 'out', filters: [], object_ids: [] }],
       })
     );
     expect(await screen.findByRole('option', { name: 'Weekly forecast walk' })).toBeInTheDocument();
+  });
+
+  it('restricts a step to the objects selected on the canvas (intersection)', async () => {
+    await addCycle();
+    fetchObjectInstances.mockResolvedValue({
+      items: [{ id: 's-1', data: { name: 'Scenario A' } }],
+      total: 1,
+    });
+    fireEvent.click(screen.getByRole('tab', { name: /Layers|图层/i }));
+    fireEvent.click(screen.getByText('AllocationScenario'));
+    await screen.findByTestId('node-t-2:s-1');
+
+    await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Filter results|筛选结果/i }));
+    await screen.findByText(/Resulting objects|结果对象/i);
+
+    // Select the t-2 node: the panel belongs to the t-1 node, and stays open.
+    fireEvent.click(screen.getByTestId('node-t-2:s-1'));
+    fireEvent.click(await screen.findByRole('button', { name: /Use the 1 selected|用画布上选中的 1 个/i }));
+
+    await waitFor(() =>
+      expect(fetchWalk).toHaveBeenLastCalledWith('t-1', '2026-W46', [
+        { link_type_id: 'lt-1', direction: 'out', filters: [], object_ids: ['s-1'] },
+      ])
+    );
   });
 });

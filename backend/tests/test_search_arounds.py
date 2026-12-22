@@ -45,3 +45,24 @@ def test_empty_and_too_long_chains_are_refused():
         validate_chain(
             "t1", [SearchAroundStep(link_type_id="l1") for _ in range(5)], TYPES, LINKS
         )
+
+
+def test_a_single_key_intersection_is_an_in_list():
+    from app.api.object_types import _object_id_clause
+
+    clause, params = _object_id_clause("n1", ["id"], ["a", "b"], "ids1")
+    assert clause == "n1.`id` IN $ids1"
+    assert params == {"ids1": ["a", "b"]}
+
+
+def test_a_composite_key_intersection_lists_each_pair():
+    from app.api.object_types import _object_id_clause
+
+    clause, params = _object_id_clause(
+        "n1", ["portfolio_id", "ts_code"], ["p1|t1", "p2|t2"], "ids1"
+    )
+    assert clause == (
+        "(n1.`portfolio_id` = $ids1_0_0 AND n1.`ts_code` = $ids1_0_1) OR "
+        "(n1.`portfolio_id` = $ids1_1_0 AND n1.`ts_code` = $ids1_1_1)"
+    )
+    assert params["ids1_0_0"] == "p1" and params["ids1_1_1"] == "t2"

@@ -1962,6 +1962,30 @@ async def links_between(
     return ObjectLinksBetweenResponse(edges=edges)
 
 
+def _object_id_clause(
+    prefix: str, columns: list[str], object_ids: list[str], key: str
+) -> tuple[str, dict]:
+    """`(clause, params)` restricting a node variable to a set of object ids (their key values)."""
+    values: list[list[str]] = []
+    for object_id in object_ids:
+        try:
+            values.append(decode_object_id(object_id, columns))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if len(columns) == 1:
+        return f"{prefix}.`{columns[0]}` IN ${key}", {key: [value[0] for value in values]}
+    parts: list[str] = []
+    params: dict = {}
+    for i, value in enumerate(values):
+        conds: list[str] = []
+        for j, column in enumerate(columns):
+            name = f"{key}_{i}_{j}"
+            conds.append(f"{prefix}.`{column}` = ${name}")
+            params[name] = value[j]
+        parts.append("(" + " AND ".join(conds) + ")")
+    return " OR ".join(parts), params
+
+
 MAX_WALK_STEPS = 4
 
 
@@ -2028,6 +2052,18 @@ async def walk_from_object(
         except ObjectQueryError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         where = clause[len("WHERE ") :] if clause.startswith("WHERE ") else clause
+        if step.object_ids:
+            try:
+                id_clause, id_params = _object_id_clause(
+                    f"n{index}",
+                    resolve_write_id_columns(next_type),
+                    step.object_ids,
+                    f"ids{index}",
+                )
+            except HTTPException:
+                raise
+            where = f"({where}) AND ({id_clause})" if where else id_clause
+            params.update(id_params)
         step_payload.append(
             {
                 "rel_type": link_rel_type(link),

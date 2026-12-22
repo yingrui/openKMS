@@ -65,6 +65,8 @@ export interface WalkStep {
   link_type_id: string;
   direction: 'out' | 'in';
   filters: string[];
+  /** Intersection objects: the step may only land on these (api ids of its target type). */
+  object_ids?: string[];
 }
 
 export interface WalkNode {
@@ -100,6 +102,7 @@ export interface SavedSearchAroundStep {
   link_type_id: string;
   direction: 'out' | 'in';
   filters: string[];
+  object_ids?: string[];
 }
 
 export interface SavedSearchAround {

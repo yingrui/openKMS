@@ -168,6 +168,8 @@ class ObjectWalkStep(BaseModel):
     link_type_id: str
     direction: str = "out"
     filters: list[str] = []
+    #: Intersection objects: the step may only land on these (api ids of the step's target type).
+    object_ids: list[str] = []
 
 
 class ObjectWalkRequest(BaseModel):
