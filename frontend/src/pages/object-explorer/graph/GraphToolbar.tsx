@@ -265,19 +265,23 @@ export function GraphToolbar({
         ) : null}
       </div>
 
-      {/* ds-control-exempt: compact `.ds-graph-layout-select`: a toolbar control, not a form field */}
-      <select
-        className="ds-graph-layout-select"
-        value={layout}
-        onChange={(e) => onLayout(e.target.value as CanvasLayout)}
-        aria-label={t('layoutMode')}
-      >
-        {LAYOUTS.map((entry) => (
-          <option key={entry.value} value={entry.value}>
-            {t(entry.labelKey)}
-          </option>
-        ))}
-      </select>
+      <label className="object-graph__toolbar-field" htmlFor="object-graph-layout">
+        <span className="object-graph__toolbar-label">{t('graphLayout')}</span>
+        {/* ds-control-exempt: compact `.ds-graph-layout-select`: a toolbar control, not a form field */}
+        <select
+          id="object-graph-layout"
+          className="ds-graph-layout-select"
+          value={layout}
+          onChange={(e) => onLayout(e.target.value as CanvasLayout)}
+          aria-label={t('layoutMode')}
+        >
+          {LAYOUTS.map((entry) => (
+            <option key={entry.value} value={entry.value}>
+              {t(entry.labelKey)}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <button
         type="button"

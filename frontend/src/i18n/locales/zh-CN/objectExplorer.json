@@ -33,13 +33,13 @@
   "graphView": "图",
   "graphViewTitle": "图视图",
   "layoutMode": "布局模式",
-  "layoutDefault": "默认",
-  "layoutLr": "从左到右",
-  "layoutRl": "从右到左",
-  "layoutTd": "从上到下",
-  "layoutBu": "从下到上",
-  "layoutRadialOut": "径向向外",
-  "layoutRadialIn": "径向向内",
+  "layoutDefault": "自动",
+  "layoutLr": "层级（从左到右）",
+  "layoutRl": "层级（从右到左）",
+  "layoutTd": "层级（从上到下）",
+  "layoutBu": "层级（从下到上）",
+  "layoutRadialOut": "径向（向外）",
+  "layoutRadialIn": "径向（向内）",
   "reheatLayout": "重新布局",
   "centerView": "居中",
   "zoomIn": "放大",
@@ -114,5 +114,6 @@
   "graphIntersection": "指定对象",
   "graphIntersectionNone": "不限定——该类型的任意对象。",
   "graphIntersectionUseSelected": "用画布上选中的 {{count}} 个对象",
-  "graphIntersectionRemove": "移除 {{name}}"
+  "graphIntersectionRemove": "移除 {{name}}",
+  "graphLayout": "布局"
 }

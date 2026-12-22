@@ -33,13 +33,13 @@
   "graphView": "Graph view",
   "graphViewTitle": "Graph view",
   "layoutMode": "Layout mode",
-  "layoutDefault": "Default",
-  "layoutLr": "Left to right",
-  "layoutRl": "Right to left",
-  "layoutTd": "Top to bottom",
-  "layoutBu": "Bottom to top",
-  "layoutRadialOut": "Radial outward",
-  "layoutRadialIn": "Radial inward",
+  "layoutDefault": "Auto",
+  "layoutLr": "Hierarchy (Left to Right)",
+  "layoutRl": "Hierarchy (Right to Left)",
+  "layoutTd": "Hierarchy (Top to Bottom)",
+  "layoutBu": "Hierarchy (Bottom to Top)",
+  "layoutRadialOut": "Radial (outward)",
+  "layoutRadialIn": "Radial (inward)",
   "reheatLayout": "Reheat layout",
   "centerView": "Center view",
   "zoomIn": "Zoom in",
@@ -114,5 +114,6 @@
   "graphIntersection": "Intersection objects",
   "graphIntersectionNone": "Any object of this type.",
   "graphIntersectionUseSelected": "Use the {{count}} selected on the canvas",
-  "graphIntersectionRemove": "Remove {{name}}"
+  "graphIntersectionRemove": "Remove {{name}}",
+  "graphLayout": "Layout"
 }
