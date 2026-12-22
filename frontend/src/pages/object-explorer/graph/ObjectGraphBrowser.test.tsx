@@ -16,16 +16,40 @@ const fetchSearchArounds = vi.fn();
 const createSearchAround = vi.fn();
 const deleteSearchAround = vi.fn();
 
+const graphProps = vi.hoisted(() => ({
+  current: null as null | {
+    graphData?: { nodes?: { key: string; label: string }[] };
+    nodeCanvasObject?: (node: unknown, ctx: unknown, scale: number) => void;
+    linkCanvasObject?: (link: unknown, ctx: unknown, scale: number) => void;
+    onNodeClick?: (node: unknown, event: unknown) => void;
+    dagMode?: string;
+  },
+}));
 vi.mock('react-force-graph-2d', () => ({
-  default: ({ graphData, onNodeClick }: { graphData?: { nodes?: { key: string; label: string }[] }; onNodeClick?: (node: unknown, event: unknown) => void }) => (
-    <div data-testid="graph">
-      {(graphData?.nodes ?? []).map((node) => (
-        <button key={node.key} data-testid={`node-${node.key}`} onClick={(e) => onNodeClick?.(node, e)}>
-          {node.label}
-        </button>
-      ))}
-    </div>
-  ),
+  default: ({
+    graphData,
+    onNodeClick,
+    dagMode,
+    nodeCanvasObject,
+    linkCanvasObject,
+  }: {
+    graphData?: { nodes?: { key: string; label: string }[] };
+    onNodeClick?: (node: unknown, event: unknown) => void;
+    dagMode?: string;
+    nodeCanvasObject?: (node: unknown, ctx: unknown, scale: number) => void;
+    linkCanvasObject?: (link: unknown, ctx: unknown, scale: number) => void;
+  }) => {
+    graphProps.current = { graphData, onNodeClick, dagMode, nodeCanvasObject, linkCanvasObject };
+    return (
+      <div data-testid="graph" data-dag={dagMode ?? ''}>
+        {(graphData?.nodes ?? []).map((node) => (
+          <button key={node.key} data-testid={`node-${node.key}`} onClick={(e) => onNodeClick?.(node, e)}>
+            {node.label}
+          </button>
+        ))}
+      </div>
+    );
+  },
 }));
 vi.mock('../../../data/objectPathApi', () => ({
   fetchObjectPath,
@@ -46,6 +70,43 @@ vi.mock('../../../data/ontologyApi', () => ({
   fetchLinkTypes,
   searchObjects,
 }));
+
+class Path2DStub {
+  path: string;
+  constructor(path: string) {
+    this.path = path;
+  }
+}
+globalThis.Path2D = globalThis.Path2D ?? (Path2DStub as unknown as typeof Path2D);
+
+/** A recording 2D context: enough of the API for GraphCanvas's node/link painters. */
+function stubCtx() {
+  const fillText = vi.fn();
+  const ctx = {
+    font: "",
+    fillStyle: "",
+    strokeStyle: "",
+    lineWidth: 0,
+    textAlign: "",
+    textBaseline: "",
+    lineJoin: "",
+    lineCap: "",
+    globalAlpha: 1,
+    measureText: (text: string) => ({ width: text.length * 7 }),
+    fillText,
+    roundRect: vi.fn(),
+    rect: vi.fn(),
+    beginPath: vi.fn(),
+    fill: vi.fn(),
+    stroke: vi.fn(),
+    arc: vi.fn(),
+    save: vi.fn(),
+    restore: vi.fn(),
+    translate: vi.fn(),
+    scale: vi.fn(),
+  };
+  return { ctx: ctx as unknown as CanvasRenderingContext2D, fillText };
+}
 
 class ResizeObserverStub {
   observe() {}
@@ -409,6 +470,184 @@ describe('the object graph browser', () => {
     expect(await screen.findByRole('option', { name: 'Weekly forecast walk' })).toBeInTheDocument();
   });
 
+  it('does not offer Shortest path until exactly two objects are selected', async () => {
+    await addCycle();
+    await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
+    fireEvent.click(toolbarSearchAround());
+    expect(await screen.findByRole('menuitem', { name: /Shortest path|最短路径/i })).toBeDisabled();
+  });
+
+  it('expands every relation with All linked objects', async () => {
+    await addCycle();
+    await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
+    fireEvent.click(toolbarSearchAround());
+    fireEvent.click(await screen.findByRole('menuitem', { name: /All linked objects|全部邻居/i }));
+    await waitFor(() =>
+      expect(fetchObjectLinks).toHaveBeenCalledWith('t-1', '2026-W46', { perLink: 10 })
+    );
+    await waitFor(() =>
+      expect(screen.getByText(/3 objects · 2 relations|3 个对象 · 2 条关系/i)).toBeInTheDocument()
+    );
+  });
+
+  it('remembers the added object under Recent and re-selects it without refetching', async () => {
+    await addCycle();
+    expect(window.localStorage.getItem('openkms.objectGraph.recent')).toContain('2026-W46');
+    fireEvent.click(screen.getByRole('tab', { name: /Layers|图层/i }));
+    expect(screen.getByText(/Recent|最近查看/i)).toBeInTheDocument();
+    fetchObject.mockClear();
+    fireEvent.click(document.querySelectorAll('.object-graph__row')[0]!);
+    await screen.findByRole('heading', { level: 2, name: '2026-W46' });
+    expect(fetchObject).not.toHaveBeenCalled();
+  });
+
+  it('lists several selected objects in the Selection tab', async () => {
+    await addCycle();
+    fetchObjectInstances.mockResolvedValue({
+      items: [{ id: 's-1', data: { name: 'Scenario A' } }],
+      total: 1,
+    });
+    fireEvent.click(screen.getByRole('tab', { name: /Layers|图层/i }));
+    fireEvent.click(screen.getByText('AllocationScenario'));
+    const second = await screen.findByTestId('node-t-2:s-1');
+    fireEvent.click(screen.getByTestId('node-t-1:2026-W46'));
+    fireEvent.click(second, { ctrlKey: true });
+    expect(screen.getByText(/2 objects selected|已选 2 个对象/i)).toBeInTheDocument();
+    expect(document.querySelectorAll('.object-graph__panel .object-graph__legend-row')).toHaveLength(2);
+  });
+
+  it('opens the Search Around panel from the right-edge tab', async () => {
+    await addCycle();
+    await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
+    const tab = document.querySelector('.object-graph__rail-tab') as HTMLButtonElement;
+    expect(tab).not.toBeNull();
+    fireEvent.click(tab);
+    expect(await screen.findByText(/Resulting objects|结果对象/i)).toBeInTheDocument();
+  });
+
+  it('says no links are drawn yet when several objects are unconnected', async () => {
+    await addCycle();
+    fetchObjectInstances.mockResolvedValue({
+      items: [{ id: 's-1', data: { name: 'Scenario A' } }],
+      total: 1,
+    });
+    fetchLinksBetween.mockResolvedValue([]);
+    fireEvent.click(screen.getByRole('tab', { name: /Layers|图层/i }));
+    fireEvent.click(screen.getByText('AllocationScenario'));
+    await screen.findByTestId('node-t-2:s-1');
+    await waitFor(() =>
+      expect(screen.getByText(/no links drawn yet|还没有连线/i)).toBeInTheDocument()
+    );
+  });
+
+  it('shows a hint before typing and when nothing matches', async () => {
+    mount();
+    await screen.findByText('Cycle');
+    fireEvent.click(document.querySelector('.object-graph__add-btn')!);
+    expect(
+      await screen.findByText(/Type to search objects|输入关键字搜索对象/i)
+    ).toBeInTheDocument();
+    searchObjects.mockResolvedValue([]);
+    fireEvent.change(screen.getByPlaceholderText(/search objects|搜索对象/i), {
+      target: { value: 'zzz' },
+    });
+    expect(
+      await screen.findByText(/No object matches that|没有匹配的对象/i, {}, { timeout: 2000 })
+    ).toBeInTheDocument();
+  });
+
+  it('opens the add dialog from the empty canvas hint', async () => {
+    mount();
+    await screen.findByText(/This graph is empty|这张图是空的/i);
+    fireEvent.click(document.querySelector('.object-graph__empty button')!);
+    expect(await screen.findByPlaceholderText(/search objects|搜索对象/i)).toBeInTheDocument();
+  });
+
+  it('passes the chosen layout to the canvas', async () => {
+    await addCycle();
+    const select = screen.getByLabelText(/Layout mode|布局模式/i);
+    fireEvent.change(select, { target: { value: 'lr' } });
+    expect(document.querySelector('[data-testid="graph"]')!.getAttribute('data-dag')).toBe('lr');
+  });
+
+  it('loads a saved Search Around into the panel and deletes it', async () => {
+    fetchLinkTypes.mockResolvedValue({
+      items: [
+        {
+          id: 'lt-1',
+          name: 'scenarioCycle',
+          source_object_type_id: 't-1',
+          target_object_type_id: 't-2',
+          source_object_type_name: 'Cycle',
+          target_object_type_name: 'AllocationScenario',
+        },
+      ],
+      total: 1,
+    });
+    fetchSearchArounds.mockResolvedValue([
+      {
+        id: 'sa-9',
+        name: 'Saved walk',
+        object_type_id: 't-1',
+        steps: [{ link_type_id: 'lt-1', direction: 'out', filters: [], object_ids: [] }],
+      },
+    ]);
+    await addCycle();
+    await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
+    fireEvent.click(toolbarSearchAround());
+    fireEvent.click(await screen.findByRole('button', { name: /Filter results|筛选结果/i }));
+    await screen.findByText(/Resulting objects|结果对象/i);
+
+    fireEvent.change(screen.getByLabelText(/Saved Search Arounds|已保存的 Search Around/i), {
+      target: { value: 'sa-9' },
+    });
+    await waitFor(() =>
+      expect(fetchWalk).toHaveBeenLastCalledWith('t-1', '2026-W46', [
+        { link_type_id: 'lt-1', direction: 'out', filters: [], object_ids: [] },
+      ])
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Delete saved Search Around|删除已保存的 Search Around/i })
+    );
+    await waitFor(() => expect(deleteSearchAround).toHaveBeenCalledWith('sa-9'));
+    expect(screen.queryByRole('option', { name: 'Saved walk' })).toBeNull();
+  });
+
+  it('removes a step and stops adding after four', async () => {
+    fetchLinkTypes.mockResolvedValue({
+      items: [
+        {
+          id: 'lt-2',
+          name: 'allocates',
+          source_object_type_id: 't-2',
+          target_object_type_id: 't-2',
+          source_object_type_name: 'AllocationScenario',
+          target_object_type_name: 'AllocationScenario',
+        },
+      ],
+      total: 1,
+    });
+    await addCycle();
+    await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
+    fireEvent.click(toolbarSearchAround());
+    fireEvent.click(await screen.findByRole('button', { name: /Filter results|筛选结果/i }));
+    await screen.findByText(/Resulting objects|结果对象/i);
+
+    const addLink = () => screen.getByRole('button', { name: /Add link|添加下一步/i });
+    fireEvent.click(addLink());
+    await screen.findByText(/Step 2|第 2 步/i);
+    // Remove the second step again.
+    fireEvent.click(screen.getAllByLabelText(/Remove step|移除这一步/i)[1]);
+    await waitFor(() => expect(screen.queryByText(/Step 2|第 2 步/i)).toBeNull());
+
+    fireEvent.click(addLink());
+    fireEvent.click(addLink());
+    fireEvent.click(addLink());
+    expect(await screen.findByText(/Step 4|第 4 步/i)).toBeInTheDocument();
+    expect(addLink()).toBeDisabled();
+  });
+
   it('restricts a step to the objects selected on the canvas (intersection)', async () => {
     await addCycle();
     fetchObjectInstances.mockResolvedValue({
@@ -431,6 +670,14 @@ describe('the object graph browser', () => {
     await waitFor(() =>
       expect(fetchWalk).toHaveBeenLastCalledWith('t-1', '2026-W46', [
         { link_type_id: 'lt-1', direction: 'out', filters: [], object_ids: ['s-1'] },
+      ])
+    );
+
+    // The chip can be removed, which lifts the restriction.
+    fireEvent.click(screen.getByRole('button', { name: /Remove Scenario A|移除 Scenario A/i }));
+    await waitFor(() =>
+      expect(fetchWalk).toHaveBeenLastCalledWith('t-1', '2026-W46', [
+        { link_type_id: 'lt-1', direction: 'out', filters: [], object_ids: [] },
       ])
     );
   });
@@ -457,5 +704,23 @@ describe('the object graph browser', () => {
     const afterUndo = await screen.findByText(/scenarioCycle/);
     expect(afterUndo.closest('button')!.textContent).toMatch(/42/);
     expect(afterUndo.closest('button')!.textContent).not.toMatch(/\/42/);
+  });
+
+  it('draws the node label and the link name on the canvas', async () => {
+    await addCycle();
+    const props = graphProps.current!;
+    const node = props.graphData!.nodes![0];
+
+    const nodeCtx = stubCtx();
+    props.nodeCanvasObject!({ ...node, x: 0, y: 0 }, nodeCtx.ctx, 1);
+    expect(nodeCtx.fillText).toHaveBeenCalledWith('2026-W46', 0, expect.any(Number));
+
+    const linkCtx = stubCtx();
+    props.linkCanvasObject!(
+      { name: 'scenarioCycle', source: { x: 0, y: 0 }, target: { x: 100, y: 0 } },
+      linkCtx.ctx,
+      1
+    );
+    expect(linkCtx.fillText).toHaveBeenCalledWith('scenarioCycle', 50, 0);
   });
 });
