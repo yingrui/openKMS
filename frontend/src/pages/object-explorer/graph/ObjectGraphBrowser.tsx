@@ -419,6 +419,24 @@ export function ObjectGraphBrowser() {
     }
   }, [commit, selected, t]);
 
+  /** Open the Search Around panel from the right-edge tab: the single selected object and its first relation. */
+  const openPanelFromSelection = () => {
+    if (!selectedNode) return;
+    const nodeGroups = groups ?? [];
+    const first = nodeGroups.find((group) => (group.count ?? group.objects.length) > 0) ?? nodeGroups[0];
+    if (!first) return;
+    setPanelTarget({
+      from: {
+        typeId: selectedNode.typeId,
+        objectId: selectedNode.objectId,
+        typeName: typeById.get(selectedNode.typeId)?.name ?? '',
+        label: selectedNode.label,
+      },
+      group: first,
+      groups: nodeGroups,
+    });
+  };
+
   const deleteSelected = useCallback(() => {
     if (selected.size === 0) return;
     commit(removeNodes(graphStateRef.current, selected));
@@ -533,6 +551,17 @@ export function ObjectGraphBrowser() {
               onSelectNode={onSelectNode}
               onClearSelection={clearSelection}
             />
+            {!panelTarget ? (
+              <button
+                type="button"
+                className="object-graph__rail-tab"
+                onClick={openPanelFromSelection}
+                disabled={!selectedNode || !groups || groups.length === 0}
+                title={t('graphSearchAround')}
+              >
+                {t('graphSearchAround')}
+              </button>
+            ) : null}
             {nodeCount === 0 ? (
               <p className="object-graph__empty">
                 {t('graphEmptyPrefix')}{' '}

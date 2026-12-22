@@ -99,6 +99,14 @@ beforeEach(() => {
   ]);
 });
 
+const toolbarSearchAround = () => {
+  const button = [...document.querySelectorAll('.object-graph__toolbar button')].find((b) =>
+    /Search Around|展开邻居/i.test(b.textContent ?? '')
+  );
+  if (!button) throw new Error('no Search Around button in the toolbar');
+  return button;
+};
+
 const mount = () =>
   render(
     <MemoryRouter initialEntries={['/object-explorer/explore']}>
@@ -123,7 +131,7 @@ describe('the object graph browser', () => {
     mount();
     expect(await screen.findByText(/objects · .*relations|个对象 · .*条关系/i)).toBeInTheDocument();
     expect(screen.getByText(/This graph is empty|这张图是空的/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Search Around|展开邻居/i })).toBeDisabled();
+    expect(toolbarSearchAround()).toBeDisabled();
     expect(screen.getByRole('button', { name: /Delete|删除/i })).toBeDisabled();
   });
 
@@ -133,7 +141,7 @@ describe('the object graph browser', () => {
     await waitFor(() =>
       expect(screen.getByText(/1 objects · 0 relations|1 个对象 · 0 条关系/i)).toBeInTheDocument()
     );
-    expect(screen.getByRole('button', { name: /Search Around|展开邻居/i })).toBeEnabled();
+    expect(toolbarSearchAround()).toBeEnabled();
     // The selection tab is now open and shows the object's type and properties.
     expect(screen.getByText('Cycle')).toBeInTheDocument();
   });
@@ -146,7 +154,7 @@ describe('the object graph browser', () => {
       items: [{ ...GROUP, objects: GROUP.objects }],
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+    fireEvent.click(toolbarSearchAround());
     const row = await screen.findByText(/scenarioCycle/);
     expect(row.closest('button')!.textContent).toMatch(/42/);
 
@@ -193,7 +201,7 @@ describe('the object graph browser', () => {
       links: [{ link_type_id: 'lt-1', name: 'scenarioCycle', forward: false }],
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+    fireEvent.click(toolbarSearchAround());
     fireEvent.click(await screen.findByRole('menuitem', { name: /Shortest path|最短路径/i }));
 
     await waitFor(() =>
@@ -220,7 +228,7 @@ describe('the object graph browser', () => {
         target: { type_id: 't-1', object_id: '2026-W46' },
       },
     ]);
-    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+    fireEvent.click(toolbarSearchAround());
     fireEvent.click(await screen.findByRole('menuitem', { name: /Links to objects on graph|画布内连线/i }));
 
     await waitFor(() =>
@@ -282,7 +290,7 @@ describe('the object graph browser', () => {
     await addCycle();
     await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
 
-    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+    fireEvent.click(toolbarSearchAround());
     await screen.findByText(/scenarioCycle/);
     expect(screen.getByText(/prevCycle/)).toBeInTheDocument();
 
@@ -328,7 +336,7 @@ describe('the object graph browser', () => {
     });
     await addCycle();
     await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
-    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+    fireEvent.click(toolbarSearchAround());
 
     fireEvent.click(await screen.findByRole('button', { name: /Filter results|筛选结果/i }));
     expect(await screen.findByText(/Resulting objects|结果对象/i)).toBeInTheDocument();
@@ -364,7 +372,7 @@ describe('the object graph browser', () => {
     });
     await addCycle();
     await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
-    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+    fireEvent.click(toolbarSearchAround());
     fireEvent.click(await screen.findByRole('button', { name: /Filter results|筛选结果/i }));
     await screen.findByText(/Resulting objects|结果对象/i);
 
@@ -381,7 +389,7 @@ describe('the object graph browser', () => {
   it('saves the chain as a Search Around for the start type', async () => {
     await addCycle();
     await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
-    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+    fireEvent.click(toolbarSearchAround());
     fireEvent.click(await screen.findByRole('button', { name: /Filter results|筛选结果/i }));
     await screen.findByText(/Resulting objects|结果对象/i);
 
@@ -412,7 +420,7 @@ describe('the object graph browser', () => {
     await screen.findByTestId('node-t-2:s-1');
 
     await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
-    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+    fireEvent.click(toolbarSearchAround());
     fireEvent.click(await screen.findByRole('button', { name: /Filter results|筛选结果/i }));
     await screen.findByText(/Resulting objects|结果对象/i);
 

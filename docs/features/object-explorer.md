@@ -47,6 +47,9 @@ the type). It travels as `object_ids` on the step (`n{i}.<key> IN …` in the wa
 equalities for composite keys) and is saved with the Search Around. The panel keeps the object it was opened from
 while the selection is free to change, which is what makes picking them possible.
 
+The panel also opens from the right-edge **Search Around** tab of the canvas (enabled when one object is selected
+and it has relations — the tab uses that object's first relation and the panel's Relation select changes it).
+
 **Saved Search Arounds.** The panel header carries a picker of saved Search Arounds for the current start type and
 `Save…` — the chain of steps is stored as a resource (`/api/search-arounds`: name + start type + steps, owner, no
 objects), and loading one puts its steps back into the panel to run from the selected object. A saved one can be
