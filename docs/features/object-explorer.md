@@ -41,6 +41,11 @@ later step narrows the count of every earlier step — the panel's per-step coun
 chains. The response also carries the nodes and links of up to 25 complete chains, which is what **Add to canvas**
 adds. The old single-hop `GET …/links` filter (`f=`, repeatable) stays for one-step use.
 
+**Saved Search Arounds.** The panel header carries a picker of saved Search Arounds for the current start type and
+`Save…` — the chain of steps is stored as a resource (`/api/search-arounds`: name + start type + steps, owner, no
+objects), and loading one puts its steps back into the panel to run from the selected object. A saved one can be
+deleted by its owner.
+
 **Selection of several objects.** The same menu works on the whole selection: "All linked objects" expands every
 selected object (10 per relation each). With exactly two selected, **Shortest path** asks
 `GET …/objects/{id}/path` and adds the chain — its nodes and directed links — selecting the whole path, or toasts

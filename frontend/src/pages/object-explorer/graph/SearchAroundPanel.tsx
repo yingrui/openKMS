@@ -6,9 +6,17 @@ import type {
   ObjectLinkGroup,
   ObjectTypeResponse,
 } from '../../../data/ontologyApi';
-import { fetchWalk, type WalkResponse } from '../../../data/objectPathApi';
+import {
+  createSearchAround,
+  deleteSearchAround,
+  fetchSearchArounds,
+  fetchWalk,
+  type SavedSearchAround,
+  type WalkResponse,
+} from '../../../data/objectPathApi';
 import { ObjectSetFilters } from '../ObjectSetFilters';
 import { linkGroupKey } from './objectGraphModel';
+import { SearchAroundSaveDialog } from './SearchAroundSaveDialog';
 
 type RelationOption = {
   key: string;
@@ -104,6 +112,83 @@ export function SearchAroundPanel({
   const [steps, setSteps] = useState<WalkStepDraft[]>(() => [stepFromGroup(initialGroup)]);
   const [result, setResult] = useState<WalkResponse | null>(null);
   const [loading, setLoading] = useState(false);
+  const [saved, setSaved] = useState<SavedSearchAround[]>([]);
+  const [loadedId, setLoadedId] = useState('');
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchSearchArounds(from.typeId)
+      .then((rows) => {
+        if (!cancelled) setSaved(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setSaved([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [from.typeId]);
+
+  const loadSaved = (id: string) => {
+    setLoadedId(id);
+    if (!id) return;
+    const entry = saved.find((row) => row.id === id);
+    if (!entry) return;
+    const drafts: WalkStepDraft[] = [];
+    for (const step of entry.steps) {
+      const link = linkTypes.find((lt) => lt.id === step.link_type_id);
+      if (!link) return;
+      const targetTypeId =
+        step.direction === 'out' ? link.target_object_type_id : link.source_object_type_id;
+      const targetTypeName =
+        (step.direction === 'out'
+          ? link.target_object_type_name
+          : link.source_object_type_name) ?? '';
+      drafts.push({
+        uid: nextUid(),
+        optionKey: `${link.id}|${step.direction}|${targetTypeId}`,
+        linkTypeId: link.id,
+        name: link.name,
+        direction: step.direction,
+        targetTypeId,
+        targetTypeName,
+        filters: step.filters,
+      });
+    }
+    if (drafts.length > 0) setSteps(drafts);
+  };
+
+  const saveCurrent = (name: string) => {
+    setSaving(true);
+    void createSearchAround({
+      name,
+      object_type_id: from.typeId,
+      steps: steps.map((step) => ({
+        link_type_id: step.linkTypeId,
+        direction: step.direction,
+        filters: step.filters,
+      })),
+    })
+      .then((created) => {
+        setSaved((prev) => [...prev, created].sort((a, b) => a.name.localeCompare(b.name)));
+        setLoadedId(created.id);
+        setSaveOpen(false);
+      })
+      .catch(() => undefined)
+      .finally(() => setSaving(false));
+  };
+
+  const removeSaved = () => {
+    if (!loadedId) return;
+    void deleteSearchAround(loadedId)
+      .then(() => {
+        setSaved((prev) => prev.filter((row) => row.id !== loadedId));
+        setLoadedId('');
+      })
+      .catch(() => undefined);
+  };
 
   const firstOptions: RelationOption[] = groups.map((group) => ({
     key: linkGroupKey(group),
@@ -233,6 +318,39 @@ export function SearchAroundPanel({
           <X size={16} aria-hidden />
         </button>
       </div>
+      <div className="object-graph__sider-bar">
+        <select
+          className="ds-control"
+          value={loadedId}
+          onChange={(e) => loadSaved(e.target.value)}
+          aria-label={t('graphSavedArounds')}
+        >
+          <option value="">{t('graphAroundCurrent')}</option>
+          {saved.map((row) => (
+            <option key={row.id} value={row.id}>
+              {row.name}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={() => setSaveOpen(true)}
+        >
+          {t('graphSaveAround')}
+        </button>
+        {loadedId ? (
+          <button
+            type="button"
+            className="ds-icon-button"
+            onClick={removeSaved}
+            title={t('graphDeleteAround')}
+            aria-label={t('graphDeleteAround')}
+          >
+            <X size={14} aria-hidden />
+          </button>
+        ) : null}
+      </div>
       <div className="object-graph__sider-body">
         <h3 className="object-graph__step-label">{t('graphStartingObjects')}</h3>
         <div className="object-graph__pill">
@@ -325,6 +443,13 @@ export function SearchAroundPanel({
           {t('graphAddLink')}
         </button>
       </div>
+      {saveOpen ? (
+        <SearchAroundSaveDialog
+          saving={saving}
+          onSave={saveCurrent}
+          onClose={() => setSaveOpen(false)}
+        />
+      ) : null}
       <div className="object-graph__sider-foot">
         <button
           type="button"

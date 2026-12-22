@@ -49,6 +49,7 @@ from app.api.glossaries import router as glossaries_router
 from app.api.explorations import layouts_router as exploration_layouts_router
 from app.api.explorations import router as explorations_router
 from app.api.ontology_rules import router as ontology_rules_router
+from app.api.search_arounds import router as search_arounds_router
 from app.api.object_types import router as object_types_router
 from app.api.link_types import router as link_types_router
 from app.api.ontology_explore import router as ontology_explore_router
@@ -246,6 +247,7 @@ app.include_router(user_git_credentials_router, prefix="/api")
 app.include_router(glossaries_router, prefix="/api")
 app.include_router(object_types_router, prefix="/api")
 app.include_router(ontology_rules_router, prefix="/api")
+app.include_router(search_arounds_router, prefix="/api")
 app.include_router(explorations_router, prefix="/api")
 app.include_router(exploration_layouts_router, prefix="/api")
 app.include_router(link_types_router, prefix="/api")

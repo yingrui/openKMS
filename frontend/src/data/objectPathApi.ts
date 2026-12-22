@@ -95,3 +95,42 @@ export async function fetchWalk(
     }
   );
 }
+
+export interface SavedSearchAroundStep {
+  link_type_id: string;
+  direction: 'out' | 'in';
+  filters: string[];
+}
+
+export interface SavedSearchAround {
+  id: string;
+  name: string;
+  object_type_id: string;
+  object_type_name?: string | null;
+  steps: SavedSearchAroundStep[];
+  owner_name?: string | null;
+  mine?: boolean;
+}
+
+/** Saved Search Arounds whose start type is `objectTypeId` (the panel's picker). */
+export async function fetchSearchArounds(objectTypeId: string): Promise<SavedSearchAround[]> {
+  return request<SavedSearchAround[]>(
+    `/api/search-arounds?object_type_id=${encodeURIComponent(objectTypeId)}`
+  );
+}
+
+export async function createSearchAround(body: {
+  name: string;
+  object_type_id: string;
+  steps: SavedSearchAroundStep[];
+}): Promise<SavedSearchAround> {
+  return request<SavedSearchAround>('/api/search-arounds', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function deleteSearchAround(id: string): Promise<void> {
+  return request<void>(`/api/search-arounds/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}

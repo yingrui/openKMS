@@ -102,5 +102,13 @@
   "graphClosePanel": "Close panel",
   "graphStep": "Step {{n}}",
   "graphAddLink": "Add link",
-  "graphRemoveStep": "Remove step"
+  "graphRemoveStep": "Remove step",
+  "graphSavedArounds": "Saved Search Arounds",
+  "graphAroundCurrent": "Current (unsaved)",
+  "graphSaveAround": "Save…",
+  "graphSaveAroundTitle": "Save Search Around",
+  "graphSaveAroundName": "Name",
+  "graphSave": "Save",
+  "graphCancel": "Cancel",
+  "graphDeleteAround": "Delete saved Search Around"
 }

@@ -102,5 +102,13 @@
   "graphClosePanel": "关闭面板",
   "graphStep": "第 {{n}} 步",
   "graphAddLink": "添加下一步",
-  "graphRemoveStep": "移除这一步"
+  "graphRemoveStep": "移除这一步",
+  "graphSavedArounds": "已保存的 Search Around",
+  "graphAroundCurrent": "当前（未保存）",
+  "graphSaveAround": "保存…",
+  "graphSaveAroundTitle": "保存 Search Around",
+  "graphSaveAroundName": "名称",
+  "graphSave": "保存",
+  "graphCancel": "取消",
+  "graphDeleteAround": "删除已保存的 Search Around"
 }

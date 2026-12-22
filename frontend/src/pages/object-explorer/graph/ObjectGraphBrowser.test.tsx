@@ -12,6 +12,9 @@ const fetchObjectPath = vi.fn();
 const fetchLinksBetween = vi.fn();
 const fetchWalk = vi.fn();
 const fetchLinkTypes = vi.fn();
+const fetchSearchArounds = vi.fn();
+const createSearchAround = vi.fn();
+const deleteSearchAround = vi.fn();
 
 vi.mock('react-force-graph-2d', () => ({
   default: ({ graphData, onNodeClick }: { graphData?: { nodes?: { key: string; label: string }[] }; onNodeClick?: (node: unknown, event: unknown) => void }) => (
@@ -24,7 +27,14 @@ vi.mock('react-force-graph-2d', () => ({
     </div>
   ),
 }));
-vi.mock('../../../data/objectPathApi', () => ({ fetchObjectPath, fetchLinksBetween, fetchWalk }));
+vi.mock('../../../data/objectPathApi', () => ({
+  fetchObjectPath,
+  fetchLinksBetween,
+  fetchWalk,
+  fetchSearchArounds,
+  createSearchAround,
+  deleteSearchAround,
+}));
 vi.mock('../../../data/explorationsApi', () => ({
   fetchExplorations: vi.fn(async () => []),
 }));
@@ -76,6 +86,14 @@ beforeEach(() => {
   fetchLinksBetween.mockReset().mockResolvedValue([]);
   fetchWalk.mockReset().mockResolvedValue({ counts: [], nodes: [], edges: [] });
   fetchLinkTypes.mockReset().mockResolvedValue({ items: [], total: 0 });
+  fetchSearchArounds.mockReset().mockResolvedValue([]);
+  createSearchAround.mockReset().mockResolvedValue({
+    id: 'sa-1',
+    name: 'Weekly forecast walk',
+    object_type_id: 't-1',
+    steps: [{ link_type_id: 'lt-1', direction: 'out', filters: [] }],
+  });
+  deleteSearchAround.mockReset().mockResolvedValue(undefined);
   searchObjects.mockReset().mockResolvedValue([
     { object_type_id: 't-1', name: 'Cycle', total: 1, capped: false, sample: [{ id: '2026-W46', label: '2026-W46' }] },
   ]);
@@ -358,5 +376,28 @@ describe('the object graph browser', () => {
       ])
     );
     expect(await screen.findByText(/Step 2|第 2 步/i)).toBeInTheDocument();
+  });
+
+  it('saves the chain as a Search Around for the start type', async () => {
+    await addCycle();
+    await waitFor(() => expect(fetchObjectLinks).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: /Search Around|展开邻居/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Filter results|筛选结果/i }));
+    await screen.findByText(/Resulting objects|结果对象/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /Save…|保存…/i }));
+    fireEvent.change(await screen.findByPlaceholderText(/Name|名称/i), {
+      target: { value: 'Weekly forecast walk' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Save$|^保存$/i }));
+
+    await waitFor(() =>
+      expect(createSearchAround).toHaveBeenCalledWith({
+        name: 'Weekly forecast walk',
+        object_type_id: 't-1',
+        steps: [{ link_type_id: 'lt-1', direction: 'out', filters: [] }],
+      })
+    );
+    expect(await screen.findByRole('option', { name: 'Weekly forecast walk' })).toBeInTheDocument();
   });
 });

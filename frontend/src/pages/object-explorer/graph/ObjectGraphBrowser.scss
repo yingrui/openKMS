@@ -193,6 +193,35 @@
   color: var(--color-text);
 }
 
+.object-graph__sider-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+
+  select {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.object-graph__save-dialog {
+  --dialog-w: 420px;
+}
+
+.object-graph__save {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.object-graph__save-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
 .object-graph__sider-body {
   flex: 1;
   min-height: 0;
