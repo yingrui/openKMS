@@ -93,8 +93,11 @@
   "graphCollapsePanel": "收起面板",
   "graphExpandPanel": "展开面板",
   "graphFilterAction": "筛选结果",
-  "graphFilterCount": "{{count}} 个对象",
   "graphAddToCanvas": "添加到画布",
-  "graphLoading": "加载中…",
-  "graphFilterEmpty": "没有筛选条件——统计全部邻居。"
+  "graphFilterEmpty": "没有筛选条件——统计全部邻居。",
+  "graphStartingObjects": "起始对象",
+  "graphRelation": "关系",
+  "graphFilters": "筛选条件",
+  "graphResultingObjects": "结果对象",
+  "graphClosePanel": "关闭面板"
 }

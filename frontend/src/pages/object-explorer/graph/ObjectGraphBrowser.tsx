@@ -17,7 +17,7 @@ import { GraphCanvas, type CanvasLayout } from './GraphCanvas';
 import { fitGraph } from './graphView';
 import { GraphLeftPanel, type RecentObject } from './GraphLeftPanel';
 import { GraphToolbar } from './GraphToolbar';
-import { SearchAroundDialog } from './SearchAroundDialog';
+import { SearchAroundPanel } from './SearchAroundPanel';
 import {
   EMPTY_GRAPH,
   addNeighbourGroup,
@@ -219,6 +219,7 @@ export function ObjectGraphBrowser() {
   );
 
   const onSelectNode = useCallback((node: GraphNodeRecord, additive: boolean) => {
+    setFilterTarget(null);
     setSelected((prev) => {
       if (!additive) return new Set([node.key]);
       const next = new Set(prev);
@@ -232,6 +233,7 @@ export function ObjectGraphBrowser() {
   const clearSelection = useCallback(() => {
     setSelected(new Set());
     setTab('layers');
+    setFilterTarget(null);
   }, []);
 
   /* The single selected node's neighbour groups (with totals) — the Search Around menu reads them. */
@@ -506,21 +508,23 @@ export function ObjectGraphBrowser() {
               </p>
             ) : null}
           </div>
+          {filterTarget && selectedNode ? (
+            <SearchAroundPanel
+              from={{
+                typeId: selectedNode.typeId,
+                objectId: selectedNode.objectId,
+                typeName: typeById.get(selectedNode.typeId)?.name ?? '',
+                label: selectedNode.label,
+              }}
+              groups={groups ?? []}
+              initialGroup={filterTarget}
+              typeById={typeById}
+              colorForType={colorForType}
+              onClose={() => setFilterTarget(null)}
+              onAdd={addFilteredGroup}
+            />
+          ) : null}
         </div>
-        {filterTarget && selectedNode ? (
-          <SearchAroundDialog
-            from={{
-              typeId: selectedNode.typeId,
-              objectId: selectedNode.objectId,
-              typeName: typeById.get(selectedNode.typeId)?.name ?? '',
-              label: selectedNode.label,
-            }}
-            group={filterTarget}
-            targetType={typeById.get(filterTarget.target_type_id) ?? null}
-            onClose={() => setFilterTarget(null)}
-            onAdd={addFilteredGroup}
-          />
-        ) : null}
         {addOpen ? (
           <AddObjectDialog
             onClose={() => setAddOpen(false)}

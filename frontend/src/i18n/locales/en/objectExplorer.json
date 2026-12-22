@@ -93,8 +93,11 @@
   "graphCollapsePanel": "Collapse panel",
   "graphExpandPanel": "Show layers",
   "graphFilterAction": "Filter results",
-  "graphFilterCount": "{{count}} objects",
   "graphAddToCanvas": "Add to canvas",
-  "graphLoading": "Loading…",
-  "graphFilterEmpty": "No filter — every neighbour counts."
+  "graphFilterEmpty": "No filter — every neighbour counts.",
+  "graphStartingObjects": "Selected objects",
+  "graphRelation": "Relation",
+  "graphFilters": "Filters",
+  "graphResultingObjects": "Resulting objects",
+  "graphClosePanel": "Close panel"
 }

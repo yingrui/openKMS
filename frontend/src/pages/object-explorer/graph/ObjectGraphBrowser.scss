@@ -166,36 +166,100 @@
   flex-shrink: 0;
 }
 
-.object-graph__filter-dialog {
-  --dialog-w: 560px;
-}
-
-.object-graph__filter {
+.object-graph__sider {
+  flex: 0 0 300px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  overflow: hidden;
 }
 
-.object-graph__filter-from {
+.object-graph__sider-head {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  justify-content: space-between;
   gap: var(--space-2);
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.object-graph__filter-count {
+.object-graph__sider-title {
   margin: 0;
   font-size: var(--text-sm);
+  font-weight: 600;
   color: var(--color-text);
 }
 
-.object-graph__filter-actions {
+.object-graph__sider-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.object-graph__sider-foot {
   display: flex;
   justify-content: flex-end;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.object-graph__step-label {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.object-graph__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.object-graph__pill {
+  display: flex;
+  align-items: center;
   gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-muted);
+  font-size: var(--text-sm);
+}
+
+.object-graph__pill-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.object-graph__step-count {
+  margin-left: auto;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-elevated);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.object-graph__arrow {
+  text-align: center;
+  color: var(--color-text-muted);
 }
 
 .object-graph__menu-sep {
