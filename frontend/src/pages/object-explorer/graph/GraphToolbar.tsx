@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Funnel, Maximize, Network, PanelLeftOpen, Redo2, Trash2, Undo2 } from 'lucide-react';
+import { Check, ChevronDown, Funnel, Maximize, Network, PanelLeftOpen, Redo2, Trash2, Undo2 } from 'lucide-react';
 import type { ObjectLinkGroup } from '../../../data/ontologyApi';
 import type { CanvasLayout } from './GraphCanvas';
 import { linkGroupKey } from './objectGraphModel';
@@ -69,8 +69,19 @@ export function GraphToolbar({
 }) {
   const { t } = useTranslation('objectExplorer');
   const [open, setOpen] = useState(false);
+  const [layoutOpen, setLayoutOpen] = useState(false);
   const [filter, setFilter] = useState('');
   const wrapRef = useRef<HTMLDivElement>(null);
+  const layoutWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!layoutOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (layoutWrapRef.current && !layoutWrapRef.current.contains(e.target as Node)) setLayoutOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [layoutOpen]);
 
   /* Grouped by the object type on the other side, as Vertex's menu is: a type reached by one relation is one row;
      a type reached by several is a heading with a row per relation (via …). */
@@ -265,23 +276,44 @@ export function GraphToolbar({
         ) : null}
       </div>
 
-      <label className="object-graph__toolbar-field" htmlFor="object-graph-layout">
-        <span className="object-graph__toolbar-label">{t('graphLayout')}</span>
-        {/* ds-control-exempt: compact `.ds-graph-layout-select`: a toolbar control, not a form field */}
-        <select
-          id="object-graph-layout"
-          className="ds-graph-layout-select"
-          value={layout}
-          onChange={(e) => onLayout(e.target.value as CanvasLayout)}
+      {/* Vertex's Layout menu: the button carries the menu's name, the current choice is checked inside. */}
+      <div className="object-graph__menu-wrap" ref={layoutWrapRef}>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={() => setLayoutOpen((v) => !v)}
+          aria-expanded={layoutOpen}
+          aria-haspopup="menu"
           aria-label={t('layoutMode')}
         >
-          {LAYOUTS.map((entry) => (
-            <option key={entry.value} value={entry.value}>
-              {t(entry.labelKey)}
-            </option>
-          ))}
-        </select>
-      </label>
+          {t('graphLayout')}
+          <ChevronDown size={13} aria-hidden />
+        </button>
+        {layoutOpen ? (
+          <div className="object-graph__menu" role="menu">
+            {LAYOUTS.map((entry) => (
+              <button
+                key={entry.value}
+                type="button"
+                role="menuitemradio"
+                aria-checked={layout === entry.value}
+                className="object-graph__menu-item object-graph__menu-item--default"
+                onClick={() => {
+                  onLayout(entry.value as CanvasLayout);
+                  setLayoutOpen(false);
+                }}
+              >
+                <Check
+                  size={13}
+                  aria-hidden
+                  className={layout === entry.value ? '' : 'object-graph__menu-check--off'}
+                />
+                {t(entry.labelKey)}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
 
       <button
         type="button"

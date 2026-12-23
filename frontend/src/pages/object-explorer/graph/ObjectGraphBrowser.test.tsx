@@ -565,8 +565,12 @@ describe('the object graph browser', () => {
 
   it('passes the chosen layout to the canvas', async () => {
     await addCycle();
-    const select = screen.getByLabelText(/Layout mode|布局模式/i);
-    fireEvent.change(select, { target: { value: 'lr' } });
+    fireEvent.click(screen.getByRole('button', { name: /Layout mode|布局模式/i }));
+    fireEvent.click(
+      await screen.findByRole('menuitemradio', {
+        name: /Hierarchy \(Left to Right\)|层级（从左到右）/i,
+      })
+    );
     expect(document.querySelector('[data-testid="graph"]')!.getAttribute('data-dag')).toBe('lr');
   });
 
