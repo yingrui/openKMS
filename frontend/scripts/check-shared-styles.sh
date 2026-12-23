@@ -8,6 +8,13 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+# Several checks below grep with ripgrep. Without it they abort mid-run with "rg: command not
+# found" (exit 127) and the gates after them never run — so fail with the reason instead.
+command -v rg >/dev/null || {
+  echo "check-shared-styles: ripgrep (rg) is required (brew install ripgrep / apt-get install ripgrep)" >&2
+  exit 1
+}
+
 status=0
 
 report() {

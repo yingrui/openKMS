@@ -24,6 +24,7 @@ kubectl -n mlops-hub port-forward svc/postgres-service 5432:5432 &
 - **Backend** (`backend/`): FastAPI service with PostgreSQL, uses PaddleOCRVL for document parsing
 - **VLM Server** (`vlm-server/`): MLX-VLM server at `http://localhost:8101` – required by PaddleOCRVL as VLM backend
 - **Frontend** (`frontend/`): React/Vite app; **`frontend/src/index.scss`** loads **`_css-variables`**, **`_global`**, and **`_utilities`**. Compile-time **`_tokens`** / **`_mixins`**. See [design-system.md](design-system.md).
+- **Gates need ripgrep** (`brew install ripgrep` / `apt-get install ripgrep`): `backend/check.sh` and the frontend style checks grep with `rg` and stop with a message when it is missing. The CI jobs install it.
 
 ### Database Setup
 Login to postgres as superuser and run:

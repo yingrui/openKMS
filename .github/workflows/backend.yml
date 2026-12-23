@@ -58,6 +58,10 @@ jobs:
       - name: Migrate
         run: uv run alembic upgrade head
 
+      # `check.sh` greps for `# noqa` with ripgrep (`rg`), which the hosted runner image does not ship.
+      - name: Install ripgrep
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep
+
       # ruff + the noqa watch + pytest, exactly as `./check.sh` does locally.
       - name: Check
         run: ./check.sh

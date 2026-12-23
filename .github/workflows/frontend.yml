@@ -29,6 +29,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The style gates grep with ripgrep (`rg`), which the hosted runner image does not ship.
+      - name: Install ripgrep
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep
+
       # One command: typecheck → app-layout → app-modules → shared styles (i18n keys,
       # icon-only buttons, unskinned controls, legacy modals, cross-route classes) →
       # eslint ratchet → vitest → build.

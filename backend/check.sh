@@ -8,6 +8,13 @@
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# The noqa watch greps with ripgrep. Without it the loop reads nothing and the gate passes
+# silently — so say so and stop, instead of printing "rg: command not found" mid-run.
+command -v rg >/dev/null || {
+  echo "check-backend: ripgrep (rg) is required (brew install ripgrep / apt-get install ripgrep)" >&2
+  exit 1
+}
+
 # CI installs `--extra test`; this script never did, so it depended on whatever the venv happened to contain. A plain
 # `uv sync` (no extras) removes pytest-asyncio, and the gate then fails with a collection error that has nothing to do
 # with the change — which is how "it passed 30 minutes ago" turns into an afternoon.
