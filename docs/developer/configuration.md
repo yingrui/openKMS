@@ -9,6 +9,19 @@ Cross-cutting configuration that doesn't belong to one feature page. Canonical s
 - `pyproject.toml` + `uv.lock`; install with `uv sync` or `pip install -e .`. Default PyPI index is **Aliyun** (`[[tool.uv.index]]` in `pyproject.toml`); `uv.lock` pins `mirrors.aliyun.com` URLs. Regenerate after dependency edits: `cd backend && uv lock`. Docker builds also pass `UV_INDEX_URL` / `UV_EXTRA_INDEX_URL` (see `docker/README.md`).
 - **pgvector**: FAQ/chunk list excludes `embedding` when pgvector is not installed (`has_embedding=false`). Semantic search returns 503 with install instructions. `backend/dev.sh` runs `scripts/ensure_pgvector.py` on start to check / create the extension and optionally auto-install in Docker.
 
+## Loading `.env`
+
+`app/config.py` loads **`backend/.env`** at import (`load_dotenv` plus pydantic-settings' `env_file`). Exported
+environment variables always win over the file.
+
+| Variable | Default | Read by |
+|---|---|---|
+| `OPENKMS_ENV_FILE` | `backend/.env` | `app/config.py` at import — overrides the path for both `load_dotenv` and pydantic-settings; `tests/conftest.py` points it at a nonexistent file so the suite ignores a developer's `.env` |
+
+The test suite is hermetic with one exception: **`OPENKMS_DATABASE_*` is still read from `backend/.env`** (the
+documented setup keeps the database connection there), so `./check.sh` connects to the same database `dev.sh` does.
+Everything else — auth mode, storage credentials, OIDC — comes from the code defaults or the job environment.
+
 ## Storage (S3 / MinIO, required for upload)
 
 Standard AWS env names — no `OPENKMS_` prefix:
