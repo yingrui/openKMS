@@ -2,7 +2,7 @@
 name: openkms
 description: >-
   Operates an openKMS deployment via personal API key using bundled scripts/cli.py only (no ad-hoc
-  curl/HTTP). Covers search, documents/articles/wiki/KB, glossaries, knowledge-map, evaluations,
+  curl/HTTP). Covers search, documents/articles/wiki/KB, glossaries, knowledge-map, knowledge-extractor, evaluations,
   data-sources/datasets/connectors/jobs, ontology (objects/links/functions/actions), metric rules
   (指标勾稽) and alerts, Chamber apps, workforce agents (fleet, usage, the Operations queue), and
   Kubernetes (apply, register-app, dev-sync, logs). Open references/functions-authoring.md for Function

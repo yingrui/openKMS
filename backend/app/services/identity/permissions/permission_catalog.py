@@ -51,6 +51,9 @@ PERM_DATA_WRITE = "data:write"
 PERM_DATA_EDIT = "data:edit"
 PERM_INSIGHTS_READ = "insights:read"
 PERM_INSIGHTS_WRITE = "insights:write"
+PERM_KNOWLEDGE_EXTRACTOR_READ = "knowledge_extractor:read"
+PERM_KNOWLEDGE_EXTRACTOR_CONFIGURE = "knowledge_extractor:configure"
+PERM_KNOWLEDGE_EXTRACTOR_REVIEW = "knowledge_extractor:review"
 
 DEFAULT_MEMBER_PERMISSIONS: frozenset[str] = frozenset({PERM_ALL})
 
@@ -254,6 +257,24 @@ OPERATION_KEY_HINTS: tuple[OperationKeyHint, ...] = (
         PERM_ONTOLOGY_WRITE,
         "Manage ontology instances",
         "Create/update object instances and relationships where applicable.",
+        "ontology",
+    ),
+    OperationKeyHint(
+        PERM_KNOWLEDGE_EXTRACTOR_READ,
+        "Open Knowledge Extractor",
+        "Open the Knowledge Extractor app; read extraction profiles, runs, candidates and sources.",
+        "ontology",
+    ),
+    OperationKeyHint(
+        PERM_KNOWLEDGE_EXTRACTOR_CONFIGURE,
+        "Configure extraction",
+        "Create, edit and delete extraction profiles and start extraction runs.",
+        "ontology",
+    ),
+    OperationKeyHint(
+        PERM_KNOWLEDGE_EXTRACTOR_REVIEW,
+        "Review extracted candidates",
+        "Revise, accept or reject candidates and apply or revert an extraction run into the ontology.",
         "ontology",
     ),
     OperationKeyHint(

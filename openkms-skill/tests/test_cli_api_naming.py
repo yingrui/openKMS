@@ -37,6 +37,7 @@ NAMED_AFTER_ROUTE: dict[str, str] = {
     "glossaries": "glossaries",
     "jobs": "jobs",
     "knowledge-bases": "knowledge-bases",
+    "knowledge-extractor": "knowledge-extractor",
     "knowledge-map": "knowledge-map",
     "kubernetes": "kubernetes-clusters",
     "media": "media",

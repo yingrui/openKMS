@@ -742,3 +742,26 @@ The bundled **openkms-skill** CLI exposes the same routes as the Console **Knowl
 | POST | `/api/knowledge-map/map-html/preview` | **Legacy** hydrate + sanitize draft HTML |
 | POST | `/api/knowledge-map/map-html/publish` | **Legacy** save HTML snapshot |
 | DELETE | `/api/knowledge-map/map-html` | **Legacy** remove HTML artifact |
+
+## Knowledge Extractor
+
+Routes under `/api/knowledge-extractor`; permissions `knowledge_extractor:read`, `knowledge_extractor:configure`, `knowledge_extractor:review`. Apply/revert additionally require `ontology:write`. See [Knowledge Extractor](../features/knowledge-extractor.md).
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/knowledge-extractor/profiles` | List profiles with latest run, pending/issue counts |
+| POST | `/api/knowledge-extractor/profiles` | Create profile (validated mapping) |
+| GET | `/api/knowledge-extractor/profiles/{id}` | Profile + current mapping/version |
+| PUT | `/api/knowledge-extractor/profiles/{id}` | Save profile (version +1) |
+| DELETE | `/api/knowledge-extractor/profiles/{id}` | Delete profile (runs/sources kept, profile id nulled) |
+| GET | `/api/knowledge-extractor/profiles/{id}/runs` | Run summaries |
+| POST | `/api/knowledge-extractor/profiles/{id}/runs` | Start run: `{mode:"all"}` or `{mode:"selected", source_ids}` |
+| GET | `/api/knowledge-extractor/runs/{id}` | Run detail + items + counts/usage |
+| GET | `/api/knowledge-extractor/runs/{id}/candidates` | Candidates (`status`, `kind`, `has_issue`, `run_item_id`, `source`, `limit`, `offset`) |
+| POST | `/api/knowledge-extractor/runs/{id}/candidates` | Add a manual candidate (`source: manual`) |
+| GET | `/api/knowledge-extractor/candidates/{id}` | Candidate detail (evidence, checks, history) |
+| PUT | `/api/knowledge-extractor/candidates/{id}` | Revise values/endpoints/target; re-runs checks |
+| POST | `/api/knowledge-extractor/candidates/{id}/decision` | Accept/reject (`override` + `override_reason` when checks failed) |
+| POST | `/api/knowledge-extractor/runs/{id}/apply` | Apply accepted candidates |
+| POST | `/api/knowledge-extractor/runs/{id}/revert` | Revert applied changes (reports skipped/not revertible) |
+| GET | `/api/knowledge-extractor/sources` | Provenance by `target_kind`, `target_type_id`, `target_id` |

@@ -17,5 +17,5 @@ def _build_conninfo() -> str:
 
 job_app = procrastinate.App(
     connector=procrastinate.PsycopgConnector(conninfo=_build_conninfo()),
-    import_paths=["app.jobs.tasks"],
+    import_paths=["app.jobs.tasks", "app.jobs.extraction"],
 )

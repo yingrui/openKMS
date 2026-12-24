@@ -118,5 +118,7 @@
   "exploreHome": "Explorations",
   "logicFunctions": "Logic functions",
   "loading": "Loading…",
-  "appTaglineOntologyRules": "Write a judgement once, mark the objects it applies to"
+  "appTaglineOntologyRules": "Write a judgement once, mark the objects it applies to",
+  "knowledgeExtractor": "Knowledge Extractor",
+  "appTaglineKnowledgeExtractor": "Extract objects, links and property changes from documents and articles"
 }

@@ -323,6 +323,7 @@ const ModelSharingTab = lazy(() =>
 const DataInsightsPage = lazy(() =>
   import('./pages/data-insights/DataInsightsPage').then((m) => ({ default: m.DataInsightsPage })),
 );
+const KnowledgeExtractorApp = lazy(() => import('./pages/knowledge-extractor/KnowledgeExtractorApp').then((m) => ({ default: m.KnowledgeExtractorApp })));
 const DatasetSourcesPage = lazy(() =>
   import('./pages/catalog/DatasetSourcesPage').then((m) => ({ default: m.DatasetSourcesPage })),
 );
@@ -549,6 +550,7 @@ function App() {
             </Route>
           </Route>
           <Route path="data-insights" element={<DataInsightsPage />} />
+          <Route path="knowledge-extractor/*" element={<KnowledgeExtractorApp />} />
           <Route path="evaluations" element={<FeatureGate feature="evaluations"><EvaluationDatasetList /></FeatureGate>} />
           <Route path="data-rules" element={<RulesPage />} />
           <Route path="datasets/sources" element={<DatasetSourcesPage />} />

@@ -78,6 +78,7 @@ from app.api.rules import events_router as rules_events_router
 from app.api.rules import router as rules_router
 from app.api.admin.audit_log import router as audit_log_router
 from app.api.stories import router as stories_router
+from app.api.knowledge_extractor import router as knowledge_extractor_router
 from app.api.quality_issues import router as quality_issues_router
 from app.api.evaluations import router as evaluations_router
 from app.api.users_admin import router as users_admin_router
@@ -275,6 +276,7 @@ app.include_router(metrics_router, prefix="/api")
 app.include_router(rules_router, prefix="/api")
 app.include_router(rules_events_router, prefix="/api")
 app.include_router(stories_router, prefix="/api")
+app.include_router(knowledge_extractor_router, prefix="/api")
 app.include_router(audit_log_router, prefix="/api")
 app.include_router(quality_issues_router, prefix="/api")
 app.include_router(evaluations_router, prefix="/api")

@@ -54,6 +54,8 @@ import zhChamber from './locales/zh-CN/chamber.json';
 import zhOntologyRules from './locales/zh-CN/ontologyRules.json';
 import zhWorkforce from './locales/zh-CN/workforce.json';
 import zhOperations from './locales/zh-CN/operations.json';
+import enKnowledgeExtractor from './locales/en/knowledgeExtractor.json';
+import zhKnowledgeExtractor from './locales/zh-CN/knowledgeExtractor.json';
 
 export const OPENKMS_LOCALE_STORAGE_KEY = 'openkms_locale';
 
@@ -117,6 +119,7 @@ void i18n
       'media',
       'ontology',
       'chamber',
+      'knowledgeExtractor',
     ],
     defaultNS: 'common',
     interpolation: { escapeValue: false },
@@ -150,6 +153,7 @@ void i18n
         media: enMedia,
         ontology: enOntology,
         chamber: enChamber,
+        knowledgeExtractor: enKnowledgeExtractor,
         ontologyRules: enOntologyRules,
         workforce: enWorkforce,
     operations: enOperations,
@@ -178,6 +182,7 @@ void i18n
         media: zhMedia,
         ontology: zhOntology,
         chamber: zhChamber,
+        knowledgeExtractor: zhKnowledgeExtractor,
         ontologyRules: zhOntologyRules,
         workforce: zhWorkforce,
     operations: zhOperations,

@@ -194,6 +194,7 @@ nav:
       - Ontology Function Client: features/ontology-sdk.md
       - Ontology Rules: features/ontology-rules.md
       - Object Explorer: features/object-explorer.md
+      - Knowledge Extractor: features/knowledge-extractor.md
       - Connectors: features/connectors.md
       - Pipelines, jobs & models: features/pipelines-and-jobs.md
       - Console & authentication: features/console-and-auth.md
@@ -242,6 +243,7 @@ nav:
       - Palantir Foundry Rules: research/foundry-rules.md
       - Palantir LLM functions (AIP Logic): research/palantir-llm-functions.md
       - Ant Group SPG & KAG: research/ant-spg-kag.md
+      - Knowledge extraction products: research/knowledge_extraction_products.md
       - 指标勾稽（metric reconciliation）: research/metric-reconciliation.md
       - Agent configuration surfaces (research): research/agent-config/README.md
       - AWS Bedrock Agents (vendored): research/agent-config/bedrock-agents.md

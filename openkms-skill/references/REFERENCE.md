@@ -274,6 +274,21 @@ All write subcommands accept `--yes` / `--dry-run`. Without `--yes` on non-TTY s
 | `explorations delete` *(write)* | DELETE | `/api/explorations/{id}` | Owner only. |
 | `exploration-layouts get` | GET | `/api/exploration-layouts` | `?object-type-id=` — the effective layout (personal → global → built-in), its `source`, and the `available` choices. |
 | `exploration-layouts set` *(write)* | PUT | `/api/exploration-layouts` | Body `{object_type_id, layout, scope}`; `scope=personal` (default) or `global` (needs `ontology:write`). This is how a type "opens the way I left it". `--column` sets the Results table's columns; `--perspective` which view it opens on. |
+| `knowledge-extractor profiles list` | GET | `/api/knowledge-extractor/profiles` | Extraction profiles with latest run, pending and issue counts. |
+| `knowledge-extractor profiles get` | GET | `/api/knowledge-extractor/profiles/{id}` | One profile (mapping + version). |
+| `knowledge-extractor profiles create` *(write)* | POST | `/api/knowledge-extractor/profiles` | Body `{name, description?, source_kind, source_channel_id, model_id?, mapping}` — `mapping` is the JSON of object/link/action mappings (`--mapping` or `--mapping-file`). |
+| `knowledge-extractor profiles update` *(write)* | PUT | `/api/knowledge-extractor/profiles/{id}` | Partial update; saving bumps `version`. |
+| `knowledge-extractor profiles delete` *(write)* | DELETE | `/api/knowledge-extractor/profiles/{id}` | Runs and source records are kept. |
+| `knowledge-extractor run` *(write)* | POST | `/api/knowledge-extractor/profiles/{id}/runs` | Body `{mode:"all"}` or `{mode:"selected", source_ids:[…]}` (`--all` or repeatable `--doc`). |
+| `knowledge-extractor runs list` | GET | `/api/knowledge-extractor/profiles/{profile}/runs` | Run summaries. |
+| `knowledge-extractor runs get` | GET | `/api/knowledge-extractor/runs/{id}` | Run detail + items (sources the caller may read). |
+| `knowledge-extractor runs apply` *(write)* | POST | `/api/knowledge-extractor/runs/{id}/apply` | Apply accepted candidates (objects/links via write services, actions via Action execution); needs `ontology:write`. |
+| `knowledge-extractor runs revert` *(write)* | POST | `/api/knowledge-extractor/runs/{id}/revert` | Revert what the run applied; modified/function-webhook items are reported, not reverted. |
+| `knowledge-extractor candidates list` | GET | `/api/knowledge-extractor/runs/{run_id}/candidates` | Filters: `--status`, `--kind`, `--issues`, `--source`, `--run-item-id`, `--limit`, `--offset`. Candidates from sources the caller cannot read are omitted. |
+| `knowledge-extractor candidates get` | GET | `/api/knowledge-extractor/candidates/{id}` | Detail: evidence, checks, history, decision. |
+| `knowledge-extractor candidates revise` *(write)* | PUT | `/api/knowledge-extractor/candidates/{id}` | Revise values (`--data` or repeatable `--set key=value`), link endpoints (`--source-ref`/`--target-ref` JSON) or `--action-target` JSON; re-runs checks. |
+| `knowledge-extractor candidates decide` *(write)* | POST | `/api/knowledge-extractor/candidates/{id}/decision` | Body `{action: accept|reject, reason?, scope?, override?, override_reason?}` — override is required when a check fails. |
+| `knowledge-extractor sources` | GET | `/api/knowledge-extractor/sources?target_kind=&target_type_id=&target_id=` | Provenance of an object or link, filtered by source-document read access. |
 | `metrics list` | GET | `/api/metrics` | Metrics; optional `?semantic_model_id=` / `?base_dataset_id=`. |
 | `metrics add` *(write)* | POST | `/api/metrics` | Body `{name, semantic_model_id, base_dataset_id, additivity, expression:{dialects:{ANSI_SQL}}, datatype?, filters?, joins?, time_dimension?, ai_context?}`. `additivity ∈ additive\|non_additive` (a ratio/rate/price is `non_additive`); `expression` is an aggregate SQL fragment (Ossie); the base dataset must be in the model's scope; `time_dimension` names the model field that carries the period. |
 | `metrics compute` | GET | `/api/metrics/{metric_id}/compute` | Runs the metric **read-only** (statement timeout + row cap); records a run. |

@@ -21,6 +21,7 @@ from . import (
     glossaries,
     jobs,
     kb,  # registers `knowledge-bases`, with `faqs` nested inside
+    knowledge_extractor,
     knowledge_map,
     kubernetes,
     media,
@@ -54,6 +55,7 @@ def register(sub: _SubParsersAction) -> None:
     kb.add_subparser(sub)
     glossaries.add_subparser(sub)
     knowledge_map.add_subparser(sub)
+    knowledge_extractor.add_subparser(sub)
     data_sources.add_subparser(sub)
     datasets.add_subparser(sub)
     connectors.add_subparser(sub)

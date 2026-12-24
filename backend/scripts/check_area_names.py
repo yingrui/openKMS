@@ -52,6 +52,7 @@ APP_AREAS: dict[str, list[str]] = {
     'chamber': ['chamber'],
     'evaluations': ['evaluations'],
     'knowledge-map': ['knowledge_map'],
+    'knowledge-extractor': ['knowledge_extractor'],
     'connectors': ['connectors'],
     'models': ['models'],
     # Job runs read the queue itself (`app/jobs/`, `api/jobs.py`); the **Schedules** tab under

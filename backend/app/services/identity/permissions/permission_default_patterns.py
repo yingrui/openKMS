@@ -46,6 +46,9 @@ from app.services.identity.permissions.permission_catalog import (
     PERM_DATA_EDIT,
     PERM_INSIGHTS_READ,
     PERM_INSIGHTS_WRITE,
+    PERM_KNOWLEDGE_EXTRACTOR_READ,
+    PERM_KNOWLEDGE_EXTRACTOR_CONFIGURE,
+    PERM_KNOWLEDGE_EXTRACTOR_REVIEW,
 )
 
 # (frontend_route_patterns, backend_api_patterns)
@@ -615,6 +618,43 @@ DEFAULT_PATTERNS_BY_KEY: dict[str, tuple[list[str], list[str]]] = {
         ],
         [
             "POST /api/datasets/*",
+        ],
+    ),
+    PERM_KNOWLEDGE_EXTRACTOR_READ: (
+        [
+            "/knowledge-extractor",
+            "/knowledge-extractor/*",
+        ],
+        [
+            "GET /api/knowledge-extractor/profiles",
+            "HEAD /api/knowledge-extractor/profiles",
+            "GET /api/knowledge-extractor/profiles/*",
+            "HEAD /api/knowledge-extractor/profiles/*",
+            "GET /api/knowledge-extractor/runs/*",
+            "HEAD /api/knowledge-extractor/runs/*",
+            "GET /api/knowledge-extractor/candidates/*",
+            "HEAD /api/knowledge-extractor/candidates/*",
+            "GET /api/knowledge-extractor/sources",
+            "HEAD /api/knowledge-extractor/sources",
+        ],
+    ),
+    PERM_KNOWLEDGE_EXTRACTOR_CONFIGURE: (
+        [],
+        [
+            "POST /api/knowledge-extractor/profiles",
+            "PUT /api/knowledge-extractor/profiles/*",
+            "DELETE /api/knowledge-extractor/profiles/*",
+            "POST /api/knowledge-extractor/profiles/*/runs",
+        ],
+    ),
+    PERM_KNOWLEDGE_EXTRACTOR_REVIEW: (
+        [],
+        [
+            "POST /api/knowledge-extractor/runs/*/candidates",
+            "PUT /api/knowledge-extractor/candidates/*",
+            "POST /api/knowledge-extractor/candidates/*/decision",
+            "POST /api/knowledge-extractor/runs/*/apply",
+            "POST /api/knowledge-extractor/runs/*/revert",
         ],
     ),
 }
