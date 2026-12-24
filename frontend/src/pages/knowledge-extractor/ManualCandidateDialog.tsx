@@ -9,14 +9,8 @@ import {
   type CandidateKind,
   type ExtractorRun,
 } from '../../data/knowledgeExtractorApi';
+import { parseFieldValue } from './candidateModel';
 import './KnowledgeExtractor.scss';
-
-function parseValue(type: string, raw: string): unknown {
-  if ((type === 'number' || type === 'integer') && raw.trim() !== '' && !Number.isNaN(Number(raw)))
-    return Number(raw);
-  if (type === 'boolean') return raw === 'true';
-  return raw;
-}
 
 export function ManualCandidateDialog({
   open,
@@ -93,7 +87,7 @@ export function ManualCandidateDialog({
       const props: Record<string, unknown> = {};
       for (const [key, raw] of Object.entries(values)) {
         if (raw.trim() !== '')
-          props[key] = parseValue(
+          props[key] = parseFieldValue(
             selectedObjectType?.properties.find((p) => p.name === key)?.type ?? 'string',
             raw,
           );
@@ -106,7 +100,7 @@ export function ManualCandidateDialog({
       const params: Record<string, unknown> = {};
       for (const [key, raw] of Object.entries(values)) {
         if (raw.trim() !== '')
-          params[key] = parseValue(actionParamProps[key]?.type ?? 'string', raw);
+          params[key] = parseFieldValue(actionParamProps[key]?.type ?? 'string', raw);
       }
       body.data = { params };
       if (selectedAction?.rule_type !== 'object_create') {

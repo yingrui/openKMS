@@ -1,4 +1,4 @@
-"""Source provenance queries and the read filter that keeps evidence behind channel ACLs."""
+"""Source provenance, source content loading, and the read filter that keeps evidence behind channel ACLs."""
 
 from __future__ import annotations
 
@@ -65,7 +65,6 @@ async def list_sources(
     target_kind: str,
     target_type_id: str,
     target_id: str,
-    allowed: set[tuple[str, str]] | None = None,
 ) -> list[KnowledgeExtractorSource]:
     rows = (
         await db.execute(
@@ -78,14 +77,16 @@ async def list_sources(
             .order_by(KnowledgeExtractorSource.created_at)
         )
     ).scalars().all()
-    if allowed is None:
-        return list(rows)
-    return [r for r in rows if (r.source_kind, r.source_id) in allowed]
+    return list(rows)
 
 
-def redact_evidence(candidate: Any, readable: bool) -> Any:
-    """Hide the quote and offsets when the caller cannot read the source document."""
-    if readable:
-        return candidate
-    candidate.evidence = None
-    return candidate
+async def load_source_content(
+    db: AsyncSession, source_kind: str, source_id: str
+) -> tuple[str | None, str, dict[str, Any]] | None:
+    if source_kind == "document":
+        doc = await db.get(Document, source_id)
+        return (doc.name, doc.markdown or "", dict(doc.doc_metadata or {})) if doc else None
+    if source_kind == "article":
+        art = await db.get(Article, source_id)
+        return (art.name, art.markdown or "", dict(art.article_metadata or {})) if art else None
+    return None

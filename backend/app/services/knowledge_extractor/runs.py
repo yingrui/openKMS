@@ -4,15 +4,12 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timezone
-from typing import Any
-
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.article import Article
 from app.models.document import Document
 from app.models.knowledge_extractor import (
-    KnowledgeExtractorCandidate,
     KnowledgeExtractorProfile,
     KnowledgeExtractorRun,
     KnowledgeExtractorRunItem,
@@ -204,15 +201,3 @@ async def finalize_run(db: AsyncSession, run_id: str) -> KnowledgeExtractorRun |
         run.finished_at = datetime.now(timezone.utc)
     await db.flush()
     return run
-
-
-async def candidate_counts(db: AsyncSession, run_id: str) -> dict[str, int]:
-    rows = (
-        await db.execute(
-            select(KnowledgeExtractorCandidate.kind).where(KnowledgeExtractorCandidate.run_id == run_id)
-        )
-    ).scalars().all()
-    out: dict[str, Any] = {"object": 0, "link": 0, "action": 0}
-    for kind in rows:
-        out[kind] = out.get(kind, 0) + 1
-    return out

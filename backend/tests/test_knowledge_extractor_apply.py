@@ -14,15 +14,16 @@ from app.models.knowledge_extractor import (
     KnowledgeExtractorCandidate,
     KnowledgeExtractorRun,
     KnowledgeExtractorRunItem,
-    KnowledgeExtractorSource,
 )
 from app.models.link_instance import LinkInstance
 from app.models.link_type import LinkType
 from app.models.object_instance import ObjectInstance
 from app.models.object_type import ObjectType
 from app.models.ontology_function import OntologyActionLog, OntologyActionType
-from app.services.knowledge_extractor import apply as apply_module
 from app.services.knowledge_extractor import checks as checks_module
+from app.services.knowledge_extractor import context as context_module
+from app.services.knowledge_extractor.apply import revert as apply_revert_module
+from app.services.knowledge_extractor.apply import run as apply_run_module
 
 
 @pytest_asyncio.fixture(autouse=True)
@@ -36,11 +37,14 @@ async def _fresh_pool():
 @pytest_asyncio.fixture
 async def graph_stub(monkeypatch):
     """No Neo4j: reads return None (falling back to queue rows) and syncs are no-ops."""
-    monkeypatch.setattr(checks_module, "fetch_object_from_neo4j", AsyncMock(return_value=None))
-    monkeypatch.setattr(apply_module, "fetch_object_from_neo4j", AsyncMock(return_value=None))
-    monkeypatch.setattr(apply_module, "sync_queue_ids_to_neo4j", AsyncMock())
-    monkeypatch.setattr(apply_module, "sync_link_instances_to_neo4j", AsyncMock())
-    monkeypatch.setattr(apply_module, "sync_edit_apply_result_to_neo4j", AsyncMock())
+    none = AsyncMock(return_value=None)
+    monkeypatch.setattr(checks_module, "fetch_object_from_neo4j", none)
+    monkeypatch.setattr(context_module, "fetch_object_from_neo4j", none)
+    monkeypatch.setattr(apply_run_module, "fetch_object_from_neo4j", none)
+    for module in (apply_run_module, apply_revert_module):
+        monkeypatch.setattr(module, "sync_queue_ids_to_neo4j", AsyncMock())
+        monkeypatch.setattr(module, "sync_link_instances_to_neo4j", AsyncMock())
+    monkeypatch.setattr(apply_revert_module, "sync_edit_apply_result_to_neo4j", AsyncMock())
     from app.services.function_editor import execution_service
 
     monkeypatch.setattr(execution_service, "sync_edit_apply_result_to_neo4j", AsyncMock())
@@ -94,25 +98,22 @@ async def _make_run(db, mapping: dict, *, source_id: str = "doc-test") -> tuple[
     return run, item
 
 
-async def _cleanup(*, run_id=None, object_ids=(), type_ids=(), action_type_ids=(), link_type_ids=()):
+async def _cleanup(
+    *,
+    run_ids=(),
+    object_ids=(),
+    type_ids=(),
+    action_type_ids=(),
+    link_type_ids=(),
+):
     async with async_session_maker() as db:
-        if run_id:
-            await db.execute(
-                text("DELETE FROM knowledge_extractor_sources WHERE run_id = :r"), {"r": run_id}
-            )
-            await db.execute(
-                text("DELETE FROM knowledge_extractor_candidates WHERE run_id = :r"), {"r": run_id}
-            )
-            await db.execute(
-                text("DELETE FROM knowledge_extractor_run_items WHERE run_id = :r"), {"r": run_id}
-            )
-            await db.execute(
-                text("DELETE FROM knowledge_extractor_runs WHERE id = :r"), {"r": run_id}
-            )
+        for rid in run_ids:
+            await db.execute(text("DELETE FROM knowledge_extractor_sources WHERE run_id = :r"), {"r": rid})
+            await db.execute(text("DELETE FROM knowledge_extractor_candidates WHERE run_id = :r"), {"r": rid})
+            await db.execute(text("DELETE FROM knowledge_extractor_run_items WHERE run_id = :r"), {"r": rid})
+            await db.execute(text("DELETE FROM knowledge_extractor_runs WHERE id = :r"), {"r": rid})
         if object_ids:
-            await db.execute(
-                text("DELETE FROM object_instances WHERE id = ANY(:ids)"), {"ids": list(object_ids)}
-            )
+            await db.execute(text("DELETE FROM object_instances WHERE id = ANY(:ids)"), {"ids": list(object_ids)})
         if action_type_ids:
             await db.execute(
                 text("DELETE FROM ontology_action_log WHERE action_type_id = ANY(:ids)"),
@@ -147,14 +148,8 @@ async def temp_objects():
         "link_type_ids": [],
     }
     yield created
-    async with async_session_maker() as cleanup_db:
-        for rid in created["run_ids"]:
-            await cleanup_db.execute(text("DELETE FROM knowledge_extractor_sources WHERE run_id = :r"), {"r": rid})
-            await cleanup_db.execute(text("DELETE FROM knowledge_extractor_candidates WHERE run_id = :r"), {"r": rid})
-            await cleanup_db.execute(text("DELETE FROM knowledge_extractor_run_items WHERE run_id = :r"), {"r": rid})
-            await cleanup_db.execute(text("DELETE FROM knowledge_extractor_runs WHERE id = :r"), {"r": rid})
-        await cleanup_db.commit()
     await _cleanup(
+        run_ids=created["run_ids"],
         object_ids=created["object_ids"],
         type_ids=created["type_ids"],
         action_type_ids=created["action_type_ids"],
@@ -171,11 +166,14 @@ async def db():
 @pytest_asyncio.fixture
 async def graph_reads_present(monkeypatch):
     """`fetch_object_from_neo4j` reports existing objects (for link endpoint checks)."""
-    monkeypatch.setattr(checks_module, "fetch_object_from_neo4j", AsyncMock(return_value={"code": "x"}))
-    monkeypatch.setattr(apply_module, "fetch_object_from_neo4j", AsyncMock(return_value={"code": "x"}))
-    monkeypatch.setattr(apply_module, "sync_queue_ids_to_neo4j", AsyncMock())
-    monkeypatch.setattr(apply_module, "sync_link_instances_to_neo4j", AsyncMock())
-    monkeypatch.setattr(apply_module, "sync_edit_apply_result_to_neo4j", AsyncMock())
+    present = AsyncMock(return_value={"code": "x"})
+    monkeypatch.setattr(checks_module, "fetch_object_from_neo4j", present)
+    monkeypatch.setattr(context_module, "fetch_object_from_neo4j", present)
+    monkeypatch.setattr(apply_run_module, "fetch_object_from_neo4j", present)
+    for module in (apply_run_module, apply_revert_module):
+        monkeypatch.setattr(module, "sync_queue_ids_to_neo4j", AsyncMock())
+        monkeypatch.setattr(module, "sync_link_instances_to_neo4j", AsyncMock())
+    monkeypatch.setattr(apply_revert_module, "sync_edit_apply_result_to_neo4j", AsyncMock())
     from app.services.function_editor import execution_service
 
     monkeypatch.setattr(execution_service, "sync_edit_apply_result_to_neo4j", AsyncMock())
@@ -216,7 +214,7 @@ async def test_object_candidate_applies_and_reverts(db, graph_stub, temp_objects
     db.add(cand)
     await db.commit()
 
-    result = await apply_module.apply_run(
+    result = await apply_run_module.apply_run(
         db, run, actor_sub="u1", actor_name="Tester", actor_via="ui"
     )
     assert result["applied"] == [cand.id]
@@ -233,7 +231,7 @@ async def test_object_candidate_applies_and_reverts(db, graph_stub, temp_objects
     ).first()
     assert source is not None and source[0] == instance.id
 
-    reverted = await apply_module.revert_run(
+    reverted = await apply_revert_module.revert_run(
         db, run, actor_sub="u1", actor_name="Tester", actor_via="ui"
     )
     assert reverted["reverted"] == [cand.id]
@@ -294,7 +292,7 @@ async def test_link_candidate_applies_and_reverts(db, graph_reads_present, temp_
     db.add(cand)
     await db.commit()
 
-    result = await apply_module.apply_run(
+    result = await apply_run_module.apply_run(
         db, run, actor_sub="u1", actor_name="Tester", actor_via="ui"
     )
     assert result["applied"] == [cand.id], result["failed"]
@@ -303,7 +301,7 @@ async def test_link_candidate_applies_and_reverts(db, graph_reads_present, temp_
     assert link is not None
     assert link.source_object_id == source_obj.id and link.target_object_id == target_obj.id
 
-    reverted = await apply_module.revert_run(
+    reverted = await apply_revert_module.revert_run(
         db, run, actor_sub="u1", actor_name="Tester", actor_via="ui"
     )
     assert reverted["reverted"] == [cand.id]
@@ -360,7 +358,7 @@ async def test_modify_action_applies_and_revert_restores_before_values(db, graph
     db.add(cand)
     await db.commit()
 
-    result = await apply_module.apply_run(
+    result = await apply_run_module.apply_run(
         db, run, actor_sub="u1", actor_name="Tester", actor_via="ui"
     )
     assert result["applied"] == [cand.id]
@@ -371,7 +369,7 @@ async def test_modify_action_applies_and_revert_restores_before_values(db, graph
     log = await db.get(OntologyActionLog, cand.action_log_id)
     assert log is not None and log.action_type_id == at.id and instance.id in (log.object_id or "")
 
-    reverted = await apply_module.revert_run(
+    reverted = await apply_revert_module.revert_run(
         db, run, actor_sub="u1", actor_name="Tester", actor_via="ui"
     )
     assert reverted["reverted"] == [cand.id]
@@ -416,7 +414,7 @@ async def test_apply_rejects_when_accepted_candidate_has_blocking_issue(db, grap
     db.add(cand)
     await db.commit()
 
-    result = await apply_module.apply_run(
+    result = await apply_run_module.apply_run(
         db, run, actor_sub="u1", actor_name="Tester", actor_via="ui"
     )
     assert result["applied"] == [], result["failed"]

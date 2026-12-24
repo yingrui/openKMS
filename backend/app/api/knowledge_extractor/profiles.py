@@ -29,7 +29,7 @@ from app.services.identity.permissions.permission_catalog import (
     PERM_KNOWLEDGE_EXTRACTOR_CONFIGURE,
     PERM_KNOWLEDGE_EXTRACTOR_READ,
 )
-from app.services.knowledge_extractor.extraction import load_chat_model
+from app.services.knowledge_extractor.llm import load_chat_model
 from app.services.knowledge_extractor.profiles import (
     MappingValidationError,
     create_profile,

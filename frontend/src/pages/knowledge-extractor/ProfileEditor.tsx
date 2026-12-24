@@ -2,8 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { FormField } from '../../styles/design-system';
-import { fetchObjectTypes, fetchLinkTypes } from '../../data/ontologyApi';
-import { fetchOntologyActionTypes } from '../../data/ontologyActionsApi';
 import { fetchAllModels } from '../../data/modelsApi';
 import { documentChannelTreeApi } from '../../data/channelsApi';
 import { articleChannelTreeApi } from '../../data/articleChannelsApi';
@@ -14,12 +12,15 @@ import {
   type ExtractorProfile,
   type ExtractorSourceKind,
 } from '../../data/knowledgeExtractorApi';
-import { ActionMappingEditor, LinkMappingEditor, ObjectMappingEditor } from './MappingEditors';
+import { ActionMappingEditor } from './ActionMappingEditor';
+import { LinkMappingEditor } from './LinkMappingEditor';
+import { ObjectMappingEditor } from './ObjectMappingEditor';
 import {
   parseMapping,
   toMappingPayload,
   type ExtractionMapping,
 } from './mappingModel';
+import { useOntologyTypes } from './useOntologyTypes';
 
 function flattenChannels(nodes: ChannelNode[]): { id: string; name: string }[] {
   const out: { id: string; name: string }[] = [];
@@ -50,29 +51,21 @@ export function ProfileEditorForm({
   const [modelId, setModelId] = useState(profile?.model_id ?? '');
   const [mapping, setMapping] = useState<ExtractionMapping>(() => parseMapping(profile?.mapping));
 
+  const { objectTypes, linkTypes, actionTypes } = useOntologyTypes();
   const [docChannels, setDocChannels] = useState<{ id: string; name: string }[]>([]);
   const [articleChannels, setArticleChannels] = useState<{ id: string; name: string }[]>([]);
-  const [objectTypes, setObjectTypes] = useState<Awaited<ReturnType<typeof fetchObjectTypes>>['items']>([]);
-  const [linkTypes, setLinkTypes] = useState<Awaited<ReturnType<typeof fetchLinkTypes>>['items']>([]);
-  const [actionTypes, setActionTypes] = useState<Awaited<ReturnType<typeof fetchOntologyActionTypes>>>([]);
   const [models, setModels] = useState<{ id: string; label: string }[]>([]);
   const [saving, setSaving] = useState(false);
 
   const loadReference = useCallback(async () => {
     try {
-      const [docTree, artTree, otRes, ltRes, actionsRes, modelsRes] = await Promise.all([
+      const [docTree, artTree, modelsRes] = await Promise.all([
         documentChannelTreeApi.fetchAll(),
         articleChannelTreeApi.fetchAll(),
-        fetchObjectTypes({ includeHidden: true }),
-        fetchLinkTypes(),
-        fetchOntologyActionTypes(),
         fetchAllModels({ api_kind: 'chat-completions' }),
       ]);
       setDocChannels(flattenChannels(docTree));
       setArticleChannels(flattenChannels(artTree));
-      setObjectTypes(otRes.items);
-      setLinkTypes(ltRes.items);
-      setActionTypes(actionsRes);
       setModels(
         modelsRes.map((m) => ({
           id: m.id,

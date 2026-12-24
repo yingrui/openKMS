@@ -142,214 +142,213 @@ def _object_identity(ot: ObjectType, properties: dict[str, Any]) -> str | None:
     return None
 
 
-async def evaluate_candidate(candidate: Any, ctx: CheckContext) -> list[dict[str, Any]]:
-    """Run every rule that applies to this candidate; return `[{rule, ok, message}]`."""
-    checks: list[dict[str, Any]] = []
-    kind = candidate.kind
-    type_id = candidate.type_id
-    data = candidate.data or {}
-    source = getattr(candidate, "source", None) or "model"
-    evidence = candidate.evidence or {}
+def _conflict_check(data: dict[str, Any]) -> dict[str, Any]:
+    conflicts = data.get("conflicts") or []
+    return _check(
+        "conflict",
+        not conflicts,
+        "; ".join(
+            f"{c.get('property')}: {' vs '.join(str(v) for v in c.get('values') or [])}"
+            for c in conflicts
+        ),
+    )
 
-    # --- evidence -------------------------------------------------------------
+
+def _object_mapping(ctx: CheckContext, type_id: str) -> dict[str, Any]:
+    mapping = ctx.mapping or {}
+    for om in mapping.get("objects") or []:
+        if isinstance(om, dict) and om.get("object_type_id") == type_id:
+            return om
+    return {}
+
+
+def _type_errors(values: dict[str, Any], declared: dict[str, dict]) -> list[str]:
+    return [
+        f"{name}: {value!r} is not {declared[name].get('type')}"
+        for name, value in values.items()
+        if name in declared and not _value_matches_type(value, declared[name].get("type"))
+    ]
+
+
+async def _evidence_check(candidate: Any) -> dict[str, Any]:
+    evidence = candidate.evidence or {}
+    source = getattr(candidate, "source", None) or "model"
     quote = str(evidence.get("quote") or "").strip()
     if source == "manual" and not quote:
-        checks.append(_check("evidence", True, "manual candidate without quote"))
-    elif not quote:
-        checks.append(_check("evidence", False, "no quote was recorded"))
-    elif evidence.get("start") is None:
-        checks.append(_check("evidence", False, "quote was not found verbatim in the source text"))
+        return _check("evidence", True, "manual candidate without quote")
+    if not quote:
+        return _check("evidence", False, "no quote was recorded")
+    if evidence.get("start") is None:
+        return _check("evidence", False, "quote was not found verbatim in the source text")
+    return _check("evidence", True)
+
+
+async def _check_object(candidate: Any, ctx: CheckContext, data: dict[str, Any]) -> list[dict[str, Any]]:
+    ot = ctx.object_types.get(candidate.type_id)
+    if not ot:
+        return [_check("types", False, f"object type {candidate.type_id} does not exist")]
+    declared = object_type_properties(ot)
+    properties = data.get("properties") or {}
+    checks = [
+        _check("types", not (errs := _type_errors(properties, declared)), "; ".join(errs))
+    ]
+    missing = [
+        name
+        for name, prop in declared.items()
+        if prop.get("required") and _missing(properties.get(name))
+    ]
+    key_props = object_key_properties(ot)
+    missing += [k for k in key_props if k not in missing and _missing(properties.get(k))]
+    checks.append(
+        _check("required", not missing, f"missing: {', '.join(missing)}" if missing else "")
+    )
+    object_mapping = _object_mapping(ctx, candidate.type_id)
+    create = bool(object_mapping.get("create", True)) if object_mapping else True
+    key_value = _object_identity(ot, properties)
+    aligned = bool(candidate.resolved_object_id) or (
+        key_value is not None and await object_exists(ctx.db, ot, key_value)
+    )
+    if key_value is not None:
+        checks.append(_check("key", True, "matched an existing object" if aligned else ""))
+    elif not create and not aligned:
+        checks.append(_check("alignment", False, "needs a target existing object (no key to align by)"))
     else:
-        checks.append(_check("evidence", True))
+        checks.append(_check("key", True, "no key declared; reviewer chooses new or existing"))
+    checks.append(_conflict_check(data))
+    return checks
 
-    if kind == "object":
-        ot = ctx.object_types.get(type_id)
-        if not ot:
-            checks.append(_check("types", False, f"object type {type_id} does not exist"))
-            return checks
-        declared = object_type_properties(ot)
-        properties = data.get("properties") or {}
-        type_errors = [
-            f"{name}: {value!r} is not {declared[name].get('type')}"
-            for name, value in properties.items()
-            if name in declared and not _value_matches_type(value, declared[name].get("type"))
-        ]
-        checks.append(
-            _check("types", not type_errors, "; ".join(type_errors) or "")
-        )
-        missing = [
-            name
-            for name, prop in declared.items()
-            if prop.get("required") and _missing(properties.get(name))
-        ]
-        key_props = object_key_properties(ot)
-        missing += [k for k in key_props if k not in missing and _missing(properties.get(k))]
-        checks.append(
-            _check("required", not missing, f"missing: {', '.join(missing)}" if missing else "")
-        )
 
-        object_mapping = _object_mapping(ctx, type_id)
-        create = bool(object_mapping.get("create", True)) if object_mapping else True
-        key_value = _object_identity(ot, properties)
-        aligned = bool(candidate.resolved_object_id) or (
-            key_value is not None and await object_exists(ctx.db, ot, key_value)
-        )
-        if key_value is not None:
-            message = "matched an existing object" if aligned else ""
-            checks.append(_check("key", True, message))
-        elif not create and not aligned:
-            checks.append(_check("alignment", False, "needs a target existing object (no key to align by)"))
-        else:
-            checks.append(_check("key", True, "no key declared; reviewer chooses new or existing"))
-        conflicts = data.get("conflicts") or []
-        checks.append(
-            _check(
-                "conflict",
-                not conflicts,
-                "; ".join(
-                    f"{c.get('property')}: {' vs '.join(str(v) for v in c.get('values') or [])}"
-                    for c in conflicts
-                ),
-            )
-        )
-        return checks
-
-    if kind == "link":
-        lt = ctx.link_types.get(type_id)
-        if not lt:
-            checks.append(_check("types", False, f"link type {type_id} does not exist"))
-            return checks
-        endpoint_errors: list[str] = []
-        exists_errors: list[str] = []
-        orphan = False
-        for side, ref, expected_ot_id in (
-            ("source", candidate.link_source_ref, lt.source_object_type_id),
-            ("target", candidate.link_target_ref, lt.target_object_type_id),
-        ):
-            if not isinstance(ref, dict) or not ref.get("kind"):
-                endpoint_errors.append(f"{side}: unresolved endpoint")
+async def _check_link(candidate: Any, ctx: CheckContext) -> list[dict[str, Any]]:
+    lt = ctx.link_types.get(candidate.type_id)
+    if not lt:
+        return [_check("types", False, f"link type {candidate.type_id} does not exist")]
+    endpoint_errors: list[str] = []
+    exists_errors: list[str] = []
+    orphan = False
+    for side, ref, expected_ot_id in (
+        ("source", candidate.link_source_ref, lt.source_object_type_id),
+        ("target", candidate.link_target_ref, lt.target_object_type_id),
+    ):
+        if not isinstance(ref, dict) or not ref.get("kind"):
+            endpoint_errors.append(f"{side}: unresolved endpoint")
+            continue
+        if ref["kind"] == "candidate":
+            other = ctx.run_candidates.get(str(ref.get("candidate_id") or ""))
+            if not other:
+                endpoint_errors.append(f"{side}: candidate not found")
                 continue
-            if ref["kind"] == "candidate":
-                other = ctx.run_candidates.get(str(ref.get("candidate_id") or ""))
-                if not other:
-                    endpoint_errors.append(f"{side}: candidate not found")
-                    continue
-                if other.get("kind") != "object":
-                    endpoint_errors.append(f"{side}: referenced candidate is not an object")
-                    continue
-                if other.get("type_id") != expected_ot_id:
-                    endpoint_errors.append(f"{side}: candidate is not a {expected_ot_id}")
-                if other.get("status") == "rejected":
-                    orphan = True
-            elif ref["kind"] == "existing":
-                object_id = str(ref.get("object_id") or "").strip()
-                if not object_id:
-                    endpoint_errors.append(f"{side}: existing endpoint has no id")
-                    continue
-                if ref.get("object_type_id") and ref["object_type_id"] != expected_ot_id:
-                    endpoint_errors.append(f"{side}: endpoint type mismatch")
-                ot = ctx.object_types.get(expected_ot_id)
-                if ot and not await object_exists(ctx.db, ot, object_id):
-                    exists_errors.append(f"{side}: object {object_id} is not in the ontology")
-            else:
-                endpoint_errors.append(f"{side}: unknown endpoint kind {ref.get('kind')}")
-        checks.append(_check("link_endpoints", not endpoint_errors, "; ".join(endpoint_errors)))
-        checks.append(_check("link_target_exists", not exists_errors, "; ".join(exists_errors)))
-        checks.append(_check("orphan_link", not orphan, "depends on a rejected candidate" if orphan else ""))
-        return checks
+            if other.get("kind") != "object":
+                endpoint_errors.append(f"{side}: referenced candidate is not an object")
+                continue
+            if other.get("type_id") != expected_ot_id:
+                endpoint_errors.append(f"{side}: candidate is not a {expected_ot_id}")
+            if other.get("status") == "rejected":
+                orphan = True
+        elif ref["kind"] == "existing":
+            object_id = str(ref.get("object_id") or "").strip()
+            if not object_id:
+                endpoint_errors.append(f"{side}: existing endpoint has no id")
+                continue
+            if ref.get("object_type_id") and ref["object_type_id"] != expected_ot_id:
+                endpoint_errors.append(f"{side}: endpoint type mismatch")
+            ot = ctx.object_types.get(expected_ot_id)
+            if ot and not await object_exists(ctx.db, ot, object_id):
+                exists_errors.append(f"{side}: object {object_id} is not in the ontology")
+        else:
+            endpoint_errors.append(f"{side}: unknown endpoint kind {ref.get('kind')}")
+    return [
+        _check("link_endpoints", not endpoint_errors, "; ".join(endpoint_errors)),
+        _check("link_target_exists", not exists_errors, "; ".join(exists_errors)),
+        _check("orphan_link", not orphan, "depends on a rejected candidate" if orphan else ""),
+    ]
 
-    if kind == "action":
-        action = ctx.actions.get(type_id)
-        if not action:
-            checks.append(_check("types", False, f"action type {type_id} does not exist"))
-            return checks
-        ot = ctx.object_types.get(action.object_type_id)
-        if not ot:
-            checks.append(_check("types", False, "action type has no object type"))
-            return checks
-        schema = ctx.action_schemas.get(type_id) or action_param_schema(action, ot, None)
-        declared = {k: v for k, v in (schema.get("properties") or {}).items() if k != "object_id"}
-        params = data.get("params") or {}
-        type_errors = [
-            f"{name}: {value!r} is not {declared[name].get('type')}"
-            for name, value in params.items()
-            if name in declared and not _value_matches_type(value, declared[name].get("type"))
-        ]
-        checks.append(_check("types", not type_errors, "; ".join(type_errors)))
-        required = [r for r in (schema.get("required") or []) if r != "object_id"]
-        missing = [r for r in required if _missing(params.get(r))]
-        checks.append(_check("required", not missing, f"missing: {', '.join(missing)}" if missing else ""))
 
-        target = candidate.action_target or {}
-        target_errors: list[str] = []
-        target_props: dict[str, Any] = {}
-        target_object_id: str | None = None
-        if action.rule_type == "object_create":
-            target_errors = []
-        elif target.get("kind") == "existing":
+async def _load_target_props(
+    db: AsyncSession, ot: ObjectType, object_id: str
+) -> dict[str, Any] | None:
+    props = await fetch_object_from_neo4j(db, ot, object_id)
+    if props is not None:
+        return dict(props)
+    row = await db.get(ObjectInstance, object_id)
+    if row and row.object_type_id == ot.id:
+        return dict(row.data or {})
+    return None
+
+
+async def _check_action(candidate: Any, ctx: CheckContext, data: dict[str, Any]) -> list[dict[str, Any]]:
+    action = ctx.actions.get(candidate.type_id)
+    if not action:
+        return [_check("types", False, f"action type {candidate.type_id} does not exist")]
+    ot = ctx.object_types.get(action.object_type_id)
+    if not ot:
+        return [_check("types", False, "action type has no object type")]
+    schema = ctx.action_schemas.get(candidate.type_id) or action_param_schema(action, ot, None)
+    declared = {k: v for k, v in (schema.get("properties") or {}).items() if k != "object_id"}
+    params = data.get("params") or {}
+    checks = [_check("types", not (errs := _type_errors(params, declared)), "; ".join(errs))]
+    required = [r for r in (schema.get("required") or []) if r != "object_id"]
+    missing = [r for r in required if _missing(params.get(r))]
+    checks.append(
+        _check("required", not missing, f"missing: {', '.join(missing)}" if missing else "")
+    )
+
+    target = candidate.action_target or {}
+    target_errors: list[str] = []
+    target_props: dict[str, Any] = {}
+    if action.rule_type != "object_create":
+        if target.get("kind") == "existing":
             target_object_id = str(target.get("object_id") or "").strip()
             if not target_object_id:
                 target_errors.append("target has no object id")
             else:
-                props = await fetch_object_from_neo4j(ctx.db, ot, target_object_id)
-                if props is None:
-                    row = await ctx.db.get(ObjectInstance, target_object_id)
-                    props = dict(row.data or {}) if row and row.object_type_id == ot.id else None
+                props = await _load_target_props(ctx.db, ot, target_object_id)
                 if props is None:
                     target_errors.append(f"target object {target_object_id} is not in the ontology")
                 else:
                     target_props = props
         elif target.get("kind") == "candidate":
-            cid = str(target.get("candidate_id") or "").strip()
-            other = ctx.run_candidates.get(cid)
+            other = ctx.run_candidates.get(str(target.get("candidate_id") or "").strip())
             if not other or other.get("kind") != "object":
                 target_errors.append("target candidate is not an object candidate")
             elif other.get("type_id") != ot.id:
                 target_errors.append("target candidate has the wrong object type")
         else:
             target_errors.append("target object is unresolved")
-        checks.append(_check("action_target", not target_errors, "; ".join(target_errors)))
+    checks.append(_check("action_target", not target_errors, "; ".join(target_errors)))
 
-        applicable_messages: list[str] = []
-        applicable_ok = True
-        if target_props:
-            for expr in submission_criteria(action.parameters):
-                verdict = evaluate_filter_value(target_props, expr)
-                if verdict is False:
-                    applicable_ok = False
-                    applicable_messages.append(f"does not satisfy `{expr}`")
-        checks.append(_check("action_applicable", applicable_ok, "; ".join(applicable_messages)))
+    applicable_messages: list[str] = []
+    applicable_ok = True
+    if target_props:
+        for expr in submission_criteria(action.parameters):
+            if evaluate_filter_value(target_props, expr) is False:
+                applicable_ok = False
+                applicable_messages.append(f"does not satisfy `{expr}`")
+    checks.append(_check("action_applicable", applicable_ok, "; ".join(applicable_messages)))
 
-        before = candidate.before_values or {}
-        no_change = bool(
-            before
-            and params
-            and all(k in before and str(before.get(k)) == str(v) for k, v in params.items())
-        )
-        checks.append(_check("no_change", not no_change, "new values equal current values" if no_change else ""))
-        conflicts = data.get("conflicts") or []
-        checks.append(
-            _check(
-                "conflict",
-                not conflicts,
-                "; ".join(
-                    f"{c.get('property')}: {' vs '.join(str(v) for v in c.get('values') or [])}"
-                    for c in conflicts
-                ),
-            )
-        )
-        return checks
-
-    checks.append(_check("types", False, f"unknown candidate kind {kind}"))
+    before = candidate.before_values or {}
+    no_change = bool(
+        before
+        and params
+        and all(k in before and str(before.get(k)) == str(v) for k, v in params.items())
+    )
+    checks.append(_check("no_change", not no_change, "new values equal current values" if no_change else ""))
+    checks.append(_conflict_check(data))
     return checks
 
 
-def _object_mapping(ctx: CheckContext, type_id: str) -> dict[str, Any]:
-    mapping = getattr(ctx, "mapping", None) or {}
-    for om in mapping.get("objects") or []:
-        if isinstance(om, dict) and om.get("object_type_id") == type_id:
-            return om
-    return {}
+async def evaluate_candidate(candidate: Any, ctx: CheckContext) -> list[dict[str, Any]]:
+    """Run every rule that applies to this candidate; return `[{rule, ok, message}]`."""
+    data = candidate.data or {}
+    checks: list[dict[str, Any]] = [await _evidence_check(candidate)]
+    if candidate.kind == "object":
+        checks.extend(await _check_object(candidate, ctx, data))
+    elif candidate.kind == "link":
+        checks.extend(await _check_link(candidate, ctx))
+    elif candidate.kind == "action":
+        checks.extend(await _check_action(candidate, ctx, data))
+    else:
+        checks.append(_check("types", False, f"unknown candidate kind {candidate.kind}"))
+    return checks
 
 
 def has_blocking_issue(checks: list[dict[str, Any]]) -> list[dict[str, Any]]:

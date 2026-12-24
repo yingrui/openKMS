@@ -9,11 +9,8 @@ from app.services.knowledge_extractor.checks import (
     evaluate_filter_value,
     has_blocking_issue,
 )
-from app.services.knowledge_extractor.extraction import (
-    _merge_properties,
-    locate_quote,
-    split_markdown,
-)
+from app.services.knowledge_extractor.merge import merge_properties
+from app.services.knowledge_extractor.text import locate_quote, split_markdown
 from app.services.knowledge_extractor.mapping import (
     action_param_schema,
     build_type_output_schema,
@@ -213,7 +210,7 @@ def test_action_param_schema_drops_object_id_and_keeps_fields():
 
 def test_merge_properties_records_conflicts_and_fills_gaps():
     props: dict = {"title": "A"}
-    conflicts = _merge_properties(props, {"title": "B", "amount": 2})
+    conflicts = merge_properties(props, {"title": "B", "amount": 2})
     assert props == {"title": "A", "amount": 2}
     assert conflicts and conflicts[0]["property"] == "title"
 

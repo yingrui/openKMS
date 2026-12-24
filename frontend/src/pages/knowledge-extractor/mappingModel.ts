@@ -63,3 +63,21 @@ export function blankPropertySource(): PropertySource {
 export function blankEndpoint(): LinkEndpoint {
   return { from: 'candidate' };
 }
+
+export const PROPERTY_FROMS: PropertyFrom[] = ['text', 'constant', 'metadata', 'manual'];
+
+export function propertyFromLabels(t: (key: string) => string): Record<PropertyFrom, string> {
+  return {
+    text: t('fromText'),
+    constant: t('fromConstant'),
+    metadata: t('fromMetadata'),
+    manual: t('fromManual'),
+  };
+}
+
+export function parseConstantValue(raw: string, propType: string | undefined): unknown {
+  if ((propType === 'number' || propType === 'integer') && raw.trim() !== '' && !Number.isNaN(Number(raw))) {
+    return Number(raw);
+  }
+  return raw;
+}

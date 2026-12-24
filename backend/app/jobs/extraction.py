@@ -14,11 +14,9 @@ async def extract_item_task(context: JobContext, run_id: str, item_id: str) -> N
     """Run extraction for one run item and finalise the run when the last item ends."""
     from app.database import async_session_maker
     from app.models.knowledge_extractor import KnowledgeExtractorRun, KnowledgeExtractorRunItem
-    from app.services.knowledge_extractor.extraction import (
-        extract_item_candidates,
-        load_chat_model,
-        load_type_context,
-    )
+    from app.services.knowledge_extractor.context import load_type_context
+    from app.services.knowledge_extractor.extraction import extract_item_candidates
+    from app.services.knowledge_extractor.llm import load_chat_model
     from app.services.knowledge_extractor.runs import finalize_run
 
     async with async_session_maker() as db:

@@ -10,27 +10,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.models.link_type import LinkType
-from app.models.object_instance import ObjectInstance
 from app.models.object_type import ObjectType
 from app.models.ontology_function import OntologyActionType
 from app.services.ontology_manager.builtin_action_service import input_schema_for_action
-from app.services.ontology_manager.object_neo4j_store import (
-    encode_object_id,
-    fetch_object_from_neo4j,
-    get_first_neo4j_datasource,
-    object_label,
-)
-from app.services.ontology_manager.object_query import PropertyFilter, page_query, where_clause
-from app.services.platform.neo4j_async import NEO4J_ERRORS, run_with_neo4j_driver
 
 PROPERTY_FORMS = frozenset({"text", "constant", "metadata", "manual"})
 LINK_ENDPOINT_FORMS = frozenset({"candidate", "match", "metadata"})
 ACTION_TARGET_FORMS = frozenset({"match", "candidate", "metadata"})
-LOOKUP_SAMPLE = 5
 
 
 def object_type_properties(ot: ObjectType) -> dict[str, dict]:
@@ -80,10 +67,6 @@ def link_kind_key(lt: LinkType) -> str:
 
 def action_kind_key(action: OntologyActionType) -> str:
     return str(action.api_name or action.display_name)
-
-
-def _endpoint_object_type(lt: LinkType, side: str) -> str:
-    return lt.source_object_type_id if side == "source" else lt.target_object_type_id
 
 
 def _validate_source_spec(spec: object, where: str, *, allowed: frozenset[str], errors: list[str]) -> None:
@@ -156,28 +139,11 @@ def actions_for_type(mapping: dict, type_id: str, actions_by_id: dict[str, Ontol
     return out
 
 
-def validate_mapping(
-    mapping: object,
-    *,
+def _validate_objects(
+    objects: list[Any],
     object_types: dict[str, ObjectType],
-    link_types: dict[str, LinkType],
-    actions: dict[str, OntologyActionType],
-    action_schemas: dict[str, dict[str, Any]] | None = None,
-) -> list[str]:
-    """Structural + referential validation. Returns human-readable errors with field paths."""
-    errors: list[str] = []
-    if not isinstance(mapping, dict):
-        return ["mapping must be an object"]
-    action_schemas = action_schemas or {}
-
-    for key in ("objects", "links", "actions"):
-        if key in mapping and not isinstance(mapping.get(key), list):
-            errors.append(f"mapping.{key} must be a list")
-
-    objects = mapping.get("objects") if isinstance(mapping.get("objects"), list) else []
-    links = mapping.get("links") if isinstance(mapping.get("links"), list) else []
-    action_list = mapping.get("actions") if isinstance(mapping.get("actions"), list) else []
-
+    errors: list[str],
+) -> set[str]:
     mapped_types: set[str] = set()
     for i, om in enumerate(objects):
         where = f"objects[{i}]"
@@ -196,8 +162,7 @@ def validate_mapping(
             errors.append(f"{where}.object_type_id '{tid}' is mapped twice")
             continue
         mapped_types.add(tid)
-        create = bool(om.get("create", True))
-        if create and getattr(ot, "dataset_id", None):
+        if bool(om.get("create", True)) and getattr(ot, "dataset_id", None):
             errors.append(
                 f"{where}.create cannot be true: '{ot.name}' is dataset-backed — use a Create Action instead"
             )
@@ -222,7 +187,15 @@ def validate_mapping(
                         f"{where}.properties[{kp}] must come from text/metadata/constant: '{ot.name}' "
                         f"aligns by key ({', '.join(key_props)})"
                     )
+    return mapped_types
 
+
+def _validate_links(
+    links: list[Any],
+    link_types: dict[str, LinkType],
+    mapped_types: set[str],
+    errors: list[str],
+) -> None:
     for i, lm in enumerate(links):
         where = f"links[{i}]"
         if not isinstance(lm, dict):
@@ -237,9 +210,7 @@ def validate_mapping(
         target = lm.get("target")
         _validate_source_spec(source, f"{where}.source", allowed=LINK_ENDPOINT_FORMS, errors=errors)
         _validate_source_spec(target, f"{where}.target", allowed=LINK_ENDPOINT_FORMS, errors=errors)
-        origins = {
-            spec.get("from") for spec in (source, target) if isinstance(spec, dict)
-        }
+        origins = {spec.get("from") for spec in (source, target) if isinstance(spec, dict)}
         if "candidate" not in origins:
             errors.append(f"{where} needs at least one endpoint from=candidate")
         elif isinstance(source, dict) and source.get("from") == "candidate":
@@ -253,6 +224,15 @@ def validate_mapping(
                     f"{where}.target from=candidate needs object type '{lt.target_object_type_id}' in objects"
                 )
 
+
+def _validate_actions(
+    action_list: list[Any],
+    object_types: dict[str, ObjectType],
+    actions: dict[str, OntologyActionType],
+    action_schemas: dict[str, dict[str, Any]],
+    mapped_types: set[str],
+    errors: list[str],
+) -> None:
     for i, am in enumerate(action_list):
         where = f"actions[{i}]"
         if not isinstance(am, dict):
@@ -293,7 +273,141 @@ def validate_mapping(
                 continue
             _validate_source_spec(spec, pwhere, allowed=PROPERTY_FORMS, errors=errors)
 
+
+def validate_mapping(
+    mapping: object,
+    *,
+    object_types: dict[str, ObjectType],
+    link_types: dict[str, LinkType],
+    actions: dict[str, OntologyActionType],
+    action_schemas: dict[str, dict[str, Any]] | None = None,
+) -> list[str]:
+    """Structural + referential validation. Returns human-readable errors with field paths."""
+    if not isinstance(mapping, dict):
+        return ["mapping must be an object"]
+    errors: list[str] = []
+    for key in ("objects", "links", "actions"):
+        if key in mapping and not isinstance(mapping.get(key), list):
+            errors.append(f"mapping.{key} must be a list")
+    objects = mapping.get("objects") if isinstance(mapping.get("objects"), list) else []
+    links = mapping.get("links") if isinstance(mapping.get("links"), list) else []
+    action_list = mapping.get("actions") if isinstance(mapping.get("actions"), list) else []
+    mapped_types = _validate_objects(objects, object_types, errors)
+    _validate_links(links, link_types, mapped_types, errors)
+    _validate_actions(
+        action_list, object_types, actions, action_schemas or {}, mapped_types, errors
+    )
     return errors
+
+
+def _object_output_schema(object_mapping: dict[str, Any], ot: ObjectType) -> dict[str, Any]:
+    declared = object_type_properties(ot)
+    prop_schema: dict[str, Any] = {}
+    for name in (object_mapping.get("properties") or {}).keys():
+        prop = declared.get(name) or {}
+        prop_schema[name] = {"type": json_type_for(prop.get("type"))}
+    return {
+        "type": "array",
+        "items": {
+            "type": "object",
+            "properties": {
+                "ref": {"type": "string"},
+                "properties": {"type": "object", "properties": prop_schema},
+                "quote": {"type": "string"},
+            },
+            "required": ["ref", "properties", "quote"],
+        },
+    }
+
+
+def _link_output_schema(
+    mapping: dict[str, Any], type_id: str, link_types: dict[str, LinkType]
+) -> dict[str, Any] | None:
+    own_links = links_for_type(mapping, type_id, link_types)
+    if not own_links:
+        return None
+    link_names: list[str] = []
+    link_details: list[dict[str, Any]] = []
+    for lm in own_links:
+        lt = link_types[str(lm.get("link_type_id"))]
+        key = link_kind_key(lt)
+        link_names.append(key)
+        link_details.append(
+            {
+                "link_type": key,
+                "source": (lm.get("source") or {}).get("from"),
+                "target": (lm.get("target") or {}).get("from"),
+            }
+        )
+    return {
+        "type": "array",
+        "items": {
+            "type": "object",
+            "properties": {
+                "link_type": {"type": "string", "enum": link_names},
+                "source_ref": {"type": "string"},
+                "source_lookup": {"type": "object", "additionalProperties": {"type": "string"}},
+                "target_ref": {"type": "string"},
+                "target_lookup": {"type": "object", "additionalProperties": {"type": "string"}},
+                "quote": {"type": "string"},
+            },
+            "required": ["link_type", "quote"],
+        },
+        "description": (
+            "existing objects: use the *_lookup object with a name or key property values; "
+            f"link types in this call: {link_details}"
+        ),
+    }
+
+
+def _action_output_schema(
+    mapping: dict[str, Any],
+    type_id: str,
+    actions: dict[str, OntologyActionType],
+    action_schemas: dict[str, dict[str, Any]],
+) -> dict[str, Any] | None:
+    own_actions = actions_for_type(mapping, type_id, actions)
+    if not own_actions:
+        return None
+    action_specs: list[dict[str, Any]] = []
+    action_names: list[str] = []
+    param_defs: dict[str, Any] = {}
+    for am in own_actions:
+        action = actions[str(am.get("action_type_id"))]
+        mapped_params = {
+            name: spec
+            for name, spec in (am.get("params") or {}).items()
+            if isinstance(spec, dict) and spec.get("from") != "manual"
+        }
+        schema = action_schemas.get(action.id) or {}
+        declared = schema.get("properties") or {}
+        for pname in mapped_params:
+            param_defs[pname] = {"type": (declared.get(pname) or {}).get("type", "string")}
+        key = action_kind_key(action)
+        action_names.append(key)
+        action_specs.append(
+            {
+                "action_type": key,
+                "rule_type": action.rule_type,
+                "target": (am.get("target") or {}).get("from") or "",
+                "params": sorted(mapped_params.keys()),
+            }
+        )
+    return {
+        "type": "array",
+        "items": {
+            "type": "object",
+            "properties": {
+                "action_type": {"type": "string", "enum": action_names},
+                "target_ref": {"type": "string"},
+                "target_lookup": {"type": "object", "additionalProperties": {"type": "string"}},
+                "params": {"type": "object", "properties": param_defs},
+                "quote": {"type": "string"},
+            },
+            "required": ["action_type", "params", "quote"],
+        },
+        "description": f"action types in this call: {action_specs}",
+    }
 
 
 def build_type_output_schema(
@@ -311,7 +425,6 @@ def build_type_output_schema(
         return {"type": "object", "properties": {}, "required": []}
     properties: dict[str, Any] = {}
     required: list[str] = []
-
     object_mapping = next(
         (
             om
@@ -321,221 +434,14 @@ def build_type_output_schema(
         None,
     )
     if object_mapping:
-        declared = object_type_properties(ot)
-        prop_schema: dict[str, Any] = {}
-        for name in (object_mapping.get("properties") or {}).keys():
-            prop = declared.get(name) or {}
-            prop_schema[name] = {"type": json_type_for(prop.get("type"))}
-        properties["objects"] = {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "ref": {"type": "string"},
-                    "properties": {"type": "object", "properties": prop_schema},
-                    "quote": {"type": "string"},
-                },
-                "required": ["ref", "properties", "quote"],
-            },
-        }
+        properties["objects"] = _object_output_schema(object_mapping, ot)
         required.append("objects")
-
-    own_links = links_for_type(mapping, type_id, link_types)
-    if own_links:
-        link_names: list[str] = []
-        link_details: list[dict[str, Any]] = []
-        for lm in own_links:
-            lt = link_types[str(lm.get("link_type_id"))]
-            key = link_kind_key(lt)
-            link_names.append(key)
-            link_details.append(
-                {
-                    "link_type": key,
-                    "source": (lm.get("source") or {}).get("from"),
-                    "target": (lm.get("target") or {}).get("from"),
-                }
-            )
-        properties["links"] = {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "link_type": {"type": "string", "enum": link_names},
-                    "source_ref": {"type": "string"},
-                    "source_lookup": {"type": "object", "additionalProperties": {"type": "string"}},
-                    "target_ref": {"type": "string"},
-                    "target_lookup": {"type": "object", "additionalProperties": {"type": "string"}},
-                    "quote": {"type": "string"},
-                },
-                "required": ["link_type", "quote"],
-            },
-            "description": (
-                "existing objects: use the *_lookup object with a name or key property values; "
-                f"link types in this call: {link_details}"
-            ),
-        }
+    link_schema = _link_output_schema(mapping, type_id, link_types)
+    if link_schema:
+        properties["links"] = link_schema
         required.append("links")
-
-    own_actions = actions_for_type(mapping, type_id, actions)
-    if own_actions:
-        action_specs: list[dict[str, Any]] = []
-        action_names: list[str] = []
-        param_defs: dict[str, Any] = {}
-        for am in own_actions:
-            action = actions[str(am.get("action_type_id"))]
-            mapped_params = {
-                name: spec
-                for name, spec in (am.get("params") or {}).items()
-                if isinstance(spec, dict) and spec.get("from") != "manual"
-            }
-            schema = action_schemas.get(action.id) or {}
-            declared = schema.get("properties") or {}
-            for pname in mapped_params:
-                param_defs[pname] = {"type": (declared.get(pname) or {}).get("type", "string")}
-            key = action_kind_key(action)
-            action_names.append(key)
-            action_specs.append(
-                {
-                    "action_type": key,
-                    "rule_type": action.rule_type,
-                    "target": (am.get("target") or {}).get("from") or "",
-                    "params": sorted(mapped_params.keys()),
-                }
-            )
-        properties["actions"] = {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "action_type": {"type": "string", "enum": action_names},
-                    "target_ref": {"type": "string"},
-                    "target_lookup": {"type": "object", "additionalProperties": {"type": "string"}},
-                    "params": {"type": "object", "properties": param_defs},
-                    "quote": {"type": "string"},
-                },
-                "required": ["action_type", "params", "quote"],
-            },
-            "description": f"action types in this call: {action_specs}",
-        }
+    action_schema = _action_output_schema(mapping, type_id, actions, action_schemas)
+    if action_schema:
+        properties["actions"] = action_schema
         required.append("actions")
-
     return {"type": "object", "properties": properties, "required": required}
-
-
-def _lookup_text(lookup: dict[str, Any]) -> str | None:
-    for key in ("name", "title", "display", "label"):
-        value = lookup.get(key)
-        if isinstance(value, str) and value.strip():
-            return value.strip()
-    return None
-
-
-async def _search_objects_by_property(
-    db: AsyncSession, ot: ObjectType, prop: str, text: str
-) -> list[dict[str, Any]]:
-    """Top existing objects of `ot` whose `prop` contains `text`. Graph first, queue rows as fallback."""
-    results: list[dict[str, Any]] = []
-    neo4j_ds = await get_first_neo4j_datasource(db)
-    if neo4j_ds:
-        label = object_label(ot)
-        flt = PropertyFilter(prop=prop, op="contains", value=text)
-        where, params = where_clause([flt], link_info={})
-        cypher = page_query(label, where, order="")
-        params.update({"offset": 0, "limit": LOOKUP_SAMPLE})
-        def _query(driver):
-            with driver.session() as session:
-                return [dict(record["n"]) for record in session.run(cypher, **params)]
-
-        try:
-            results = await run_with_neo4j_driver(neo4j_ds, _query)
-        except NEO4J_ERRORS:
-            results = []
-    if results:
-        return results
-    rows = (
-        await db.execute(
-            select(ObjectInstance)
-            .where(ObjectInstance.object_type_id == ot.id)
-            .order_by(ObjectInstance.updated_at.desc())
-            .limit(200)
-        )
-    ).scalars().all()
-    needle = text.lower()
-    for row in rows:
-        value = (row.data or {}).get(prop)
-        if value is not None and needle in str(value).lower():
-            results.append({"__object_id": row.id, **(row.data or {})})
-            if len(results) >= LOOKUP_SAMPLE:
-                break
-    return results
-
-
-async def find_existing_matches(
-    db: AsyncSession, ot: ObjectType, lookup: dict[str, Any]
-) -> list[dict[str, Any]]:
-    """Resolve a name/key lookup against existing objects, without trusting a model-supplied id.
-
-    Returns up to `LOOKUP_SAMPLE` objects as `{id, label, props}`. A length-1 list is a resolved target; 0 or >1
-    stays a question for the reviewer.
-    """
-    if not isinstance(lookup, dict) or not lookup:
-        return []
-    key_props = object_key_properties(ot)
-    resolved_props = {str(k): v for k, v in lookup.items() if v not in (None, "")}
-
-    # 1. Complete key values → the object's API id, checked in the graph (or the queue row).
-    if key_props and all(k in resolved_props for k in key_props):
-        object_id = encode_object_id([resolved_props[k] for k in key_props])
-        props = await fetch_object_from_neo4j(db, ot, object_id)
-        if props is not None:
-            return [{"id": object_id, "label": _label_for(ot, props), "props": props}]
-        row = await db.get(ObjectInstance, object_id)
-        if row and row.object_type_id == ot.id:
-            return [{"id": row.id, "label": _label_for(ot, row.data or {}), "props": row.data or {}}]
-
-    # 2. Any matching declared property (display / search / key).
-    searchable = [ot.display_property] if ot.display_property else []
-    if not searchable:
-        searchable = list(resolved_props.keys())
-    for prop in searchable:
-        if not prop:
-            continue
-        text = resolved_props.get(prop) or _lookup_text(resolved_props)
-        if not text:
-            continue
-        found = await _search_objects_by_property(db, ot, prop, str(text))
-        if found:
-            columns = resolve_id_columns(ot)
-            out = []
-            for props in found:
-                oid = _object_id_from_props(props, columns, key_props)
-                if oid:
-                    out.append({"id": oid, "label": _label_for(ot, props), "props": props})
-                if len(out) >= LOOKUP_SAMPLE:
-                    break
-            if out:
-                return out
-    return []
-
-
-def resolve_id_columns(ot: ObjectType) -> list[str]:
-    cols = object_key_properties(ot)
-    return cols or ["id"]
-
-
-def _object_id_from_props(props: dict[str, Any], columns: list[str], key_props: list[str]) -> str | None:
-    if isinstance(props.get("__object_id"), str):
-        return props["__object_id"]
-    values = [props.get(c) for c in columns]
-    if all(v not in (None, "") for v in values):
-        return encode_object_id(values)
-    return None
-
-
-def _label_for(ot: ObjectType, props: dict[str, Any]) -> str:
-    if ot.display_property and props.get(ot.display_property) is not None:
-        return str(props[ot.display_property])
-    for kp in object_key_properties(ot):
-        if props.get(kp) is not None:
-            return str(props[kp])
-    return str(props.get("id") or props.get("__object_id") or "")

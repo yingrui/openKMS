@@ -9,137 +9,21 @@ import {
   type ExtractorCandidate,
   type ExtractorRun,
 } from '../../data/knowledgeExtractorApi';
+import {
+  candidateTypeName,
+  displayValue,
+  draftFromRef,
+  parseFieldValue,
+  payloadFromDraft,
+  refLabel,
+  type EndpointDraft,
+} from './candidateModel';
+import { EndpointEditor } from './EndpointEditor';
 import './KnowledgeExtractor.scss';
 
 interface FieldDef {
   key: string;
   type: string;
-}
-
-function parseValue(type: string, raw: string): unknown {
-  if (type === 'number' && raw.trim() !== '' && !Number.isNaN(Number(raw))) return Number(raw);
-  if (type === 'integer' && raw.trim() !== '' && !Number.isNaN(Number(raw)))
-    return Math.trunc(Number(raw));
-  if (type === 'boolean') return raw === 'true';
-  return raw;
-}
-
-function displayValue(value: unknown): string {
-  if (value === null || value === undefined) return '';
-  if (typeof value === 'string') return value;
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-  return JSON.stringify(value);
-}
-
-interface EndpointDraft {
-  kind: 'existing' | 'candidate';
-  object_id: string;
-  candidate_id: string;
-  possible_matches: { id: string; label: string }[];
-}
-
-function draftFromRef(ref: Record<string, unknown> | null | undefined): EndpointDraft {
-  const matches = ((ref?.possible_matches ?? []) as { id?: string; label?: string }[]).map(
-    (m) => ({ id: String(m.id ?? ''), label: String(m.label ?? m.id ?? '') }),
-  );
-  if (ref?.kind === 'candidate') {
-    return {
-      kind: 'candidate',
-      object_id: '',
-      candidate_id: String(ref.candidate_id ?? ''),
-      possible_matches: matches,
-    };
-  }
-  return {
-    kind: 'existing',
-    object_id: String(ref?.object_id ?? ''),
-    candidate_id: '',
-    possible_matches: ref?.kind === 'unresolved' ? matches : [],
-  };
-}
-
-function payloadFromDraft(draft: EndpointDraft): Record<string, unknown> {
-  return draft.kind === 'candidate'
-    ? { kind: 'candidate', candidate_id: draft.candidate_id }
-    : { kind: 'existing', object_id: draft.object_id.trim() };
-}
-
-function EndpointEditor({
-  label,
-  draft,
-  onChange,
-  objectCandidates,
-  t,
-}: {
-  label: string;
-  draft: EndpointDraft;
-  onChange: (next: EndpointDraft) => void;
-  objectCandidates: ExtractorCandidate[];
-  t: (key: string) => string;
-}) {
-  return (
-    <div className="ke-mapping-card">
-      <span className="ke-subtitle">{label}</span>
-      <div className="ke-mapping-row">
-        <select
-          className="ds-control"
-          aria-label={t('endpointKind')}
-          value={draft.kind}
-          onChange={(e) =>
-            onChange({
-              ...draft,
-              kind: e.target.value as EndpointDraft['kind'],
-              object_id: '',
-              candidate_id: '',
-            })
-          }
-        >
-          <option value="existing">{t('existingObject')}</option>
-          <option value="candidate">{t('thisRunCandidate')}</option>
-        </select>
-        {draft.kind === 'existing' ? (
-          <input
-            className="ds-control"
-            aria-label={t('existingObjectId')}
-            placeholder={t('existingObjectId')}
-            value={draft.object_id}
-            onChange={(e) => onChange({ ...draft, object_id: e.target.value })}
-          />
-        ) : (
-          <select
-            className="ds-control"
-            aria-label={t('thisRunCandidate')}
-            value={draft.candidate_id}
-            onChange={(e) => onChange({ ...draft, candidate_id: e.target.value })}
-          >
-            <option value="">—</option>
-            {objectCandidates.map((other) => (
-              <option key={other.id} value={other.id}>
-                {other.key_value ||
-                  String((other.data?.properties as Record<string, unknown> | undefined)?.name ?? '') ||
-                  other.id}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
-      {draft.kind === 'existing' && draft.possible_matches.length > 0 ? (
-        <div className="ke-decision-actions">
-          <span className="ke-hint">{t('possibleMatches')}</span>
-          {draft.possible_matches.map((match) => (
-            <button
-              key={match.id}
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => onChange({ ...draft, object_id: match.id })}
-            >
-              {t('useMatch')} {match.label || match.id}
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
 }
 
 export function CandidateReviewDetail({
@@ -169,15 +53,7 @@ export function CandidateReviewDetail({
   const [targetDraft, setTargetDraft] = useState<EndpointDraft>(() => draftFromRef(null));
   const [actionTargetDraft, setActionTargetDraft] = useState<EndpointDraft>(() => draftFromRef(null));
 
-  const typeName = useMemo(() => {
-    if (candidate.kind === 'object') {
-      return objectTypes.find((item) => item.id === candidate.type_id)?.name ?? candidate.type_id;
-    }
-    if (candidate.kind === 'link') {
-      return linkTypes.find((item) => item.id === candidate.type_id)?.name ?? candidate.type_id;
-    }
-    return actionTypes.find((item) => item.id === candidate.type_id)?.display_name ?? candidate.type_id;
-  }, [candidate, objectTypes, linkTypes, actionTypes]);
+  const typeName = candidateTypeName(candidate, objectTypes, linkTypes, actionTypes);
 
   const fields = useMemo<FieldDef[]>(() => {
     const mapping = run.mapping_snapshot as Record<string, unknown>;
@@ -256,7 +132,7 @@ export function CandidateReviewDetail({
 
   const handleRevise = () => {
     const payload: Record<string, unknown> = {};
-    for (const field of fields) payload[field.key] = parseValue(field.type, values[field.key] ?? '');
+    for (const field of fields) payload[field.key] = parseFieldValue(field.type, values[field.key] ?? '');
     const body: {
       data?: Record<string, unknown>;
       link_source_ref?: Record<string, unknown>;
@@ -305,17 +181,6 @@ export function CandidateReviewDetail({
     );
   };
 
-  const refLabel = (ref: Record<string, unknown> | null | undefined): string => {
-    if (!ref) return '—';
-    const kind = String(ref.kind ?? '');
-    if (kind === 'existing') return `${kind}: ${String(ref.object_id ?? '')}`;
-    if (kind === 'candidate') return `${kind}: ${String(ref.candidate_id ?? '')}`;
-    const matches = (ref.possible_matches ?? []) as { label?: string; id?: string }[];
-    return matches.length
-      ? `${kind}: ${matches.map((m) => m.label || m.id).join(', ')}`
-      : kind;
-  };
-
   return (
     <div className="ke-review-detail">
       <div className="ke-review-header">
@@ -336,14 +201,12 @@ export function CandidateReviewDetail({
                 draft={sourceDraft}
                 onChange={setSourceDraft}
                 objectCandidates={objectCandidates}
-                t={t}
               />
               <EndpointEditor
                 label={t('targetRef')}
                 draft={targetDraft}
                 onChange={setTargetDraft}
                 objectCandidates={objectCandidates}
-                t={t}
               />
             </>
           ) : (
@@ -372,7 +235,6 @@ export function CandidateReviewDetail({
                   draft={actionTargetDraft}
                   onChange={setActionTargetDraft}
                   objectCandidates={objectCandidates}
-                  t={t}
                 />
               ) : (
                 <p className="ke-hint">{refLabel(candidate.action_target)}</p>

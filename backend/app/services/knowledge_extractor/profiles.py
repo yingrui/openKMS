@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+import uuid
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,7 +18,7 @@ from app.schemas.knowledge_extractor import (
     ProfileUpdate,
     RunSummaryResponse,
 )
-from app.services.knowledge_extractor.extraction import load_type_context
+from app.services.knowledge_extractor.context import load_type_context
 from app.services.knowledge_extractor.mapping import validate_mapping
 
 
@@ -122,7 +122,7 @@ async def create_profile(
 ) -> KnowledgeExtractorProfile:
     await validate_profile_mapping(db, body.mapping)
     profile = KnowledgeExtractorProfile(
-        id=__import__("uuid").uuid4().hex,
+        id=uuid.uuid4().hex,
         name=body.name.strip(),
         description=body.description,
         source_kind=body.source_kind,
@@ -160,11 +160,3 @@ async def update_profile(
         profile.version = (profile.version or 1) + 1
     await db.flush()
     return profile
-
-
-def profile_mapping_summary(mapping: dict[str, Any]) -> dict[str, int]:
-    return {
-        "objects": len(mapping.get("objects") or []),
-        "links": len(mapping.get("links") or []),
-        "actions": len(mapping.get("actions") or []),
-    }

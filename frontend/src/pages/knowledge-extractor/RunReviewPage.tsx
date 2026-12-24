@@ -5,10 +5,6 @@ import { toast } from 'sonner';
 import { ArrowLeft, Plus } from 'lucide-react';
 import { ListPage, Loading, StatusChip, type StatusTone } from '../../styles/design-system';
 import { useConfirm } from '../../contexts/ConfirmContext';
-import { fetchObjectTypes, fetchLinkTypes } from '../../data/ontologyApi';
-import { fetchOntologyActionTypes } from '../../data/ontologyActionsApi';
-import type { ObjectTypeResponse, LinkTypeResponse } from '../../data/ontologyApi';
-import type { OntologyActionTypeResponse } from '../../data/ontologyActionsApi';
 import {
   applyExtractorRun,
   fetchExtractorCandidates,
@@ -18,6 +14,8 @@ import {
   type ExtractorRun,
 } from '../../data/knowledgeExtractorApi';
 import { CandidateReviewDetail } from './CandidateReviewDetail';
+import { candidateTypeName } from './candidateModel';
+import { useOntologyTypes } from './useOntologyTypes';
 import { ManualCandidateDialog } from './ManualCandidateDialog';
 import './KnowledgeExtractor.scss';
 
@@ -54,26 +52,7 @@ export function RunReviewPage() {
   const [busy, setBusy] = useState(false);
   const [showManual, setShowManual] = useState(false);
   const [objectCandidates, setObjectCandidates] = useState<ExtractorCandidate[]>([]);
-  const [objectTypes, setObjectTypes] = useState<ObjectTypeResponse[]>([]);
-  const [linkTypes, setLinkTypes] = useState<LinkTypeResponse[]>([]);
-  const [actionTypes, setActionTypes] = useState<OntologyActionTypeResponse[]>([]);
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const [ot, lt, at] = await Promise.all([
-          fetchObjectTypes({ includeHidden: true }),
-          fetchLinkTypes(),
-          fetchOntologyActionTypes(),
-        ]);
-        setObjectTypes(ot.items);
-        setLinkTypes(lt.items);
-        setActionTypes(at);
-      } catch {
-        /* type names fall back to ids */
-      }
-    })();
-  }, []);
+  const { objectTypes, linkTypes, actionTypes } = useOntologyTypes();
 
   const loadCandidates = useCallback(async () => {
     if (!runId) return;
@@ -120,17 +99,8 @@ export function RunReviewPage() {
     [candidates, selectedId],
   );
 
-  const candidateLabel = (candidate: ExtractorCandidate): string => {
-    if (candidate.kind === 'object') {
-      return objectTypes.find((item) => item.id === candidate.type_id)?.name ?? candidate.type_id;
-    }
-    if (candidate.kind === 'link') {
-      return linkTypes.find((item) => item.id === candidate.type_id)?.name ?? candidate.type_id;
-    }
-    return (
-      actionTypes.find((item) => item.id === candidate.type_id)?.display_name ?? candidate.type_id
-    );
-  };
+  const candidateLabel = (candidate: ExtractorCandidate): string =>
+    candidateTypeName(candidate, objectTypes, linkTypes, actionTypes);
 
   const handleApply = async () => {
     if (!run) return;
