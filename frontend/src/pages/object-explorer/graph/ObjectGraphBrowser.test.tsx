@@ -726,5 +726,19 @@ describe('the object graph browser', () => {
       1
     );
     expect(linkCtx.fillText).toHaveBeenCalledWith('scenarioCycle', 50, 0);
+
+    // A curved link's label follows the bezier midpoint (control point (50, 70) → (50, 35)), not the chord.
+    const curvedCtx = stubCtx();
+    props.linkCanvasObject!(
+      {
+        name: 'scenarioCycle',
+        source: { x: 0, y: 0 },
+        target: { x: 100, y: 0 },
+        __controlPoints: [50, 70],
+      },
+      curvedCtx.ctx,
+      1
+    );
+    expect(curvedCtx.fillText).toHaveBeenCalledWith('scenarioCycle', 50, 35);
   });
 });

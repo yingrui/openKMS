@@ -155,3 +155,20 @@ export function countEdgesByType(
 export function linkGroupKey(group: ObjectLinkGroup): string {
   return `${group.link_type_id}|${group.direction}|${group.target_type_id}`;
 }
+
+/** The bend of the first parallel link; each further one bends that much more. */
+export const LINK_CURVATURE = 0.15;
+
+/**
+ * Curvature of the `index`-th of `parallelCount` links between the same two objects (in either direction).
+ *
+ * A single link is straight: a curve there says nothing. Links between the same pair fan out on alternating sides —
+ * and because a link pointing the other way bends to the other side by itself, its curvature is flipped so the
+ * fan still puts the two on opposite sides.
+ */
+export function linkCurvature(index: number, parallelCount: number, reversed = false): number {
+  if (parallelCount <= 1) return 0;
+  const step = Math.floor(index / 2) + 1;
+  const side = (index % 2 === 0 ? -1 : 1) * step;
+  return (reversed ? -side : side) * LINK_CURVATURE;
+}

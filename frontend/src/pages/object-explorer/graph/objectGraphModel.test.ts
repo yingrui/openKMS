@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import type { ObjectLinkGroup } from '../../../data/ontologyApi';
 import {
   EMPTY_GRAPH,
+  LINK_CURVATURE,
   addNeighbourGroup,
   addNode,
   countEdgesByType,
   countNodesByType,
   edgeKey,
+  linkCurvature,
   nodeKey,
   objectLabel,
   removeNodes,
@@ -108,5 +110,31 @@ describe('removing and counting', () => {
     expect(countEdgesByType(graph)).toEqual([
       { linkTypeId: 'lt-1', name: 'lineOfScenario', count: 2 },
     ]);
+  });
+});
+
+describe('bending parallel links apart', () => {
+  it('draws a lone link straight', () => {
+    expect(linkCurvature(0, 1)).toBe(0);
+  });
+
+  it('fans two parallel links to opposite sides', () => {
+    expect(linkCurvature(0, 2)).toBe(-LINK_CURVATURE);
+    expect(linkCurvature(1, 2)).toBe(LINK_CURVATURE);
+  });
+
+  it('pushes a third and fourth further out', () => {
+    expect([0, 1, 2, 3].map((index) => linkCurvature(index, 4))).toEqual([
+      -LINK_CURVATURE,
+      LINK_CURVATURE,
+      -2 * LINK_CURVATURE,
+      2 * LINK_CURVATURE,
+    ]);
+  });
+
+  it('flips the sign for a link pointing the other way, so it still fans away', () => {
+    /* A→B at −0.15 bends left of A→B; B→A at +0.15 also bends left of A→B — so a reversed pair needs the other sign. */
+    expect(linkCurvature(1, 2, true)).toBe(-LINK_CURVATURE);
+    expect(linkCurvature(1, 2, false)).toBe(LINK_CURVATURE);
   });
 });

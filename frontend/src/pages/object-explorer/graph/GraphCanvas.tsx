@@ -3,6 +3,7 @@ import ForceGraph2D, { type ForceGraphMethods } from 'react-force-graph-2d';
 import type { GraphNodeRecord, GraphSnapshot } from './objectGraphModel';
 import { fitLabel } from '../neighborhoodLayout';
 import { fitGraph } from './graphView';
+import { LINK_CURVATURE, linkCurvature } from './objectGraphModel';
 
 export type CanvasLayout = '' | 'lr' | 'rl' | 'td' | 'bu' | 'radialout' | 'radialin';
 
@@ -102,13 +103,26 @@ export function GraphCanvas({
 
   /* Node records keep their object identity across snapshots (the model copies only the maps, not the records), so
      d3-force keeps their positions and an added node does not reset the layout. */
-  const graphData = useMemo(
-    () => ({
-      nodes: Object.values(graph.nodes),
-      links: Object.values(graph.edges).map((edge) => ({ ...edge })),
-    }),
-    [graph]
-  );
+  const graphData = useMemo(() => {
+    const links = Object.values(graph.edges).map((edge) => ({
+      ...edge,
+      __curvature: 0,
+    }));
+    /* One link is drawn straight; links between the same pair (in either direction) fan out so none hides another. */
+    const byPair = new Map<string, typeof links>();
+    for (const link of links) {
+      const key = [link.source, link.target].sort().join('|');
+      const group = byPair.get(key);
+      if (group) group.push(link);
+      else byPair.set(key, [link]);
+    }
+    for (const group of byPair.values()) {
+      group.forEach((link, index) => {
+        link.__curvature = linkCurvature(index, group.length, link.source > link.target);
+      });
+    }
+    return { nodes: Object.values(graph.nodes), links };
+  }, [graph]);
 
   /* Default forces leave 26 nodes in a clump: push them apart and give the links room for their labels. */
   useEffect(() => {
@@ -197,13 +211,25 @@ export function GraphCanvas({
   };
 
   const drawLinkLabel = (raw: unknown, ctx: CanvasRenderingContext2D, globalScale: number) => {
-    const link = raw as { name?: string; source?: unknown; target?: unknown };
+    const link = raw as {
+      name?: string;
+      source?: unknown;
+      target?: unknown;
+      __controlPoints?: number[] | null;
+    };
     if (!link.name) return;
     const source = link.source as RenderNode | undefined;
     const target = link.target as RenderNode | undefined;
     if (!source || !target || typeof source !== 'object' || typeof target !== 'object') return;
-    const x = ((source.x ?? 0) + (target.x ?? 0)) / 2;
-    const y = ((source.y ?? 0) + (target.y ?? 0)) / 2;
+    const sx = source.x ?? 0;
+    const sy = source.y ?? 0;
+    const tx = target.x ?? 0;
+    const ty = target.y ?? 0;
+    /* force-graph bends a curved link with one control point; the pill sits at the bezier's midpoint (t = 0.5),
+       not at the straight line's midpoint — otherwise it floats off the curve. */
+    const cp = link.__controlPoints;
+    const x = cp && cp.length === 2 ? 0.25 * sx + 0.5 * cp[0] + 0.25 * tx : (sx + tx) / 2;
+    const y = cp && cp.length === 2 ? 0.25 * sy + 0.5 * cp[1] + 0.25 * ty : (sy + ty) / 2;
     const inv = 1 / globalScale;
     const fontPx = Math.max(9, 11 * inv);
     ctx.font = `${fontPx}px system-ui, sans-serif`;
@@ -256,7 +282,9 @@ export function GraphCanvas({
         }}
         linkColor={() => theme.edge}
         linkWidth={1}
-        linkCurvature={0.15}
+        linkCurvature={(link) =>
+          (link as unknown as { __curvature?: number }).__curvature ?? LINK_CURVATURE
+        }
         linkDirectionalArrowLength={5}
         linkDirectionalArrowRelPos={1}
         linkDirectionalArrowColor={() => theme.edge}
