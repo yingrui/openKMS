@@ -1,10 +1,10 @@
-.channel-tree {
+.content-channel-tree {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.channel-tree-item {
+.content-channel-tree-item {
   display: flex;
   align-items: center;
   gap: 0;
@@ -12,7 +12,7 @@
   border-radius: var(--radius-sm);
 }
 
-.channel-tree-toggle {
+.content-channel-tree-toggle {
   padding: 2px;
   color: var(--color-text-muted);
   flex-shrink: 0;
@@ -21,17 +21,17 @@
   cursor: pointer;
 }
 
-.channel-tree-toggle-icon--expanded {
+.content-channel-tree-toggle-icon--expanded {
   transform: rotate(90deg);
   display: inline-block;
 }
 
-.channel-tree-spacer {
+.content-channel-tree-spacer {
   width: 18px;
   flex-shrink: 0;
 }
 
-.channel-tree-label {
+.content-channel-tree-label {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -47,23 +47,23 @@
   cursor: pointer;
 }
 
-.channel-tree-label:hover {
+.content-channel-tree-label:hover {
   background: var(--color-bg-muted);
   color: var(--color-text);
 }
 
-.channel-tree-label svg {
+.content-channel-tree-label svg {
   color: var(--color-accent);
   flex-shrink: 0;
 }
 
-.channel-tree-label span {
+.content-channel-tree-label span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.channel-tree-item--selected .channel-tree-label {
+.content-channel-tree-item--selected .content-channel-tree-label {
   background: var(--color-accent-subtle);
   color: var(--color-accent);
 }
