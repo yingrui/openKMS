@@ -232,7 +232,10 @@ async def run_pipeline(
     log_out = ""
     log_err = ""
 
-    subprocess_env = build_openkms_cli_subprocess_env(
+    # Off the event loop: building the env may resolve the OIDC token endpoint over HTTP
+    # (`cli_subprocess.openkms_cli_auth_env`), which blocks up to its timeout when the IdP is away.
+    subprocess_env = await asyncio.to_thread(
+        build_openkms_cli_subprocess_env,
         AWS_ACCESS_KEY_ID=settings.aws_access_key_id,
         AWS_SECRET_ACCESS_KEY=settings.aws_secret_access_key,
         OPENKMS_API_URL=settings.openkms_backend_url.rstrip("/"),
@@ -288,6 +291,29 @@ async def run_pipeline(
                     file_hash,
                 )
                 return
+
+        from app.services.documents.document_storage import document_original_missing
+
+        # The CLI downloads `original.<ext>` from storage first. If the object is not there it fails
+        # with a boto3 `NoSuchKey` traceback; one missing object is not worth an hour of log. Say
+        # which key is missing and stop before spawning anything.
+        missing_original = await asyncio.to_thread(
+            document_original_missing, file_hash or "", file_ext or "pdf"
+        )
+        if missing_original:
+            log_err = (
+                f"The document's original file is missing from storage ({missing_original}). "
+                "Upload the document again, then process it."
+            )
+            logger.error("Document %s: %s", document_id, log_err)
+            async with async_session_maker() as session:
+                await session.execute(
+                    update(Document)
+                    .where(Document.id == document_id)
+                    .values(status=DocumentStatus.FAILED)
+                )
+                await session.commit()
+            raise RuntimeError(log_err)
 
         cmd = prepare_openkms_cli_argv(rendered)
 
@@ -548,7 +574,9 @@ async def run_kb_index(
             f" --api-url {base_api_url}"
         )
 
-        subprocess_env = build_openkms_cli_subprocess_env(OPENKMS_API_URL=base_api_url)
+        subprocess_env = await asyncio.to_thread(
+            build_openkms_cli_subprocess_env, OPENKMS_API_URL=base_api_url
+        )
 
         cmd = prepare_openkms_cli_argv(cmd_str)
         log_cmd = cmd_str
@@ -626,7 +654,9 @@ async def run_kb_wiki_space_index(
             f" --api-url {base_api_url}"
         )
 
-        subprocess_env = build_openkms_cli_subprocess_env(OPENKMS_API_URL=base_api_url)
+        subprocess_env = await asyncio.to_thread(
+            build_openkms_cli_subprocess_env, OPENKMS_API_URL=base_api_url
+        )
 
         cmd = prepare_openkms_cli_argv(cmd_str)
         log_cmd = cmd_str

@@ -41,6 +41,45 @@ def document_object_key(file_hash: str, relative_path: str) -> str:
     return f"{document_prefix(file_hash)}/{rel}"
 
 
+def document_original_missing(file_hash: str, file_ext: str) -> str | None:
+    """The storage key of the uploaded original when it is not there, else None.
+
+    A document whose file never reached storage — an old seed row, a failed upload, a delete — used
+    to start the parse CLI, which then failed with boto3's `NoSuchKey` traceback on screen. Ask the
+    bucket first, and name the key that is missing.
+
+    ``None`` when storage is not configured: nothing can be said about the object then, and the
+    pipeline's own error is the honest one.
+    """
+    from app.config import settings
+
+    if not settings.storage_enabled:
+        return None
+    try:
+        key = document_object_key(file_hash, f"original.{file_ext or 'pdf'}")
+    except ValueError:
+        # No usable hash means no object to point at: same answer as a missing one.
+        return f"invalid file_hash {file_hash!r}"
+    return None if object_exists(key) else key
+
+
+def document_parse_cache_present(file_hash: str) -> bool:
+    """Whether storage already has a parse result for this hash (existence only, no download).
+
+    Used where a caller only needs "could the worker finish from cache instead of the original" —
+    the worker's own `_load_parse_cache_from_s3` still decides whether the cached output is usable.
+    """
+    from app.config import settings
+
+    if not settings.storage_enabled:
+        return False
+    try:
+        key = document_object_key(file_hash, "result.json")
+    except ValueError:
+        return False
+    return object_exists(key)
+
+
 def legacy_document_prefix(file_hash: str) -> str:
     return validate_file_hash(file_hash)
 

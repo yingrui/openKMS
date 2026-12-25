@@ -1,4 +1,5 @@
 """Job runs API – list, create, retry document processing runs."""
+import asyncio
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -315,6 +316,30 @@ async def create_job(
             raise HTTPException(status_code=404, detail="Pipeline not found")
         if not pipeline.is_active:
             raise HTTPException(status_code=400, detail="Pipeline is disabled")
+
+        from app.services.documents.document_storage import (
+            document_original_missing,
+            document_parse_cache_present,
+        )
+
+        missing_original = await asyncio.to_thread(
+            document_original_missing, doc.file_hash or "", file_ext
+        )
+        # Same precedence as the worker: a usable cached parse finishes the job without the
+        # original, so only refuse when there is nothing to reuse (or a reparse was asked for).
+        reusable_cache = (
+            not body.force_reparse
+            and bool(doc.file_hash)
+            and await asyncio.to_thread(document_parse_cache_present, doc.file_hash or "")
+        )
+        if missing_original and not reusable_cache:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "The document's original file is missing from storage. "
+                    "Upload the document again, then process it."
+                ),
+            )
 
         from app.jobs.tasks import run_pipeline
 
