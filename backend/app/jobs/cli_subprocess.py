@@ -7,6 +7,8 @@ import shlex
 import shutil
 import sys
 
+import httpx
+
 from app.config import settings
 
 
@@ -19,7 +21,18 @@ def openkms_cli_auth_env() -> dict[str, str]:
         "OPENKMS_CLI_OIDC_CLIENT_ID": settings.cli_oidc_client_id,
         "OPENKMS_CLI_OIDC_CLIENT_SECRET": settings.cli_oidc_client_secret,
     }
+    # The CLI does its own client-credentials call and takes the token endpoint as an env var
+    # (`openkms_cli/auth.py`); it has no discovery. A deployment that sets only the issuer would
+    # otherwise leave the worker with `OPENKMS_OIDC_TOKEN_URL` unset and the CLI answering
+    # "API authentication required" before it ever sends a request.
     token_url = (settings.oidc_token_url or "").strip()
+    if not token_url and (settings.auth_mode or "").strip().lower() == "oidc":
+        from app.oidc_discovery import resolve_token_endpoint
+
+        try:
+            token_url = resolve_token_endpoint()
+        except (httpx.HTTPError, ValueError):
+            token_url = ""
     if token_url:
         env["OPENKMS_OIDC_TOKEN_URL"] = token_url
     return env

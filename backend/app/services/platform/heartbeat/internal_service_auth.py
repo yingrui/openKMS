@@ -16,18 +16,9 @@ _oidc_token_expires_at: float = 0.0
 
 
 def _resolve_oidc_token_url() -> str:
-    explicit = (settings.oidc_token_url or "").strip()
-    if explicit:
-        return explicit
-    from app.oidc_discovery import get_oidc_provider_metadata
+    from app.oidc_discovery import resolve_token_endpoint
 
-    meta = get_oidc_provider_metadata()
-    token_ep = meta.get("token_endpoint")
-    if isinstance(token_ep, str) and token_ep.strip():
-        return token_ep.strip()
-    raise ValueError(
-        "OPENKMS_OIDC_TOKEN_URL is unset and IdP metadata has no token_endpoint"
-    )
+    return resolve_token_endpoint()
 
 
 def _fetch_oidc_client_credentials_token() -> str:

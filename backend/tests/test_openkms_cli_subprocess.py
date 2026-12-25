@@ -28,6 +28,42 @@ def test_openkms_cli_auth_env_injects_oidc_from_settings(monkeypatch: pytest.Mon
     assert env["OPENKMS_OIDC_TOKEN_URL"] == "http://idp/token"
 
 
+def test_openkms_cli_auth_env_resolves_token_url_from_idp_metadata(monkeypatch: pytest.MonkeyPatch) -> None:
+    """OIDC deployments that set only the issuer still get a token endpoint: the IdP publishes it."""
+    import app.oidc_discovery as discovery
+
+    monkeypatch.setattr(settings, "auth_mode", "oidc")
+    monkeypatch.setattr(settings, "cli_oidc_client_id", "openkms-cli")
+    monkeypatch.setattr(settings, "cli_oidc_client_secret", "cli-secret")
+    monkeypatch.setattr(settings, "oidc_token_url", "")
+    monkeypatch.setattr(
+        discovery, "get_oidc_provider_metadata", lambda: {"token_endpoint": "http://idp/token"}
+    )
+
+    env = openkms_cli_auth_env()
+
+    assert env["OPENKMS_OIDC_TOKEN_URL"] == "http://idp/token"
+
+
+def test_openkms_cli_auth_env_omits_token_url_when_metadata_is_unreachable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import httpx
+
+    import app.oidc_discovery as discovery
+
+    def boom() -> dict:
+        raise httpx.ConnectError("no IdP")
+
+    monkeypatch.setattr(settings, "auth_mode", "oidc")
+    monkeypatch.setattr(settings, "oidc_token_url", "")
+    monkeypatch.setattr(discovery, "get_oidc_provider_metadata", boom)
+
+    env = openkms_cli_auth_env()
+
+    assert "OPENKMS_OIDC_TOKEN_URL" not in env
+
+
 def test_openkms_cli_auth_env_omits_empty_token_url(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "auth_mode", "local")
     monkeypatch.setattr(settings, "cli_basic_user", "openkms-cli")
