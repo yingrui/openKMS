@@ -12,18 +12,30 @@ Copy **`openkms-cli/.env.example`** and adjust. For auth against the API, match 
 
 **VLM (document parse / paddleocr pipeline):** When **`OPENKMS_VLM_URL`**, **`OPENKMS_VLM_MODEL`**, or **`OPENKMS_VLM_API_KEY`** are unset (and no key in settings), the CLI calls **`GET {OPENKMS_API_URL}/internal-api/models/document-parse-defaults`** with the same auth as other CLI API calls (**HTTP Basic** in local mode, **client credentials** in OIDC). If **`OPENKMS_VLM_MODEL`** is set in the environment, the request includes **`?model_name=...`** so the backend returns that model’s URL and key when it has the **`document-parse`** capability (matched by name), otherwise the default document-parse row (same as omitting the query). Merge **`base_url`**, **`model_name`**, and **`api_key`** from the JSON response. Override any value with **`OPENKMS_VLM_*`** in `.env` when needed.
 
-**Baidu Cloud (baidu-doc-parse pipeline):** Set **`OPENKMS_BAIDU_CLOUD_API_KEY`**, **`OPENKMS_BAIDU_CLOUD_SECRET_KEY`**, and **`OPENKMS_BAIDU_BOS_BUCKET`** (private bucket; disable hotlink protection). The CLI uploads each document to BOS, submits a **presigned `file_url`** to paddle-vl-parser, then deletes the staged object. Optional: **`OPENKMS_BAIDU_BOS_ENDPOINT`**, **`OPENKMS_BAIDU_BOS_PREFIX`**, **`OPENKMS_BAIDU_BOS_PRESIGN_TTL_SECONDS`**, **`BAIDU_*_URL`**. Install the **`baidu`** extra: `pip install -e ".[baidu,pipeline]"`.
+**Baidu Cloud (baidu-doc-parse pipeline):** Set **`OPENKMS_BAIDU_CLOUD_API_KEY`**, **`OPENKMS_BAIDU_CLOUD_SECRET_KEY`**, and **`OPENKMS_BAIDU_BOS_BUCKET`** (private bucket; disable hotlink protection). The CLI uploads each document to BOS, submits a **presigned `file_url`** to paddle-vl-parser, then deletes the staged object. Optional: **`OPENKMS_BAIDU_BOS_ENDPOINT`**, **`OPENKMS_BAIDU_BOS_PREFIX`**, **`OPENKMS_BAIDU_BOS_PRESIGN_TTL_SECONDS`**, **`BAIDU_*_URL`**. Install the **`baidu`** extra: `uv pip install -e ".[baidu,pipeline]"`.
 
 ## Install
 
 ```bash
 cd openkms-cli
-pip install -e .                    # CLI only
-pip install -e ".[parse]"           # + PaddleOCR-VL parsing (needs mlx-vlm-server)
-pip install -e ".[pipeline]"        # + S3 upload/download
-pip install -e ".[parse,pipeline,metadata]"   # + metadata extraction
-pip install -e ".[kb]"              # + knowledge-base indexing
+uv pip install -e .                    # CLI only, into the active venv
+uv pip install -e ".[parse]"           # + PaddleOCR-VL parsing (needs mlx-vlm-server)
+uv pip install -e ".[pipeline]"        # + S3 upload/download
+uv pip install -e ".[parse,pipeline,metadata]"   # + metadata extraction
+uv pip install -e ".[kb]"              # + knowledge-base indexing
 ```
+
+Or as a standalone tool on `PATH` — which is what the worker calls (`backend/app/jobs/cli_subprocess.py`
+prefers `OPENKMS_CLI_EXECUTABLE`, then `openkms-cli` on `PATH`, then `python -m openkms_cli`):
+
+```bash
+cd openkms-cli
+uv tool install --force ".[pipeline,metadata,kb]"    # add `,parse` if documents are parsed in this environment
+```
+
+The venv this repo runs on is created by `uv`, which does not install `pip`; use `uv pip install` rather than `pip`.
+`uv tool install` does not read a project's `[[tool.uv.index]]`, so a China mirror has to come from
+`--default-index https://mirrors.aliyun.com/pypi/simple/` or `~/.config/uv/uv.toml`.
 
 Python **≥ 3.10**.
 
@@ -31,7 +43,7 @@ Python **≥ 3.10**.
 
 ```bash
 cd openkms-cli
-pip install -e ".[dev]"
+uv pip install -e ".[dev]"
 pytest tests/
 ```
 
