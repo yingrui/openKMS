@@ -48,6 +48,12 @@ uv run python scripts/check_api_doc.py || status=1
 echo "→ import cycles (ratchet)"
 uv run python scripts/check_import_cycles.py || status=1
 
+echo "→ shadowing imports"
+# A local `import x` makes `x` local for the whole function: a use above that line is an
+# UnboundLocalError. The parse rules are pinned by --self-test.
+uv run python scripts/check_shadowing_imports.py --self-test || status=1
+uv run python scripts/check_shadowing_imports.py || status=1
+
 echo "→ doc paths"
 # A path in the docs that no longer exists reads fine and links fine; only a machine notices.
 uv run python scripts/check_doc_paths.py || status=1

@@ -1192,7 +1192,6 @@ async def upload_document_chunked(
 
     ext_lower = ext.lower()
     if ext_lower == "xlsx":
-        import asyncio
         from app.services.documents.spreadsheet_preview import build_xlsx_preview
         try:
             preview, md = await asyncio.to_thread(build_xlsx_preview, raw, file_hash=file_hash)
@@ -1208,7 +1207,6 @@ async def upload_document_chunked(
             }
             doc.status = DocumentStatus.FAILED
     elif ext_lower == "xmind":
-        import asyncio
         from app.services.documents.mindmap_preview import build_xmind_preview
         try:
             preview, md = await asyncio.to_thread(build_xmind_preview, raw, file_hash=file_hash)

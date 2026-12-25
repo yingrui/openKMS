@@ -785,8 +785,6 @@ def _token_limit(node: dict, default: int) -> int:
 
 
 async def _with_timeout(coro: Awaitable[Any], timeout_s: float) -> Any:
-    import asyncio
-
     return await asyncio.wait_for(coro, timeout=timeout_s)
 
 
